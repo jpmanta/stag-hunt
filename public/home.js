@@ -383,9 +383,9 @@ const reduceMotion = false;
     svg.setAttribute("viewBox", "0 0 560 400");
     const defs = el("defs"); const mk = el("marker", { id: "ah", viewBox: "0 0 10 10", refX: "8", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" });
     mk.appendChild(el("path", { d: "M0,0 L10,5 L0,10 z", fill: accent })); defs.appendChild(mk); svg.appendChild(defs);
-    svg.appendChild(el("text", { x: x0 + cw, y: 20, "text-anchor": "middle", fill: muted, "font-family": "Cormorant Garamond, Georgia, serif", "font-size": 17, "font-style": "italic" }, "Hunter B"));
+    svg.appendChild(el("text", { x: x0 + cw, y: 20, "text-anchor": "middle", fill: muted, "font-family": "Cormorant Garamond, Georgia, serif", "font-size": 17, "font-style": "italic" }, "Your partner"));
     ["Stag", "Hare"].forEach((t, j) => svg.appendChild(el("text", { x: x0 + cw * j + cw / 2, y: 52, "text-anchor": "middle", fill: fg, "font-family": "Cormorant Garamond, Georgia, serif", "font-size": 20, "font-weight": 500 }, t)));
-    svg.appendChild(el("text", { x: 18, y: y0 + ch, "text-anchor": "middle", fill: muted, "font-family": "Cormorant Garamond, Georgia, serif", "font-size": 17, "font-style": "italic", transform: `rotate(-90 18 ${y0 + ch})` }, "Hunter A"));
+    svg.appendChild(el("text", { x: 34, y: y0 + ch + 6, "text-anchor": "middle", fill: muted, "font-family": "Cormorant Garamond, Georgia, serif", "font-size": 17, "font-style": "italic" }, "You"));
     ["Stag", "Hare"].forEach((t, i) => svg.appendChild(el("text", { x: x0 - 16, y: y0 + ch * i + ch / 2 + 6, "text-anchor": "end", fill: fg, "font-family": "Cormorant Garamond, Georgia, serif", "font-size": 20, "font-weight": 500 }, t)));
     const isNE = (i, j) => pay[i][j][0] >= pay[1 - i][j][0] && pay[i][j][1] >= pay[i][1 - j][1];
     for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
@@ -396,7 +396,7 @@ const reduceMotion = false;
       t.append(a, cm, b); svg.appendChild(t);
       if (isNE(i, j)) {
         svg.appendChild(el("rect", { x: x + 3, y: y + 3, width: cw - 6, height: ch - 6, fill: "none", stroke: css("--forest"), "stroke-width": 2 }));
-        svg.appendChild(el("text", { x: x + cw - 14, y: y + 26, "text-anchor": "end", fill: css("--forest"), "font-family": "Cormorant Garamond, Georgia, serif", "font-size": 16, "font-style": "italic" }, "stable"));
+        svg.appendChild(el("text", { x: x + cw - 14, y: y + 26, "text-anchor": "end", fill: css("--forest"), "font-family": "Cormorant Garamond, Georgia, serif", "font-size": 16, "font-style": "italic" }, "safe spot"));
       }
     }
     // Best-response arrows. Each sits on the wall between two squares, at its middle, in line with the numbers:

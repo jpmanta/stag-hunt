@@ -848,3 +848,7 @@ body.learnpage main .cmp td{font-size:15px!important}
 .cmp tr.us th:first-child{box-shadow:inset 3px 0 0 var(--oak);padding-left:12px}
 .cmp tbody th{padding-left:12px}
 @media(max-width:700px){.cmp{min-width:560px}body.learnpage main .cmp tbody th{white-space:normal}}
+
+/* The Game: each of the four outcomes reads as the situation, then what each hunter eats. */
+body.learnpage dl.spec.outcomes>div{grid-template-columns:1fr!important;gap:4px!important;padding:14px 0!important;text-align:left!important}
+body.learnpage dl.spec.outcomes dt{text-align:left!important;font-size:15px!important}

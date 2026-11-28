@@ -8,11 +8,11 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect x=%222%22 y=%222%22 width=%2220%22 height=%2220%22 fill=%22%23FAF9F6%22 stroke=%22%2314244A%22 stroke-width=%221.6%22/%3E%3Crect x=%222%22 y=%222%22 width=%2210%22 height=%2210%22 fill=%22%2314244A%22/%3E%3Crect x=%2212%22 y=%2212%22 width=%2210%22 height=%2210%22 fill=%22%2314244A%22/%3E%3C/svg%3E">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#FAF9F6"><meta name="apple-mobile-web-app-title" content="Stag Hunt"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>The Game · Stag Hunt</title>
-<meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="The Game · Stag Hunt"><meta property="og:description" content="The stag hunt in plain words: the rules, the payoffs, and why your best move depends on your partner&#x27;s."><meta property="og:url" content="https://staghunts.com/learn/the-game/"><meta property="og:image" content="https://staghunts.com/og.png?v=3"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="The stag hunt in plain words: the rules, the payoffs, and why your best move depends on your partner&#x27;s.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="The Game · Stag Hunt"><meta property="og:description" content="Two hunters, a big deer and a rabbit: a simple story about trust, and why going after the big prize together beats playing it safe alone."><meta property="og:url" content="https://staghunts.com/learn/the-game/"><meta property="og:image" content="https://staghunts.com/og.png?v=3"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Two hunters, a big deer and a rabbit: a simple story about trust, and why going after the big prize together beats playing it safe alone.">
 <link rel="stylesheet" href="/fonts/web.css?v=1">
 <link rel="stylesheet" href="/style.css?v=1797900020"><link rel="stylesheet" href="/a11y.css?v=1797900020"><script src="/a11y.js?v=1797800005"></script>
-<link rel="stylesheet" href="/home.css?v=1797900010"><link rel="stylesheet" href="/polish.css?v=4"><script src="/polish.js?v=1" defer></script>
+<link rel="stylesheet" href="/home.css?v=1798000000"><link rel="stylesheet" href="/polish.css?v=4"><script src="/polish.js?v=1" defer></script>
 </head>
 <body class="home learnpage">
 <header><div class="in">
@@ -23,41 +23,41 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <main class="wrap narrow">
   <p class="crest"><span>Chapter I</span></p><h1 class="learn-h1">The Game</h1>
   <article class="article chapter"><section class="sec sec-center">
-    <h2>A hare in the hand, or a stag in the bush</h2>
-    <p>In 1755, Rousseau described a hunt that still explains how people work together.</p>
-    <blockquote>If a deer was to be taken, every one saw that, in order to succeed, he must abide faithfully by his post: but if a hare happened to come within the reach of any one of them, it is not to be doubted that he pursued it without scruple.<cite>Rousseau, 1755</cite></blockquote>
-    <p>The same choice runs through teams, markets and startup investing.</p>
+    <h2>Two hunters, one choice</h2>
+    <p>Picture two hunters in the woods. Both are hungry.</p>
+    <p>They can go after a <b>stag</b>, a big deer. It takes two people to catch one. If they catch it, they share it, and each eats for <b data-bind="S">4</b> days.</p>
+    <p>Or each can grab a <b>hare</b>, a small rabbit. You can catch one by yourself. It feeds you for <b data-bind="H">1</b> day.</p>
+    <p>Here is the hard part. They can't talk. Each one picks without knowing what the other picked. If you wait for the stag and your partner runs off after a hare, the stag gets away, and you go home with <b data-bind="L">0</b>.</p>
+    <p class="hint">A writer named Rousseau told this story in 1755. It still explains how people work together, and that includes people who invest.</p>
   </section><section class="sec">
-    <h2>The rules</h2>
-    <dl class="spec">
-      <div><dt>Hunters</dt><dd>Two: A and B</dd></div>
-      <div><dt>Choice</dt><dd>The stag or a hare</dd></div>
-      <div><dt>Timing</dt><dd>Both choose at once, blind to the other</dd></div>
-      <div><dt>The stag</dt><dd>Needs both hunters, who split it</dd></div>
-      <div><dt>A hare</dt><dd>Needs only one</dd></div>
-      <div><dt>Goal</dt><dd>The most food</dd></div>
+    <h2>Only four things can happen</h2>
+    <dl class="spec outcomes">
+      <div><dt>You both go for the stag</dt><dd>You eat for <span data-bind="S">4</span> days. So does your partner.</dd></div>
+      <div><dt>You go for the stag, your partner grabs a hare</dt><dd>You get <span data-bind="L">0</span>. Your partner eats for <span data-bind="H">1</span>.</dd></div>
+      <div><dt>You grab a hare, your partner goes for the stag</dt><dd>You eat for <span data-bind="H">1</span>. Your partner gets <span data-bind="L">0</span>.</dd></div>
+      <div><dt>You both grab a hare</dt><dd>You each eat for <span data-bind="H">1</span> day.</dd></div>
     </dl>
   </section><section class="sec">
-    <h2>Who eats what</h2>
-    <p>Half a stag feeds you for <b data-bind="S">4</b> days. A hare feeds you for <b data-bind="H">1</b>. Chasing the stag alone gets you <b data-bind="L">0</b>. Half a stag beats a hare, and a hare beats nothing: that order makes it a stag hunt.</p>
-    <p>Each square shows what A eats, then B.</p>
-    <div class="figure"><svg id="matrix" role="img" aria-label="What each hunter eats for every pair of choices"></svg>
-      <div class="legend"><span><i style="background:var(--accent)"></i>Arrows: where a hunter would rather switch</span><span><i style="background:none;border:2px solid var(--forest)"></i>Stable: neither wants to switch</span></div></div>
-    <p class="hint">Move the sliders to change what each catch is worth.</p>
+    <h2>The same four, in one picture</h2>
+    <p>Each square is one of the four. The dark number is what you eat. The light number is what your partner eats.</p>
+    <div class="figure"><svg id="matrix" role="img" aria-label="The four outcomes. Both go for the stag: you each eat for 4 days. You go for the stag and your partner grabs a hare: you get 0, your partner 1. You grab a hare and your partner goes for the stag: you get 1, your partner 0. Both grab a hare: you each eat for 1 day."></svg>
+      <div class="legend"><span><i style="background:var(--accent)"></i>Arrow: that person would do better by switching</span><span><i style="background:none;border:2px solid var(--forest)"></i>Safe spot: nobody wants to switch</span></div></div>
+    <p>There are two safe spots. Both go for the stag, or both grab a hare. Once you are in either one, nobody wants to change.</p>
+  </section><section class="sec">
+    <h2>So what should you do?</h2>
+    <p class="ask">It depends on what you think your partner will do.</p>
+    <p>If your partner goes for the stag, you should too. <span data-bind="S">4</span> days beats <span data-bind="H">1</span>.</p>
+    <p>If your partner grabs a hare, you should too. <span data-bind="H">1</span> day beats <span data-bind="L">0</span>.</p>
+    <p>Going for the stag together is better for both of you. But it only works if you trust each other. If you don't, the safe choice is the hare, and everyone ends up with less.</p>
+    <p class="kicker">Expect the stag, hunt the stag. That is the whole game.</p>
+  </section><section class="sec">
+    <h2>Try it yourself</h2>
+    <p class="hint">Move the sliders to change how many days each catch feeds you. Every number on this page changes with them.</p>
     <div class="tool">
       <div class="slider"><label for="sl-S">Half a stag</label><input id="sl-S" type="range" min="0" max="10" step="1" value="4"><output id="o-S">4</output></div>
       <div class="slider"><label for="sl-H">A hare</label><input id="sl-H" type="range" min="0" max="10" step="1" value="1"><output id="o-H">1</output></div>
       <div class="slider"><label for="sl-L">Stag alone</label><input id="sl-L" type="range" min="0" max="10" step="1" value="0"><output id="o-L">0</output></div>
       <div class="row between"><div class="warn" id="lab-warn"></div><button class="btn ghost sm" id="reset" type="button">Reset</button></div></div>
-  </section><section class="sec">
-    <h2>Your best move depends on theirs</h2>
-    <p class="ask">If I knew my partner's move, what would I do?</p>
-    <table class="tbl"><thead><tr><th>If B goes for</th><th>A gets from the stag</th><th>A gets from a hare</th><th>So A should</th></tr></thead><tbody>
-      <tr><td>The stag</td><td><span data-bind="S">4</span></td><td><span data-bind="H">1</span></td><td class="y">Hunt the stag</td></tr>
-      <tr><td>A hare</td><td><span data-bind="L">0</span></td><td><span data-bind="H">1</span></td><td class="y">Take a hare</td></tr>
-    </tbody></table>
-    <p>If your partner hunts the stag, so should you. If they take a hare, so should you.</p>
-    <p class="kicker">Expect the stag, hunt the stag. That is the whole game.</p>
   </section></article>
   <nav class="pager"><a href="/"><span>← Home</span>Stag Hunt</a><a class="nx" href="/learn/the-proof/"><span>Chapter II →</span>The Tipping Point</a></nav>
 </main>
@@ -65,7 +65,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <script>(function(){const set=(on)=>document.querySelectorAll("[data-signin]").forEach(a=>{a.textContent=on?"Open Stag Hunt":"Member sign in";a.href=on?"/app":"/login";});
 let k;try{k=localStorage.getItem("sh_in")}catch(e){} if(k==="1")set(true);
 fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStorage.setItem("sh_in","1"):localStorage.removeItem("sh_in")}catch(e){}}).catch(()=>{});})();</script>
-<script src="/home.js?v=1797900020"></script>
+<script src="/home.js?v=1798000001"></script>
 <script src="/quotes.js?v=1796110000" defer></script>
 </body>
 </html>
