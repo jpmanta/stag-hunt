@@ -64,7 +64,8 @@ function band(d) {
   if (share > 1 / 3) return `<span class="pill prom">Split</span>`;
   return `<span class="pill pass">Most would pass</span>`;
 }
-const callPill = (s) => `${s.met ? '<span class="pill" title="Has met the founders">Met the team</span>' : ""}<span class="pill ${s.yes ? "hit" : "pass"}">${s.yes ? "Yes" : "No"}</span>`;
+// The two pills stay together, so a narrow header moves them as one
+const callPill = (s) => `<span class="pills">${s.met ? '<span class="pill" title="Has met the founders">Met the team</span>' : ""}<span class="pill ${s.yes ? "hit" : "pass"}">${s.yes ? "Yes" : "No"}</span></span>`;
 // A deal still open for calls that you haven't called yet (observers never make calls)
 const needsMyCall = (d) => state.me.role !== "observer" && d.poster_id !== state.me.id && !d.i_scored && ["reviewing", "founder_call"].includes(d.status);
 const statusPill = (s) => `<span class="pill st-${esc(s)}">${esc(STATUS[s] || s)}</span>`;

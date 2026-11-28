@@ -196,6 +196,9 @@ input[type=range]{border:0!important;box-shadow:none!important;background:none}
 .app select{padding-right:38px}
 .app .panel{border-radius:10px}
 .app .panel .ph{border-bottom-color:transparent;padding-bottom:4px}
+/* A panel title never breaks; in a narrow column its count drops to the next line instead of squeezing beside it */
+.panel .ph{flex-wrap:wrap;column-gap:12px;row-gap:2px}
+.panel .ph h3{white-space:nowrap}
 .app .panel .ph h3{font-size:22px}
 .app .check{font-size:14.5px;color:var(--muted)}
 .app .scrow .t{font:600 15px var(--sans)}
@@ -828,3 +831,4 @@ ol:not([class])>li,ol.terms-list>li{padding-left:.35em}
 .sealed-edits{display:inline}
 .sealed-edits summary{display:inline;cursor:pointer;color:var(--accent)}
 .sealed-edits ul{margin:6px 0 0;padding-left:18px}
+.pills{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
