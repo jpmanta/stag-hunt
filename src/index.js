@@ -170,6 +170,7 @@ async function route(request, env, ctx, url) {
   }
   // "Am I signed in?", asked by every public page to pick between "Member sign in" and "Open Stag Hunt".
   // It always answers 200, so a visitor who isn't signed in gets no failed request in their browser.
+  if (m === "POST" && p === "/api/notice/terms") return termsNotice(request, env);
   if (m === "GET" && p === "/api/signed-in") return json({ in: !!(await currentUser(request, env)) });
 
   if (m === "GET" && (mt = p.match(/^\/api\/track\/([A-Za-z0-9_-]{43})$/))) return publicTrack(env, mt[1]);
@@ -2820,4 +2821,48 @@ async function paperRecord(request, env) {
   const out = new Response(res.body, res);
   for (const [k, v] of Object.entries(paperCors(request))) out.headers.set(k, v);
   return out;
+}
+
+// Nov 28: tell members the Terms and Privacy Policy changed, as the Terms promise. Runs only while the secret
+// NOTICE_KEY is set (it is removed after the send). {to:"test"} sends one copy to each admin; {to:"all"} sends to
+// every active real account, at most once each (the rate_limits row is the record that it went).
+const TERMS_NOTICE = "2026-11-28";
+async function termsNotice(request, env) {
+  const key = request.headers.get("x-notice-key") || "";
+  if (!env.NOTICE_KEY || !timingSafeEqual(await sha256(key), await sha256(env.NOTICE_KEY))) throw new HttpError(404, "not_found", "Not found.");
+  const to = (await request.json().catch(() => ({}))).to;
+  if (to !== "test" && to !== "all") throw new HttpError(400, "bad_request", "to must be test or all.");
+  const { results } = await env.DB.prepare(`SELECT id, email, name FROM users WHERE status = 'active' AND demo = 0 AND role != 'observer'
+    ${to === "test" ? "AND role = 'admin'" : ""}`).all();
+  let sent = 0, skipped = 0, failed = 0;
+  for (const u of results) {
+    if (to === "all" && !(await allow(env, `notice:${TERMS_NOTICE}:${u.id}`, 1, 400 * 86400))) { skipped++; continue; }
+    const [subject, text, html] = termsNoticeMail(env, u);
+    if (await sendMail(env, u.email, to === "test" ? `Test: ${subject}` : subject, text, html)) sent++; else failed++;
+  }
+  return json({ ok: true, sent, skipped, failed });
+}
+
+function termsNoticeMail(env, u) {
+  const first = firstName(u), base = "https://staghunts.com";
+  const points = [
+    ["Share only deals you invest in.", "When you share a deal, you say in writing that you're investing your own money in that round, or already have."],
+    ["Shared deals are sealed.", "The main facts and date are kept as they were when shared. You can still fix a mistake, and the fix shows on the deal."],
+    ["Introductions need both people's yes.", "The member who shared a deal sees your name and note, not your email address. Only if they accept do you each get the other's address."],
+    ["Track records stay with members.", "They are never shown on public pages."],
+    ["Standard protections.", "The Terms now include the clauses most websites have: Massachusetts law, a limit on liability, and how disputes are handled."],
+  ];
+  const text = `${first ? `Hi ${first},` : "Hi,"}\n\nWe've updated Stag Hunt's Terms of Service and Privacy Policy to match how the site now works. The main changes:\n\n`
+    + points.map(([b, r]) => `- ${b} ${r}`).join("\n")
+    + `\n\nNothing changes in how your information is used. Stag Hunt still never sells it, never shows it publicly, and takes no fees.\n\nTerms: ${base}/terms/\nPrivacy: ${base}/privacy/\n\nIf you keep using Stag Hunt, the new Terms apply. Questions? Write to us at ${base}/contact/\n\nJonathan`;
+  const html = mailLayout(env.APP_NAME,
+    mailKicker(first ? `${escHtml(first)}, a short note` : "A short note") + mailTitle("Our Terms and Privacy Policy have changed") +
+    mailPara("We've updated them to match how Stag Hunt now works.") +
+    points.map(([b, r]) => mailPara(`<b>${escHtml(b)}</b> ${escHtml(r)}`, 10)).join("") +
+    mailPara("Nothing changes in how your information is used. Stag Hunt still never sells it, never shows it publicly, and takes no fees.") +
+    mailBtn(`${base}/terms/`, "Read the Terms") +
+    mailNote(`<a href="${base}/privacy/" style="color:inherit">Privacy Policy</a> &middot; <a href="${base}/contact/" style="color:inherit">Questions</a>`, 4) +
+    mailNote("If you keep using Stag Hunt, the new Terms apply.", 0),
+    "", false);
+  return ["Stag Hunt's Terms and Privacy Policy have changed", text, html];
 }
