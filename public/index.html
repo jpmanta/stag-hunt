@@ -14,7 +14,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 <link rel="stylesheet" href="/style.css?v=1797900020"><link rel="stylesheet" href="/a11y.css?v=1797900020"><script src="/a11y.js?v=1797800005"></script>
 <style>.landing main.land{zoom:var(--landz,1)}</style>
 <link rel="stylesheet" href="/home.css?v=1797900010"><link rel="stylesheet" href="/polish.css?v=4"><script src="/polish.js?v=1" defer></script>
-<link rel="stylesheet" href="/hero.css?v=2">
+<link rel="stylesheet" href="/hero.css?v=2"><link rel="stylesheet" href="/seeit.css?v=1">
 </head>
 <body class="home landing">
 <section class="hero" aria-label="The Stag Hunt, a short film" data-film="ready" data-webm="/video/hero.webm" data-mp4="/video/hero.mp4" data-small="/video/hero-small.mp4">
@@ -68,10 +68,28 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 </main>
 </div>
 
+<section class="seeit" aria-labelledby="seeit-h">
+  <p class="crest"><span>See it work</span></p>
+  <h2 id="seeit-h">How a call works</h2>
+  <p class="lede">A member shares a startup. You say yes or no on your own, and only then see what everyone else said.</p>
+  <div class="seeit-frame">
+    <video muted loop playsinline preload="none" disablepictureinpicture poster="/video/call.jpg" data-src="/video/call.mp4" data-small="/video/call-small.mp4" aria-label="A member opens a shared startup, says yes to meeting the team, adds one line on why, submits, and then sees the other members' calls."></video>
+    <ol class="seeit-caps">
+      <li data-t="0">A member shares a startup and says how they know the founders.</li>
+      <li data-t="9">Want to meet the team? Say yes or no.</li>
+      <li data-t="19">Add one line on why.</li>
+      <li data-t="23">Submit, and your call locks.</li>
+      <li data-t="27">Only now do you see everyone else&#39;s calls.</li>
+    </ol>
+  </div>
+  <p class="seeit-more"><a href="/learn/how-it-works/#investors">How it works, step by step</a></p>
+</section>
+
 <script>(function(){const set=(on)=>document.querySelectorAll("[data-signin]").forEach(a=>{a.textContent=on?"Open Stag Hunt":"Member sign in";a.href=on?"/app":"/login";});
 let k;try{k=localStorage.getItem("sh_in")}catch(e){} if(k==="1")set(true);
 fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStorage.setItem("sh_in","1"):localStorage.removeItem("sh_in")}catch(e){}}).catch(()=>{});})();</script>
 <script src="/home.js?v=1797900020"></script>
 <script src="/hero.js?v=1"></script>
+<script src="/seeit.js?v=1" defer></script>
 </body>
 </html>
