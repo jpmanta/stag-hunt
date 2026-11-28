@@ -890,7 +890,7 @@ document.addEventListener("focusout", () => { if (pendingRefresh && !$$("textare
 
 // ------------------------------------------------------------ members
 async function viewMembers(_, seq) {
-  const { members: all, observers = [] } = await api("/api/members");
+  const { members: all } = await api("/api/members");
   if (seq !== renderSeq) return;
   const members = all;
   $("#view").innerHTML = `
@@ -907,7 +907,6 @@ async function viewMembers(_, seq) {
         <td class="num">${m.calls ? `${m.calls_right} of ${m.calls}` : "–"}</td>
         <td class="num">${m.invested_cents ? usd(m.invested_cents) : "–"}</td></tr>`;
     }).join("")}</tbody></table></div>
-    ${observers.length ? `<p class="small muted" style="margin-top:14px"><b style="color:var(--fg);font-weight:600">Observers:</b> ${observers.map((o) => esc(o.name)).join(", ")} <span class="faint">· can read, can't post</span></p>` : ""}
     <div class="repkey small">
       <div><b>Deals</b> brought to the group (<span class="faint">+n</span> this month)</div>
       <div><b>Calls made</b>: share of other members' deals at their check size they've said yes or no to since joining</div>
@@ -1259,11 +1258,8 @@ async function viewAdmin(_, seq) {
       <div class="mhead"><span>Member</span><span>Role</span><span></span></div>
       ${members.map((m) => `<div class="mrow" data-q="${esc((m.name + " " + m.email).toLowerCase())}">
         <div class="mwho">${avatar(m.name, m.id)}<div><div class="co">${esc(m.name)}</div><div class="sub">${esc(m.email)}</div><div class="sub faint">Joined ${date(m.created_at)}</div></div></div>
-        <div>${m.role === "admin" ? '<span class="pill">Admin</span>' : m.role === "observer" ? '<span class="pill">Observer</span>' : '<span class="small">Member</span>'}</div>
+        <div>${m.role === "admin" ? '<span class="pill">Admin</span>' : '<span class="small">Member</span>'}</div>
         <div class="macts2">${m.id === state.me.id ? '<span class="faint small">You</span>' : `
-          ${m.role === "observer" ? `<button class="link small" data-role="${m.id}" data-to="member">Make member</button>`
-            : `<button class="link small" data-role="${m.id}" data-to="${m.role === "admin" ? "member" : "admin"}">${m.role === "admin" ? "Make member" : "Make admin"}</button>
-               <button class="link small" data-role="${m.id}" data-to="observer">Make observer</button>`}
           <button class="link small danger-link" data-remove="${m.id}" data-name="${esc(m.name)}">Remove</button>`}</div>
       </div>`).join("")}
       <div class="empty" id="mnone" hidden>No one matches that search.</div>
@@ -1271,10 +1267,6 @@ async function viewAdmin(_, seq) {
   $("#msearch").oninput = (e) => { const q = e.target.value.trim().toLowerCase(); let n = 0;
     $$(".mrow").forEach((r) => { const hit = !q || r.dataset.q.includes(q); r.hidden = !hit; n += hit; }); $("#mnone").hidden = n > 0; };
   $$("[data-remove]").forEach((b) => (b.onclick = async () => { if (await ask(`Remove ${b.dataset.name} from Stag Hunt? They'll be signed out immediately.`)) await api("/api/admin/members/" + b.dataset.remove, { status: "removed" }); }));
-  $$("[data-role]").forEach((b) => (b.onclick = async () => {
-    if (b.dataset.to === "observer" && !await ask("Make them an observer? They'll be listed only as an observer and won't be able to post or make calls.")) return;
-    await api("/api/admin/members/" + b.dataset.role, { role: b.dataset.to }); toast("Role updated");
-  }));
   live(async () => { await loadPhotos(); router(); }, (ev) => ev.what === "members");
 }
 

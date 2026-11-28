@@ -75,7 +75,8 @@ pledges and syndicates, non-accredited members, and whether open sign-up with th
   notice and the Monday digest. A deal outside your hunts answers "not found", by direct link too.
   Admins follow the same rule and their own check size. The one exception: an admin can open a deal that carries
   a report, because the Terms promise a look within 24 hours. The monthly backup holds only the admin's own hunts.
-  Observers still see every deal (open question: the app reviewer's account).
+  Roles (Nov 28): one admin and members, nothing else. Roles are not changed from the app. The App Review
+  sample accounts are read-only and see only their sample hunt.
 - Sharing, part two, built Nov 21 and switched off: a deal's bringer can share it to another hunt they are in,
   stating the founder's yes (I10; migration 0030, deal_shares; /api/deals/<id>/share and /unshare). It stays off
   until SHARING is set to "on" in wrangler.jsonc, which waits for the lawyer. With it off the table is never read,

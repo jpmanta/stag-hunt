@@ -713,9 +713,9 @@ async function listMembers(env, me) {
   const { results: all } = await env.DB.prepare(MEMBERS_SQL + " ORDER BY u.created_at").bind(since).all();
   // the App Review demo sees only the made-up members, and nobody else sees them
   const results = all.filter((u) => !!u.demo === !!(me && me.demo));
-  const observers = results.filter((u) => u.role === "observer");
+  // The App Review accounts are read-only and are never listed as members.
   const shown = me && me.role === "admin" ? results : results.filter((u) => u.role !== "observer").map((u) => noMoney(hideEmail(u, me), me));
-  return json({ members: shown, observers: observers.map((u) => ({ id: u.id, name: u.name })) });
+  return json({ members: shown });
 }
 
 // Anyone can make an account (Nov 19): the first sign-in creates it. Someone an admin removed stays out.
@@ -977,11 +977,7 @@ async function editMember(request, env, me, id) {
     ]);
     try { await hub(env).fetch("https://hub/kick", { method: "POST", body: JSON.stringify({ user_id: id }) }); } catch {}
   }
-  if (b.role === "admin" || b.role === "member" || b.role === "observer") {
-    if (target.id === me.id && b.role !== "admin") bad("You can't remove your own admin role.");
-    await env.DB.prepare("UPDATE users SET role = ? WHERE id = ?").bind(b.role, id).run();
-    try { await hub(env).fetch("https://hub/kick", { method: "POST", body: JSON.stringify({ user_id: id, reconnect: true }) }); } catch {}
-  }
+  // Two roles only (Nov 28, Jonathan): one admin, and members. Roles are not changed from the app.
   await notify(env, { type: "changed", what: "members" });
   return json({ ok: true });
 }
@@ -1006,12 +1002,11 @@ async function withHunts(env, u) {
 const REPORTED_SQL = `EXISTS (SELECT 1 FROM reports r WHERE (r.kind = 'deal' AND r.target_id = d.id)
   OR (r.kind IN ('call', 'investment') AND r.target_id LIKE d.id || ':%')
   OR (r.kind = 'update' AND r.target_id IN (SELECT id FROM deal_updates WHERE deal_id = d.id)))`;
-const inHunt = (me, d) => d.poster_id === me.id || (me.role === "observer" && !me.demo)
+const inHunt = (me, d) => d.poster_id === me.id
   || (me.hunts instanceof Set && me.hunts.has(d.home_hunt))
   || (me.shared instanceof Set && me.shared.has(d.id))
   || (me.role === "admin" && !!d.reported);
 const inHuntSql = (me) => {
-  if (me.role === "observer" && !me.demo) return "1";   // the App Review demo sees only its sample hunt
   const id = safeId(me.id);
   return `(d.poster_id = '${id}' OR d.home_hunt IN (SELECT hunt FROM memberships WHERE person = '${id}')`
     + (SHARING ? ` OR d.id IN (SELECT x.deal FROM deal_shares x JOIN memberships xm ON xm.hunt = x.hunt WHERE xm.person = '${id}' AND x.founder_ok_at IS NOT NULL)` : "")
