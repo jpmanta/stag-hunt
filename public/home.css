@@ -852,3 +852,11 @@ body.learnpage main .cmp td{font-size:15px!important}
 /* The Game: each of the four outcomes reads as the situation, then what each hunter eats. */
 body.learnpage dl.spec.outcomes>div{grid-template-columns:1fr!important;gap:4px!important;padding:14px 0!important;text-align:left!important}
 body.learnpage dl.spec.outcomes dt{text-align:left!important;font-size:15px!important}
+
+/* The Game: two sliders. Name on the left, days on the right, the slider full width under them. */
+body.learnpage main .tool.lab{max-width:520px;margin:26px auto 8px;padding:24px 28px 18px}
+body.learnpage main .tool.lab .slider{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:baseline;margin:0 0 18px}
+body.learnpage main .tool.lab .slider label{grid-column:1;grid-row:1;margin:0;text-align:left;font:500 20px/1.2 var(--serif)!important;letter-spacing:0!important}
+body.learnpage main .tool.lab .slider output{grid-column:2;grid-row:1;text-align:right;font:500 22px/1.2 var(--serif);color:var(--fg)}
+body.learnpage main .tool.lab .slider input{grid-column:1/-1;grid-row:2;width:100%;min-width:0;margin:0}
+body.learnpage main .tool.lab .row.between{margin-top:2px}
