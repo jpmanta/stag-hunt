@@ -352,7 +352,8 @@ const reduceMotion = false;
   ["S", "H", "L", "p"].forEach((k) => { const i = document.getElementById("sl-" + k); if (i) st[k] = +i.defaultValue; });
   const defaults = { ...st };
   // Carry the reader's numbers between folders (per-tab convenience only)
-  try { const saved = JSON.parse(sessionStorage.getItem("stag-lab") || "null"); if (saved) Object.assign(st, saved); } catch {}
+  // Chapter I tells its story with the starting numbers, so it always opens on them.
+  if (!document.querySelector("[data-fresh]")) try { const saved = JSON.parse(sessionStorage.getItem("stag-lab") || "null"); if (saved) Object.assign(st, saved); } catch {}
   ["S", "H", "L"].forEach((k) => { st[k] = Math.round(st[k]); });
   const save = () => { try { sessionStorage.setItem("stag-lab", JSON.stringify(st)); } catch {} };
   const $ = (id) => document.getElementById(id);
@@ -391,9 +392,12 @@ const reduceMotion = false;
     for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
       const x = x0 + cw * j, y = y0 + ch * i;
       svg.appendChild(el("rect", { x, y, width: cw, height: ch, fill: (i + j) % 2 ? sq : bg, stroke: fg, "stroke-width": 1 }));
-      const t = el("text", { x: x + cw / 2, y: y + ch / 2 + 12, "text-anchor": "middle", "font-family": "Cormorant Garamond, Georgia, serif", "font-size": 38, "font-weight": 500 });
-      const a = el("tspan", { fill: fg }, fmt(pay[i][j][0], 1)); const cm = el("tspan", { fill: muted }, ",  "); const b = el("tspan", { fill: muted }, fmt(pay[i][j][1], 1));
-      t.append(a, cm, b); svg.appendChild(t);
+      // Two short lines per square, so nobody has to guess whose number is whose.
+      [["You", pay[i][j][0], fg, -6], ["Partner", pay[i][j][1], muted, 34]].forEach(([who, v, c, dy]) => {
+        const t = el("text", { x: x + cw / 2, y: y + ch / 2 + dy, "text-anchor": "middle", fill: c, "font-family": "Cormorant Garamond, Georgia, serif", "font-size": 24, "font-weight": 500 });
+        t.append(el("tspan", { "font-style": "italic", "font-size": 25 }, who + "  "), el("tspan", { "font-size": 36 }, fmt(v, 1)));
+        svg.appendChild(t);
+      });
       if (isNE(i, j)) {
         svg.appendChild(el("rect", { x: x + 3, y: y + 3, width: cw - 6, height: ch - 6, fill: "none", stroke: css("--forest"), "stroke-width": 2 }));
         svg.appendChild(el("text", { x: x + cw - 14, y: y + 26, "text-anchor": "end", fill: css("--forest"), "font-family": "Cormorant Garamond, Georgia, serif", "font-size": 16, "font-style": "italic" }, "safe spot"));
@@ -532,7 +536,7 @@ const reduceMotion = false;
       if (val !== undefined) n.textContent = typeof val === "number" ? fmt(val, 1) : val;
     });
     const w = $("lab-warn");
-    if (w) w.textContent = k === "stag" ? "" : k === "hare" ? "When a hare is worth as much as half a stag, there is no reason to risk it. Everyone takes a hare." : k === "coop" ? "When the stag alone pays as much as a hare, there is no risk. Everyone hunts the stag." : "Not a stag hunt with these numbers.";
+    if (w) w.textContent = k === "stag" ? "" : k === "hare" ? "When a hare feeds you as long as your share of the stag, there is no reason to risk it. Everyone takes a hare." : k === "coop" ? "When the stag alone pays as much as a hare, there is no risk. Everyone hunts the stag." : "Not a stag hunt with these numbers.";
     const rd = $("rd-verdict");
     if (rd) rd.textContent = k !== "stag" ? "–" : (H - L) > (S - H) ? "the hare hunt is harder to break, so groups drift toward playing it safe" : (H - L) < (S - H) ? "the stag hunt is both better and harder to break" : "they're exactly as hard to break";
     drawMatrix(); drawBelief(); drawDynamics(); drawGroup();

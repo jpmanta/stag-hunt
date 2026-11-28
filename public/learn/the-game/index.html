@@ -22,42 +22,39 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 </div></header>
 <main class="wrap narrow">
   <p class="crest"><span>Chapter I</span></p><h1 class="learn-h1">The Game</h1>
-  <article class="article chapter"><section class="sec sec-center">
+  <article class="article chapter"><section class="sec story">
     <h2>Two hunters, one choice</h2>
     <p>Picture two hunters in the woods. Both are hungry.</p>
-    <p>They can go after a <b>stag</b>, a big deer. It takes two people to catch one. If they catch it, they share it, and each eats for <b data-bind="S">4</b> days.</p>
-    <p>Or each can grab a <b>hare</b>, a small rabbit. You can catch one by yourself. It feeds you for <b data-bind="H">1</b> day.</p>
-    <p>Here is the hard part. They can't talk. Each one picks without knowing what the other picked. If you wait for the stag and your partner runs off after a hare, the stag gets away, and you go home with <b data-bind="L">0</b>.</p>
+    <p>They can hunt a <b>stag</b>, a big deer. It takes both of them to catch it. If they do, they share it, and each one eats for 4 days.</p>
+    <p>Or each one can catch a <b>hare</b>, a small rabbit. You can do that alone. A hare feeds you for 1 day.</p>
+    <p>Here is the hard part. They can't talk, so neither one knows what the other will do. If you wait for the stag and your partner leaves to chase a hare, the stag runs away. You go home with nothing.</p>
     <p class="hint">A writer named Rousseau told this story in 1755. It still explains how people work together, and that includes people who invest.</p>
   </section><section class="sec">
     <h2>Only four things can happen</h2>
     <dl class="spec outcomes">
-      <div><dt>You both go for the stag</dt><dd>You eat for <span data-bind="S">4</span> days. So does your partner.</dd></div>
-      <div><dt>You go for the stag, your partner grabs a hare</dt><dd>You get <span data-bind="L">0</span>. Your partner eats for <span data-bind="H">1</span>.</dd></div>
-      <div><dt>You grab a hare, your partner goes for the stag</dt><dd>You eat for <span data-bind="H">1</span>. Your partner gets <span data-bind="L">0</span>.</dd></div>
-      <div><dt>You both grab a hare</dt><dd>You each eat for <span data-bind="H">1</span> day.</dd></div>
+      <div><dt>You both hunt the stag</dt><dd>You each eat for 4 days.</dd></div>
+      <div><dt>You hunt the stag, your partner chases a hare</dt><dd>You get nothing. Your partner eats for 1 day.</dd></div>
+      <div><dt>You chase a hare, your partner hunts the stag</dt><dd>You eat for 1 day. Your partner gets nothing.</dd></div>
+      <div><dt>You both chase a hare</dt><dd>You each eat for 1 day.</dd></div>
     </dl>
   </section><section class="sec">
     <h2>The same four, in one picture</h2>
-    <p>Each square is one of the four. The dark number is what you eat. The light number is what your partner eats.</p>
-    <div class="figure"><svg id="matrix" role="img" aria-label="The four outcomes. Both go for the stag: you each eat for 4 days. You go for the stag and your partner grabs a hare: you get 0, your partner 1. You grab a hare and your partner goes for the stag: you get 1, your partner 0. Both grab a hare: you each eat for 1 day."></svg>
+    <p>Each square is one of the four. It shows how many days you eat, and how many days your partner eats.</p>
+    <div class="figure"><svg id="matrix" role="img" aria-label="The four outcomes. Both hunt the stag: you each eat for 4 days. You hunt the stag and your partner chases a hare: you get nothing, your partner 1 day. You chase a hare and your partner hunts the stag: you get 1 day, your partner nothing. Both chase a hare: you each eat for 1 day."></svg>
       <div class="legend"><span><i style="background:var(--accent)"></i>Arrow: that person would do better by switching</span><span><i style="background:none;border:2px solid var(--forest)"></i>Safe spot: nobody wants to switch</span></div></div>
-    <p>There are two safe spots. Both go for the stag, or both grab a hare. Once you are in either one, nobody wants to change.</p>
+    <p>There are two safe spots. Both hunt the stag, or both chase a hare. Once you are in either one, nobody wants to change.</p>
+    <p class="hint">Try it: move the sliders to change how many days each catch feeds you, and watch the picture change. Hunting the stag alone always gets you nothing, because one hunter can't catch it.</p>
+    <div class="tool" data-fresh>
+      <div class="slider"><label for="sl-S">Your share of the stag</label><input id="sl-S" type="range" min="0" max="10" step="1" value="4" autocomplete="off"><output id="o-S">4</output></div>
+      <div class="slider"><label for="sl-H">A hare</label><input id="sl-H" type="range" min="0" max="10" step="1" value="1" autocomplete="off"><output id="o-H">1</output></div>
+      <div class="row between"><div class="warn" id="lab-warn"></div><button class="btn ghost sm" id="reset" type="button">Reset</button></div></div>
   </section><section class="sec">
     <h2>So what should you do?</h2>
     <p class="ask">It depends on what you think your partner will do.</p>
-    <p>If your partner goes for the stag, you should too. <span data-bind="S">4</span> days beats <span data-bind="H">1</span>.</p>
-    <p>If your partner grabs a hare, you should too. <span data-bind="H">1</span> day beats <span data-bind="L">0</span>.</p>
-    <p>Going for the stag together is better for both of you. But it only works if you trust each other. If you don't, the safe choice is the hare, and everyone ends up with less.</p>
+    <p>If your partner hunts the stag, you should too. 4 days beats 1.</p>
+    <p>If your partner chases a hare, you should too. 1 day beats nothing.</p>
+    <p>Hunting the stag together is better for both of you. But it only works if you trust each other. Without trust, the safe choice is the hare, and everyone ends up with less.</p>
     <p class="kicker">Expect the stag, hunt the stag. That is the whole game.</p>
-  </section><section class="sec">
-    <h2>Try it yourself</h2>
-    <p class="hint">Move the sliders to change how many days each catch feeds you. Every number on this page changes with them.</p>
-    <div class="tool">
-      <div class="slider"><label for="sl-S">Half a stag</label><input id="sl-S" type="range" min="0" max="10" step="1" value="4"><output id="o-S">4</output></div>
-      <div class="slider"><label for="sl-H">A hare</label><input id="sl-H" type="range" min="0" max="10" step="1" value="1"><output id="o-H">1</output></div>
-      <div class="slider"><label for="sl-L">Stag alone</label><input id="sl-L" type="range" min="0" max="10" step="1" value="0"><output id="o-L">0</output></div>
-      <div class="row between"><div class="warn" id="lab-warn"></div><button class="btn ghost sm" id="reset" type="button">Reset</button></div></div>
   </section></article>
   <nav class="pager"><a href="/"><span>← Home</span>Stag Hunt</a><a class="nx" href="/learn/the-proof/"><span>Chapter II →</span>The Tipping Point</a></nav>
 </main>
@@ -65,7 +62,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <script>(function(){const set=(on)=>document.querySelectorAll("[data-signin]").forEach(a=>{a.textContent=on?"Open Stag Hunt":"Member sign in";a.href=on?"/app":"/login";});
 let k;try{k=localStorage.getItem("sh_in")}catch(e){} if(k==="1")set(true);
 fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStorage.setItem("sh_in","1"):localStorage.removeItem("sh_in")}catch(e){}}).catch(()=>{});})();</script>
-<script src="/home.js?v=1798000001"></script>
+<script src="/home.js?v=1798000004"></script>
 <script src="/quotes.js?v=1796110000" defer></script>
 </body>
 </html>
