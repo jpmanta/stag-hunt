@@ -538,7 +538,10 @@ async function viewDealForm(id) {
       ${id ? "" : `<div class="panel"><div class="ph"><h3>Our standard</h3></div><div class="pb">
         <p class="small" style="margin-top:-2px">Stag Hunt only shares companies we'd be proud to back. No gambling, no adult content or pornography, and nothing built on cheating or deceiving people.</p>
         <label class="check"><input type="checkbox" name="meets_standard" required>This company doesn't make money from gambling, adult content, or cheating or deceiving people.</label>
+        <label class="check"><input type="checkbox" name="investing" required>I am investing my own money in this round, or I have already.</label>
+        <p class="small muted" style="margin:8px 0 0">Members share only deals they invest in themselves. When you share, the company, website, round, terms and smallest check are sealed with today's date, along with this statement.</p>
       </div></div>`}
+      ${id ? `<p class="small muted" style="margin:0">The company, website, round, terms and smallest check were sealed when the deal was shared. You can fix a mistake, and every change shows on the deal with its date.</p>` : ""}
       <div class="row"><button class="btn" type="submit">${id ? "Save changes" : "Share with the group"}</button><a class="btn ghost" href="${id ? "#/deals/" + id : "#/deals"}">Cancel</a></div>
       <div class="msg err"></div>
     </form>`;
@@ -657,10 +660,46 @@ async function viewApplication(id) {
 }
 
 // ------------------------------------------------------------ deal page
+// What the sharer stated when they shared the deal, and every later change to a sealed fact (Nov 28).
+function trustLine(t, first) {
+  const said = t.sealed_at ? `Sealed ${date(t.sealed_at)}. ${first} said they invest their own money in this round${t.sharer_logged ? ", and has logged an investment" : ""}.` : "";
+  const edits = (t.edits || []).map((e) => `<li>${esc(e.label)}: ${esc(e.before ?? "empty")} to ${esc(e.after ?? "empty")}, by ${esc(e.name)}, ${date(e.at)}</li>`).join("");
+  if (!said && !edits) return "";
+  return `<div class="small muted" style="margin-top:6px">${said}${edits ? ` <details class="sealed-edits"><summary>Changed after sharing (${t.edits.length})</summary><ul>${edits}</ul></details>` : ""}</div>`;
+}
+
+// Contact the sharer, double opt-in: no email address is shared unless the sharer accepts.
+function meetPanel(intros, brought, first) {
+  const head = `<div class="ph"><h3>Meet the team</h3>${intros.count ? `<span class="small muted">${intros.count} asked</span>` : ""}</div>`;
+  const STATE = { accepted: "Accepted", declined: "Declined", emailed: "Emailed to you" };
+  let body;
+  if (brought) {
+    body = intros.who.length ? `<div class="who">${intros.who.map((w) => `<div class="w">
+        <div class="row between"><b>${esc(w.name)}</b><span class="small faint">${ago(w.at)}</span></div>
+        ${w.note ? `<div class="small" style="margin-top:4px">${esc(w.note)}</div>` : ""}
+        ${w.status === "waiting" ? `<div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-intro="${esc(w.member_id)}" data-answer="yes" data-name="${esc(firstName(w.name))}">Accept</button><button class="btn ghost sm" type="button" data-intro="${esc(w.member_id)}" data-answer="no">Not now</button></div>`
+          : `<div class="small muted" style="margin-top:4px">${STATE[w.status] || ""}</div>`}</div>`).join("")}</div>
+        <p class="small muted" style="margin:10px 0 0">If you accept, you each get the other's email address. If you decline, they hear "not now" and nobody's address is shared.</p>`
+      : '<p class="small muted" style="margin:0">When members ask to meet the founders, you get an email and the request shows here. You choose whether to connect them.</p>';
+  } else if (intros.mine) {
+    body = `<p class="small" style="margin:0">${{
+      waiting: `You asked ${first} for an introduction. Nobody's email address is shared unless ${first} accepts.`,
+      accepted: `${first} accepted. You each have the other's email address now, so check your email.`,
+      declined: `${first} can't make this introduction right now. Nobody's email address was shared.`,
+      emailed: `You asked ${first} for an introduction. ${first} has your email address and may connect you.`,
+    }[intros.my_status] || ""}</p>`;
+  } else {
+    body = `<p class="small muted" style="margin-top:0">${first} knows the founders and stays the point of contact. ${first} sees your name and note, not your email address. Only if ${first} accepts do you each get the other's.</p>
+      <textarea id="intronote" maxlength="300" rows="2" placeholder="A line on why you'd like to meet them (optional)"></textarea>
+      <button class="btn ghost block" type="button" id="askintro" style="margin-top:8px">Ask ${first} for an intro</button>`;
+  }
+  return `<div class="panel">${head}<div class="pb">${body}</div></div>`;
+}
+
 async function viewDeal(id, seq) {
   const r = await api("/api/deals/" + id);
   if (seq !== undefined && seq !== renderSeq) return;
-  const { deal: d, scores, investments, updates, can_edit, pledges: pl = { locked: [], waiting: 0 }, intros = { count: 0, mine: false, who: [] } } = r;
+  const { deal: d, scores, investments, updates, can_edit, pledges: pl = { locked: [], waiting: 0 }, intros = { count: 0, mine: false, who: [] }, trust = {} } = r;
   const first = esc(firstName(d.poster_name));
   const brought = d.poster_id === state.me.id;
   const mine = scores.find((s) => s.member_id === state.me.id);
@@ -675,6 +714,7 @@ async function viewDeal(id, seq) {
       <div><div class="row"><a href="#/deals" class="small">← Deals</a>${statusPill(d.status)}${d.accredited_only ? '<span class="pill">Accredited only</span>' : ""}${d.application_id ? '<span class="pill" title="The founder applied through staghunts.com">Founder applied</span>' : ""}${d.sector ? `<span class="pill">${esc(d.sector)}</span>` : ""}</div>
         <h1>${esc(d.company)}</h1><div class="one">${esc(d.one_liner)}</div>
         <div class="small faint" style="margin-top:8px">Posted by <b>${esc(d.poster_name)}</b> · ${date(d.created_at)}${d.website ? ` · <a href="${esc(d.website)}" target="_blank" rel="noopener noreferrer">${esc(bareUrl(d.website))}</a>` : ""} · <button class="link small" type="button" id="sharedeal">Share link</button>${brought ? "" : ` · ${reportBtn("deal", d.id, "", d.poster_id, d.poster_name)}`}</div>
+        ${trustLine(trust, first)}
         ${d.poster_blocked ? `<div class="small muted" style="margin-top:6px">You blocked ${first}. <a href="#/members/${d.poster_id}">Unblock</a></div>` : ""}</div>
       <div class="bigscore"><div class="n">${tally(d)}</div><div class="small faint">${d.score_count} call${d.score_count === 1 ? "" : "s"}${d.scores_hidden || d.avg_total == null ? "" : ` · ten questions ${fmt1(d.avg_total)}/100`}</div><div style="margin-top:6px">${band(d)}${d.min_tier && state.me.tier && d.min_tier > state.me.tier ? ' <span class="pill" title="The smallest check here is above your tier">Above your check size</span>' : ""}</div>
         ${can_edit ? `<div class="row" style="justify-content:flex-end;margin-top:12px"><select id="status" style="width:auto;padding:6px 8px;font-size:13px">${Object.entries(STATUS).map(([k, l]) => `<option value="${k}" ${d.status === k ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -716,12 +756,7 @@ async function viewDeal(id, seq) {
 
         ${!d.scores_hidden && scores.some(isTen) ? `<div class="panel"><div class="ph"><h3>The ten questions</h3><span class="small muted">Bar: average · outline: lowest to highest</span></div><div class="pb bars">${groupBars(scores)}</div></div>` : ""}
 
-        ${state.me.role === "observer" ? "" : `<div class="panel"><div class="ph"><h3>Meet the team</h3>${intros.count ? `<span class="small muted">${intros.count} asked</span>` : ""}</div><div class="pb">
-          ${brought ? (intros.who.length ? `<div class="who">${intros.who.map((w) => `<div class="w row between"><b>${esc(w.name)}</b><span class="small faint">${ago(w.at)}</span></div>`).join("")}</div><p class="small muted" style="margin:10px 0 0">Each request came to you by email with their address. Reply to connect them.</p>`
-            : '<p class="small muted" style="margin:0">When members ask to meet the founders, you get an email and they show up here. You stay the point of contact.</p>')
-          : intros.mine ? `<p class="small" style="margin:0">You asked ${first} for an introduction. ${first} has your email address and may connect you.</p>`
-          : `<p class="small muted" style="margin-top:0">${first} knows the founders and stays the point of contact. Asking sends ${first} your email address.</p><button class="btn ghost block" type="button" id="askintro">Ask ${first} for an intro</button>`}
-        </div></div>`}
+        ${state.me.role === "observer" ? "" : meetPanel(intros, brought, first)}
         ${huntPanel(d, pl, myInv)}
         <div class="panel"><div class="ph"><h3>Who invested</h3></div><div class="pb">
           ${investments.length ? `<div class="who">${investments.map((i) => `<div class="w"><div class="row between"><b>${esc(i.name)}</b><span class="mono">${usd(i.amount_cents)}</span></div>
@@ -751,9 +786,16 @@ async function viewDeal(id, seq) {
 
   $("#askintro")?.addEventListener("click", async (e) => {
     e.target.disabled = true;
-    try { await api(`/api/deals/${d.id}/intro`, {}); toast(`Sent. ${firstName(d.poster_name)} may be in touch.`); await viewDeal(d.id); }
+    try { await api(`/api/deals/${d.id}/intro`, { note: $("#intronote")?.value || "" }); toast(`Sent to ${firstName(d.poster_name)}.`); await viewDeal(d.id); }
     catch (err) { e.target.disabled = false; toast(err.message); }
   });
+  $$("[data-intro]").forEach((b) => (b.onclick = async () => {
+    const accept = b.dataset.answer === "yes";
+    if (accept && !(await ask(`Accept? You and ${b.dataset.name} each get the other's email address.`, "Accept"))) return;
+    b.disabled = true;
+    try { await api(`/api/deals/${d.id}/intro/${b.dataset.intro}/answer`, { accept }); toast(accept ? "Accepted. You both have each other's email now." : "Declined. Nobody's email was shared."); await viewDeal(d.id); }
+    catch (err) { b.disabled = false; toast(err.message); }
+  }));
   $("#sharedeal").onclick = async () => {
     const url = `https://staghunts.com/app#/deals/${d.id}`;
     if (navigator.share) { try { await navigator.share({ title: d.company, text: `${d.company}: ${d.one_liner}`, url }); } catch {} return; }
@@ -1132,22 +1174,13 @@ async function viewHistory(_, seq) {
   live(() => router(), (ev) => ev.what === "deal");
 }
 
-// A private link to your track record, for a founder, co-investor or fund you choose
-async function shareTrackPanel() {
+// Your record stays inside Stag Hunt (Nov 28): no link anyone can open. You can still download it and check it.
+function shareTrackPanel() {
   const box = $("#sharetrack"); if (!box) return;
-  const { link } = await api("/api/me/record-link");
-  box.innerHTML = `<div class="ph"><h3>Share your track record</h3><span class="small muted">${link ? "On" : "Off"}</span></div><div class="pb stack">
-    <div class="small muted">A private link that shows your calls, the sector of each deal and how it turned out, with your hit rate next to the group's. Every call is dated and locked before anyone knows the outcome, so it is a record nobody can fake. <b>Company names, terms and money stay inside Stag Hunt.</b></div>
-    ${link ? `<div class="keyline"><code>${esc(link)}</code><button class="link small" type="button" id="trackcopy">Copy</button></div>` : ""}
-    <div class="row">${link ? `<a class="btn ghost sm" href="${esc(link)}" target="_blank" rel="noopener">See what they see</a><button class="link small" type="button" id="tracknew">New link</button><button class="link small" type="button" id="trackoff">Turn off</button>`
-      : '<button class="btn sm" type="button" id="trackon">Make a link</button>'}</div>
+  box.innerHTML = `<div class="ph"><h3>Your record is sealed</h3></div><div class="pb stack">
+    <div class="small muted">Your track record is shown only to signed-in members of Stag Hunt.</div>
     <div class="small muted">Every call you make is sealed into a chained record that nobody, Stag Hunt included, can change without it showing. <a href="/api/me/ledger" download>Download your record</a> and check it any time with the <a href="https://github.com/jpmanta/stag-hunt/blob/main/scripts/verify-record.mjs" target="_blank" rel="noopener">public checker</a>.</div>
   </div>`;
-  const on = async () => { await api("/api/me/record-link", {}); shareTrackPanel(); };
-  if ($("#trackon")) $("#trackon").onclick = on;
-  if ($("#tracknew")) $("#tracknew").onclick = async () => { if (await ask("Make a new link? The old one stops working.", "New link")) on(); };
-  if ($("#trackoff")) $("#trackoff").onclick = async () => { if (!(await ask("Turn off your link? Anyone you shared it with loses access."))) return; await api("/api/me/record-link/delete", {}); shareTrackPanel(); };
-  if ($("#trackcopy")) $("#trackcopy").onclick = async () => { try { await navigator.clipboard.writeText(link); toast("Copied"); } catch { toast("Select it and copy"); } };
 }
 
 // A read-only key so your record flows into Excel, Google Sheets or your own tools
@@ -1520,7 +1553,7 @@ const HELP = [
   { q: "Why can't I see any deals?", a: "Deals show to members who have made an investor statement saying they're accredited. New accounts see deals 30 days after the statement. You only see deals whose smallest check is at or below your check size, and only deals shared in a hunt you're in.", go: "#/profile", at: "[data-statement]", btn: "Show me my statement" },
   { q: "How do I make a call on a deal?", a: "Open a deal from Home or Deals. Under Want to meet the team, pick Yes or No, say whether you've met the founders, and write one line on why. Then submit.", go: "#/deals", at: "tr[data-id], .list a, .empty .btn", btn: "Show me the deals" },
   { q: "Can I change my call?", a: "No. A call locks once you submit it, so everyone's first read stays their own. You see the others' calls only after you make yours." },
-  { q: "How do I meet the founders?", a: "On the deal page, below your call, use the button that asks the member who brought the deal for an intro. That sends them your email address.", go: "#/deals", at: "tr[data-id], .list a", btn: "Show me the deals" },
+  { q: "How do I meet the founders?", a: "On the deal page, below your call, use the button that asks the member who brought the deal for an intro. They see your name and note, not your email address. If they accept, you each get the other's.", go: "#/deals", at: "tr[data-id], .list a", btn: "Show me the deals" },
   { q: "How do I invest?", a: "If the company shared its own invest link, the deal page has an Invest button. You invest straight with the company. Stag Hunt never holds or moves money. If there's no button, ask the member who brought the deal." },
   { q: "How do I share a deal?", a: "Click Share a deal. Fill in what the company does, where it is today, and the round. It goes to your hunt.", go: "#/deals/new", at: "#view form input, #view form textarea", btn: "Show me" },
   { q: "What is a hunt?", a: "A group that shares deals. You start in the first hunt. You can start your own and invite people by email; joining and leaving are always each person's choice.", go: "#/hunts", at: "#huntform input[name=name]", btn: "Show me" },

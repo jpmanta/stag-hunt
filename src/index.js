@@ -5,6 +5,7 @@ import { isoBase64URL } from "@simplewebauthn/server/helpers";
 import { draftApplication, draftDeal, fillDeal } from "./draft-via-mastra.js";
 import { videoPart } from "./video-part.js";
 import { withCache } from "./asset-cache.js";
+import { INVESTING, sealBody, sealedChanges, answerProblem, FIELD_LABELS } from "./trust.js";
 
 const RP_ID = "staghunts.com";
 const RP_ORIGIN = "https://staghunts.com";
@@ -198,12 +199,9 @@ async function route(request, env, ctx, url) {
   if (m === "GET" && p === "/api/me/api-key") return json({ key: await env.DB.prepare("SELECT last4, created_at, last_used_at FROM api_keys WHERE user_id = ?").bind(me.id).first() });
   if (m === "POST" && p === "/api/me/api-key") return makeApiKey(env, me);
   if (m === "GET" && p === "/api/me/ledger") return myLedger(env, me);
-  if (m === "GET" && p === "/api/me/record-link") return json({ link: me.record_link ? trackLink(me.record_link) : null });
-  if (m === "POST" && p === "/api/me/record-link") {
-    const t = randomToken();
-    await env.DB.prepare("UPDATE users SET record_link = ? WHERE id = ?").bind(t, me.id).run();
-    return json({ link: trackLink(t) });
-  }
+  // Track records are for signed-in members only (Nov 28): the private link anyone could open is switched off.
+  if (m === "GET" && p === "/api/me/record-link") return json({ link: null });
+  if (m === "POST" && p === "/api/me/record-link") throw new HttpError(410, "gone", "Track records stay inside Stag Hunt, for signed-in members only.");
   if (m === "POST" && p === "/api/me/record-link/delete") { await env.DB.prepare("UPDATE users SET record_link = NULL WHERE id = ?").bind(me.id).run(); return json({ ok: true }); }
   if (m === "POST" && p === "/api/me/api-key/delete") { await env.DB.prepare("DELETE FROM api_keys WHERE user_id = ?").bind(me.id).run(); return json({ ok: true }); }
   if (m === "GET" && p === "/api/me/history.csv") return myHistory(env, me, "csv");
@@ -241,7 +239,8 @@ async function route(request, env, ctx, url) {
   }
   if (m === "POST" && (mt = p.match(/^\/api\/deals\/([0-9a-f-]{36})\/score$/))) return scoreDeal(request, env, me, mt[1]);
   if (m === "POST" && (mt = p.match(/^\/api\/deals\/([0-9a-f-]{36})\/invest$/))) return investDeal(request, env, me, mt[1]);
-  if (m === "POST" && (mt = p.match(/^\/api\/deals\/([0-9a-f-]{36})\/intro$/))) return requestIntro(env, me, mt[1]);
+  if (m === "POST" && (mt = p.match(/^\/api\/deals\/([0-9a-f-]{36})\/intro$/))) return requestIntro(request, env, me, mt[1]);
+  if (m === "POST" && (mt = p.match(/^\/api\/deals\/([0-9a-f-]{36})\/intro\/([0-9a-zA-Z-]{8,40})\/answer$/))) return answerIntro(request, env, me, mt[1], mt[2]);
   if (m === "POST" && (mt = p.match(/^\/api\/deals\/([0-9a-f-]{36})\/invest\/delete$/))) return deleteInvestment(env, me, mt[1]);
   if (m === "POST" && (mt = p.match(/^\/api\/deals\/([0-9a-f-]{36})\/pledge$/))) return pledgeDeal(request, env, me, mt[1], ctx);
   if (m === "POST" && (mt = p.match(/^\/api\/deals\/([0-9a-f-]{36})\/pledge\/withdraw$/))) return withdrawPledge(env, me, mt[1]);
@@ -1223,6 +1222,7 @@ async function createDeal(request, env, me, ctx) {
   if (!f.customers || !f.traction || !f.acquisition || !f.competition) bad("Answer the four questions under Where is it today? \"None yet\" is a fine answer.");
   if (!f.end_state || !f.flywheel || !f.next_goal || !f.blocker) bad("Answer the four questions under Where is it going?");
   if (b.meets_standard !== true) bad("Confirm the company meets our standard: no gambling, adult content, or cheating.");
+  if (b.investing !== true) bad("Members share only deals they invest in themselves. Confirm you're investing your own money in this round.");
   const s = scoreFields({ ...(b.score || {}), met: true });   // whoever brings a deal knows the founders
   const recId = typeof b.rec_id === "string" && /^[0-9a-f-]{36}$/.test(b.rec_id) ? b.rec_id : null;
   const fromRec = recId && (await env.DB.prepare("SELECT 1 FROM recordings WHERE id = ? AND member_id = ?").bind(recId, me.id).first()) ? 1 : 0;
@@ -1236,9 +1236,12 @@ async function createDeal(request, env, me, ctx) {
   // A day's ceiling per account, so nobody can flood the hunt's inboxes with new-deal emails.
   if (!(await allow(env, `deals:${me.id}`, DEALS_PER_DAY, 86400))) throw new HttpError(429, "rate_limited", `You've shared ${DEALS_PER_DAY} deals today. Share the next one tomorrow.`);
   const id = crypto.randomUUID(), t = now();
-  const row = { id, poster_id: me.id, home_hunt: home, ...f, from_recording: fromRec, application_id: appId, status: "reviewing", created_at: t, updated_at: t };
+  const row = { id, poster_id: me.id, home_hunt: home, ...f, from_recording: fromRec, application_id: appId, status: "reviewing", investing_at: t, created_at: t, updated_at: t };
+  // Seal the deal as shared: the time is the server's, and the seal's hash goes into the sharer's call on the ledger.
+  const sealed = sealBody(row);
   await env.DB.batch([
     insertRow(env, "deals", row),
+    env.DB.prepare("INSERT INTO deal_seals (deal_id, body, hash, at) VALUES (?, ?, ?, ?)").bind(id, sealed, await sha256(sealed), t),
     insertScore(env, id, me.id, s, t),
     ...(appId ? [env.DB.prepare("UPDATE applications SET status = 'posted', deal_id = ? WHERE id = ?").bind(id, appId)] : []),
   ]);
@@ -1288,10 +1291,12 @@ const callContent = (r) => {
   const c = { deal: r.deal_id, member: r.member_id, yes: r.yes, why: r.why ?? null, met: r.met ?? null };
   for (const k of SCORE_KEYS) if (r[k] != null) c[k] = r[k];
   if (r.total != null) c.total = r.total;
+  if (r.seal_hash) c.seal = r.seal_hash;   // the sharer's own call carries the deal's seal
   return c;
 };
+const SEAL_OF_CALL = `(SELECT ds.hash FROM deal_seals ds JOIN deals dd ON dd.id = ds.deal_id WHERE ds.deal_id = s.deal_id AND dd.poster_id = s.member_id) AS seal_hash`;
 const recordCall = (env, dealId, memberId) => safeLedger(async () => {
-  const r = await env.DB.prepare("SELECT * FROM scores WHERE deal_id = ? AND member_id = ?").bind(dealId, memberId).first();
+  const r = await env.DB.prepare(`SELECT s.*, ${SEAL_OF_CALL} FROM scores s WHERE s.deal_id = ? AND s.member_id = ?`).bind(dealId, memberId).first();
   if (r) await appendLedger(env, "call", `call:${dealId}:${memberId}`, memberId, callContent(r), r.updated_at);
 });
 const outcomeContent = (d) => ({ deal: d.id, outcome: d.outcome, note: d.outcome_note ?? null, by: d.outcome_by ?? null, confirmed_by: d.outcome_confirmed_by ?? null, source: d.outcome_source ?? null });
@@ -1302,7 +1307,7 @@ const recordOutcome = (env, dealId) => safeLedger(async () => {
 
 // Nightly: put anything missed on the record, oldest first, then seal the day's fingerprint.
 async function sealLedger(env) {
-  const calls = await env.DB.prepare(`SELECT * FROM scores s WHERE NOT EXISTS
+  const calls = await env.DB.prepare(`SELECT s.*, ${SEAL_OF_CALL} FROM scores s WHERE NOT EXISTS
     (SELECT 1 FROM ledger l WHERE l.ref = 'call:' || s.deal_id || ':' || s.member_id) ORDER BY s.updated_at LIMIT 200`).all();
   const outs = await env.DB.prepare(`SELECT id, outcome, outcome_note, outcome_at, outcome_by, outcome_confirmed_by, outcome_source FROM deals d
     WHERE outcome IS NOT NULL AND outcome_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ledger l WHERE l.ref = 'outcome:' || d.id || ':' || d.outcome_at)
@@ -1346,16 +1351,23 @@ async function loadDeal(env, id) {
 
 async function getDeal(env, me, id) {
   const deal = await loadDeal(env, id);
-  const [scores, investments, updates, intros] = await Promise.all([
+  const [scores, investments, updates, intros, seal, edits] = await Promise.all([
     env.DB.prepare(`SELECT s.*, COALESCE(u.name,u.email) AS name FROM scores s JOIN users u ON u.id = s.member_id WHERE s.deal_id = ? ORDER BY s.updated_at`).bind(id).all(),
     env.DB.prepare(`SELECT i.*, COALESCE(u.name,u.email) AS name FROM investments i JOIN users u ON u.id = i.member_id WHERE i.deal_id = ? ORDER BY i.updated_at`).bind(id).all(),
     env.DB.prepare(`SELECT d.*, COALESCE(u.name,u.email) AS name FROM deal_updates d JOIN users u ON u.id = d.member_id WHERE d.deal_id = ? ORDER BY d.created_at DESC`).bind(id).all(),
-    env.DB.prepare(`SELECT i.member_id, i.created_at, COALESCE(u.name,u.email) AS name FROM intros i JOIN users u ON u.id = i.member_id WHERE i.deal_id = ? ORDER BY i.created_at`).bind(id).all(),
+    env.DB.prepare(`SELECT i.member_id, i.created_at, i.note, i.status, i.answered_at, COALESCE(u.name,u.email) AS name FROM intros i JOIN users u ON u.id = i.member_id WHERE i.deal_id = ? ORDER BY i.created_at`).bind(id).all(),
+    env.DB.prepare("SELECT hash, at FROM deal_seals WHERE deal_id = ?").bind(id).first(),
+    env.DB.prepare(`SELECT e.field, e.before, e.after, e.at, COALESCE(u.name, 'A member') AS name FROM deal_edits e LEFT JOIN users u ON u.id = e.by WHERE e.deal_id = ? ORDER BY e.at, e.id`).bind(id).all(),
   ]);
-  // Whoever brought the deal (and admins) see who asked to meet the team; everyone else sees the count.
+  // Whoever brought the deal (and admins) see who asked to meet the team; everyone else sees the count and their own request.
   const canSeeIntros = deal.poster_id === me.id || me.role === "admin";
-  const introInfo = { count: intros.results.length, mine: intros.results.some((x) => x.member_id === me.id),
-    who: canSeeIntros ? intros.results.map((x) => ({ name: x.name, at: x.created_at })) : [] };
+  const myIntro = intros.results.find((x) => x.member_id === me.id);
+  const introInfo = { count: intros.results.length, mine: !!myIntro, my_status: myIntro?.status || null,
+    who: canSeeIntros ? intros.results.map((x) => ({ member_id: x.member_id, name: x.name, at: x.created_at, note: x.note, status: x.status })) : [] };
+  // What the sharer stated when they shared it, and every later change to a sealed fact.
+  const trust = { sealed_at: seal?.at || null, seal: seal?.hash || null, investing_at: deal.investing_at || null,
+    sharer_logged: investments.results.some((i) => i.member_id === deal.poster_id),
+    edits: edits.results.map((e) => ({ ...e, label: FIELD_LABELS[e.field] || e.field })) };
   const pledges = await pledgeSummary(env, me, id, deal.poster_id);
   const shown = hideScores(bare(deal), me, new Set(scores.results.some((x) => x.member_id === me.id) ? [deal.id] : []));
   const nameOf = async (uid) => uid ? (await env.DB.prepare("SELECT COALESCE(name, email) AS n FROM users WHERE id = ?").bind(uid).first())?.n?.split("@")[0] || null : null;
@@ -1364,7 +1376,7 @@ async function getDeal(env, me, id) {
   // Members you blocked: their calls, investments and updates don't show for you. Counts stay true.
   const blocked = await blockedIds(env, me);
   const keep = (rows) => rows.filter((x) => !blocked.has(x.member_id));
-  return json({ deal: { ...shown, poster_blocked: blocked.has(deal.poster_id) }, scores: shown.scores_hidden ? [] : keep(scores.results), investments: keep(investments.results), updates: keep(updates.results), intros: introInfo, pledges, outcome: outcomeInfo, can_edit: deal.poster_id === me.id || me.role === "admin" });
+  return json({ deal: { ...shown, poster_blocked: blocked.has(deal.poster_id) }, scores: shown.scores_hidden ? [] : keep(scores.results), investments: keep(investments.results), updates: keep(updates.results), intros: introInfo, trust, pledges, outcome: outcomeInfo, can_edit: deal.poster_id === me.id || me.role === "admin" });
 }
 
 async function updateDeal(request, env, me, id) {
@@ -1376,9 +1388,15 @@ async function updateDeal(request, env, me, id) {
     await env.DB.prepare("UPDATE deals SET status = ?, updated_at = ? WHERE id = ?").bind(b.status, now(), id).run();
   } else {
     const f = dealFields(b);
-    const row = { ...f, status: STATUSES.includes(b.status) ? b.status : deal.status, updated_at: now() };
+    const t = now();
+    const row = { ...f, status: STATUSES.includes(b.status) ? b.status : deal.status, updated_at: t };
     const cols = Object.keys(row);
-    await env.DB.prepare(`UPDATE deals SET ${cols.map((c) => c + " = ?").join(", ")} WHERE id = ?`).bind(...cols.map((c) => row[c]), id).run();
+    // A sealed fact can be fixed, never quietly: every change is kept for good and shown on the deal.
+    const changes = sealedChanges(deal, f);
+    await env.DB.batch([
+      env.DB.prepare(`UPDATE deals SET ${cols.map((c) => c + " = ?").join(", ")} WHERE id = ?`).bind(...cols.map((c) => row[c]), id),
+      ...changes.map((c) => env.DB.prepare("INSERT INTO deal_edits (deal_id, field, before, after, by, at) VALUES (?, ?, ?, ?, ?, ?)").bind(id, c.field, c.before, c.after, me.id, t)),
+    ]);
   }
   await notify(env, { type: "changed", what: "deal", id });
   return json({ ok: true });
@@ -1435,25 +1453,65 @@ async function scoreDeal(request, env, me, id) {
   return json({ ok: true });
 }
 
-// Ask whoever brought a deal to introduce you to the founders. They stay the point of contact,
-// so the request goes to them by email, with your address to reply to. One request per deal.
-async function requestIntro(env, me, id) {
+// Contact the sharer, double opt-in (Nov 28). Asking sends the sharer your name and an optional note, never your
+// email address. Only if the sharer accepts does each of you get the other's address. Stag Hunt does nothing more.
+const INTROS_PER_DAY = 20;
+async function requestIntro(request, env, me, id) {
   if (me.role === "observer") throw new HttpError(403, "forbidden", "Observers can't ask for introductions.");
   const deal = await env.DB.prepare(`SELECT d.company, d.poster_id, u.email AS poster_email, COALESCE(u.name,u.email) AS poster_name
     FROM deals d JOIN users u ON u.id = d.poster_id WHERE d.id = ?`).bind(id).first();
   if (!deal) throw new HttpError(404, "not_found", "Deal not found.");
   if (deal.poster_id === me.id) bad("You brought this deal, so you already know the founders.");
-  const r = await env.DB.prepare("INSERT OR IGNORE INTO intros (deal_id, member_id, created_at) VALUES (?, ?, ?)").bind(id, me.id, now()).run();
-  if (!r.meta.changes) return json({ ok: true, already: true });
-  const who = me.name || me.email;
+  if (await env.DB.prepare("SELECT 1 FROM blocks WHERE (user_id = ?1 AND blocked_id = ?2) OR (user_id = ?2 AND blocked_id = ?1)").bind(me.id, deal.poster_id).first())
+    bad("You can't send this member a request.");
+  const note = clean((await readJson(request)).note, 300);
+  if (await env.DB.prepare("SELECT 1 FROM intros WHERE deal_id = ? AND member_id = ?").bind(id, me.id).first()) return json({ ok: true, already: true });
+  if (!(await allow(env, `intros:${me.id}`, INTROS_PER_DAY, 86400))) throw new HttpError(429, "rate_limited", "You've sent a lot of requests today. Try again tomorrow.");
+  await env.DB.prepare("INSERT OR IGNORE INTO intros (deal_id, member_id, created_at, note, status) VALUES (?, ?, ?, ?, 'waiting')").bind(id, me.id, now(), note).run();
+  const who = me.name || "A member";
   const link = dealLink(id);
-  await sendMail(env, deal.poster_email, `${who} wants to meet the founders of ${deal.company}`,
-    `${who} (${me.email}) would like an introduction to the founders of ${deal.company}, the deal you brought to Stag Hunt.\n\nReply to this email to reach them directly.\n\n${link}`,
+  await sendMail(env, deal.poster_email, `${who} would like an intro to ${deal.company}`,
+    `${who} would like an introduction to the founders of ${deal.company}, the deal you shared on Stag Hunt.${note ? `\n\nTheir note: ${note}` : ""}\n\nOpen the deal to accept or decline. Neither of you gets the other's email address unless you accept.\n\n${link}`,
     mailLayout(env.APP_NAME,
       mailKicker("Introduction request") + mailTitle(escHtml(deal.company)) +
-      mailPara(`${escHtml(who)} (${escHtml(me.email)}) would like an introduction to the founders. You brought the deal, so you're the one who can connect them.`, 6) +
-      mailNote("Reply to this email to reach them directly.") + mailBtn(link, "Open the deal")),
-    { replyTo: me.email });
+      mailPara(`${escHtml(who)} would like an introduction to the founders. You shared the deal, so the choice is yours.`, 6) +
+      (note ? mailPara(`Their note: ${escHtml(note)}`, 6) : "") +
+      mailNote("Neither of you gets the other's email address unless you accept.") + mailBtn(link, "Accept or decline")));
+  await notify(env, { type: "changed", what: "deal", id });
+  return json({ ok: true });
+}
+
+// The sharer answers. Accept: both get the other's email address. Decline: the requester hears "not now", with no reason.
+async function answerIntro(request, env, me, id, memberId) {
+  const deal = await env.DB.prepare(`SELECT d.company, d.poster_id FROM deals d WHERE d.id = ?`).bind(id).first();
+  if (!deal) throw new HttpError(404, "not_found", "Deal not found.");
+  const intro = await env.DB.prepare("SELECT status FROM intros WHERE deal_id = ? AND member_id = ?").bind(id, memberId).first();
+  const accept = (await readJson(request)).accept;
+  const problem = answerProblem(intro, deal, me, accept);
+  if (problem) bad(problem);
+  const r = await env.DB.prepare("UPDATE intros SET status = ?, answered_at = ? WHERE deal_id = ? AND member_id = ? AND status = 'waiting'")
+    .bind(accept ? "accepted" : "declined", now(), id, memberId).run();
+  if (!r.meta.changes) bad("You've already answered this request.");
+  const asker = await env.DB.prepare("SELECT email, COALESCE(name, 'A member') AS name FROM users WHERE id = ? AND status = 'active'").bind(memberId).first();
+  const link = dealLink(id);
+  if (asker && accept) {
+    const sharer = me.name || "The member who shared it";
+    await sendMail(env, asker.email, `${sharer} accepted your intro request for ${deal.company}`,
+      `${sharer} accepted your request for an introduction to the founders of ${deal.company}. You can reach them at ${me.email}, or reply to this email.\n\n${link}`,
+      mailLayout(env.APP_NAME, mailKicker("Introduction") + mailTitle(escHtml(deal.company)) +
+        mailPara(`${escHtml(sharer)} accepted your request. You can reach them at <b>${escHtml(me.email)}</b>, or reply to this email.`, 6) + mailBtn(link, "Open the deal")),
+      { replyTo: me.email });
+    await sendMail(env, me.email, `You accepted ${asker.name}'s intro request for ${deal.company}`,
+      `You can reach ${asker.name} at ${asker.email}, or reply to this email.\n\n${link}`,
+      mailLayout(env.APP_NAME, mailKicker("Introduction") + mailTitle(escHtml(deal.company)) +
+        mailPara(`You can reach ${escHtml(asker.name)} at <b>${escHtml(asker.email)}</b>, or reply to this email.`, 6) + mailBtn(link, "Open the deal")),
+      { replyTo: asker.email });
+  } else if (asker) {
+    await sendMail(env, asker.email, `Your intro request for ${deal.company}`,
+      `The member who shared ${deal.company} can't make this introduction right now. Nobody's email address was shared.\n\n${link}`,
+      mailLayout(env.APP_NAME, mailKicker("Introduction") + mailTitle(escHtml(deal.company)) +
+        mailPara("The member who shared this deal can't make this introduction right now. Nobody's email address was shared.", 6) + mailBtn(link, "Open the deal")));
+  }
   await notify(env, { type: "changed", what: "deal", id });
   return json({ ok: true });
 }
@@ -2458,26 +2516,10 @@ async function myHistory(env, me, format = "json") {
 
 // A track record you choose to share: every call is dated and locked before anyone knows the outcome.
 // Company names, terms and money stay inside Stag Hunt; only sectors, calls and outcomes show.
-const trackLink = (t) => `${RP_ORIGIN}/track/#${t}`;
-async function publicTrack(env, token) {
-  const u = await env.DB.prepare("SELECT id, name, email, headline, created_at FROM users WHERE record_link = ? AND status = 'active'").bind(token).first();
-  if (!u) throw new HttpError(404, "not_found", "This track record isn't shared anymore.");
-  const good = "d.outcome IN ('breakout','on_track')";
-  const [calls, brought, group] = await Promise.all([
-    env.DB.prepare(`SELECT s.updated_at AS called_at, d.sector, s.yes, d.outcome, d.outcome_at FROM scores s JOIN deals d ON d.id = s.deal_id
-      WHERE s.member_id = ? AND d.poster_id != ? ORDER BY s.updated_at DESC LIMIT 500`).bind(u.id, u.id).all(),
-    env.DB.prepare(`SELECT COUNT(*) AS n, SUM(d.outcome IS NOT NULL) AS known, SUM(${good}) AS well FROM deals d WHERE d.poster_id = ?`).bind(u.id).first(),
-    env.DB.prepare(`SELECT AVG(s.yes = (${good})) AS good_rate, COUNT(*) AS n FROM scores s JOIN deals d ON d.id = s.deal_id
-      WHERE d.outcome IS NOT NULL AND s.member_id != d.poster_id`).first(),
-  ]);
-  return json({
-    member: { name: u.name || u.email.split("@")[0], headline: u.headline || "", since: u.created_at },
-    calls: calls.results.map((c) => ({ called_at: c.called_at, sector: c.sector || "", yes: !!c.yes, outcome: c.outcome, outcome_at: c.outcome ? c.outcome_at : null })),
-    brought: { n: brought.n, known: brought.known || 0, well: brought.well || 0 },
-    group: { good_rate: group.n ? group.good_rate : null, calls: group.n },
-  }, 200, { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
+// Switched off (Nov 28): a member's record is shown only to signed-in members, never on a page anyone can open.
+async function publicTrack() {
+  throw new HttpError(404, "not_found", "Track records are now shown only to signed-in members of Stag Hunt.");
 }
-
 // Personal key: shown once, stored only as a hash, and a new one replaces the old
 async function makeApiKey(env, me) {
   if (!(await allow(env, `api-key:${me.id}`, 10, 86400))) throw new HttpError(429, "rate_limited", "You've made several keys today. Try again tomorrow.");
