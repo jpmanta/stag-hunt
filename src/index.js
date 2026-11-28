@@ -79,7 +79,7 @@ async function handle(request, env, ctx) {
   if (url.pathname === "/.well-known/assetlinks.json") return androidSiteFile(env);
   if (!url.pathname.startsWith("/api/")) {
     // A video asked for in parts (Safari and every iPhone do) needs a "206" answer the file store does not give.
-    if (url.pathname.endsWith(".mp4") && request.headers.has("range")) return withCache(await videoPart(request, env), url.pathname);
+    if (/\.(mp4|webm)$/.test(url.pathname) && request.headers.has("range")) return withCache(await videoPart(request, env), url.pathname);
     // Browsers and search engines ask for this by name; the pages themselves carry their own icon.
     if (url.pathname === "/favicon.ico") return withCache(await env.ASSETS.fetch(new URL("/icon-192.png", url.origin)), "/icon-192.png");
     return withCache(await env.ASSETS.fetch(request), url.pathname);

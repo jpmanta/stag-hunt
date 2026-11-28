@@ -8,7 +8,7 @@ const DAY = "public, max-age=86400";
 
 export function cacheFor(pathname) {
   if (/^\/fonts\/.+\.woff2$/.test(pathname)) return YEAR;
-  if (/\.(png|jpe?g|mp4|vtt)$/.test(pathname)) return DAY;
+  if (/\.(png|jpe?g|mp4|webm|vtt)$/.test(pathname)) return DAY;
   return null;
 }
 

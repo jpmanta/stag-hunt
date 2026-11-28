@@ -1,6 +1,6 @@
 // A video is asked for in parts ("Range: bytes=0-1"). Safari, and so every iPhone, will not play a video
 // unless the answer is "206 Partial Content" with just that part. The static file store answers a part
-// request with the whole file, so the part is cut here. Only .mp4 files asked for with a Range header come
+// request with the whole file, so the part is cut here. Only .mp4 and .webm files asked for with a Range header come
 // this way (see handle in index.js). Anything unexpected falls back to the plain file.
 // No imports, so Node can test it.
 export async function videoPart(request, env) {

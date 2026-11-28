@@ -1,10 +1,6 @@
 /* The film at the top of the homepage: one dark screen above the page as it was.
    Its colours are its own, so it stays dark in every Reading help theme. */
 
-/* Shown only on this computer until it is approved. To put it live, delete this rule
-   (and the script in index.html that adds "film", which then does nothing). */
-html:not(.film) .hero{display:none}
-
 /* The homepage keeps its own full screen below the film: #home is laid out as the body was. */
 body.landing{display:block}
 #home{display:flex;flex-direction:column;height:100%;min-height:calc(100vh / var(--z,1))}
