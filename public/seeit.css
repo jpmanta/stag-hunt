@@ -2,12 +2,14 @@
    No player controls, no captions, no length. It plays muted on a loop while on screen.
    Its colours are its own (the hero film's navy, ivory and gold), so it stays dark in every Reading help theme. */
 #home{height:auto}
-.seeit{background:#14244A;color:#FAF9F6;text-align:center;padding:clamp(36px,7vh,96px) 24px clamp(48px,8vh,96px);overflow:hidden}
+.seeit{background:#14244A;color:#FAF9F6;text-align:center;overflow:hidden;
+  /* Exactly one screen tall (undoing the page's own scaling, like the hero film), so at the bottom of the page the whole section shows, from "See it work" to the link. */
+  --sh:calc(100vh / var(--z,1) / var(--a11y-size,1));min-height:var(--sh);display:flex;flex-direction:column;justify-content:center;padding:clamp(20px,4vh,56px) 24px}
 .seeit .crest{color:#D8BE86!important}
 .seeit .crest::before,.seeit .crest::after{background:#D8BE86;opacity:.6}
 .seeit h2{font:500 clamp(30px,min(4.4vw,6vh),46px)/1.12 var(--serif);margin:10px 0 8px;color:#FAF9F6}
 .seeit .lede{font:400 19px/1.55 var(--serif);color:rgba(250,249,246,.72);max-width:560px;margin:0 auto clamp(20px,4vh,48px)}
-.seeit-frame{position:relative;max-width:min(820px,calc((100vh - 250px) * 1.4066));max-width:min(820px,calc((100svh - 250px) * 1.4066));min-width:min(100%,420px);margin:0 auto;border-radius:14px;overflow:hidden;
+.seeit-frame{position:relative;width:100%;max-width:min(820px,calc((var(--sh) - 330px) * 1.4066));min-width:min(100%,420px);margin:0 auto;border-radius:14px;overflow:hidden;
   box-shadow:0 0 0 1px rgba(216,190,134,.35),0 40px 90px -30px rgba(0,0,0,.65),0 0 120px -20px rgba(216,190,134,.18);
   transform:translateZ(0)}
 .seeit video{display:block;width:100%;height:auto;aspect-ratio:1280/910;background:#14244A;pointer-events:none}
@@ -15,7 +17,7 @@
 /* A slow fade and rise as it comes on screen. */
 .seeit.live .seeit-frame{opacity:0;transform:translateY(28px) scale(.985);transition:opacity 1.2s ease,transform 1.6s cubic-bezier(.2,.7,.2,1)}
 .seeit.live.in .seeit-frame{opacity:1;transform:none}
-.seeit-more{margin:clamp(32px,5vh,48px) 0 0;font:400 17px/1.5 var(--serif)}
+.seeit-more{margin:clamp(16px,3vh,36px) 0 0;font:400 17px/1.5 var(--serif)}
 .seeit-more a{color:#D8BE86}
 @media(max-width:600px){.seeit{padding-left:16px;padding-right:16px}.seeit-frame{border-radius:10px}}
 @media(prefers-reduced-motion:reduce){.seeit.live .seeit-frame{opacity:1;transform:none;transition:none}}
@@ -24,6 +26,8 @@
 .seeit-caps{list-style:none;margin:clamp(16px,3vh,32px) auto 0;padding:0 8px;max-width:760px;font:italic 400 clamp(20px,2.4vw,26px)/1.4 var(--serif);color:#FAF9F6}
 .seeit-caps li+li{margin-top:6px}
 .seeit.live .seeit-caps{display:grid}
-.seeit.live .seeit-caps li{grid-area:1/1;margin:0;opacity:0;transform:translateY(6px);transition:opacity .7s ease,transform .7s ease}
-.seeit.live .seeit-caps li.on{opacity:1;transform:none}
+.seeit.live .seeit-caps li{grid-area:1/1;margin:0;opacity:0;transform:translateY(6px);transition:opacity .3s ease,transform .3s ease}
+/* The old line fades out first, then the new one fades in, so two lines never overlap. */
+.seeit.live .seeit-caps li.on{opacity:1;transform:none;transition:opacity .6s ease .3s,transform .6s ease .3s}
 @media(max-width:600px){.seeit-caps{font-size:19px}}
+@supports(height:100svh){.seeit{--sh:calc(100svh / var(--z,1) / var(--a11y-size,1))}}
