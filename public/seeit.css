@@ -34,3 +34,7 @@
 
 /* Nov 29: each sentence of a caption on its own line */
 .seeit-caps li span{display:block}
+
+/* Nov 29: a one-line caption sits in the middle of the two-line space, and the link sits closer, so there's no big gap. */
+.seeit.live .seeit-caps li{align-self:center}
+.seeit-more{margin-top:clamp(10px,2vh,22px)}
