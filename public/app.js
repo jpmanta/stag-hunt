@@ -936,18 +936,23 @@ async function viewMembers(_, seq) {
   const { members: all } = await api("/api/members");
   if (seq !== renderSeq) return;
   const members = all;
+  // Call rating: only present when the site has ratings on, and only for people you share a hunt with
+  const rated = members.some((m) => "rating" in m);
+  const ratingCell = (m) => !("rating" in m) ? "–" : m.rating == null ? '<span class="faint">–</span>'
+    : `${m.rating}${m.rating_new ? ` <span class="faint small" title="Fewer than 10 calls with a known outcome">new</span>` : ""}`;
   $("#view").innerHTML = `
     <div class="pagehead"><div><h1>Members</h1></div></div>
-    <div class="tablewrap"><table class="mtable"><thead><tr><th>Member</th><th class="num" title="Deals brought to the group">Deals</th><th class="num" title="Share of other members' deals at their check size they've said yes or no to">Calls made</th><th class="num" title="Promises they followed through on">Promises kept</th><th class="num" title="A yes on a company that did well, or a no on one that didn't">Good calls</th><th class="num">Invested</th></tr></thead><tbody>
+    <div class="tablewrap"><table class="mtable"><thead><tr><th>Member</th><th class="num" title="Deals brought to the group">Deals</th><th class="num" title="Share of other members' deals at their check size they've said yes or no to">Calls made</th><th class="num" title="Promises they followed through on">Promises kept</th><th class="num" title="A yes on a company that did well, or a no on one that didn't">Good calls</th>${rated ? '<th class="num" title="A chess-style rating of their calls on deals with a known outcome">Rating</th>' : ""}<th class="num">Invested</th></tr></thead><tbody>
     ${members.map((m) => {
       const called = m.scores_possible ? `${Math.min(100, Math.round((m.scores_on_others / m.scores_possible) * 100))}%` : "–";
       // On a phone the numbers sit under the name instead of in columns
-      const line = [`${m.deals_posted} deal${m.deals_posted === 1 ? "" : "s"}`, m.scores_possible && `${called} called`, m.calls && `${m.calls_right} of ${m.calls} good calls`, m.invested_cents && `${usd(m.invested_cents)} in`].filter(Boolean).join(" · ");
+      const line = [`${m.deals_posted} deal${m.deals_posted === 1 ? "" : "s"}`, m.scores_possible && `${called} called`, m.calls && `${m.calls_right} of ${m.calls} good calls`, m.rating != null && `rating ${m.rating}${m.rating_new ? " (new)" : ""}`, m.invested_cents && `${usd(m.invested_cents)} in`].filter(Boolean).join(" · ");
       return `<tr class="rowlink" data-go="#/members/${esc(m.id)}"><td><a class="row" style="flex-wrap:nowrap;text-decoration:none;color:inherit" href="#/members/${esc(m.id)}">${avatar(m.name, m.id)}<div><div class="co">${esc(m.name)} ${m.role === "admin" ? '<span class="pill">Admin</span>' : ""}</div><div class="sub">${esc(m.headline || m.email)}</div><div class="sub mline">${line}</div></div></a></td>
         <td class="num">${m.deals_posted}${m.deals_30d ? ` <span class="faint small">+${m.deals_30d}</span>` : ""}</td>
         <td class="num">${called}</td>
         <td class="num">${m.pledges_locked ? `${m.pledges_kept} of ${m.pledges_locked}` : "–"}</td>
         <td class="num">${m.calls ? `${m.calls_right} of ${m.calls}` : "–"}</td>
+        ${rated ? `<td class="num">${ratingCell(m)}</td>` : ""}
         <td class="num">${m.invested_cents ? usd(m.invested_cents) : "–"}</td></tr>`;
     }).join("")}</tbody></table></div>
     <div class="repkey small">
@@ -955,6 +960,7 @@ async function viewMembers(_, seq) {
       <div><b>Calls made</b>: share of other members' deals at their check size they've said yes or no to since joining</div>
       <div><b>Promises kept</b>: promises they followed through on</div>
       <div><b>Good calls</b>: a yes on a company that did well, or a no on one that didn't</div>
+      ${rated ? `<div><b>Rating</b>: a chess-style rating of calls on deals with a known outcome. Everyone starts at 1200. When two members called a deal differently, the one who was right takes points from the one who wasn't, more for beating a higher rating. Marked new under 10 calls. Only people in your hunts see it, and it never changes which deals anyone sees.</div>` : ""}
       </div>`;
   $$("tr.rowlink").forEach((tr) => tr.addEventListener("click", (e) => { if (!e.target.closest("a")) location.hash = tr.dataset.go; }));
   live(async () => { await loadPhotos(); router(); }, (ev) => ev.what === "members" || ev.type === "deal_posted");

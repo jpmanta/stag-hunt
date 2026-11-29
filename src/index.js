@@ -6,6 +6,7 @@ import { draftApplication, draftDeal, fillDeal } from "./draft-via-mastra.js";
 import { videoPart } from "./video-part.js";
 import { withCache } from "./asset-cache.js";
 import { INVESTING, sealBody, sealedChanges, answerProblem, FIELD_LABELS } from "./trust.js";
+import { rate, NEW_UNDER } from "./rating.js";
 
 const RP_ID = "staghunts.com";
 const RP_ORIGIN = "https://staghunts.com";
@@ -763,7 +764,29 @@ async function listMembers(env, me) {
   const results = all.filter((u) => !!u.demo === !!(me && me.demo));
   // The App Review accounts are read-only and are never listed as members.
   const shown = me && me.role === "admin" ? results : results.filter((u) => u.role !== "observer").map((u) => noMoney(hideEmail(u, me), me));
+  if (env.RATINGS === "on" && me) await addRatings(env, me, shown);
   return json({ members: shown });
+}
+
+// Call rating (src/rating.js). Off until env.RATINGS = "on": it waits for the lawyer (question 12).
+// Built only from yes/no calls on deals with a confirmed outcome; no dollar amounts. Each person sees their own
+// rating and the ratings of people they share a hunt with, nobody else's (I7, I20). It never changes which deals
+// anyone sees, who hears about a deal, or what order deals come in, and it is never shown on a deal.
+async function addRatings(env, me, members) {
+  const [calls, mates] = await Promise.all([
+    env.DB.prepare(`SELECT s.deal_id AS deal, s.member_id AS member, s.yes, d.outcome, d.outcome_at AS at
+      FROM scores s JOIN deals d ON d.id = s.deal_id WHERE d.outcome IS NOT NULL AND s.member_id != d.poster_id`).all(),
+    env.DB.prepare(`SELECT DISTINCT m2.person FROM memberships m1 JOIN memberships m2 ON m2.hunt = m1.hunt WHERE m1.person = ?`).bind(me.id).all(),
+  ]);
+  const ratings = rate(calls.results);
+  const sees = new Set([me.id, ...mates.results.map((r) => r.person)]);
+  for (const u of members) {
+    if (!sees.has(u.id)) continue;
+    const r = ratings.get(u.id);
+    u.rating = r ? r.rating : null;
+    u.rating_n = r ? r.n : 0;
+    u.rating_new = !r || r.n < NEW_UNDER;
+  }
 }
 
 // Anyone can make an account (Nov 19): the first sign-in creates it. Someone an admin removed stays out.
