@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Growth · Stag Hunt</title>
+<link rel="stylesheet" href="/fonts/web.css?v=1">
+<style>
+:root{--bg:#F9F7F2;--ink:#14244A;--muted:#5c6475;--line:#D9D2C1;--card:#FDFBF6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 16px 80px}
+h1{font-size:28px;margin:0 0 4px}
+h2{font-size:20px;margin:40px 0 8px}
+p.note{color:var(--muted);margin:0 0 16px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+tr.now td{font-weight:600}
+.person{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);margin-bottom:10px}
+.person b{display:block}.person span{color:var(--muted);font-size:14px}
+.person a{color:var(--ink)}
+button{font:inherit;padding:8px 16px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:6px;cursor:pointer}
+.empty,.err{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Growth</h1>
+  <p class="note">Only you can see this page. Each week is 7 days, ending now.</p>
+  <div id="out"><p class="empty">Loading…</p></div>
+</main>
+<script>
+(async function () {
+  const out = document.getElementById("out");
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const day = (t) => new Date(t * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });
+  let d;
+  try {
+    const r = await fetch("/api/admin/growth", { credentials: "same-origin" });
+    if (r.status === 401) { location.replace("/login"); return; }
+    if (!r.ok) { out.innerHTML = '<p class="err">Only the admin can see this page.</p>'; return; }
+    d = await r.json();
+  } catch (e) { out.innerHTML = '<p class="err">Could not load. Try again.</p>'; return; }
+  const rows = d.weeks.slice().reverse().map((w, i) =>
+    `<tr class="${i === 0 ? "now" : ""}"><td>${i === 0 ? "This week" : day(w.start) + " – " + day(w.start + 6 * 86400)}</td>
+     <td>${w.members}</td><td>${w.deals}</td><td>${w.calls}</td><td>${w.active}</td><td>${w.came_back}</td></tr>`).join("");
+  const people = d.to_email.length ? d.to_email.map((p) =>
+    `<div class="person" data-id="${esc(p.id)}"><div><b>${esc(p.name || p.email)}</b>
+     <span>${p.did === "shared" ? "Shared" : "First call on"} ${esc(p.company)} · ${day(p.at)} · <a href="mailto:${esc(p.email)}">${esc(p.email)}</a></span></div>
+     <button type="button">Done</button></div>`).join("")
+    : '<p class="empty">Nobody to write to right now.</p>';
+  out.innerHTML = `<div class="wrap"><table>
+    <thead><tr><th>Week</th><th>New members</th><th>Deals shared</th><th>Calls</th><th>Active</th><th>Came back</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>
+    <p class="note" style="margin-top:8px">Active: shared a deal or made a call that week. Came back: active that week and in an earlier one.</p>
+    <h2>Who to email</h2>
+    <p class="note">People whose first deal or call was 7 to 14 days ago. Press Done once you've written to them.</p>
+    <div id="people">${people}</div>`;
+  document.getElementById("people").addEventListener("click", async (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const card = b.closest(".person"); b.disabled = true;
+    const r = await fetch("/api/admin/checkins/" + card.dataset.id, { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: "{}" });
+    if (r.ok) card.remove(); else { b.disabled = false; b.textContent = "Try again"; }
+  });
+})();
+</script>
+</body>
+</html>

@@ -31,3 +31,6 @@
 .seeit.live .seeit-caps li.on{opacity:1;transform:none;transition:opacity .6s ease .3s,transform .6s ease .3s}
 @media(max-width:600px){.seeit-caps{font-size:19px}}
 @supports(height:100svh){.seeit{--sh:calc(100svh / var(--z,1) / var(--a11y-size,1))}}
+
+/* Nov 29: each sentence of a caption on its own line */
+.seeit-caps li span{display:block}

@@ -266,6 +266,8 @@ async function route(request, env, ctx, url) {
     if (me.role !== "admin") throw new HttpError(403, "forbidden", "Admins only.");
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/members\/([0-9a-f-]{32,36})$/))) return editMember(request, env, me, mt[1]);
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/deals\/([0-9a-f-]{36})\/delete$/))) return deleteDeal(env, mt[1]);
+    if (m === "GET" && p === "/api/admin/growth") return growth(env);
+    if (m === "POST" && (mt = p.match(/^\/api\/admin\/checkins\/([0-9a-f-]{32,36})$/))) { await env.DB.prepare("INSERT OR IGNORE INTO checkins (member_id, done_at) VALUES (?, ?)").bind(mt[1], now()).run(); return json({ ok: true }); }
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/inbound\/([0-9a-f-]{36})\/delete$/))) { await env.DB.prepare("DELETE FROM applications WHERE id = ? AND status != 'posted'").bind(mt[1]).run(); return json({ ok: true }); }
   }
   throw new HttpError(404, "not_found", "Not found.");
@@ -423,6 +425,7 @@ async function deleteAccount(env, me) {
   const q = (sql, ...a) => env.DB.prepare(sql).bind(...a);
   await env.DB.batch([
     q("DELETE FROM sessions WHERE user_id = ?", id),
+    q("DELETE FROM checkins WHERE member_id = ?", id),
     q("DELETE FROM api_keys WHERE user_id = ?", id),
     q("DELETE FROM passkeys WHERE user_id = ?", id),
     q("DELETE FROM webauthn_challenges WHERE user_id = ?", id),
@@ -637,6 +640,51 @@ async function groupScorecard(env) {
   ).bind(from).first();
   const day = day1 ? Math.floor((now() - day1) / 86400) + 1 : null;
   return { day1, day, ...r };
+}
+
+// Growth page for the admin (Nov 29): weekly counts for the last 8 weeks, and who to write to.
+// A week is 7 days ending now. A member's first call time is when they locked it (calls can't change).
+// Demo and observer accounts are left out.
+async function growth(env) {
+  const t = now(), W = 7 * 86400, weeks = 8, from = t - weeks * W;
+  const real = "u.demo IS NOT 1 AND u.role != 'observer'";
+  const [joined, acts] = await Promise.all([
+    env.DB.prepare(`SELECT u.created_at AS at FROM users u WHERE ${real} AND u.created_at >= ?`).bind(from).all(),
+    env.DB.prepare(
+      `SELECT d.poster_id AS member_id, d.created_at AS at, 'deal' AS kind FROM deals d JOIN users u ON u.id = d.poster_id WHERE ${real}
+       UNION ALL
+       SELECT s.member_id, s.updated_at, 'call' FROM scores s JOIN users u ON u.id = s.member_id WHERE ${real}`).all(),
+  ]);
+  const wk = (at) => Math.floor((t - at) / W);            // 0 = this week
+  const rows = [];
+  for (let i = weeks - 1; i >= 0; i--) rows.push({ start: t - (i + 1) * W, members: 0, deals: 0, calls: 0, active: 0, came_back: 0 });
+  const row = (at) => { const i = wk(at); return i >= 0 && i < weeks ? rows[weeks - 1 - i] : null; };
+  for (const j of joined.results) { const r = row(j.at); if (r) r.members++; }
+  const activeIn = new Map();                              // member -> set of week numbers (0 = this week)
+  for (const a of acts.results) {
+    const r = row(a.at); if (r) r[a.kind === "deal" ? "deals" : "calls"]++;
+    if (!activeIn.has(a.member_id)) activeIn.set(a.member_id, new Set());
+    activeIn.get(a.member_id).add(wk(a.at));
+  }
+  for (let i = 0; i < weeks; i++) {
+    const r = rows[weeks - 1 - i];
+    for (const set of activeIn.values()) if (set.has(i)) { r.active++; if ([...set].some((w) => w > i)) r.came_back++; }
+  }
+  // Who to write to: first deal or call between 7 and 14 days ago, not yet marked done.
+  const due = await env.DB.prepare(
+    `WITH firsts AS (
+       SELECT member_id, MIN(at) AS at FROM (
+         SELECT poster_id AS member_id, created_at AS at FROM deals
+         UNION ALL SELECT member_id, updated_at FROM scores) GROUP BY member_id)
+     SELECT u.id, u.name, u.email, f.at,
+       (SELECT company FROM deals WHERE poster_id = u.id AND created_at = f.at LIMIT 1) AS shared,
+       (SELECT d.company FROM scores s JOIN deals d ON d.id = s.deal_id WHERE s.member_id = u.id AND s.updated_at = f.at LIMIT 1) AS called
+     FROM firsts f JOIN users u ON u.id = f.member_id
+     WHERE ${real} AND u.status = 'active' AND f.at <= ?1 AND f.at > ?2
+       AND NOT EXISTS (SELECT 1 FROM checkins c WHERE c.member_id = u.id)
+     ORDER BY f.at`).bind(t - W, t - 2 * W).all();
+  return json({ now: t, weeks: rows, to_email: due.results.map((r) => ({ id: r.id, name: r.name, email: r.email, at: r.at,
+    did: r.shared ? "shared" : "called", company: r.shared || r.called })) });
 }
 
 // ---------------------------------------------------------------- members
