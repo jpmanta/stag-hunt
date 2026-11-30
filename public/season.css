@@ -6,6 +6,11 @@
 .season-wheel{display:block;width:min(360px,100%);height:auto;margin:0 auto}
 .season-wheel .lbl{font:600 22px var(--serif)}
 .season-wheel .yr{font:600 40px var(--serif)}
+/* Moon-phase dial (Nov 30): the disc turns to the current season, like a watch's moon window. */
+.season-dial{width:min(420px,100%)}
+.season-dial .dial-disc{transform-origin:240px 250px;transform-box:view-box}
+.season-dial .lbl{font:500 22px var(--serif);letter-spacing:.14em;text-transform:uppercase}
+.season-dial .dial-yr{font:400 15px var(--serif)}
 .season-note{margin:clamp(20px,3vh,32px) auto 0;font:400 17px/1.5 var(--serif);color:#4A5468;max-width:560px}
 @media(max-width:600px){.season{padding-left:16px;padding-right:16px}}
 /* The section is always light, so in Reading help's dark page its small gold label keeps the gold made for light paper. */
