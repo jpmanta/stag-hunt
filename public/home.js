@@ -160,36 +160,38 @@ const reduceMotion = false;
   const P2 = (d) => new Path2D(d);
   const STAG = { head: P2("M66 114 C64.8 96 63 78 59.5 66 C58.5 62 57.6 58.5 57 55.5 C60 53.5 63.5 50.5 67.5 47.5 C64.2 46.8 60.3 47.6 57 49.4 C56.2 47.9 55.2 46.8 53.8 46.2 C50.3 47 47.2 49.4 44.2 52.6 C40.3 56.7 36 60.4 31.4 63.6 C28.2 65.8 27.2 68.7 29.2 70.8 C32 72.9 36.2 72.3 40.2 71.1 C44.2 70.4 47.1 72.6 48.9 76.4 C51.2 83 50.6 98 49.4 114 Z"), beam: P2("M53.8 46.4 C54.6 38.4 56.2 30.4 59.8 22.6"), near: P2("M54.8 40.6 C49.6 37.8 45.6 33.6 43.2 27.4 M56.9 31.2 C52.6 27.4 50.6 22 50.8 15.6 M61.6 19.8 C60.8 14.8 61.6 10.2 64 5.6 M67.8 13.2 C70.4 9.4 73.4 6.8 77.6 5.2 M59.8 22.6 C62.8 16.4 67.6 11.8 74.2 9.4"), far: P2("M57.4 47.8 C60.2 40.8 63.6 34 68.8 27.8 C72.8 23 78 20 84.2 19 M61.4 39.6 C62.2 34.4 61.6 29.6 59.6 24.8 M66.2 31 C66.8 25.6 69 21 72.6 17.2 M75.2 22.4 C77 18 80 15 84.2 12.8") };
   const HARE = { body: P2("M15.5 47.5 C16.4 43 20.6 39.6 26 38.8 C28.4 38.5 30.6 38.6 32.4 39.2 C37.2 40.6 40.4 43.6 42.6 47.6 C46.6 52.2 52.6 54.4 60.4 54.4 C72.6 54.4 82.4 61.4 85.4 71.2 C87.4 78.2 84.2 84.4 77.4 86.4 C76 86.8 74.6 87 73 87 L40.6 87 C36.6 87 34.4 85 35.2 82 C36 77.4 35.2 72.4 32.4 67.6 C29.8 63 27.4 59.2 25 57 C21 55.6 17.4 53 16 50.2 Z"), earF: P2("M28.6 40.2 C28.4 30 31.6 20.2 37.8 12 C39.6 10.2 41.8 11.2 41 13.8 C37.2 21.8 35.2 30.8 35.4 41.2 Z"), earB: P2("M33.2 41.2 C36 31.4 42 22.4 50.2 16 C52.2 14.8 53.8 16.6 52.6 18.8 C46.8 25 41.8 33 38.8 43.2 Z"), haunch: P2("M61 86.4 C58.4 77.6 64.4 68.2 75.8 68.6") };
-  const GOLD = "#c9a877";
-  function drawStag(x, y, c, col) {
+  // The stag and the hare are the same pieces everywhere: these are the browns of the films, The Group and
+  // How it works (the same numbers as group-hunt.js). They keep them in every Reading help theme.
+  const GOLD = "#c9a877", PIECE = { oak: "#8a5a33", oakDark: "#5b3c22", cream: "#FFFFFF" };
+  function drawStag(x, y, c) {
     const R = c * 0.45;
     ctx.save();
-    ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fillStyle = col.oakDark; ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fillStyle = PIECE.oakDark; ctx.fill();
     gloss(x, y, R, true);
     ctx.beginPath(); ctx.arc(x, y, R * 0.88, 0, Math.PI * 2); ctx.lineWidth = Math.max(0.8, R * 0.03); ctx.strokeStyle = GOLD; ctx.stroke();
     ctx.beginPath(); ctx.arc(x, y, R * 0.84, 0, Math.PI * 2); ctx.clip();
     ctx.translate(x - R * 0.95, y - R * 0.74); const k = (R * 1.62) / 100; ctx.scale(k, k);
     ctx.lineCap = "round"; ctx.lineJoin = "round";
-    ctx.globalAlpha *= 0.45; ctx.strokeStyle = col.cream; ctx.lineWidth = 2.2; ctx.stroke(STAG.far); ctx.globalAlpha /= 0.45;
+    ctx.globalAlpha *= 0.45; ctx.strokeStyle = PIECE.cream; ctx.lineWidth = 2.2; ctx.stroke(STAG.far); ctx.globalAlpha /= 0.45;
     ctx.lineWidth = 2.4; ctx.stroke(STAG.near); ctx.lineWidth = 3.6; ctx.stroke(STAG.beam);
-    ctx.fillStyle = col.cream; ctx.fill(STAG.head);
-    ctx.fillStyle = col.oakDark; ctx.beginPath(); ctx.arc(41.6, 58.4, 1.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = PIECE.cream; ctx.fill(STAG.head);
+    ctx.fillStyle = PIECE.oakDark; ctx.beginPath(); ctx.arc(41.6, 58.4, 1.6, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
-  function drawHare(x, y, c, col, flip) {
+  function drawHare(x, y, c, flip) {
     const R = c * 0.36;
     ctx.save();
-    ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fillStyle = col.cream; ctx.fill();
-    ctx.lineWidth = Math.max(1, R * 0.06); ctx.strokeStyle = col.oak; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fillStyle = PIECE.cream; ctx.fill();
+    ctx.lineWidth = Math.max(1, R * 0.06); ctx.strokeStyle = PIECE.oak; ctx.stroke();
     gloss(x, y, R, false);
     ctx.beginPath(); ctx.arc(x, y, R * 0.85, 0, Math.PI * 2); ctx.lineWidth = Math.max(0.6, R * 0.025); ctx.strokeStyle = GOLD; ctx.stroke();
     ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
     const k = (R * 1.62) / 100; ctx.scale(k, k); ctx.translate(-51.5, -50);
-    ctx.fillStyle = col.oak; ctx.fill(HARE.earB);
-    ctx.fillStyle = col.oakDark; ctx.fill(HARE.body); ctx.fill(HARE.earF);
+    ctx.fillStyle = PIECE.oak; ctx.fill(HARE.earB);
+    ctx.fillStyle = PIECE.oakDark; ctx.fill(HARE.body); ctx.fill(HARE.earF);
     ctx.beginPath(); ctx.arc(85.6, 68, 4.6, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha *= 0.55; ctx.strokeStyle = col.cream; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.stroke(HARE.haunch); ctx.globalAlpha /= 0.55;
-    ctx.fillStyle = col.cream; ctx.beginPath(); ctx.arc(23.4, 45.2, 1.7, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha *= 0.55; ctx.strokeStyle = PIECE.cream; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.stroke(HARE.haunch); ctx.globalAlpha /= 0.55;
+    ctx.fillStyle = PIECE.cream; ctx.beginPath(); ctx.arc(23.4, 45.2, 1.7, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
@@ -215,7 +217,7 @@ const reduceMotion = false;
   }
   function drawFrame(now) {
     const col = { fg: css("--fg"), bg: css("--bg"), sq: css("--board-sq") || css("--sq"), sq2: css("--board-sq2") || css("--sq2"), accent: css("--accent"), muted: css("--muted"),
-      oak: css("--oak"), oakDark: css("--oak-dark"), cream: css("--panel"), forest: css("--forest"), hare: "#8a7454" };
+      oak: css("--oak"), forest: css("--forest") };
     const W = canvas.clientWidth, c = W / COLS, H = c * ROWS;
     const s = SCENES[scene], n = s.pieces.A.length;
     const t = Math.max(0, (paused ? pauseAt : now) - t0);
@@ -272,14 +274,14 @@ const reduceMotion = false;
       ctx.globalAlpha = sceneAlpha * a;
       shadow(x, y, c * 0.34, moving ? Math.sin(Math.PI * f) : 0);
       const dg = ft - goneT(key), flip = dg > 0 ? Math.max(0.02, Math.cos(Math.min(1, dg / 420) * Math.PI / 2)) : 1;
-      safe(() => { ctx.translate(x, y - hop); ctx.scale(flip, 1); ctx.translate(-x, -(y - hop)); drawHare(x, y - hop, c, col, dir > 0); });
+      safe(() => { ctx.translate(x, y - hop); ctx.scale(flip, 1); ctx.translate(-x, -(y - hop)); drawHare(x, y - hop, c, dir > 0); });
     }
     // stag
     { const a = alpha("S"); if (a > 0) {
         const [x, y] = pos("S"), dg = ft - goneT("S"), caught = s.key === "ss" && dg > -350;
         ctx.globalAlpha = sceneAlpha * a; shadow(x, y, c * 0.42, speed("S") * 0.6);
         const sc = caught && dg > 0 ? 1 - Math.min(1, dg / 520) * 0.35 : 1;
-        safe(() => { ctx.translate(x, y); ctx.scale(sc, sc); ctx.translate(-x, -y); drawStag(x, y, c, col); }); } }
+        safe(() => { ctx.translate(x, y); ctx.scale(sc, sc); ctx.translate(-x, -y); drawStag(x, y, c); }); } }
     // hunters lift slightly as they glide
     for (const [key, filled, label] of [["A", true, "A"], ["B", false, "B"]]) {
       const [x, y] = pos(key), lift = speed(key);
