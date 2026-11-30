@@ -844,3 +844,10 @@ body.landing .board .cap .t,body.landing .board .cap .d,body.landing .board .min
 html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){--board-sq:#F1EEE7;--board-sq2:#F9F7F3}
 .landing .controls.playbar{flex-wrap:wrap!important;justify-content:center}
 .landing .controls.playbar #backtofilm{flex-basis:100%;margin-top:10px!important;font-size:15px!important}
+
+/* Nov 30 (Kevin Hale: say what the catch is, show where to get help): one quiet line under the two doors. */
+.landhelp{margin:18px 0 0;font:italic 400 16px/1.5 var(--serif);color:var(--muted)}
+.landhelp a{color:var(--ink,inherit)}
+.landhelp .sep{margin:0 .4em;color:var(--faint)}
+.landhelp .lh{white-space:nowrap}
+@media(max-width:600px){.landhelp .sep{display:none}.landhelp .lh{display:block}}
