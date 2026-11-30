@@ -14,7 +14,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 <link rel="stylesheet" href="/style.css?v=1797900020"><link rel="stylesheet" href="/a11y.css?v=1797900020"><script src="/a11y.js?v=1797800005"></script>
 <style>.landing main.land{zoom:var(--landz,1)}</style>
 <link rel="stylesheet" href="/home.css?v=1797900011"><link rel="stylesheet" href="/polish.css?v=4"><script src="/polish.js?v=1" defer></script>
-<link rel="stylesheet" href="/hero.css?v=2"><link rel="stylesheet" href="/seeit.css?v=8">
+<link rel="stylesheet" href="/hero.css?v=2"><link rel="stylesheet" href="/seeit.css?v=8"><link rel="stylesheet" href="/season.css?v=1">
 </head>
 <body class="home landing">
 <section class="hero" aria-label="The Stag Hunt, a short film" data-film="ready" data-webm="/video/hero.webm" data-mp4="/video/hero.mp4" data-small="/video/hero-small.mp4">
@@ -83,6 +83,28 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
     <li data-t="16">Once the outcome is known, right calls earn points, like a chess rating.</li>
   </ol>
   <p class="seeit-more"><a href="/learn/how-it-works/#investors">How it works, step by step</a></p>
+</section>
+
+<section class="season" aria-labelledby="season-h">
+  <p class="crest"><span>Coming January 1</span></p>
+  <h2 id="season-h">Hunting Season</h2>
+  <p class="lede">One year, four seasons. Each season, members can see which sectors rose.</p>
+  <svg class="season-wheel" viewBox="0 0 480 480" role="img" aria-label="A year wheel in four parts: winter, spring, summer and fall. Winter, the first, opens January 1.">
+    <circle cx="240" cy="240" r="214" fill="none" stroke="#D8BE86" stroke-width="1.5"/>
+    <path d="M240 40 A200 200 0 0 1 440 240 L330 240 A90 90 0 0 0 240 150 Z" fill="#14244A" stroke="#FAF9F6" stroke-width="6"/>
+    <path d="M440 240 A200 200 0 0 1 240 440 L240 330 A90 90 0 0 0 330 240 Z" fill="#E4E7EE" stroke="#FAF9F6" stroke-width="6"/>
+    <path d="M240 440 A200 200 0 0 1 40 240 L150 240 A90 90 0 0 0 240 330 Z" fill="#E4E7EE" stroke="#FAF9F6" stroke-width="6"/>
+    <path d="M40 240 A200 200 0 0 1 240 40 L240 150 A90 90 0 0 0 150 240 Z" fill="#E4E7EE" stroke="#FAF9F6" stroke-width="6"/>
+    <path d="M240 26 A214 214 0 0 1 454 240" fill="none" stroke="#B08D3E" stroke-width="6" stroke-linecap="round"/>
+    <g text-anchor="middle">
+      <text class="lbl" x="335" y="145" fill="#FAF9F6">Winter</text>
+      <text class="lbl" x="335" y="352" fill="#14244A">Spring</text>
+      <text class="lbl" x="145" y="352" fill="#14244A">Summer</text>
+      <text class="lbl" x="145" y="145" fill="#14244A">Fall</text>
+      <text class="yr" x="240" y="254" fill="#14244A">2027</text>
+    </g>
+  </svg>
+  <p class="season-note">Members only. Counts and sectors, no company names.</p>
 </section>
 
 <script>(function(){const set=(on)=>document.querySelectorAll("[data-signin]").forEach(a=>{a.textContent=on?"Open Stag Hunt":"Member sign in";a.href=on?"/app":"/login";});

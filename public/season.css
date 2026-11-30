@@ -1,0 +1,10 @@
+/* Nov 30: Hunting Season teaser on the homepage, below "How a call works".
+   Light section after the navy one. Season names only, no numbers: the full season page lives in the member area. */
+.season{background:#FAF9F6;color:#14244A;text-align:center;padding:clamp(56px,10vh,112px) 24px}
+.season h2{font:500 clamp(30px,min(4.4vw,6vh),46px)/1.12 var(--serif);margin:10px 0 8px;color:#14244A}
+.season .lede{font:400 19px/1.55 var(--serif);color:#14244A;max-width:560px;margin:0 auto clamp(24px,4vh,44px)}
+.season-wheel{display:block;width:min(360px,100%);height:auto;margin:0 auto}
+.season-wheel .lbl{font:600 22px var(--serif)}
+.season-wheel .yr{font:600 40px var(--serif)}
+.season-note{margin:clamp(20px,3vh,32px) auto 0;font:400 17px/1.5 var(--serif);color:#4A5468;max-width:560px}
+@media(max-width:600px){.season{padding-left:16px;padding-right:16px}}
