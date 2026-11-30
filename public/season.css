@@ -8,3 +8,5 @@
 .season-wheel .yr{font:600 40px var(--serif)}
 .season-note{margin:clamp(20px,3vh,32px) auto 0;font:400 17px/1.5 var(--serif);color:#4A5468;max-width:560px}
 @media(max-width:600px){.season{padding-left:16px;padding-right:16px}}
+/* The section is always light, so in Reading help's dark page its small gold label keeps the gold made for light paper. */
+html[data-a11y-theme=dark] .season{--gold:#9a7b3f;--gold-line:#b89a5e;--gold-ink:#7f6430}

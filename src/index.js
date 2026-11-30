@@ -5,6 +5,7 @@ import { isoBase64URL } from "@simplewebauthn/server/helpers";
 import { draftApplication, draftDeal, fillDeal } from "./draft-via-mastra.js";
 import { videoPart } from "./video-part.js";
 import { withCache } from "./asset-cache.js";
+import { movedTo } from "./moved.js";
 import { INVESTING, sealBody, sealedChanges, answerProblem, FIELD_LABELS } from "./trust.js";
 import { rate, NEW_UNDER } from "./rating.js";
 
@@ -80,6 +81,9 @@ async function handle(request, env, ctx) {
   if (url.pathname === "/.well-known/apple-app-site-association") return appleSiteFile(env);
   if (url.pathname === "/.well-known/assetlinks.json") return androidSiteFile(env);
   if (!url.pathname.startsWith("/api/")) {
+    // An old address that moved goes straight to its new page (see moved.js).
+    const moved = movedTo(url.pathname);
+    if (moved) return Response.redirect(new URL(moved, url.origin).toString(), 301);
     // A video asked for in parts (Safari and every iPhone do) needs a "206" answer the file store does not give.
     if (/\.(mp4|webm)$/.test(url.pathname) && request.headers.has("range")) return withCache(await videoPart(request, env), url.pathname);
     // Browsers and search engines ask for this by name; the pages themselves carry their own icon.

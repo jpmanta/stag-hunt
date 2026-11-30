@@ -6,6 +6,8 @@
     "directory": "./public",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
+    // An address that isn't a page answers with public/404.html (and the 404 code), not an empty reply.
+    "not_found_handling": "404-page",
     "run_worker_first": true
   },
   "d1_databases": [

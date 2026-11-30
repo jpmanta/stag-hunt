@@ -6,15 +6,17 @@
 var zl=1;if(w>920){z=Math.max(.8,Math.min(2,w/1440));zl=land?Math.max(.8,Math.min(z,h/900))/z:1;}
 r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--landz",zl);window.__zoom=z*zl;}fit();addEventListener("resize",fit);})();</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect x=%222%22 y=%222%22 width=%2220%22 height=%2220%22 fill=%22%23FAF9F6%22 stroke=%22%2314244A%22 stroke-width=%221.6%22/%3E%3Crect x=%222%22 y=%222%22 width=%2210%22 height=%2210%22 fill=%22%2314244A%22/%3E%3Crect x=%2212%22 y=%2212%22 width=%2210%22 height=%2210%22 fill=%22%2314244A%22/%3E%3C/svg%3E">
+<link rel="canonical" href="https://staghunts.com/">
+<link rel="preload" href="/fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/cormorant-garamond-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#FAF9F6"><meta name="apple-mobile-web-app-title" content="Stag Hunt"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Stag Hunt</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="Stag Hunt"><meta property="og:description" content="A filter for investors with too much deal flow. You see only deals shared by investors you chose to hunt with."><meta property="og:url" content="https://staghunts.com/"><meta property="og:image" content="https://staghunts.com/og.png?v=3"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="A filter for investors with too much deal flow. You see only deals shared by investors you chose to hunt with.">
 <link rel="stylesheet" href="/fonts/web.css?v=1">
-<link rel="stylesheet" href="/style.css?v=1797900020"><link rel="stylesheet" href="/a11y.css?v=1797900020"><script src="/a11y.js?v=1797800005"></script>
+<link rel="stylesheet" href="/style.css?v=1798200001"><link rel="stylesheet" href="/a11y.css?v=1798200001"><script src="/a11y.js?v=1797800005"></script>
 <style>.landing main.land{zoom:var(--landz,1)}</style>
-<link rel="stylesheet" href="/home.css?v=1797900011"><link rel="stylesheet" href="/polish.css?v=4"><script src="/polish.js?v=1" defer></script>
-<link rel="stylesheet" href="/hero.css?v=2"><link rel="stylesheet" href="/seeit.css?v=8"><link rel="stylesheet" href="/season.css?v=1">
+<link rel="stylesheet" href="/home.css?v=1798200001"><link rel="stylesheet" href="/polish.css?v=4"><script src="/polish.js?v=1" defer></script>
+<link rel="stylesheet" href="/hero.css?v=3"><link rel="stylesheet" href="/seeit.css?v=9"><link rel="stylesheet" href="/season.css?v=2">
 </head>
 <body class="home landing">
 <section class="hero" aria-label="The Stag Hunt, a short film" data-film="ready" data-webm="/video/hero.webm" data-mp4="/video/hero.mp4" data-small="/video/hero-small.mp4">
@@ -73,7 +75,8 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
   <h2 id="seeit-h">How a call works</h2>
   <p class="lede">Say yes or no on your own. Then see what everyone else said.</p>
   <div class="seeit-frame">
-    <video muted loop playsinline preload="none" disablepictureinpicture poster="/video/call.jpg?v=5" data-src="/video/call.mp4?v=5" data-small="/video/call-small.mp4?v=5" aria-label="A member opens a shared startup, says yes to meeting the team, adds one line on why, submits, and then sees the other members' calls."></video>
+    <picture><source media="(max-width: 920px)" srcset="/video/call-small.jpg?v=5"><img class="seeit-still" src="/video/call.jpg?v=5" width="1280" height="910" alt="" loading="lazy" decoding="async"></picture>
+    <video muted loop playsinline preload="none" disablepictureinpicture data-src="/video/call.mp4?v=5" data-small="/video/call-small.mp4?v=5" aria-label="A member opens a shared startup, says yes to meeting the team, adds one line on why, submits, and then sees the other members' calls."></video>
   </div>
   <ol class="seeit-caps">
     <li data-t="0"><span>A member shares a startup.</span> <span>Want to meet the team? Say yes or no.</span></li>
@@ -110,7 +113,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 <script>(function(){const set=(on)=>document.querySelectorAll("[data-signin]").forEach(a=>{a.textContent=on?"Open Stag Hunt":"Member sign in";a.href=on?"/app":"/login";});
 let k;try{k=localStorage.getItem("sh_in")}catch(e){} if(k==="1")set(true);
 fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStorage.setItem("sh_in","1"):localStorage.removeItem("sh_in")}catch(e){}}).catch(()=>{});})();</script>
-<script src="/home.js?v=1797900020"></script>
+<script src="/home.js?v=1798200001"></script>
 <script src="/hero.js?v=1"></script>
 <script src="/seeit.js?v=4" defer></script>
 </body>

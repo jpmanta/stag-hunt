@@ -17,6 +17,8 @@
 #a11y-toggle:hover{box-shadow:0 0 0 4px var(--panel),0 10px 26px -10px rgba(20,36,74,.4)}
 #a11y-toggle[aria-expanded=true]{opacity:0;pointer-events:none}
 @media(max-width:900px){body:has(.tabbar) #a11y-toggle{bottom:calc(84px + env(safe-area-inset-bottom,0px));padding:0;width:44px;justify-content:center}body:has(.tabbar) #a11y-toggle span{display:none}}
+/* On a phone, a deal you haven't called shows a Yes / No bar just above the tab bar. The button and the reading bar step up over it, so they never cover its buttons. */
+@media(max-width:860px){body:has(.callbar:not(.away)) #a11y-toggle,body:has(.callbar:not(.away)) #a11y-bar{bottom:calc(144px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:600px){#a11y-toggle{padding:0;width:44px;justify-content:center}#a11y-toggle span{display:none}}
 
 #a11y-panel{position:fixed;right:16px;bottom:16px;z-index:70;width:min(340px,calc(100vw - 24px));max-height:min(78vh,640px);overflow:auto;overscroll-behavior:contain;
@@ -89,16 +91,18 @@ html[data-a11y-theme=dark]{color-scheme:dark;
   --bg:#12161F;--panel:#1A2030;--sunk:#202738;--fg:#ECE8DF;--muted:#B4B8C4;--faint:#8D93A2;--line:#323A4D;
   --accent:#C9D5F0;--accent-soft:#232B3D;--accent-fg:#12161F;--forest:#C9D5F0;--moss:#9AA8C8;--oak:#C8AA6A;--oak-dark:#D8BE86;
   --sq:#2A3142;--sq2:#202738;--board-sq:#2A3142;--board-sq2:#1A2030;--gilt:#C8AA6A;--gold:#D8BE86;--gold-line:#B89A5E;
-  --gold-ink:#D8BE86;--err:#E2A08C;--field:#202738;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23ECE8DF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--chev-up:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 6.5l5-5 5 5' fill='none' stroke='%23ECE8DF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --gold-ink:#D8BE86;--err:#E2A08C;--field:#202738;--line-strong:#4A5469;
+  --hit:#8CC79A;--hit-soft:#1E3327;--prom:#D8BE86;--prom-soft:#372E1B;--pass:#B4B8C4;--pass-soft:#2A3142;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23ECE8DF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--chev-up:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 6.5l5-5 5 5' fill='none' stroke='%23ECE8DF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='.6' y='.6' width='10.8' height='10.8' fill='%2312161F' stroke='%23ECE8DF' stroke-width='.7'/%3E%3Crect x='2' y='2' width='4' height='4' fill='%23ECE8DF'/%3E%3Crect x='6' y='6' width='4' height='4' fill='%23ECE8DF'/%3E%3C/svg%3E")}
 html[data-a11y-theme=dark] body{background-image:none}
 html[data-a11y-theme=contrast]{
   --bg:#FFFFFF;--panel:#FFFFFF;--sunk:#F2F2F2;--fg:#000000;--muted:#111111;--faint:#333333;--line:#000000;
   --accent:#000000;--accent-soft:#FFFFFF;--accent-fg:#FFFFFF;--forest:#000000;--moss:#000000;--oak:#000000;--oak-dark:#000000;--gold:#000000;--gold-line:#000000;
-  --gold-ink:#000000;--field:#FFFFFF;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23000000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--chev-up:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 6.5l5-5 5 5' fill='none' stroke='%23000000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --gold-ink:#000000;--field:#FFFFFF;--line-strong:#000000;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23000000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--chev-up:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 6.5l5-5 5 5' fill='none' stroke='%23000000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='.6' y='.6' width='10.8' height='10.8' fill='%23FFFFFF' stroke='%23000000' stroke-width='.7'/%3E%3Crect x='2' y='2' width='4' height='4' fill='%23000000'/%3E%3Crect x='6' y='6' width='4' height='4' fill='%23000000'/%3E%3C/svg%3E")}
 html[data-a11y-theme=contrast] body{background-image:none}
-html[data-a11y-theme=contrast] body a{text-decoration:underline!important;color:#0000CC!important}
+/* Links turn blue and underlined. Buttons, and the links inside the two navy film sections, keep their own colours: blue on black or navy can't be read. */
+html[data-a11y-theme=contrast] body a:not(.btn):not(.door):not(.a11y-skip):not(.hero a):not(.seeit a){text-decoration:underline!important;color:#0000CC!important}
 html[data-a11y-theme=contrast] body .notice,html[data-a11y-theme=contrast] body .panel,html[data-a11y-theme=contrast] body .card{border:1.5px solid #000!important}
 
 #a11y-tint{position:fixed;inset:0;z-index:55;pointer-events:none;mix-blend-mode:multiply;opacity:.55;display:none}
