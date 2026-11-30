@@ -325,7 +325,7 @@ const reduceMotion = false;
     capTitle.textContent = bStag
       ? (mine === "S" ? "B hunted the stag too. You each eat 4." : "B went for the stag alone. You get 1, B gets nothing.")
       : (mine === "S" ? "B took a hare. The stag escapes. You get 0." : "B took a hare too. 1 each.");
-    capDesc.textContent = `After ${round} round${round === 1 ? "" : "s"}: you have ${myTotal}. Always taking hares would have given you ${round}.`;
+    capDesc.textContent = `After ${round} round${round === 1 ? "" : "s"}: you have ${myTotal}. Hares only: ${round}.`;
     playBar.querySelectorAll("[data-choice]").forEach((b) => (b.disabled = false));
   }
   document.getElementById("yourturn")?.addEventListener("click", () => {
