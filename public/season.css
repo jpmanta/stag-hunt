@@ -1,9 +1,10 @@
 /* Nov 30: Hunting Season teaser on the homepage, below "How a call works".
    Light section after the navy one. Season names only, no numbers: the full season page lives in the member area. */
-.season{background:#FAF9F6;color:#14244A;text-align:center;padding:clamp(56px,10vh,112px) 24px}
+/* The last screen of the homepage: Hunting Season and the cave drawing together fill exactly one screen, centred, so both show at the bottom. --sh is the screen height in page pixels (the page is zoomed on wide screens). */
+.season{--sh:calc(100svh / var(--z,1) / var(--a11y-size,1));background:#FAF9F6;color:#14244A;text-align:center;box-sizing:border-box;min-height:var(--sh);display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,calc(var(--sh) * .06),80px) 24px clamp(20px,calc(var(--sh) * .04),56px)}
 .season h2{font:500 clamp(30px,min(4.4vw,6vh),46px)/1.12 var(--serif);margin:10px 0 8px;color:#14244A}
-.season .lede{font:400 19px/1.55 var(--serif);color:#14244A;max-width:560px;margin:0 auto clamp(24px,4vh,44px)}
-.season-wheel{display:block;width:min(360px,100%);height:auto;margin:0 auto}
+.season .lede{font:400 19px/1.55 var(--serif);color:#14244A;max-width:560px;margin:0 auto clamp(18px,calc(var(--sh) * .035),44px)}
+.season-wheel{display:block;width:min(360px,100%,calc(var(--sh) * .36));height:auto;margin:0 auto}
 .season-wheel .lbl{font:600 22px var(--serif)}
 .season-wheel .yr{font:600 40px var(--serif)}
 /* Moon-phase dial (Nov 30): the disc turns to the current season, like a watch's moon window. */
@@ -11,11 +12,10 @@
 .season-dial .dial-disc{transform-origin:240px 250px;transform-box:view-box}
 .season-dial .lbl{font:500 22px var(--serif);letter-spacing:.14em;text-transform:uppercase}
 .season-dial .dial-yr{font:400 15px var(--serif)}
-.season-note{margin:clamp(20px,3vh,32px) auto 0;font:400 17px/1.5 var(--serif);color:#4A5468;max-width:560px}
+.season-note{margin:clamp(14px,calc(var(--sh) * .025),32px) auto 0;font:400 17px/1.5 var(--serif);color:#4A5468;max-width:560px}
 @media(max-width:600px){.season{padding-left:16px;padding-right:16px}}
 /* The section is always light, so in Reading help's dark page its small gold label keeps the gold made for light paper. */
 html[data-a11y-theme=dark] .season{--gold:#9a7b3f;--gold-line:#b89a5e;--gold-ink:#7f6430}
 /* Nov 30: the cave drawing in one line at the bottom of the homepage: a hunter alone with a hare, two archers taking the stag together, a hunter alone with a hare. */
-.cave-line{background:#FAF9F6;padding:0 24px clamp(56px,10vh,112px)}
-.cave-line svg{display:block;width:min(1100px,100%);height:auto;margin:0 auto}
-@media(max-width:600px){.cave-line{padding-left:16px;padding-right:16px}}
+.cave-line{margin-top:clamp(24px,calc(var(--sh) * .05),64px)}
+.cave-line svg{display:block;width:min(1100px,100%,calc(var(--sh) * 1.1));height:auto;margin:0 auto}

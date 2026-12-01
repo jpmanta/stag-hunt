@@ -16,7 +16,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 <link rel="stylesheet" href="/style.css?v=1798200001"><link rel="stylesheet" href="/a11y.css?v=1798200001"><script src="/a11y.js?v=1797800005"></script>
 <style>.landing main.land{zoom:var(--landz,1)}</style>
 <link rel="stylesheet" href="/home.css?v=1798300002"><link rel="stylesheet" href="/polish.css?v=4"><script src="/polish.js?v=1" defer></script>
-<link rel="stylesheet" href="/hero.css?v=3"><link rel="stylesheet" href="/seeit.css?v=9"><link rel="stylesheet" href="/season.css?v=4">
+<link rel="stylesheet" href="/hero.css?v=3"><link rel="stylesheet" href="/seeit.css?v=9"><link rel="stylesheet" href="/season.css?v=5">
 </head>
 <body class="home landing">
 <section class="hero" aria-label="The Stag Hunt, a short film" data-film="ready" data-webm="/video/hero.webm" data-mp4="/video/hero.mp4" data-small="/video/hero-small.mp4">
@@ -118,7 +118,6 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
   svg.querySelector(".dial-disc").style.transform="rotate("+(-90*i)+"deg)";svg.querySelector(".dial-name").textContent=n;svg.querySelector(".dial-yr").textContent=y;
   svg.setAttribute("aria-label","A watch moon-phase dial of the four seasons. Showing: "+n.toLowerCase()+", "+y+".");})();</script>
   <p class="season-note">Members only. Counts and sectors, no company names.</p>
-</section>
 <div class="cave-line">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="30 108 1440 292" role="img" aria-label="Cave drawing in one line: a hunter alone catches a hare, two archers hunt a stag together, and another hunter alone catches a hare" style="display: block">
 <style>.ch-flick{animation:chflick 2.6s infinite}@keyframes chflick{0%{opacity:.75}14%{opacity:.95}28%{opacity:.7}42%{opacity:1}57%{opacity:.8}71%{opacity:.92}85%{opacity:.72}100%{opacity:.75}}@media (prefers-reduced-motion: reduce){.ch-flick{animation:none}}</style>
@@ -193,6 +192,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 <line x1="40" y1="392" x2="1460" y2="392" stroke="#B08D3E" stroke-width="2"></line>
 </svg>
 </div>
+</section>
 
 <script>(function(){const set=(on)=>document.querySelectorAll("[data-signin]").forEach(a=>{a.textContent=on?"Open Stag Hunt":"Member sign in";a.href=on?"/app":"/login";});
 let k;try{k=localStorage.getItem("sh_in")}catch(e){} if(k==="1")set(true);
