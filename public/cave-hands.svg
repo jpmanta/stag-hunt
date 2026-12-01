@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-label="Cave painting of two archers hunting a stag, ringed by hand prints of many hunters, lit by firelight" style="display: block">
+<style>.ch-flick{animation:chflick 2.6s infinite}@keyframes chflick{0%{opacity:.75}14%{opacity:.95}28%{opacity:.7}42%{opacity:1}57%{opacity:.8}71%{opacity:.92}85%{opacity:.72}100%{opacity:.75}}@media (prefers-reduced-motion: reduce){.ch-flick{animation:none}}</style>
+<defs>
+<filter id="ch-rock" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="700">
+<feTurbulence type="fractalNoise" baseFrequency="0.007 0.01" numOctaves="5" seed="31" result="n"></feTurbulence>
+<feDiffuseLighting in="n" surfaceScale="7" diffuseConstant="1.2" lighting-color="#ffc888" result="lit"><fePointLight x="1080" y="220" z="340"></fePointLight></feDiffuseLighting>
+<feComposite in="lit" in2="SourceGraphic" operator="arithmetic" k1="1.35" k2="0" k3="0" k4="0"></feComposite>
+</filter>
+<filter id="ch-paint" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="14" result="t"></feTurbulence>
+<feDisplacementMap in="SourceGraphic" in2="t" scale="6" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+</filter>
+<filter id="ch-spray" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"></feGaussianBlur></filter>
+<g id="ch-hand">
+<ellipse cx="0" cy="20" rx="24" ry="28"></ellipse>
+<path d="M-20,22 L-46,-4"></path>
+<path d="M-12,0 L-18,-48"></path>
+<path d="M0,-4 L0,-58"></path>
+<path d="M12,0 L18,-50"></path>
+<path d="M22,8 L34,-32"></path>
+</g>
+<mask id="ch-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="700">
+<rect width="1200" height="700" fill="#fff"></rect>
+<g fill="#000" stroke="#000" stroke-width="13" stroke-linecap="round">
+<use href="#ch-hand" transform="translate(120,120) rotate(-25) scale(1.3)"></use>
+<use href="#ch-hand" transform="translate(1080,120) rotate(25) scale(1.3)"></use>
+<use href="#ch-hand" transform="translate(600,95) scale(1.2)"></use>
+<use href="#ch-hand" transform="translate(110,600) rotate(-35) scale(1.3)"></use>
+<use href="#ch-hand" transform="translate(1090,600) rotate(35) scale(1.3)"></use>
+<use href="#ch-hand" transform="translate(400,620) rotate(-10) scale(1.15)"></use>
+<use href="#ch-hand" transform="translate(800,620) rotate(12) scale(1.15)"></use>
+</g>
+</mask>
+<radialGradient id="ch-dark" cx="0.9" cy="0.3" r="1.1"><stop offset="0" stop-color="#000" stop-opacity="0"></stop><stop offset="0.5" stop-color="#0a0503" stop-opacity="0.38"></stop><stop offset="1" stop-color="#0a0503" stop-opacity="0.92"></stop></radialGradient>
+<radialGradient id="ch-warm" cx="0.9" cy="0.3" r="0.8"><stop offset="0" stop-color="#ffa04a" stop-opacity="0.5"></stop><stop offset="1" stop-color="#ffa04a" stop-opacity="0"></stop></radialGradient>
+<g id="ch-ar">
+<circle cx="250" cy="300" r="11" stroke="none"></circle>
+<path stroke="none" d="M234,316 L268,316 L255,372 L247,372 Z"></path>
+<path stroke="none" d="M252,290 L243,271 L257,286 Z"></path>
+<g fill="none">
+<path stroke-width="6" d="M251,368 L224,418 L204,450"></path>
+<path stroke-width="6" d="M251,368 L284,410 L302,448"></path>
+<path stroke-width="5" d="M262,321 L308,313"></path>
+<path stroke-width="5" d="M238,321 L268,316"></path>
+<path stroke-width="4" d="M306,268 Q340,312 306,356"></path>
+<path stroke-width="1.5" d="M306,268 L268,315 L306,356"></path>
+<path stroke-width="3" d="M268,315 L382,306"></path>
+</g>
+<path stroke="none" d="M386,306 L371,299 L373,313 Z"></path>
+</g>
+</defs>
+<rect width="1200" height="700" fill="#7d5232" filter="url(#ch-rock)"></rect>
+<g mask="url(#ch-cut)" opacity="0.8">
+<g filter="url(#ch-spray)" fill="#a3361d">
+<ellipse cx="120" cy="115" rx="78" ry="92"></ellipse>
+<ellipse cx="1080" cy="115" rx="78" ry="92"></ellipse>
+<ellipse cx="600" cy="92" rx="70" ry="84"></ellipse>
+<ellipse cx="112" cy="595" rx="78" ry="92"></ellipse>
+<ellipse cx="1088" cy="595" rx="78" ry="92"></ellipse>
+<ellipse cx="400" cy="615" rx="66" ry="80"></ellipse>
+<ellipse cx="800" cy="615" rx="66" ry="80"></ellipse>
+</g>
+</g>
+<g filter="url(#ch-paint)" fill="#8e2a17" stroke="#8e2a17" stroke-linecap="round" stroke-linejoin="round" opacity="0.88">
+<path stroke="none" d="M520,360 C540,330 640,325 680,345 C700,355 705,385 690,398 C660,415 570,415 540,405 C522,398 515,378 520,360 Z"></path>
+<path stroke="none" d="M532,372 C520,340 506,314 494,296 L472,288 L452,296 L458,305 L478,308 C490,326 503,352 512,380 Z"></path>
+<g fill="none" stroke-width="7">
+<path d="M538,396 L506,428 L486,440"></path>
+<path d="M552,402 L526,446"></path>
+<path d="M682,390 L718,420 L738,428"></path>
+<path d="M668,398 L698,442"></path>
+<path d="M690,352 L706,340"></path>
+</g>
+<g fill="none" stroke-width="4.5">
+<path d="M486,292 C478,262 484,238 504,216"></path>
+<path d="M482,266 L464,252"></path>
+<path d="M486,246 L472,230"></path>
+<path d="M504,216 L498,200"></path>
+<path d="M504,216 L522,208"></path>
+<path d="M494,292 C506,266 522,250 544,240"></path>
+<path d="M512,260 L518,240"></path>
+<path d="M530,248 L540,230"></path>
+</g>
+<use href="#ch-ar"></use>
+<use href="#ch-ar" transform="translate(1200,0) scale(-1,1)"></use>
+</g>
+<rect width="1200" height="700" fill="url(#ch-dark)"></rect>
+<rect class="ch-flick" width="1200" height="700" fill="url(#ch-warm)" style="mix-blend-mode: screen"></rect>
+</svg>

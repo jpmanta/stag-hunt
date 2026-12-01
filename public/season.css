@@ -15,3 +15,7 @@
 @media(max-width:600px){.season{padding-left:16px;padding-right:16px}}
 /* The section is always light, so in Reading help's dark page its small gold label keeps the gold made for light paper. */
 html[data-a11y-theme=dark] .season{--gold:#9a7b3f;--gold-line:#b89a5e;--gold-ink:#7f6430}
+/* Nov 30: the cave drawing in one line at the bottom of the homepage: a hunter alone with a hare, two archers taking the stag together, a hunter alone with a hare. */
+.cave-line{background:#FAF9F6;padding:0 24px clamp(56px,10vh,112px)}
+.cave-line svg{display:block;width:min(1100px,100%);height:auto;margin:0 auto}
+@media(max-width:600px){.cave-line{padding-left:16px;padding-right:16px}}
