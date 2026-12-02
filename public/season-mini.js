@@ -1,10 +1,9 @@
-/* Dec 2: Hunting Season at the bottom of every chapter, like a clock. Same dial as the homepage. Winter Jan-Mar, spring Apr-Jun, summer Jul-Sep, fall Oct-Dec; before 2027 it shows winter 2027. */
+/* Dec 2: Hunting Season at the bottom of every chapter, like a clock. Same dial as the homepage, showing the season on Earth today (season-earth.js). */
 (function () {
   var at = document.querySelector("main nav.pager") || document.querySelector("footer");
   if (!at) return;
-  var d = new Date(), y = d.getFullYear(), i = y < 2027 ? 0 : Math.floor(d.getMonth() / 3);
-  if (y < 2027) y = 2027;
-  var n = ["Winter", "Spring", "Summer", "Fall"][i];
+  var e = window.earthSeason && window.earthSeason(); if (!e) return;
+  var n = e.name, y = e.year;
   var box = document.createElement("a");
   box.className = "smini"; box.href = "/#season";
   box.setAttribute("aria-label", "Hunting Season: " + n + " " + y);
@@ -13,5 +12,5 @@
   css.textContent = ".smini{display:flex;flex-direction:column;align-items:center;gap:2px;margin:48px auto 8px;width:max-content;text-decoration:none;color:inherit}.smini .smini-dial{width:120px;height:auto;display:block;margin-bottom:6px}.smini .smini-dial text{display:none}.smini-k{font:500 11px/1.4 var(--mono,ui-monospace,monospace);letter-spacing:.14em;text-transform:uppercase;color:#B08D3E}.smini-t{font:400 18px/1.3 var(--serif,serif)}";
   document.head.appendChild(css);
   at.parentNode.insertBefore(box, at);
-  var g = box.querySelector(".dial-disc"); if (g) { g.style.transformOrigin = "240px 250px"; g.style.transformBox = "view-box"; g.style.transform = "rotate(" + (-90 * i) + "deg)"; }
+  var g = box.querySelector(".dial-disc"); if (g) { g.style.transformOrigin = "240px 250px"; g.style.transformBox = "view-box"; g.style.transform = "rotate(" + e.deg.toFixed(2) + "deg)"; }
 })();

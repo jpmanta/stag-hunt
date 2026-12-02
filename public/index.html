@@ -16,7 +16,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 <link rel="stylesheet" href="/style.css?v=1798200001"><link rel="stylesheet" href="/a11y.css?v=1798200001"><script src="/a11y.js?v=1797800005"></script>
 <style>.landing main.land{zoom:var(--landz,1)}</style>
 <link rel="stylesheet" href="/home.css?v=1798300002"><link rel="stylesheet" href="/polish.css?v=4"><script src="/polish.js?v=1" defer></script>
-<link rel="stylesheet" href="/hero.css?v=3"><link rel="stylesheet" href="/season.css?v=5">
+<link rel="stylesheet" href="/hero.css?v=3"><script src="/season-earth.js?v=1"></script><link rel="stylesheet" href="/season.css?v=5">
 <style>/* Dec 2: tidy homepage. The film is only its last scene, and one centred column sits under it. */
 /* Dec 2: the page opens on the film's first frame (the map), so the stag only appears as the film plays. With motion turned off, the still shows the stag. */
 .hero[data-film=ready]{background-image:url("/video/hero-stag-first.jpg?v=4")}
@@ -104,11 +104,10 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
     <text class="lbl dial-name" x="240" y="292" text-anchor="middle" fill="#14244A">Winter</text>
     <text class="dial-yr" x="240" y="320" text-anchor="middle" fill="#B08D3E">2027</text>
   </svg>
-  <script>/* Nov 30: moon-phase season dial. Winter Jan-Mar, spring Apr-Jun, summer Jul-Sep, fall Oct-Dec; before 2027 it shows winter 2027. */
-  (function(){var d=new Date(),y=d.getFullYear(),i=y<2027?0:Math.floor(d.getMonth()/3);if(y<2027)y=2027;
-  var n=["Winter","Spring","Summer","Fall"][i],svg=document.currentScript.previousElementSibling;
-  svg.querySelector(".dial-disc").style.transform="rotate("+(-90*i)+"deg)";svg.querySelector(".dial-name").textContent=n;svg.querySelector(".dial-yr").textContent=y;
-  svg.setAttribute("aria-label","A watch moon-phase dial of the four seasons. Showing: "+n.toLowerCase()+", "+y+".");})();</script>
+  <script>/* Dec 2: the dial shows the season on Earth today and turns a little every day (see /season-earth.js). */
+  (function(){var svg=document.currentScript.previousElementSibling,s=window.earthSeason&&window.earthSeason();if(!s)return;
+  svg.querySelector(".dial-disc").style.transform="rotate("+s.deg.toFixed(2)+"deg)";svg.querySelector(".dial-name").textContent=s.name;svg.querySelector(".dial-yr").textContent=s.year;
+  svg.setAttribute("aria-label","A watch moon-phase dial of the four seasons. Today: "+s.name.toLowerCase()+", "+s.year+".");})();</script>
   <p class="season-note"><span>Members only.</span> <span>Counts and sectors, no company names.</span></p>
 <div class="cave-line">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="30 108 1440 292" role="img" aria-label="Cave drawing in one line: a hunter alone catches a hare, two archers hunt a stag together, and another hunter alone catches a hare" style="display: block">
