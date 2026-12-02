@@ -37,7 +37,8 @@
     if (on === was) return;
     was = on;
     bar.content = on ? "#14244A" : light;
-    if (film) on ? v.play().catch(() => {}) : v.pause();
+    // Dec 2: the film plays once and stays on the stag; scrolling back never restarts it.
+    if (film && !v.ended) on ? v.play().catch(() => {}) : v.pause();
   };
   sync();
   addEventListener("scroll", sync, { passive: true });
