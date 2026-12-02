@@ -16,17 +16,25 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 <link rel="stylesheet" href="/style.css?v=1798200001"><link rel="stylesheet" href="/a11y.css?v=1798200001"><script src="/a11y.js?v=1797800005"></script>
 <style>.landing main.land{zoom:var(--landz,1)}</style>
 <link rel="stylesheet" href="/home.css?v=1798300002"><link rel="stylesheet" href="/polish.css?v=4"><script src="/polish.js?v=1" defer></script>
-<link rel="stylesheet" href="/hero.css?v=3"><link rel="stylesheet" href="/seeit.css?v=9"><link rel="stylesheet" href="/season.css?v=5">
+<link rel="stylesheet" href="/hero.css?v=3">
+<style>/* Dec 2: tidy homepage. The film is only its last scene, and one centred column sits under it. */
+.hero[data-film=ready]{background-image:url("/video/hero-stag.jpg")}
+@media(max-width:920px){.hero[data-film=ready]{background-image:url("/video/hero-stag-small.jpg")}}
+.landing .lgrid{grid-template-columns:1fr;justify-items:center}
+.landing .ltext{text-align:center;max-width:640px}
+.landing .ltext .syn2{font:400 clamp(24px,2.4vw,30px)/1.3 var(--serif)!important;color:var(--fg);max-width:none;margin:10px auto 0!important;text-wrap:balance}
+.landing .doors{margin-left:auto;margin-right:auto}
+.landing .landhelp,.landing .landfine{text-align:center}
+</style>
 </head>
 <body class="home landing">
-<section class="hero" aria-label="The Stag Hunt, a short film" data-film="ready" data-webm="/video/hero.webm" data-mp4="/video/hero.mp4" data-small="/video/hero-small.mp4">
+<section class="hero" aria-label="The Stag Hunt" data-film="ready" data-webm="/video/hero-stag.webm" data-mp4="/video/hero-stag.mp4" data-small="/video/hero-stag-small.mp4">
   <video muted autoplay loop playsinline preload="metadata" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
   <div class="hero-in">
-    <p class="hero-t">The Stag Hunt</p>
+    <h1 class="hero-t">The Stag Hunt</h1>
     <p class="hero-s"><span>Alone, we catch hares.</span> <span>Together, we catch <em>the stag.</em></span></p>
   </div>
   <div class="hero-foot">
-    <p class="hero-credit">Inspired by Ron Fricke, Stanley Kubrick, Emmanuel Lubezki, John Alcott and Roger Deakins.</p>
     <a class="hero-down" href="#home" aria-label="Down to the homepage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v15M5.5 13l6.5 6.5 6.5-6.5"/></svg></a>
   </div>
 </section>
@@ -40,165 +48,21 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
   <div class="lgrid">
     <div class="ltext">
       <p class="crest"><span>Free for investors and founders</span></p>
-      <h1>The Stag Hunt</h1>
-      <p class="syn"><span>Alone, we catch hares.</span> <span class="two">Together, we catch <em>the stag.</em></span></p>
       <p class="syn2">Investors share startup deals with each other.</p>
       <div class="doors">
         <a class="door" href="/login"><span class="k">For investors</span><span class="t"><span class="ln">Spend less</span> <span class="ln">time sorting deals.</span></span><span class="go">Join free</span></a>
         <a class="door" href="/apply/"><span class="k">For founders</span><span class="t"><span class="ln">Pitch once to</span> <span class="ln">investors who fit.</span></span><span class="go">Apply free</span></a>
       </div>
-      <p class="landhelp"><span class="lh"><a href="/learn/the-group/">Why free?</a> Stag Hunt takes no fees.</span> <span class="sep" aria-hidden="true">·</span> <span class="lh">Questions? <a href="/contact/">Contact us</a></span></p>
-    </div>
-    <div class="board">
-      <div class="frame"><canvas id="hunt-canvas" aria-label="Animation: two hunters on a checkerboard chase a stag or hares" role="img"></canvas></div>
-      <div class="bprog" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i></div>
-      <div class="under">
-        <div class="cap"><div class="k" id="cap-tag"></div><div class="t" id="cap-title"></div><div class="d" id="cap-desc"></div></div>
-        <div class="mini" aria-label="Payoffs: A's food, B's food">
-          <span class="ax-b">B</span>
-          <span class="mh h1">Stag</span><span class="mh h2">Hare</span>
-          <span class="ax-a">You (A)</span>
-          <span class="mr r1">Stag</span><div class="c" data-k="ss">4<i>,</i> 4</div><div class="c" data-k="sh">0<i>,</i> 1</div>
-          <span class="mr r2">Hare</span><div class="c" data-k="hs">1<i>,</i> 0</div><div class="c" data-k="hh">1<i>,</i> 1</div>
-          <span class="mnote">Your days first, then B's.</span>
-        </div>
-      </div>
-      <div class="controls"><button id="play">Pause</button><button id="yourturn" class="yt">Your turn</button></div>
-      <div class="controls playbar" hidden><button class="pick" data-choice="S">Hunt the stag</button><button class="pick" data-choice="H">Take a hare</button><button id="backtofilm">Back to the film</button></div>
+      <p class="landhelp"><span class="lh"><a href="/learn/the-group/#money">How Stag Hunt will make money</a></span> <span class="sep" aria-hidden="true">·</span> <span class="lh">Questions? <a href="/contact/">Contact us</a></span></p>
     </div>
   </div>
   <p class="landfine">Not a fund, a broker or investment advice · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/contact/">Contact</a></p>
 </main>
 </div>
 
-<section class="seeit" aria-labelledby="seeit-h">
-  <p class="crest"><span>See it work</span></p>
-  <h2 id="seeit-h">How a call works</h2>
-  <p class="lede">Say yes or no on your own. Then see what everyone else said.</p>
-  <div class="seeit-frame">
-    <picture><source media="(max-width: 920px)" srcset="/video/call-small.jpg?v=5"><img class="seeit-still" src="/video/call.jpg?v=5" width="1280" height="910" alt="" loading="lazy" decoding="async"></picture>
-    <video muted loop playsinline preload="none" disablepictureinpicture data-src="/video/call.mp4?v=5" data-small="/video/call-small.mp4?v=5" aria-label="A member opens a shared startup, says yes to meeting the team, adds one line on why, submits, and then sees the other members' calls."></video>
-  </div>
-  <ol class="seeit-caps">
-    <li data-t="0"><span>A member shares a startup.</span> <span>Want to meet the team? Say yes or no.</span></li>
-    <li data-t="4">Add one line on why.</li>
-    <li data-t="9">Submit, and your call locks.</li>
-    <li data-t="12">Only now do you see everyone else&#39;s calls.</li>
-    <li data-t="16">Once the outcome is known, right calls earn points, like a chess rating.</li>
-  </ol>
-  <p class="seeit-more"><a href="/learn/how-it-works/#investors">How it works, step by step</a></p>
-</section>
-
-<section class="season" aria-labelledby="season-h">
-  <p class="crest"><span>Planned for January 1</span></p>
-  <h2 id="season-h">Hunting Season</h2>
-  <p class="lede">One year, four seasons. Each season, members can see which sectors rose.</p>
-  <svg class="season-wheel season-dial" viewBox="0 0 480 330" role="img" aria-label="A watch moon-phase dial of the four seasons. Showing: winter, 2027.">
-    <defs><clipPath id="dial-win"><path d="M70 250 A170 170 0 0 1 410 250 Z"/></clipPath></defs>
-    <path d="M50 250 A190 190 0 0 1 430 250" fill="none" stroke="#B08D3E" stroke-width="3"/>
-    <g clip-path="url(#dial-win)">
-      <rect width="480" height="330" fill="#14244A"/>
-      <g class="dial-disc">
-        <g fill="#FAF9F6" opacity=".7"><circle cx="150" cy="120" r="1.6"/><circle cx="330" cy="105" r="1.3"/><circle cx="300" cy="175" r="1.1"/><circle cx="185" cy="185" r="1.2"/><circle cx="250" cy="95" r="1"/><circle cx="120" cy="190" r="1"/><circle cx="365" cy="170" r="1.4"/></g>
-        <g transform="translate(240 150)" stroke="#FAF9F6" stroke-width="3" stroke-linecap="round" fill="none"><path d="M0-34V34M-29-17L29 17M-29 17L29-17"/><path d="M-8-26L0-18L8-26M-8 26L0 18L8 26M-26-6L-16-9L-19-19M26 6L16 9L19 19M-26 6L-16 9L-19 19M26-6L16-9L19-19"/></g>
-        <g transform="translate(340 250) rotate(90)" stroke="#D8BE86" stroke-width="3" stroke-linecap="round" fill="none"><path d="M0 30V-6M0 4C-4-14-18-22-30-20C-28-6-16 2 0 4M0-6C4-22 16-30 28-28C26-14 14-6 0-6"/></g>
-        <g transform="translate(240 350) rotate(180)" stroke="#D8BE86" stroke-width="3" stroke-linecap="round" fill="none"><circle r="14"/><path d="M0-24V-34M0 24V34M-24 0H-34M24 0H34M-17-17L-24-24M17 17L24 24M-17 17L-24 24M17-17L24-24"/></g>
-        <g transform="translate(140 250) rotate(-90)" stroke="#D8BE86" stroke-width="3" stroke-linecap="round" fill="none"><path d="M0 32V-30M0-30C22-14 22 14 0 22C-22 14-22-14 0-30M0-10L10-18M0 4L12-4M0-10L-10-18M0 4L-12-4"/></g>
-      </g>
-    </g>
-    <circle cx="155" cy="250" r="85" fill="#FAF9F6"/><circle cx="325" cy="250" r="85" fill="#FAF9F6"/>
-    <path d="M70 250 A85 85 0 0 1 240 250 A85 85 0 0 1 410 250" fill="none" stroke="#B08D3E" stroke-width="1.5"/>
-    <line x1="40" y1="250" x2="440" y2="250" stroke="#B08D3E" stroke-width="1.5"/>
-    <text class="lbl dial-name" x="240" y="292" text-anchor="middle" fill="#14244A">Winter</text>
-    <text class="dial-yr" x="240" y="320" text-anchor="middle" fill="#B08D3E">2027</text>
-  </svg>
-  <script>/* Nov 30: moon-phase season dial. Winter Jan-Mar, spring Apr-Jun, summer Jul-Sep, fall Oct-Dec; before 2027 it shows winter 2027. */
-  (function(){var d=new Date(),y=d.getFullYear(),i=y<2027?0:Math.floor(d.getMonth()/3);if(y<2027)y=2027;
-  var n=["Winter","Spring","Summer","Fall"][i],svg=document.currentScript.previousElementSibling;
-  svg.querySelector(".dial-disc").style.transform="rotate("+(-90*i)+"deg)";svg.querySelector(".dial-name").textContent=n;svg.querySelector(".dial-yr").textContent=y;
-  svg.setAttribute("aria-label","A watch moon-phase dial of the four seasons. Showing: "+n.toLowerCase()+", "+y+".");})();</script>
-  <p class="season-note">Members only. Counts and sectors, no company names.</p>
-<div class="cave-line">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 108 1440 292" role="img" aria-label="Cave drawing in one line: a hunter alone catches a hare, two archers hunt a stag together, and another hunter alone catches a hare" style="display: block">
-<style>.ch-flick{animation:chflick 2.6s infinite}@keyframes chflick{0%{opacity:.75}14%{opacity:.95}28%{opacity:.7}42%{opacity:1}57%{opacity:.8}71%{opacity:.92}85%{opacity:.72}100%{opacity:.75}}@media (prefers-reduced-motion: reduce){.ch-flick{animation:none}}</style>
-<defs>
-<filter id="ch-paint" x="-5%" y="-5%" width="110%" height="110%">
-<feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="14" result="t"></feTurbulence>
-<feDisplacementMap in="SourceGraphic" in2="t" scale="10" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap>
-<feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="5" result="g"></feTurbulence>
-<feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.65" result="worn"></feColorMatrix>
-<feComposite in="d" in2="worn" operator="in"></feComposite>
-</filter>
-<g id="ch-ar">
-<circle cx="250" cy="300" r="11" stroke="none"></circle>
-<path stroke="none" d="M234,316 L268,316 L255,372 L247,372 Z"></path>
-<path stroke="none" d="M252,290 L243,271 L257,286 Z"></path>
-<g fill="none">
-<path stroke-width="6" d="M251,368 L224,418 L204,450"></path>
-<path stroke-width="6" d="M251,368 L284,410 L302,448"></path>
-<path stroke-width="5" d="M262,321 L308,313"></path>
-<path stroke-width="5" d="M238,321 L268,316"></path>
-<path stroke-width="4" d="M306,268 Q340,312 306,356"></path>
-<path stroke-width="1.5" d="M306,268 L268,315 L306,356"></path>
-<path stroke-width="3" d="M268,315 L382,306"></path>
-</g>
-<path stroke="none" d="M386,306 L371,299 L373,313 Z"></path>
-</g>
-<g id="ch-lone">
-<circle cx="0" cy="-58" r="7" stroke="none"></circle>
-<path stroke="none" d="M-9,-49 L9,-49 L3,-15 L-3,-15 Z"></path>
-<g fill="none"><path stroke-width="4.5" d="M0,-17 L-11,4 L-18,24"></path><path stroke-width="4.5" d="M0,-17 L9,4 L17,24"></path><path stroke-width="4" d="M6,-45 L22,-36"></path><path stroke-width="4" d="M-6,-45 L-14,-30"></path><path stroke-width="2.5" d="M10,-62 L44,10"></path></g>
-<path stroke="none" d="M48,19 L39.5,12 L48.5,8 Z"></path>
-</g>
-<g id="ch-hare">
-<path fill="#D8BE86" stroke="#14244A" stroke-width="3" d="M-26,4 C-24,-12 4,-16 18,-8 C26,-4 30,2 28,8 C20,14 -14,16 -26,4 Z"></path>
-<path fill="#D8BE86" stroke="#14244A" stroke-width="3" d="M16,-6 C22,-16 34,-17 39,-10 C41,-5 35,-1 26,-1 Z"></path>
-<g fill="none" stroke="#14244A" stroke-linecap="round"><path stroke-width="4" d="M27,-13 C24,-24 21,-30 17,-38"></path><path stroke-width="4" d="M32,-14 C33,-24 35,-30 34,-38"></path><path stroke-width="3.5" d="M20,8 L34,15"></path><path stroke-width="4" d="M-18,9 L-30,17 L-42,15"></path></g>
-<circle cx="-28" cy="-1" r="4.5" fill="#14244A" stroke="none"></circle>
-</g>
-</defs>
-<g filter="url(#ch-paint)" fill="#14244A" stroke="#14244A" stroke-linecap="round" stroke-linejoin="round" opacity="1">
-<g transform="translate(155,-75)">
-<path stroke="none" fill="#D8BE86" d="M520,360 C540,330 640,325 680,345 C700,355 705,385 690,398 C660,415 570,415 540,405 C522,398 515,378 520,360 Z"></path>
-<path stroke="none" fill="#D8BE86" d="M532,372 C520,340 506,314 494,296 L472,288 L452,296 L458,305 L478,308 C490,326 503,352 512,380 Z"></path>
-<g fill="none" stroke="#14244A" stroke-width="5"><path d="M520,360 C540,330 640,325 680,345 C700,355 705,385 690,398 C660,415 570,415 540,405 C522,398 515,378 520,360 Z"></path><path d="M532,372 C520,340 506,314 494,296 L472,288 L452,296 L458,305 L478,308 C490,326 503,352 512,380 Z"></path></g>
-<g stroke="none"><circle cx="585" cy="298" r="6.5"></circle><circle cx="608" cy="293" r="5.5"></circle><circle cx="631" cy="298" r="4.5"></circle><circle cx="654" cy="293" r="6.5"></circle><circle cx="677" cy="298" r="5.5"></circle><circle cx="700" cy="293" r="4.5"></circle></g>
-<g fill="none" stroke-width="7">
-<path d="M538,396 L506,428 L486,440"></path>
-<path d="M552,402 L526,446"></path>
-<path d="M682,390 L718,420 L738,428"></path>
-<path d="M668,398 L698,442"></path>
-<path d="M690,352 L706,340"></path>
-</g>
-<g fill="none" stroke-width="4.5">
-<path d="M486,292 C478,262 484,238 504,216"></path>
-<path d="M482,266 L464,252"></path>
-<path d="M486,246 L472,230"></path>
-<path d="M504,216 L498,200"></path>
-<path d="M504,216 L522,208"></path>
-<path d="M494,292 C506,266 522,250 544,240"></path>
-<path d="M512,260 L518,240"></path>
-<path d="M530,248 L540,230"></path>
-</g>
-</g>
-<use href="#ch-lone" transform="translate(95,350) scale(1.2,1.2)"></use>
-<use href="#ch-hare" transform="translate(195,362) scale(1.05,1.05)"></use>
-<use href="#ch-lone" transform="translate(1405,350) scale(-1.2,1.2)"></use>
-<use href="#ch-hare" transform="translate(1305,362) scale(-1.05,1.05)"></use>
-<g fill="none" stroke-width="2.6"><path d="M323,377 Q321,369 317,364"></path><path d="M330,377 Q330,367 331,360"></path><path d="M336,377 Q339,369 344,366"></path><path d="M467,377 Q465,369 461,364"></path><path d="M474,377 Q474,367 475,360"></path><path d="M480,377 Q483,369 488,366"></path><path d="M1019,377 Q1017,369 1013,364"></path><path d="M1026,377 Q1026,367 1027,360"></path><path d="M1032,377 Q1035,369 1040,366"></path><path d="M1163,377 Q1161,369 1157,364"></path><path d="M1170,377 Q1170,367 1171,360"></path><path d="M1176,377 Q1179,369 1184,366"></path><path d="M35,380 Q33,372 29,367"></path><path d="M42,380 Q42,370 43,363"></path><path d="M48,380 Q51,372 56,369"></path><path d="M245,378 Q243,370 239,365"></path><path d="M252,378 Q252,368 253,361"></path><path d="M258,378 Q261,370 266,367"></path><path d="M1241,378 Q1239,370 1235,365"></path><path d="M1248,378 Q1248,368 1249,361"></path><path d="M1254,378 Q1257,370 1262,367"></path><path d="M1451,380 Q1449,372 1445,367"></path><path d="M1458,380 Q1458,370 1459,363"></path><path d="M1464,380 Q1467,372 1472,369"></path></g>
-<use href="#ch-ar" transform="translate(150,-75)"></use>
-<use href="#ch-ar" transform="translate(1350,-75) scale(-1,1)"></use>
-</g>
-<line x1="40" y1="392" x2="1460" y2="392" stroke="#B08D3E" stroke-width="2"></line>
-</svg>
-</div>
-</section>
-
 <script>(function(){const set=(on)=>document.querySelectorAll("[data-signin]").forEach(a=>{a.textContent=on?"Open Stag Hunt":"Member sign in";a.href=on?"/app":"/login";});
 let k;try{k=localStorage.getItem("sh_in")}catch(e){} if(k==="1")set(true);
 fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStorage.setItem("sh_in","1"):localStorage.removeItem("sh_in")}catch(e){}}).catch(()=>{});})();</script>
-<script src="/home.js?v=1798300001"></script>
 <script src="/hero.js?v=1"></script>
-<script src="/seeit.js?v=4" defer></script>
 </body>
 </html>
