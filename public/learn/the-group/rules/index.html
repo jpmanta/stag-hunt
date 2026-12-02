@@ -47,7 +47,7 @@ fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStora
 <script>(function(){var n=document.querySelector("header nav.toc"),a=n&&n.querySelector("a.on");if(a&&n.scrollWidth>n.clientWidth){var r=a.getBoundingClientRect(),q=n.getBoundingClientRect();n.scrollLeft+=r.left-q.left-(q.width-r.width)/2;}})();</script>
 <script>/* Phones: each Group section folds open on tap; "Every member" starts open. */
 (function(){if(!matchMedia("(max-width:600px)").matches)return;document.querySelectorAll(".group-solo .clrow").forEach(function(r,i){var h=r.querySelector(".cl-h");if(!h)return;var op=i===0||(r.id&&location.hash==="#"+r.id);var b=document.createElement("button");b.type="button";b.className="cl-tog";b.setAttribute("aria-expanded",op?"true":"false");b.innerHTML=h.innerHTML+'<span class="cl-ch" aria-hidden="true"></span>';h.innerHTML="";h.appendChild(b);r.classList.add("fold");if(op)r.classList.add("open");b.addEventListener("click",function(){var o=r.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false")})})})();</script>
-<script src="/season-earth.js?v=2" defer></script>
-<script src="/season-mini.js?v=3" defer></script>
+<script src="/season-earth.js?v=4" defer></script>
+<script src="/season-mini.js?v=4" defer></script>
 </body>
 </html>

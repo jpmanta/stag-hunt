@@ -31,3 +31,51 @@
     return { i: i, f: f, name: name, year: mid.getFullYear(), angle: angle, hemi: h, deg: -angle };
   };
 })();
+
+/* Dec 2: day and night on the wheel's face. It is light by day and navy by night, fading through dawn and
+   dusk, from the sun's height for the visitor. We only know their time zone, not where they are, so it
+   assumes a latitude of 40 degrees in their hemisphere and reads the clock as local sun time (summer time
+   taken off). Close enough to put dawn and dusk within about an hour. */
+(function () {
+  function mix(a, b, t) {
+    var p = function (h, k) { return parseInt(h.slice(1 + 2 * k, 3 + 2 * k), 16); };
+    var c = [0, 1, 2].map(function (k) { return Math.round(p(a, k) + (p(b, k) - p(a, k)) * t); });
+    return "#" + c.map(function (v) { return ("0" + v.toString(16)).slice(-2); }).join("");
+  }
+  window.skyLight = function (d, hemi, lam) {
+    var r = Math.PI / 180, y = d.getFullYear();
+    var std = Math.max(new Date(y, 0, 1).getTimezoneOffset(), new Date(y, 6, 1).getTimezoneOffset());
+    var hour = d.getHours() + d.getMinutes() / 60 - (std - d.getTimezoneOffset()) / 60;
+    var dec = Math.asin(Math.sin(23.44 * r) * Math.sin(lam * r));
+    var lat = (hemi === "s" ? -40 : 40) * r, H = (hour - 12) * 15 * r;
+    var el = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H)) / r;
+    var t = Math.min(1, Math.max(0, (el + 10) / 18));      /* night below -10 degrees, full day above 8 */
+    return t * t * (3 - 2 * t);
+  };
+  function stops(list, t) {          /* colour along several stops, t from 0 to 1 */
+    for (var k = 1; k < list.length; k++) if (t <= list[k][0]) {
+      var a = list[k - 1], b = list[k]; return mix(a[1], b[1], (t - a[0]) / (b[0] - a[0]));
+    }
+    return list[list.length - 1][1];
+  }
+  window.skyPaint = function (svg, t) {
+    if (!svg) return;
+    var q = /[?&]sky=(\d+(\.\d+)?)/.exec(location.search); if (q) t = Math.min(1, +q[1]);
+    /* night navy, deep twilight blue, warm dawn gold, then day cream; the dark-to-light jump is quick */
+    svg.style.setProperty("--face", stops([[0, "#14244A"], [0.42, "#34497A"], [0.58, "#E6D0A2"], [1, "#FAF6EC"]], t));
+    /* the pictures stay light while the face is dark and turn navy once it is light */
+    var u = Math.min(1, Math.max(0, (t - 0.44) / 0.12));
+    svg.style.setProperty("--ic", mix("#D8BE86", "#14244A", u));
+    svg.style.setProperty("--ic-w", mix("#FAF9F6", "#14244A", u));
+    svg.style.setProperty("--hand", mix("#D8BE86", "#B08D3E", u));
+    svg.style.setProperty("--stars", (0.6 * (1 - Math.min(1, t / 0.5))).toFixed(2));
+  };
+  var base = window.earthSeason;
+  window.earthSeason = function (now) {
+    var d = now || new Date(), s = base(d);
+    var n = d.getTime() / 86400000 + 2440587.5 - 2451545.0, r = Math.PI / 180;
+    var lam = 280.460 + 0.9856474 * n + 1.915 * Math.sin((357.528 + 0.9856003 * n) * r) + 0.020 * Math.sin(2 * (357.528 + 0.9856003 * n) * r);
+    s.light = window.skyLight(d, s.hemi, ((lam % 360) + 360) % 360);
+    return s;
+  };
+})();
