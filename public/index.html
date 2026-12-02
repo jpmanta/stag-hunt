@@ -29,6 +29,21 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 .landing .ltext .syn2{font:400 clamp(24px,2.4vw,30px)/1.3 var(--serif)!important;color:var(--fg);max-width:none;margin:10px auto 0!important;text-wrap:balance}
 .landing .doors{margin-left:auto;margin-right:auto}
 .landing .landhelp,.landing .landfine{text-align:center}
+/* Dec 2: the two options as playing cards, I and II, in gold frames. */
+.landing .doors{grid-template-columns:repeat(2,260px);justify-content:center;gap:44px;max-width:none;margin:8px auto 0}
+.landing .door{position:relative;width:260px;min-height:340px;justify-content:center;gap:14px;padding:28px 22px;background:#FAF6EC;border:1px solid #B08D3E;border-radius:12px;box-shadow:0 0 0 6px #FAF6EC,0 0 0 7px #B08D3E,0 14px 30px rgba(20,36,74,.12);color:#14244A;transition:transform .35s cubic-bezier(.22,.61,.36,1),box-shadow .35s}
+.landing .door .cn{position:absolute;font:500 22px/1 var(--serif);color:#B08D3E}
+.landing .door .tl{top:16px;left:18px}.landing .door .br{bottom:16px;right:18px;transform:rotate(180deg)}
+.landing .door .t{flex:none;font-size:22px}
+.landing .door:hover,.landing .door:focus-visible{background:#FAF6EC;color:#14244A;border-color:#B08D3E;transform:translateY(-6px);box-shadow:0 0 0 6px #FAF6EC,0 0 0 7px #B08D3E,0 22px 40px rgba(20,36,74,.18)}
+.landing .door:hover .k,.landing .door:focus-visible .k{color:var(--oak)}
+@media(max-width:640px){.landing .doors{grid-template-columns:min(280px,100%);gap:32px}.landing .door{width:auto;min-height:250px}}
+@media(prefers-reduced-motion:reduce){.landing .door{transition:none}.landing .door:hover{transform:none}}
+.landing-end{padding:8px 24px 40px}
+/* Dec 2: on phones the season note is two lines, one per sentence. */
+@media(max-width:640px){.season-note span{display:block}}
+/* Dec 2: the cave drawing ends on the tagline, so it reads as the lesson, not a hunt. */
+.cave-caption{margin:22px auto 0;text-align:center;font:400 clamp(20px,2vw,26px)/1.4 var(--serif);color:#14244A}.cave-caption span{display:block}.cave-caption span:first-child{color:var(--muted)}.cave-caption em{font-style:italic;color:var(--forest,#14244A)}
 /* Dec 2: only the two options under the film, sitting near the top instead of floating mid-screen. */
 .landing #home{min-height:0!important;height:auto!important}
 .landing .land{flex:none;justify-content:flex-start;padding:clamp(56px,9vh,104px) 24px clamp(32px,5vh,64px)!important;gap:clamp(24px,4vh,44px)!important}
@@ -55,12 +70,11 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
   <div class="lgrid">
     <div class="ltext">
       <div class="doors">
-        <a class="door" href="/login"><span class="k">For investors</span><span class="t"><span class="ln">Spend less</span> <span class="ln">time sorting deals.</span></span><span class="go">Join free</span></a>
-        <a class="door" href="/apply/"><span class="k">For founders</span><span class="t"><span class="ln">Pitch once to</span> <span class="ln">investors who fit.</span></span><span class="go">Apply free</span></a>
+        <a class="door" href="/login"><span class="cn tl" aria-hidden="true">I</span><span class="cn br" aria-hidden="true">I</span><span class="k">For investors</span><span class="t"><span class="ln">Spend less</span> <span class="ln">time sorting deals.</span></span><span class="go">Join free</span></a>
+        <a class="door" href="/apply/"><span class="cn tl" aria-hidden="true">II</span><span class="cn br" aria-hidden="true">II</span><span class="k">For founders</span><span class="t"><span class="ln">Pitch once to</span> <span class="ln">investors who fit.</span></span><span class="go">Apply free</span></a>
       </div>
     </div>
   </div>
-  <p class="landfine">Not a fund, a broker or investment advice · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/contact/">Contact</a><br>Built by <a href="https://jonathanmanta.com" rel="author">Jonathan Manta</a></p>
 </main>
 </div>
 
@@ -92,7 +106,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
   var n=["Winter","Spring","Summer","Fall"][i],svg=document.currentScript.previousElementSibling;
   svg.querySelector(".dial-disc").style.transform="rotate("+(-90*i)+"deg)";svg.querySelector(".dial-name").textContent=n;svg.querySelector(".dial-yr").textContent=y;
   svg.setAttribute("aria-label","A watch moon-phase dial of the four seasons. Showing: "+n.toLowerCase()+", "+y+".");})();</script>
-  <p class="season-note">Members only. Counts and sectors, no company names.</p>
+  <p class="season-note"><span>Members only.</span> <span>Counts and sectors, no company names.</span></p>
 <div class="cave-line">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="30 108 1440 292" role="img" aria-label="Cave drawing in one line: a hunter alone catches a hare, two archers hunt a stag together, and another hunter alone catches a hare" style="display: block">
 <style>.ch-flick{animation:chflick 2.6s infinite}@keyframes chflick{0%{opacity:.75}14%{opacity:.95}28%{opacity:.7}42%{opacity:1}57%{opacity:.8}71%{opacity:.92}85%{opacity:.72}100%{opacity:.75}}@media (prefers-reduced-motion: reduce){.ch-flick{animation:none}}</style>
@@ -167,7 +181,11 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 <line x1="40" y1="392" x2="1460" y2="392" stroke="#B08D3E" stroke-width="2"></line>
 </svg>
 </div>
+<p class="cave-caption"><span>Alone, we catch hares.</span> <span>Together, we catch <em>the stag.</em></span></p>
 </section>
+<div class="landing-end">
+  <p class="landfine">Not a fund, a broker or investment advice · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/contact/">Contact</a><br>Built by <a href="https://jonathanmanta.com" rel="author">Jonathan Manta</a></p>
+</div>
 
 <script>(function(){const set=(on)=>document.querySelectorAll("[data-signin]").forEach(a=>{a.textContent=on?"Open Stag Hunt":"Member sign in";a.href=on?"/app":"/login";});
 let k;try{k=localStorage.getItem("sh_in")}catch(e){} if(k==="1")set(true);
