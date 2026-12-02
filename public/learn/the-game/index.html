@@ -66,7 +66,7 @@ let k;try{k=localStorage.getItem("sh_in")}catch(e){} if(k==="1")set(true);
 fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStorage.setItem("sh_in","1"):localStorage.removeItem("sh_in")}catch(e){}}).catch(()=>{});})();</script>
 <script src="/home.js?v=1798300001"></script>
 <script src="/quotes.js?v=1796110000" defer></script>
-<script src="/season-earth.js?v=1" defer></script>
-<script src="/season-mini.js?v=2" defer></script>
+<script src="/season-earth.js?v=2" defer></script>
+<script src="/season-mini.js?v=3" defer></script>
 </body>
 </html>
