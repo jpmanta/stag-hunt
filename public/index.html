@@ -18,8 +18,12 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 <link rel="stylesheet" href="/home.css?v=1798300002"><link rel="stylesheet" href="/polish.css?v=4"><script src="/polish.js?v=1" defer></script>
 <link rel="stylesheet" href="/hero.css?v=3">
 <style>/* Dec 2: tidy homepage. The film is only its last scene, and one centred column sits under it. */
-.hero[data-film=ready]{background-image:url("/video/hero-stag.jpg")}
-@media(max-width:920px){.hero[data-film=ready]{background-image:url("/video/hero-stag-small.jpg")}}
+/* Dec 2: the page opens on the film's first frame (the map), so the stag only appears as the film plays. With motion turned off, the still shows the stag. */
+.hero[data-film=ready]{background-image:url("/video/hero-stag-first.jpg?v=2")}
+@media(max-width:920px){.hero[data-film=ready]{background-image:url("/video/hero-stag-first-small.jpg?v=2")}}
+@media(prefers-reduced-motion:reduce){.hero[data-film=ready]{background-image:url("/video/hero-stag.jpg")}}
+@media(prefers-reduced-motion:reduce) and (max-width:920px){.hero[data-film=ready]{background-image:url("/video/hero-stag-small.jpg")}}
+:root[data-a11y-calm] .hero[data-film=ready]{background-image:url("/video/hero-stag.jpg")}
 .landing .lgrid{grid-template-columns:1fr;justify-items:center}
 .landing .ltext{text-align:center;max-width:640px}
 .landing .ltext .syn2{font:400 clamp(24px,2.4vw,30px)/1.3 var(--serif)!important;color:var(--fg);max-width:none;margin:10px auto 0!important;text-wrap:balance}
@@ -28,7 +32,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 </style>
 </head>
 <body class="home landing">
-<section class="hero" aria-label="The Stag Hunt" data-film="ready" data-webm="/video/hero-stag.webm" data-mp4="/video/hero-stag.mp4" data-small="/video/hero-stag-small.mp4">
+<section class="hero" aria-label="The Stag Hunt" data-film="ready" data-webm="/video/hero-stag.webm?v=2" data-mp4="/video/hero-stag.mp4?v=2" data-small="/video/hero-stag-small.mp4?v=2">
   <video muted autoplay loop playsinline preload="metadata" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
   <div class="hero-in">
     <h1 class="hero-t">The Stag Hunt</h1>
