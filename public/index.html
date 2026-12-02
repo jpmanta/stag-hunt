@@ -40,6 +40,9 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 @media(max-width:640px){.landing .doors{grid-template-columns:min(280px,100%);gap:32px}.landing .door{width:auto;min-height:250px}}
 @media(prefers-reduced-motion:reduce){.landing .door{transition:none}.landing .door:hover{transform:none}}
 .landing-end{padding:8px 24px 40px}
+/* Dec 2: one continuous page. Hunting Season no longer fills its own screen, and shares the page colour, so there is no hard band or empty gap after the cards. */
+.landing .season{min-height:0;background:transparent;padding:clamp(40px,6vh,72px) 24px clamp(40px,6vh,72px)}
+.landing .land{padding-bottom:clamp(24px,4vh,48px)!important}
 /* Dec 2: on phones the season note is two lines, one per sentence. */
 @media(max-width:640px){.season-note span{display:block}}
 /* Dec 2: the cave drawing ends on the tagline, so it reads as the lesson, not a hunt. */
