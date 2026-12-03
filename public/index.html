@@ -10,8 +10,8 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 <link rel="preload" href="/fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/cormorant-garamond-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#FAF9F6"><meta name="apple-mobile-web-app-title" content="Stag Hunt"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Stag Hunt</title>
-<meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="Stag Hunt"><meta property="og:description" content="Investors share startup deals with investors they chose. Founders pitch once to investors who fit."><meta property="og:url" content="https://staghunts.com/"><meta property="og:image" content="https://staghunts.com/og.png?v=4"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Investors share startup deals with investors they chose. Founders pitch once to investors who fit.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="Stag Hunt"><meta property="og:description" content="Investors share startup deals with investors they choose. Founders pitch once to investors who fit."><meta property="og:url" content="https://staghunts.com/"><meta property="og:image" content="https://staghunts.com/og.png?v=4"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Investors share startup deals with investors they choose. Founders pitch once to investors who fit.">
 <link rel="stylesheet" href="/fonts/web.css?v=1">
 <link rel="stylesheet" href="/style.css?v=1798200001"><link rel="stylesheet" href="/a11y.css?v=1798200001"><script src="/a11y.js?v=1797800005"></script>
 <style>.landing main.land{zoom:var(--landz,1)}</style>
@@ -60,6 +60,23 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 .landing .datago span{color:#B08D3E;margin-left:6px}
 .landing .datago:hover,.landing .datago:focus-visible{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,36,74,.10)}
 .landing .lnote{margin:0 0 48px!important;text-align:center;color:var(--muted);font:400 17px/1.4 var(--serif)}
+/* Dec 3 (later): the hunt leads again. Data is a quiet link under the cards; the card links are upright, not italic. */
+.landing .lhead{font-size:clamp(44px,4.6vw,64px);line-height:1.1}
+.landing .lsub{color:#14244A;margin:14px auto 0!important}
+.landing .lwhat{font:400 clamp(19px,1.7vw,22px)/1.45 var(--serif);color:#14244A;margin:14px auto 40px!important;text-align:center}
+.landing .door .go{font-style:normal}
+.landing .ldata{margin:36px 0 0;text-align:center;font:400 19px/1.4 var(--serif)}
+.landing .ldata a{color:var(--muted);text-decoration:none;border-bottom:1px solid #B08D3E;padding-bottom:3px}
+.landing .ldata a:hover,.landing .ldata a:focus-visible{color:#14244A}
+.landing .ldata span{color:#B08D3E;margin-left:4px}
+/* Dec 3 (later): investors first. One main card; founders get a quiet line under it; "No fees." answers the catch. */
+.landing .doors{grid-template-columns:min(340px,100%)!important}
+.landing .door{width:auto!important}
+.landing .lfound{margin:28px auto 0;text-align:center;font:400 20px/1.45 var(--serif);color:#14244A}
+.landing .lfound a{color:#14244A;text-decoration:none;border-bottom:1px solid #B08D3E;padding-bottom:2px;white-space:nowrap;margin-left:4px}
+.landing .lfound a span{color:#B08D3E;margin-left:4px}
+.landing .lfee{margin:10px 0 0;text-align:center;font:400 18px/1.4 var(--serif);color:var(--muted)}
+.landing .ldata{margin-top:28px}
 </style>
 </head>
 <body class="home landing">
@@ -72,14 +89,15 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 <main class="land">
   <div class="lgrid">
     <div class="ltext">
-      <h1 class="lhead">See what's happening in early-stage deals.</h1>
-      <p class="lsub">Which spaces members are sharing more of, how members rated deals in each space, and what happened next.</p>
-      <p class="lcta"><a class="datago" href="/data/">See Stag Hunt Data <span aria-hidden="true">&rarr;</span></a></p>
-      <p class="lnote">Hypothetical data for now. Reserve a spot.</p>
+      <h1 class="lhead">The Stag Hunt</h1>
+      <p class="lsub">Alone, we catch hares. Together, we catch the stag.</p>
+      <p class="lwhat">Investors share startup deals with investors they choose.</p>
       <div class="doors">
         <a class="door" href="/login"><span class="cn tl" aria-hidden="true">I</span><span class="cn br" aria-hidden="true">I</span><span class="k">For investors</span><span class="t"><span class="ln">Spend less</span> <span class="ln">time sorting deals.</span></span><span class="go">Join free</span></a>
-        <a class="door" href="/apply/"><span class="cn tl" aria-hidden="true">II</span><span class="cn br" aria-hidden="true">II</span><span class="k">For founders</span><span class="t"><span class="ln">Pitch once to</span> <span class="ln">investors who fit.</span></span><span class="go">Apply free</span></a>
       </div>
+      <p class="lfound">For founders: pitch once to investors who fit. <a href="/apply/">Apply free <span aria-hidden="true">&rarr;</span></a></p>
+      <p class="lfee">No fees.</p>
+      <p class="ldata"><a href="/data/">See Stag Hunt Data <span aria-hidden="true">&rarr;</span></a></p>
     </div>
   </div>
 </main>
