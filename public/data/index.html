@@ -22,48 +22,109 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
   <nav class="toc"><a href="/learn/the-game/">The Game</a><a href="/learn/the-group/">The Group</a><a href="/learn/how-it-works/">The Hunt</a><a href="/apply/">For Founders</a></nav>
   <div class="hbtns"><a class="btn ghost sm" data-signin href="/login">Member sign in</a></div>
 </div></header>
-<main class="wrap narrow legal datapage">
+<main class="wrap legal datapage">
 <style>
-.datapage div.dprice{margin:30px 0 6px!important;text-align:center;font:500 52px/1.1 var(--serif)!important;color:var(--fg)}
-.datapage div.dprice small{font:400 20px/1 var(--serif)!important;color:var(--muted)}
-.datapage .dnote{text-align:center;margin:0 0 22px;color:var(--muted)}
-.datapage .dform{max-width:420px;margin:0 auto}
-.datapage .dform .btn{width:100%;margin-top:12px}
+/* Dec 3: three plans, the usual SaaS layout. Solo angel runs the $50 / $100 price test (each visitor sees one at random, 50/50). Family fund uses the same price per person. Venture firm has no price: it goes to Contact. */
+.datapage .dhead{max-width:640px;margin:0 auto;text-align:center}
+.datapage .dhead p{text-align:left}
+.datapage .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:34px 0 10px;align-items:stretch}
+.datapage .plan{border:1px solid var(--line);background:#fff;padding:26px 22px 22px;display:flex;flex-direction:column;text-align:left}
+.datapage .plan h2{font:600 13px/1.3 var(--sans)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--oak-dark);margin:0 0 12px!important;padding:0!important;border:0!important}
+.datapage .pprice{font:500 44px/1.05 var(--serif);color:var(--fg)}
+.datapage .pprice small{font:400 18px/1 var(--serif);color:var(--muted)}
+.datapage .pfor{margin:8px 0 16px;color:var(--muted);min-height:2.9em}
+.datapage .plan ul{list-style:none;margin:0 0 20px;padding:16px 0 0;border-top:1px solid var(--line);flex:1}
+.datapage .plan li{margin:0 0 8px;padding-left:18px;position:relative}
+.datapage .plan li:before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;background:var(--accent)}
+.datapage .plan .btn{width:100%;text-align:center;box-sizing:border-box}
+.datapage .plan form .btn{margin-top:10px}
+.datapage .plan .cmsg{margin:8px 0 0;font-size:.9em}
+.datapage .dex{max-width:640px;margin:30px auto 0}
+.datapage .dex h2{font:600 13px/1.3 var(--sans)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--oak-dark);text-align:center;margin:0 0 4px!important;padding:0!important;border:0!important}
+.datapage .dex .dexnote{text-align:center;color:var(--muted);margin:0 0 12px;font-size:.92em}
+.datapage .dex table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);font-size:.95em}
+.datapage .dex th,.datapage .dex td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right}
+.datapage .dex th:first-child,.datapage .dex td:first-child{text-align:left}
+.datapage .dex th{font:600 11px/1.3 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.datapage .dmoney{max-width:640px;margin:26px auto 0;text-align:left}
 .datapage .dsmall{text-align:center;font-size:.85em;color:var(--muted);margin-top:14px}
 .datapage .hp{position:absolute;left:-9999px}
+@media(max-width:860px){.datapage .plans{grid-template-columns:1fr;max-width:440px;margin-left:auto;margin-right:auto}.datapage .pfor{min-height:0}}
 </style>
+<div class="dhead">
 <p class="crest"><span>For investors</span></p><h1 class="learn-h1">Stag Hunt Data</h1>
 <p>See what's happening in early-stage deals: which spaces members are sharing more of, how members rated deals in each space, and what happened next.</p>
-<div class="dprice" id="dprice">$<span data-p>25</span> <small>a month</small></div>
-<p class="dnote">Founding price. Sharing and rating deals stays free.</p>
-<form id="dform" class="dform cform" novalidate>
-  <label for="d-email">Email</label><input id="d-email" name="email" type="email" required autocomplete="email">
-  <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
-  <button class="btn" type="submit">Reserve a founding spot</button>
-  <p class="cmsg" role="status"></p>
-</form>
-<p class="dsmall">No charge today. You may get an email if it opens.</p>
+</div>
+<div class="dex">
+  <h2>What a season looks like</h2>
+  <p class="dexnote">An example with made-up numbers. Real counts start when members share deals.</p>
+  <table>
+    <thead><tr><th>Space</th><th>Deals shared</th><th>Last season</th><th>Members who said yes</th></tr></thead>
+    <tbody>
+      <tr><td>Nuclear</td><td>6</td><td>2</td><td>58%</td></tr>
+      <tr><td>AI tools</td><td>5</td><td>7</td><td>31%</td></tr>
+      <tr><td>Climate</td><td>4</td><td>4</td><td>44%</td></tr>
+      <tr><td>Bio</td><td>3</td><td>1</td><td>40%</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="plans">
+  <section class="plan">
+    <h2>Solo angel</h2>
+    <div class="pprice">$<span data-p>50</span> <small>a month</small></div>
+    <p class="pfor">For one investor.</p>
+    <ul><li>Deals shared, by space, each season</li><li>How members rated them</li><li>What happened next</li></ul>
+    <form class="dform cform" data-kind="reserve" novalidate>
+      <label for="d-email">Email</label><input id="d-email" name="email" type="email" required autocomplete="email">
+      <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+      <button class="btn" type="submit">Reserve a founding spot</button>
+      <p class="cmsg" role="status"></p>
+    </form>
+  </section>
+  <section class="plan">
+    <h2>Family fund</h2>
+    <div class="pprice">$<span data-p>50</span> <small>a person a month</small></div>
+    <p class="pfor">For a family office or small fund, 2 or more people.</p>
+    <ul><li>Everything in Solo angel</li><li>One account for the team</li><li>One bill</li></ul>
+    <form class="dform cform" data-kind="team" novalidate>
+      <label for="t-email">Work email</label><input id="t-email" name="email" type="email" required autocomplete="email">
+      <label for="t-size">How many people</label><input id="t-size" name="size" type="number" min="2" max="500" required inputmode="numeric">
+      <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+      <button class="btn" type="submit">Reserve for your fund</button>
+      <p class="cmsg" role="status"></p>
+    </form>
+  </section>
+  <section class="plan">
+    <h2>Venture firm</h2>
+    <div class="pprice">$5,000 <small>a year</small></div>
+    <p class="pfor">For venture firms and researchers who want the data in bulk.</p>
+    <ul><li>Everything in Family fund</li><li>The full anonymous data set</li><li>Terms that fit your firm</li></ul>
+    <a class="btn" href="/contact/?topic=data">Talk to Jonathan</a>
+  </section>
+</div>
+<p class="dmoney"><b>How Stag Hunt makes money.</b> Today, only from this optional data. Joining, sharing deals, rating them and applying as a founder stay free.</p>
+<p class="dsmall">Founding prices. No charge today.</p>
 <p class="dsmall">Counts only: no names, companies, text or dollar amounts. <a href="/learn/the-group/">The rules for data</a></p>
 </main>
 <script>
 (function(){
-  // Each visitor sees $25 or $50 at random and keeps the same price. ?price=25 or ?price=50 previews one.
-  var q=(location.search.match(/[?&]price=(25|50)\b/)||[])[1], v=q, seen=false;
-  if(!v){try{v=localStorage.getItem("sh_dp");seen=localStorage.getItem("sh_dp_seen")==="1";}catch(e){}}
-  if(v!=="25"&&v!=="50"){v=Math.random()<0.5?"25":"50";try{localStorage.setItem("sh_dp",v);}catch(e){}}
+  // Each visitor sees $50 or $100 at random (50/50) and keeps the same price. ?price=50 or ?price=100 previews one.
+  var q=(location.search.match(/[?&]price=(50|100)\b/)||[])[1], v=q, seen=false;
+  if(!v){try{v=localStorage.getItem("sh_dp2");seen=localStorage.getItem("sh_dp2_seen")==="1";}catch(e){}}
+  if(v!=="50"&&v!=="100"){v=Math.random()<0.5?"50":"100";try{localStorage.setItem("sh_dp2",v);}catch(e){}}
   document.querySelectorAll("[data-p]").forEach(function(el){el.textContent=v;});
   function send(body){return fetch("/api/data-interest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});}
-  if(!q&&!seen){send({variant:v,event:"view"}).then(function(){try{localStorage.setItem("sh_dp_seen","1");}catch(e){}}).catch(function(){});}
-  document.getElementById("dform").addEventListener("submit",async function(e){
+  if(!q&&!seen){send({variant:v,event:"view"}).then(function(){try{localStorage.setItem("sh_dp2_seen","1");}catch(e){}}).catch(function(){});}
+  document.querySelectorAll("form.dform").forEach(function(f){f.addEventListener("submit",async function(e){
     e.preventDefault();
-    var f=e.target,out=f.querySelector(".cmsg"),btn=f.querySelector("button"),b=Object.fromEntries(new FormData(f));
-    b.variant=v;b.event="reserve";btn.disabled=true;out.textContent="Sending…";out.className="cmsg";
+    var out=f.querySelector(".cmsg"),btn=f.querySelector("button"),b=Object.fromEntries(new FormData(f));
+    b.variant=v;b.event=f.dataset.kind;btn.disabled=true;out.textContent="Sending…";out.className="cmsg";
     try{var r=await send(b);var d=await r.json().catch(function(){return{};});
       if(!r.ok)throw new Error(d.message||"That didn't send. Please try again.");
       f.reset();out.textContent="Thanks. Your spot is noted. No charge today.";out.className="cmsg ok";}
     catch(err){out.textContent=err.message;out.className="cmsg err";}
     btn.disabled=false;
-  });
+  });});
 })();
 </script>
 <footer class="forestfoot"><div class="fbar"><div class="wrap">Stag Hunt is a new way to invest: investors share the good early-stage deals they find, and each decides alone. It is not a fund, broker-dealer, funding portal or investment adviser, and it does not offer, sell or recommend securities. It never pools, holds or moves money. Neither Stag Hunt nor its organizer or members take fees or compensation from any company discussed. Members' calls and comments are opinions, not investment advice. Every investment is made directly between a member and a company, on that company's own terms and documents. Startup investing is illiquid and high-risk; most startups fail. Invest only what you can afford to&nbsp;lose&nbsp;entirely.<span class="flinks"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="/careers/">Careers</a></span><span class="builtby" style="display:block;margin-top:10px">Built by <a href="https://jonathanmanta.com" rel="author">Jonathan Manta</a></span></div></div></footer>

@@ -61,13 +61,14 @@
   window.skyPaint = function (svg, t) {
     if (!svg) return;
     var q = /[?&]sky=(\d+(\.\d+)?)/.exec(location.search); if (q) t = Math.min(1, +q[1]);
-    /* night navy, deep twilight blue, warm dawn gold, then day cream; the dark-to-light jump is quick */
-    svg.style.setProperty("--face", stops([[0, "#14244A"], [0.42, "#34497A"], [0.58, "#E6D0A2"], [1, "#FAF6EC"]], t));
-    /* the pictures stay light while the face is dark and turn navy once it is light */
-    var u = Math.min(1, Math.max(0, (t - 0.44) / 0.12));
-    svg.style.setProperty("--ic", mix("#D8BE86", "#14244A", u));
-    svg.style.setProperty("--ic-w", mix("#FAF9F6", "#14244A", u));
-    svg.style.setProperty("--hand", mix("#D8BE86", "#B08D3E", u));
+    /* Dec 3: no muddy middle. Before, dusk faded the face through gray while the pictures faded too, so both
+       went gray together and the wheel was hard to read. Now the face is navy (deepening to twilight blue)
+       until the sun is about up, then cream, and the pictures flip with it so they always stand out. */
+    var day = t >= 0.5;
+    svg.style.setProperty("--face", day ? mix("#EFE3C6", "#FAF6EC", (t - 0.5) / 0.5) : mix("#14244A", "#2C3F6E", t / 0.5));
+    svg.style.setProperty("--ic", day ? "#14244A" : "#D8BE86");
+    svg.style.setProperty("--ic-w", day ? "#14244A" : "#FAF9F6");
+    svg.style.setProperty("--hand", day ? "#9A7B3F" : "#D8BE86");
     svg.style.setProperty("--stars", (0.6 * (1 - Math.min(1, t / 0.5))).toFixed(2));
   };
   var base = window.earthSeason;

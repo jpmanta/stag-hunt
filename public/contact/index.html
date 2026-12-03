@@ -30,13 +30,13 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
   <div class="cgrid"><div><label for="c-name">Name</label><input id="c-name" name="name" required maxlength="80" autocomplete="name"></div>
   <div><label for="c-email">Email</label><input id="c-email" name="email" type="email" required autocomplete="email"></div></div>
   <label for="c-topic">About</label>
-  <select id="c-topic" name="topic"><option>General</option><option>Joining the group</option><option>Terms or legal</option><option>Privacy or my data</option><option>Something's broken</option></select>
+  <select id="c-topic" name="topic"><option>General</option><option>Joining the group</option><option>Terms or legal</option><option>Privacy or my data</option><option>Something's broken</option><option>Stag Hunt Data for a firm</option></select>
   <label for="c-msg">Message</label><textarea id="c-msg" name="message" required maxlength="3000" rows="6"></textarea>
   <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
   <button class="btn" type="submit">Send message</button>
   <p class="cmsg" role="status"></p>
 </form>
-<script>if(/[?&]seat=1/.test(location.search)){var t=document.getElementById("c-topic");if(t)t.value="Joining the group";}</script>
+<script>if(/[?&]seat=1/.test(location.search)){var t=document.getElementById("c-topic");if(t)t.value="Joining the group";}if(/[?&]topic=data\b/.test(location.search)){var u=document.getElementById("c-topic");if(u)u.value="Stag Hunt Data for a firm";}</script>
 </main>
 <script>
 document.getElementById("cform").addEventListener("submit", async (e) => {

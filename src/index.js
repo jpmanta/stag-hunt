@@ -963,17 +963,31 @@ async function contactUs(request, env) {
 }
 
 // ---------------------------------------------------------------- Stag Hunt Data price test (Dec 3, 2026)
-// /data shows each visitor $25 or $50 a month at random and keeps the same price for them.
+// /data shows each visitor $50 or $100 a month at random (50/50) and keeps the same price for them.
+// Dec 3: moved from $25 / $50 to $50 / $100. The first test's rows stay in price_test; this one is price_test_2.
 // It stores only counts: which price was shown, and whether someone reserved a spot. No money moves.
 // A reservation's email goes to the admins by email and is never stored. Results: GET /api/admin/price-test.
 
 async function dataInterest(request, env) {
   const b = await readJson(request);
   if (b.website) return json({ ok: true });                       // honeypot
-  const variant = b.variant === "25" || b.variant === "50" ? b.variant : null;
-  const event = b.event === "view" || b.event === "reserve" ? b.event : null;
+  const variant = b.variant === "50" || b.variant === "100" ? b.variant : null;
+  const event = b.event === "view" || b.event === "reserve" || b.event === "team" ? b.event : null;
   if (!variant || !event) bad("Something went wrong. Please reload the page.");
   const ip = clientIp(request);
+  // Dec 3: Family fund reservations are emailed only and not counted, so the $25 / $50 Angel test stays clean.
+  if (event === "team") {
+    if (!(await allow(env, `datares:${ip}`, 5, 3600))) return json({ error: "rate_limited", message: "Too many tries from here. Please try again later." }, 429);
+    const email = normalizeEmail(b.email);
+    const size = Math.floor(Number(b.size));
+    if (!email) bad("Add a valid email.");
+    if (!(size >= 2 && size <= 500)) bad("Add how many people, 2 or more.");
+    await emailAdmins(env, `Stag Hunt Data: a family fund of ${size} reserved at $${variant} a person a month`,
+      `${email} reserved Stag Hunt Data (Family fund) for ${size} people at $${variant} a person a month.\n\nNo money was taken. Reply to them at ${email}.`,
+      mailKicker(`Stag Hunt Data · Family fund · $${variant} a person`) + mailTitle(`A family fund of ${size} reserved`) + mailNote(escHtml(email)) +
+      mailBtn(`mailto:${encodeURIComponent(email)}`, "Reply"));
+    return json({ ok: true });
+  }
   if (event === "view") {
     if (!(await allow(env, `dataview:${ip}`, 20, 3600))) return json({ ok: true });
   } else {
@@ -985,13 +999,13 @@ async function dataInterest(request, env) {
       mailKicker(`Stag Hunt Data · $${variant} a month`) + mailTitle("A founding spot reserved") + mailNote(escHtml(email)) +
       mailBtn(`mailto:${encodeURIComponent(email)}`, "Reply"));
   }
-  await env.DB.prepare("INSERT INTO price_test (variant, event, created_at) VALUES (?, ?, ?)").bind(variant, event, now()).run();
+  await env.DB.prepare("INSERT INTO price_test_2 (variant, event, created_at) VALUES (?, ?, ?)").bind(variant, event, now()).run();
   return json({ ok: true });
 }
 
 async function priceTestResults(env) {
   const { results } = await env.DB.prepare(
-    "SELECT variant, SUM(event = 'view') AS views, SUM(event = 'reserve') AS reservations FROM price_test GROUP BY variant ORDER BY variant").all();
+    "SELECT variant, SUM(event = 'view') AS views, SUM(event = 'reserve') AS reservations FROM price_test_2 GROUP BY variant ORDER BY variant").all();
   return json({ prices: results.map((r) => ({
     price: Number(r.variant), views: r.views, reservations: r.reservations,
     reserve_rate: r.views ? r.reservations / r.views : null,
