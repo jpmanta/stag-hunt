@@ -800,9 +800,15 @@ async function signUp(env, email, name) {
   const find = () => env.DB.prepare("SELECT * FROM users WHERE email = ?").bind(email).first();
   const u = await find();
   if (u) return u.status === "active" ? u : null;
-  await admit(env, { email, name: name || email.split("@")[0], role: "member", invitedBy: null });
+  const nm = name || email.split("@")[0];
+  await admit(env, { email, name: nm, role: "member", invitedBy: null });
   await env.DB.prepare("UPDATE join_requests SET status = 'approved', decided_at = ? WHERE email = ? AND status = 'open'").bind(now(), email).run();
   await notify(env, { type: "changed", what: "members" });
+  // Dec 3: admins get an email for every new account.
+  await emailAdmins(env, `Stag Hunt: new member, ${nm}`,
+    `${nm} <${email}> just made a Stag Hunt account.\n\nSee everyone in Admin: https://staghunts.com/app#/admin`,
+    mailKicker("New member") + mailTitle(escHtml(nm)) + mailNote(escHtml(email)) +
+    mailBtn("https://staghunts.com/app#/admin", "Open Admin")).catch(() => {});
   return find();
 }
 
@@ -1060,6 +1066,11 @@ async function applyFounder(request, env) {
       mailPara(`Hi ${escHtml(a.founder_name.split(" ")[0])}. Stag Hunt's members can now see your application for <b>${escHtml(a.company)}</b>. If one of them wants to talk, they'll email you directly.`) +
       mailNote("If you don't hear back, it doesn't mean the company is bad. Members only take calls that fit what they invest in. Stag Hunt itself doesn't invest. Each member decides alone, with their own money.", 0)));
   await notify(env, { type: "changed", what: "inbound" });
+  // Dec 3: admins get an email for every founder application (company and sector only; the rest is in Inbound).
+  await emailAdmins(env, `Stag Hunt: founder application from ${a.company}`,
+    `${a.founder_name} applied for ${a.company}${a.sector ? " (" + a.sector + ")" : ""}.\n\nIt's in Inbound: https://staghunts.com/app#/inbound`,
+    mailKicker("Founder application") + mailTitle(escHtml(a.company)) + mailNote(escHtml(a.founder_name + (a.sector ? " · " + a.sector : ""))) +
+    mailBtn("https://staghunts.com/app#/inbound", "Open Inbound")).catch(() => {});
   return json({ ok: true });
 }
 

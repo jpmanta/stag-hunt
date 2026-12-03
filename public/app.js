@@ -1282,10 +1282,19 @@ async function viewHunt(id, seq) {
 // ------------------------------------------------------------ admin
 async function viewAdmin(_, seq) {
   if (state.me.role !== "admin") throw new Error("Admins only.");
-  const { members } = await api("/api/members");
+  const [{ members }, pt] = await Promise.all([api("/api/members"), api("/api/admin/price-test").catch(() => ({ prices: [] }))]);
   if (seq !== renderSeq) return;
+  // Dec 3: Stag Hunt Data price test. Each /data visitor sees one price at random; reservations are free and take no money.
+  const pct = (x) => (x == null ? "–" : (100 * x).toFixed(1) + "%"), usd = (x) => (x == null ? "–" : "$" + x.toFixed(2));
+  const pricing = `<div class="panel"><div class="ph"><h3>Stag Hunt Data pricing</h3></div><div class="pb">
+      ${pt.prices.length ? `<table style="width:100%;border-collapse:collapse"><thead><tr class="small muted"><th style="text-align:left">Price a month</th><th style="text-align:right">Visitors</th><th style="text-align:right">Reserved</th><th style="text-align:right">Rate</th><th style="text-align:right">$ per visitor</th></tr></thead><tbody>
+        ${pt.prices.map((r) => `<tr><td>$${r.price}</td><td style="text-align:right">${r.views}</td><td style="text-align:right">${r.reservations}</td><td style="text-align:right">${pct(r.reserve_rate)}</td><td style="text-align:right">${usd(r.dollars_per_view)}</td></tr>`).join("")}</tbody></table>`
+        : '<div class="small muted">No visitors yet.</div>'}
+      <p class="small faint" style="margin-top:10px">Solo angel only. Each visitor sees $50 or $100 at random. Trust the gap only after about 1,000 visitors per price. Family fund reservations and Venture firm bookings come by email and calendar.</p>
+    </div></div>`;
   $("#view").innerHTML = `
     <div class="pagehead"><div><h1>Manage members</h1></div></div>
+    ${pricing}
     <div class="panel cohortpanel"><div class="pb">
       <div class="ctitle">Open to everyone</div>
       <div class="small muted" style="margin-top:4px">Anyone can make an account. Check sizes decide who sees which deal, and hunts are how members group themselves. Removing someone signs them out everywhere and keeps them out; their past deals and calls stay.</div>
