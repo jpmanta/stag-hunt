@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script>/* Scale the whole page to the screen, like a phone does: bigger monitors get a proportionally bigger layout. */
+(function(){var r=document.documentElement,land=location.pathname==="/";function fit(){var w=innerWidth,h=innerHeight,z=1;
+if(w>920){z=w/1440;if(land)z=Math.min(z,h/900);z=Math.max(.8,Math.min(2,z));}
+r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addEventListener("resize",fit);})();</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect x=%222%22 y=%222%22 width=%2220%22 height=%2220%22 fill=%22%23FAF9F6%22 stroke=%22%2314244A%22 stroke-width=%221.6%22/%3E%3Crect x=%222%22 y=%222%22 width=%2210%22 height=%2210%22 fill=%22%2314244A%22/%3E%3Crect x=%2212%22 y=%2212%22 width=%2210%22 height=%2210%22 fill=%22%2314244A%22/%3E%3C/svg%3E">
+<link rel="canonical" href="https://staghunts.com/data/">
+<link rel="preload" href="/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#FAF9F6"><meta name="apple-mobile-web-app-title" content="Stag Hunt"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Stag Hunt Data · Stag Hunt</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="Stag Hunt Data · Stag Hunt"><meta property="og:description" content="Counts of what members share in early-stage deals, by space."><meta property="og:url" content="https://staghunts.com/data/"><meta property="og:image" content="https://staghunts.com/og.png?v=4"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Counts of what members share in early-stage deals, by space.">
+<link rel="stylesheet" href="/fonts/web.css?v=1">
+<link rel="stylesheet" href="/style.css?v=1798200001"><link rel="stylesheet" href="/a11y.css?v=1798200001"><script src="/a11y.js?v=1797800005"></script>
+<link rel="stylesheet" href="/home.css?v=1798300002"><link rel="stylesheet" href="/polish.css?v=4"><script src="/polish.js?v=1" defer></script>
+</head>
+<body class="home learnpage">
+<header><div class="in">
+  <a class="brand" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width=".9"/><rect x="4" y="4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.4" y="12.4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.7" y="4.3" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/><rect x="4.3" y="12.7" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/></svg><span class="wm">Stag <em>Hunt</em></span></a>
+  <nav class="toc"><a href="/learn/the-game/">The Game</a><a href="/learn/the-group/">The Group</a><a href="/learn/how-it-works/">The Hunt</a><a href="/apply/">For Founders</a></nav>
+  <div class="hbtns"><a class="btn ghost sm" data-signin href="/login">Member sign in</a></div>
+</div></header>
+<main class="wrap narrow legal datapage">
+<style>
+.datapage div.dprice{margin:30px 0 6px!important;text-align:center;font:500 52px/1.1 var(--serif)!important;color:var(--fg)}
+.datapage div.dprice small{font:400 20px/1 var(--serif)!important;color:var(--muted)}
+.datapage .dnote{text-align:center;margin:0 0 22px;color:var(--muted)}
+.datapage .dform{max-width:420px;margin:0 auto}
+.datapage .dform .btn{width:100%;margin-top:12px}
+.datapage .dsmall{text-align:center;font-size:.85em;color:var(--muted);margin-top:14px}
+.datapage .hp{position:absolute;left:-9999px}
+</style>
+<p class="crest"><span>For investors</span></p><h1 class="learn-h1">Stag Hunt Data</h1>
+<p>See what's happening in early-stage deals: which spaces members are sharing more of, how members rated deals in each space, and what happened next.</p>
+<div class="dprice" id="dprice">$<span data-p>25</span> <small>a month</small></div>
+<p class="dnote">Founding price. Sharing and rating deals stays free.</p>
+<form id="dform" class="dform cform" novalidate>
+  <label for="d-email">Email</label><input id="d-email" name="email" type="email" required autocomplete="email">
+  <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+  <button class="btn" type="submit">Reserve a founding spot</button>
+  <p class="cmsg" role="status"></p>
+</form>
+<p class="dsmall">No charge today. You may get an email if it opens.</p>
+<p class="dsmall">Counts only: no names, companies, text or dollar amounts. <a href="/learn/the-group/">The rules for data</a></p>
+</main>
+<script>
+(function(){
+  // Each visitor sees $25 or $50 at random and keeps the same price. ?price=25 or ?price=50 previews one.
+  var q=(location.search.match(/[?&]price=(25|50)\b/)||[])[1], v=q, seen=false;
+  if(!v){try{v=localStorage.getItem("sh_dp");seen=localStorage.getItem("sh_dp_seen")==="1";}catch(e){}}
+  if(v!=="25"&&v!=="50"){v=Math.random()<0.5?"25":"50";try{localStorage.setItem("sh_dp",v);}catch(e){}}
+  document.querySelectorAll("[data-p]").forEach(function(el){el.textContent=v;});
+  function send(body){return fetch("/api/data-interest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});}
+  if(!q&&!seen){send({variant:v,event:"view"}).then(function(){try{localStorage.setItem("sh_dp_seen","1");}catch(e){}}).catch(function(){});}
+  document.getElementById("dform").addEventListener("submit",async function(e){
+    e.preventDefault();
+    var f=e.target,out=f.querySelector(".cmsg"),btn=f.querySelector("button"),b=Object.fromEntries(new FormData(f));
+    b.variant=v;b.event="reserve";btn.disabled=true;out.textContent="Sending…";out.className="cmsg";
+    try{var r=await send(b);var d=await r.json().catch(function(){return{};});
+      if(!r.ok)throw new Error(d.message||"That didn't send. Please try again.");
+      f.reset();out.textContent="Thanks. Your spot is noted. No charge today.";out.className="cmsg ok";}
+    catch(err){out.textContent=err.message;out.className="cmsg err";}
+    btn.disabled=false;
+  });
+})();
+</script>
+<footer class="forestfoot"><div class="fbar"><div class="wrap">Stag Hunt is a new way to invest: investors share the good early-stage deals they find, and each decides alone. It is not a fund, broker-dealer, funding portal or investment adviser, and it does not offer, sell or recommend securities. It never pools, holds or moves money. Neither Stag Hunt nor its organizer or members take fees or compensation from any company discussed. Members' calls and comments are opinions, not investment advice. Every investment is made directly between a member and a company, on that company's own terms and documents. Startup investing is illiquid and high-risk; most startups fail. Invest only what you can afford to&nbsp;lose&nbsp;entirely.<span class="flinks"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="/careers/">Careers</a></span><span class="builtby" style="display:block;margin-top:10px">Built by <a href="https://jonathanmanta.com" rel="author">Jonathan Manta</a></span></div></div></footer>
+<script>(function(){const set=(on)=>document.querySelectorAll("[data-signin]").forEach(a=>{a.textContent=on?"Open Stag Hunt":"Member sign in";a.href=on?"/app":"/login";});
+let k;try{k=localStorage.getItem("sh_in")}catch(e){} if(k==="1")set(true);
+fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStorage.setItem("sh_in","1"):localStorage.removeItem("sh_in")}catch(e){}}).catch(()=>{});})();</script>
+<script src="/quotes.js?v=1796110000" defer></script>
+</body>
+</html>

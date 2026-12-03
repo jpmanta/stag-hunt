@@ -148,6 +148,7 @@ async function route(request, env, ctx, url) {
   if (m === "POST" && p === "/api/passkey/login/verify") return passkeyLoginVerify(request, env);
   if (m === "POST" && p === "/api/auth/logout") return logout(request, env);
   if (m === "POST" && p === "/api/contact") return contactUs(request, env);
+  if (m === "POST" && p === "/api/data-interest") return dataInterest(request, env);
   if (m === "POST" && p === "/api/apply") return applyFounder(request, env);
   if (m === "GET" && p === "/api/ledger/fingerprints") return ledgerFingerprints(env);
   if (m === "GET" && p === "/api/paper/record") return paperRecord(request, env);
@@ -272,6 +273,7 @@ async function route(request, env, ctx, url) {
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/members\/([0-9a-f-]{32,36})$/))) return editMember(request, env, me, mt[1]);
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/deals\/([0-9a-f-]{36})\/delete$/))) return deleteDeal(env, mt[1]);
     if (m === "GET" && p === "/api/admin/growth") return growth(env);
+    if (m === "GET" && p === "/api/admin/price-test") return priceTestResults(env);
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/checkins\/([0-9a-f-]{32,36})$/))) { await env.DB.prepare("INSERT OR IGNORE INTO checkins (member_id, done_at) VALUES (?, ?)").bind(mt[1], now()).run(); return json({ ok: true }); }
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/inbound\/([0-9a-f-]{36})\/delete$/))) { await env.DB.prepare("DELETE FROM applications WHERE id = ? AND status != 'posted'").bind(mt[1]).run(); return json({ ok: true }); }
   }
@@ -958,6 +960,43 @@ async function contactUs(request, env) {
     `<tr><td align="center" style="padding:0 0 16px;font:16px/1.65 Georgia,serif;color:#2E3445;white-space:pre-wrap">${escHtml(msg)}</td></tr>` +
     mailBtn(`mailto:${encodeURIComponent(email)}`, "Reply"));
   return json({ ok: true });
+}
+
+// ---------------------------------------------------------------- Stag Hunt Data price test (Dec 3, 2026)
+// /data shows each visitor $25 or $50 a month at random and keeps the same price for them.
+// It stores only counts: which price was shown, and whether someone reserved a spot. No money moves.
+// A reservation's email goes to the admins by email and is never stored. Results: GET /api/admin/price-test.
+
+async function dataInterest(request, env) {
+  const b = await readJson(request);
+  if (b.website) return json({ ok: true });                       // honeypot
+  const variant = b.variant === "25" || b.variant === "50" ? b.variant : null;
+  const event = b.event === "view" || b.event === "reserve" ? b.event : null;
+  if (!variant || !event) bad("Something went wrong. Please reload the page.");
+  const ip = clientIp(request);
+  if (event === "view") {
+    if (!(await allow(env, `dataview:${ip}`, 20, 3600))) return json({ ok: true });
+  } else {
+    if (!(await allow(env, `datares:${ip}`, 5, 3600))) return json({ error: "rate_limited", message: "Too many tries from here. Please try again later." }, 429);
+    const email = normalizeEmail(b.email);
+    if (!email) bad("Add a valid email.");
+    await emailAdmins(env, `Stag Hunt Data: a founding spot reserved at $${variant} a month`,
+      `${email} reserved a founding spot for Stag Hunt Data at $${variant} a month.\n\nNo money was taken. Reply to them at ${email}.`,
+      mailKicker(`Stag Hunt Data · $${variant} a month`) + mailTitle("A founding spot reserved") + mailNote(escHtml(email)) +
+      mailBtn(`mailto:${encodeURIComponent(email)}`, "Reply"));
+  }
+  await env.DB.prepare("INSERT INTO price_test (variant, event, created_at) VALUES (?, ?, ?)").bind(variant, event, now()).run();
+  return json({ ok: true });
+}
+
+async function priceTestResults(env) {
+  const { results } = await env.DB.prepare(
+    "SELECT variant, SUM(event = 'view') AS views, SUM(event = 'reserve') AS reservations FROM price_test GROUP BY variant ORDER BY variant").all();
+  return json({ prices: results.map((r) => ({
+    price: Number(r.variant), views: r.views, reservations: r.reservations,
+    reserve_rate: r.views ? r.reservations / r.views : null,
+    dollars_per_view: r.views ? (r.reservations * Number(r.variant)) / r.views : null,
+  })) });
 }
 
 // ---------------------------------------------------------------- founder applications

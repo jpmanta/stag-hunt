@@ -12,7 +12,8 @@ Every feature must trace to a first principle in section 2 of the artifact. One 
 - I2 A call is immutable once made.
 - I3 Every deal has one person who vouches for the founders and handles intros.
 - I4 Stag Hunt never holds, pools or moves money. Investors invest directly.
-- I5 Always free. No dues, fees, ads or sponsors, from members, founders or anyone else.
+- I5 (changed Dec 3, 2026, Jonathan) Joining, sharing deals and making calls are free. Stag Hunt may sell optional
+  products, such as data. Paying never changes what deals anyone sees or how calls count.
 - I6 A deal is visible only to hunts it was shared with. Terms never leave them.
 - I7 Only the person can share their own record or checks.
 - I8 Stag Hunt suggests, never decides. Every choice can be declined, or undone where undoing breaks no lock.
