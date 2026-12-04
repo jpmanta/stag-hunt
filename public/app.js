@@ -26,7 +26,7 @@ async function loadPhotos() {
 }
 const fmt1 = (v) => (v == null ? "–" : (Math.round(v * 10) / 10).toString());
 const STATUS = { reviewing: "Reviewing", founder_call: "Founder call", invested: "Invested", passed: "Passed", exited: "Exited", dead: "Dead" };
-const ROUNDS = ["SAFE", "Convertible note", "Priced round", "Reg CF", "Other"];
+const ROUNDS = ["SAFE", "Convertible note", "Priced round", "Other"];
 // The ten questions behind every check. Each has what a low, middle and high score looks like,
 // so a 7 means the same thing to everyone.
 const CATS = [
@@ -53,6 +53,17 @@ const tierLabel = (t) => {             // $500, $7.5k, $25k, $12,345, $1.5M
 };
 const money = (n) => (n ? Number(n).toLocaleString("en-US") : "");   // 25000 -> "25,000" for inputs
 const INVOLVEMENT = { silent: "Silent money", advice: "Advice when asked", hands_on: "Hands-on" };
+// Data lists (Dec 3, data collection). The same keys and labels as src/index.js.
+const SECTORS = { ai: "AI and software", fintech: "Fintech", health: "Health and bio", climate: "Climate and energy", hardware: "Hardware and robotics",
+  defense: "Defense and security", consumer: "Consumer", commerce: "Commerce and marketplaces", education: "Education", industrial: "Industrial and logistics",
+  real_estate: "Real estate", media: "Media and gaming", other: "Other" };
+const STAGES = { idea: "Idea", pre_seed: "Pre-seed", seed: "Seed", series_a: "Series A", later: "Later" };
+const REGIONS = { us_northeast: "US Northeast", us_west: "US West", us_south: "US South", us_midwest: "US Midwest", canada: "Canada",
+  latam: "Latin America", europe: "Europe", africa: "Africa", asia: "Asia", oceania: "Oceania" };
+const PASS_REASONS = { team: "Team", market: "Market", price: "Price", timing: "Timing", not_my_area: "Not my area" };
+const INVESTOR_TYPES = { angel: "Angel", scout: "Scout", vc: "VC", operator: "Operator who invests", family_office: "Family office", other: "Other" };
+const pick = (name, label, list, val, { req = true, empty = "Choose one", id = "f-" + name } = {}) =>
+  `<div><label for="${id}">${label}</label><select id="${id}" name="${name}" ${req ? "required" : ""}><option value="">${empty}</option>${Object.entries(list).map(([k, l]) => `<option value="${k}" ${val === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>`;
 const hiddenPanel = (t) => `<div class="panel"><div class="ph"><h3>${t}</h3></div><div class="pb"><p class="small muted" style="margin:0">Hidden until you make your call, so everyone judges on their own.</p></div></div>`;
 // The group's call: how many want to meet the team
 const tally = (d) => (d.scores_hidden ? "–" : `${d.yes_count ?? 0}<small>/${d.score_count} yes</small>`);
@@ -409,6 +420,8 @@ function scorecardHtml(poster = false) {
     <div class="yesno"><label><input type="radio" name="yes" value="yes" required><span>${poster ? "Yes, I'd back them" : "Yes"}</span></label><label><input type="radio" name="yes" value="no"><span>${poster ? "No, just passing it on" : "No"}</span></label></div>
     ${poster ? "" : `<div class="q small met-q">Have you met the founders?</div>
     <div class="yesno"><label><input type="radio" name="met" value="yes" required><span>I've met them</span></label><label><input type="radio" name="met" value="no"><span>Not yet</span></label></div>`}
+    ${poster ? "" : `<div class="passwhy" hidden><div class="q small">Main reason for the no? <span class="faint">(optional)</span></div>
+    <div class="yesno three">${Object.entries(PASS_REASONS).map(([k, l]) => `<label><input type="radio" name="pass_reason" value="${k}"><span>${l}</span></label>`).join("")}</div></div>`}
     <textarea class="why" name="why" required maxlength="300" rows="1" placeholder="Why? One line is enough"></textarea>
     <p class="small muted sc-rule">Your call locks when you submit, and you see everyone else's only after. Every yes and no teaches the group what you back.</p>
     <details class="tenq"><summary class="small">Add the ten questions behind every check (optional)</summary>
@@ -451,14 +464,22 @@ function wireScorecard(form) {
   };
   CATS.forEach((c) => form.elements[c.k].addEventListener("input", upd));
   upd();
+  // The pass reason shows only on a no
+  const pw = $(".passwhy", form);
+  if (pw) form.addEventListener("change", (e) => { if (e.target.name === "yes") pw.hidden = e.target.value !== "no"; });
 }
 const scoreFromForm = (o) => {
   const ten = CATS.some((c) => o[c.k] !== "");
-  return { yes: o.yes === "yes", met: o.met === "yes", why: o.why, ...(ten ? Object.fromEntries(CATS.flatMap((c) => [[c.k, Number(o[c.k])], [c.k + "_why", o[c.k + "_why"]]])) : {}) };
+  return { yes: o.yes === "yes", met: o.met === "yes", why: o.why, pass_reason: o.yes === "no" ? o.pass_reason || null : null, ...(ten ? Object.fromEntries(CATS.flatMap((c) => [[c.k, Number(o[c.k])], [c.k + "_why", o[c.k + "_why"]]])) : {}) };
 };
 
 // ------------------------------------------------------------ post / edit deal
 async function viewDealForm(id) {
+  // Sharing needs the investor statement first (Dec 3); the server holds the same rule.
+  if (!id && state.me.accredited == null && state.me.role !== "admin") {
+    $("#view").innerHTML = `<div class="pagehead"><div><h1>Share a deal</h1></div></div><div class="panel">${emptyState("Make your investor statement first", "It takes a minute. Then you can share deals.", '<button class="btn sm" type="button" data-statement>Start</button>')}</div>`;
+    return;
+  }
   let d = {};
   if (id) { const r = await api("/api/deals/" + id); d = r.deal; if (!r.can_edit) throw new Error("Only the poster or an admin can edit this deal."); }
   let rd = null; // a draft from a recorded founder call
@@ -496,7 +517,8 @@ async function viewDealForm(id) {
       <div class="panel"><div class="ph"><h3>What's the company?</h3></div><div class="pb">
         <div class="grid2">${f("company", "Company name", { req: true, ph: "Acme Robotics" })}${f("website", "Website (optional)", { ph: "acme.com", max: 300 })}</div>
         ${f("one_liner", "What do they do?", { req: true, max: 400, ph: "Explain it like you would to a friend" })}
-        ${f("sector", "What space are they in?", { ph: "Fintech, climate, dev tools…", max: 80 })}
+        <div class="grid3">${pick("sector_key", "What space are they in?", SECTORS, d.sector_key)}${pick("stage", "What stage?", STAGES, d.stage)}${pick("region", "Where are they based?", REGIONS, d.region)}</div>
+        ${f("sector", "In a few words (optional)", { ph: "Payroll for clinics, grid batteries…", max: 80 })}
       </div></div>
       <div class="panel"><div class="ph"><h3>Where is it today?</h3></div><div class="pb">
         <p class="small" style="margin-top:-2px">The facts behind the ten questions. Get numbers where you can. "None yet" is a fine answer.</p>
@@ -514,7 +536,7 @@ async function viewDealForm(id) {
       </div></div>
       <div class="panel"><div class="ph"><h3>What's the deal?</h3></div><div class="pb">
         <div class="grid2"><div><label for="f-round_type">Type of round</label><select id="f-round_type" name="round_type" required>
-          ${ROUNDS.map((r) => `<option ${d.round_type === r ? "selected" : ""}>${r}</option>`).join("")}</select></div>
+          ${[...ROUNDS, ...(d.round_type && !ROUNDS.includes(d.round_type) ? [d.round_type] : [])].map((r) => `<option ${d.round_type === r ? "selected" : ""}>${esc(r)}</option>`).join("")}</select></div>
           ${f("raise_amount", "How much are they raising?", { ph: "$1.5M" })}</div>
         <div class="grid3">${f("valuation_cap", "Valuation cap", { ph: "$12M post" })}${f("discount", "Discount", { ph: "20%" })}<div><label for="f-min_tier">Smallest check they take ($)</label><input id="f-min_tier" name="min_tier" required inputmode="decimal" maxlength="20" placeholder="25,000" value="${money(d.min_tier)}"><div class="hint">Members of the deal's hunt see it if their check size is this or more.</div></div></div>
         <div class="grid2">${f("deadline", "When does it close?", { ph: "Nov 30, or rolling", max: 40 })}${hunts.length > 1
@@ -605,8 +627,12 @@ async function viewInbound(_, seq) {
     $("#view").innerHTML = `<div class="pagehead"><div><h1>Founder applications</h1></div></div><div class="panel">${emptyState("Applications will show here", state.me.accredited === "none" ? "Founders' applications are for accredited investors." : `They open for you on ${dealsOpenOn()}, with deals.`)}</div>`;
     return;
   }
-  const { applications: apps } = await api("/api/inbound");
+  const { applications: apps, needs_share } = await api("/api/inbound");
   if (seq !== renderSeq) return;
+  if (needs_share) {
+    $("#view").innerHTML = `<div class="pagehead"><div><h1>Founder applications</h1></div></div><div class="panel">${emptyState("Applications will show here", "They open for you once you share your first deal.", '<a class="btn sm ghost" href="#/deals/new">Share a deal</a>')}</div>`;
+    return;
+  }
   $("#view").innerHTML = `
     <div class="pagehead"><div><h1>Founder applications</h1></div><button class="btn ghost" type="button" id="copyapply">Copy the apply link</button></div>
     <p class="muted" style="max-width:640px;margin-top:-6px">Founders who applied at staghunts.com/apply. Nothing here is a deal yet. If one fits what you'd back, take the call, then post it as your deal for members to say yes or no.</p>
@@ -633,7 +659,7 @@ async function viewApplication(id) {
           <div class="row"><a class="btn sm" href="#/deals/new?from=${a.id}">Share as my deal</a><a class="btn ghost sm" href="mailto:${esc(a.founder_email)}?subject=${encodeURIComponent(a.company + " and Stag Hunt")}">Email ${esc(first)}</a><button class="link small" id="release">Let someone else take it</button></div></div>`
       : `<div class="notice"><b>${esc(a.claimer_name)}</b> is taking this call. If they post it, it shows up in Deals for members to say yes or no.${state.me.role === "admin" ? ' <button class="link small" id="release">Reopen it</button>' : ""}</div>`;
   $("#view").innerHTML = `
-    <div class="dealhead"><div><div class="row"><a href="#/inbound" class="small">← Applications</a><span class="pill">Founder applied</span>${a.interview ? '<span class="pill">Pitched out loud</span>' : ""}${a.accredited_only ? '<span class="pill">Accredited only</span>' : ""}${a.sector ? `<span class="pill">${esc(a.sector)}</span>` : ""}</div>
+    <div class="dealhead"><div><div class="row"><a href="#/inbound" class="small">← Applications</a><span class="pill">Founder applied</span>${a.interview || a.pitched_aloud ? '<span class="pill">Pitched out loud</span>' : ""}${a.accredited_only ? '<span class="pill">Accredited only</span>' : ""}${a.sector ? `<span class="pill">${esc(a.sector)}</span>` : ""}</div>
       <h1>${esc(a.company)}</h1><div class="one">${esc(a.one_liner)}</div>
       <div class="small faint" style="margin-top:8px">${esc(a.founder_name)} applied ${ago(a.created_at)}${a.website ? ` · <a href="${esc(a.website)}" target="_blank" rel="noopener noreferrer">${esc(bareUrl(a.website))}</a>` : ""}${a.founder_link ? ` · <a href="${esc(a.founder_link)}" target="_blank" rel="noopener noreferrer">${esc(first)}'s profile</a>` : ""}</div></div></div>
     ${action}
@@ -712,7 +738,7 @@ async function viewDeal(id, seq) {
 
   v.innerHTML = `
     <div class="dealhead">
-      <div><div class="row"><a href="#/deals" class="small">← Deals</a>${statusPill(d.status)}${d.accredited_only ? '<span class="pill">Accredited only</span>' : ""}${d.application_id ? '<span class="pill" title="The founder applied through staghunts.com">Founder applied</span>' : ""}${d.sector ? `<span class="pill">${esc(d.sector)}</span>` : ""}</div>
+      <div><div class="row"><a href="#/deals" class="small">← Deals</a>${statusPill(d.status)}${d.accredited_only ? '<span class="pill">Accredited only</span>' : ""}${d.application_id ? '<span class="pill" title="The founder applied through staghunts.com">Founder applied</span>' : ""}${d.sector ? `<span class="pill">${esc(d.sector)}</span>` : ""}${STAGES[d.stage] ? `<span class="pill">${STAGES[d.stage]}</span>` : ""}${REGIONS[d.region] ? `<span class="pill">${REGIONS[d.region]}</span>` : ""}</div>
         <h1>${esc(d.company)}</h1><div class="one">${esc(d.one_liner)}</div>
         <div class="small faint" style="margin-top:8px">Posted by <span class="by">${avatar(d.poster_name, d.poster_id, "sm")}<b>${esc(d.poster_name)}</b></span> · ${date(d.created_at)}${d.website ? ` · <a href="${esc(d.website)}" target="_blank" rel="noopener noreferrer">${esc(bareUrl(d.website))}</a>` : ""} · <button class="link small" type="button" id="sharedeal">Share link</button>${brought ? "" : ` · ${reportBtn("deal", d.id, "", d.poster_id, d.poster_name)}`}</div>
         ${trustLine(trust, first)}
@@ -1331,6 +1357,8 @@ async function viewProfile() {
           <div class="hint">Any amount. You'll see deals that take a check this size or smaller.</div></div>
         <div class="span2"><label for="pf-thesis">What you back</label><textarea id="pf-thesis" name="thesis" maxlength="400" rows="2" style="min-height:0" placeholder="e.g. Hardware companies that make factories cheaper to run. I pass on consumer apps.">${esc(me.thesis)}</textarea></div>
         <div class="span2">${field("focus", "Sectors", me.focus, 'maxlength="200" placeholder="Fintech, climate, developer tools"')}</div>
+        ${pick("investor_type", "What kind of investor are you?", INVESTOR_TYPES, me.investor_type, { req: false, empty: "Choose (optional)", id: "pf-investor_type" })}
+        <div><label for="pf-years_investing">Years investing <span class="faint">(optional)</span></label><input id="pf-years_investing" name="years_investing" inputmode="numeric" maxlength="2" placeholder="3" value="${me.years_investing ?? ""}"></div>
         <div class="span2"><label>How involved you like to be</label><div class="yesno three">${Object.entries(INVOLVEMENT).map(([k, l]) => `<label><input type="radio" name="involvement" value="${k}" ${me.involvement === k ? "checked" : ""}><span>${l}</span></label>`).join("")}</div></div>
       </div></div>
       <div class="panel"><div class="ph"><h3>About you</h3></div><div class="pb">
@@ -1571,7 +1599,7 @@ const HELP = [
   { q: "Can I change my call?", a: "No. A call locks once you submit it, so everyone's first read stays their own. You see the others' calls only after you make yours." },
   { q: "How do I meet the founders?", a: "On the deal page, below your call, use the button that asks the member who brought the deal for an intro. They see your name and note, not your email address. If they accept, you each get the other's.", go: "#/deals", at: "tr[data-id], .list a", btn: "Show me the deals" },
   { q: "How do I invest?", a: "If the company shared its own invest link, the deal page has an Invest button. You invest straight with the company. Stag Hunt never holds or moves money. If there's no button, ask the member who brought the deal." },
-  { q: "How do I share a deal?", a: "Click Share a deal. Fill in what the company does, where it is today, and the round. It goes to your hunt.", go: "#/deals/new", at: "#view form input, #view form textarea", btn: "Show me" },
+  { q: "How do I share a deal?", a: "Make your investor statement first. Then click Share a deal and fill in what the company does, its space, stage and where it is based, where it is today, and the round. It goes to your hunt.", go: "#/deals/new", at: "#view form input, #view form textarea", btn: "Show me" },
   { q: "What is a hunt?", a: "A group that shares deals. You start in the first hunt. You can start your own and invite people by email; joining and leaving are always each person's choice.", go: "#/hunts", at: "#huntform input[name=name]", btn: "Show me" },
   { q: "How do I change my check size?", a: "In your profile, under How you invest. You see deals that take a check that size or smaller. Leave it empty to see every check size.", go: "#/profile", at: "#pf-tier", btn: "Show me" },
   { q: "How do I change my emails?", a: "In your profile, under Sign-in and email, you choose whether to get new-deal emails and the Monday digest.", go: "#/profile", at: "#n-deals", btn: "Show me" },

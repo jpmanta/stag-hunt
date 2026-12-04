@@ -25,7 +25,19 @@ const SESSION_TTL = 365 * 24 * 3600;
 const IP_LIMIT = 10;
 const COOKIE = "sh_session";
 const STATUSES = ["reviewing", "founder_call", "invested", "passed", "exited", "dead"];
-const ROUND_TYPES = ["SAFE", "Convertible note", "Priced round", "Reg CF", "Other"];
+// Dec 3: "Reg CF" is no longer offered (Reg CF raises must go through a registered funding portal; lawyer question).
+// Deals that already say "Reg CF" keep it when edited (OLD_ROUND_TYPES).
+const ROUND_TYPES = ["SAFE", "Convertible note", "Priced round", "Other"];
+// Data collection (Dec 3, migration 0038): fixed lists, so deals and calls can be counted. Keys are stored; labels are shown.
+const SECTORS = { ai: "AI and software", fintech: "Fintech", health: "Health and bio", climate: "Climate and energy", hardware: "Hardware and robotics",
+  defense: "Defense and security", consumer: "Consumer", commerce: "Commerce and marketplaces", education: "Education", industrial: "Industrial and logistics",
+  real_estate: "Real estate", media: "Media and gaming", other: "Other" };
+const STAGES = { idea: "Idea", pre_seed: "Pre-seed", seed: "Seed", series_a: "Series A", later: "Later" };
+const REGIONS = { us_northeast: "US Northeast", us_west: "US West", us_south: "US South", us_midwest: "US Midwest", canada: "Canada",
+  latam: "Latin America", europe: "Europe", africa: "Africa", asia: "Asia", oceania: "Oceania" };
+const PASS_REASONS = { team: "Team", market: "Market", price: "Price", timing: "Timing", not_my_area: "Not my area" };
+const INVESTOR_TYPES = { angel: "Angel", scout: "Scout", vc: "VC", operator: "Operator who invests", family_office: "Family office", other: "Other" };
+const OLD_ROUND_TYPES = ["Reg CF"];
 
 // Sent with every page and API answer: HTTPS only, no framing by other sites, no MIME guessing,
 // no full URLs leaked to other sites, and only this site may use the microphone.
@@ -68,7 +80,7 @@ export default {
     ctx.waitUntil(cleanup(env));
     if (event.cron === "7 13 * * 1") ctx.waitUntil(sendWeeklyDigest(env));
     if (event.cron === "17 14 1 * *") ctx.waitUntil(sendMonthlyBackup(env));
-    if (event.cron === "23 4 * * *") { ctx.waitUntil(sealLedger(env)); ctx.waitUntil(letInWaiting(env)); }
+    if (event.cron === "23 4 * * *") { ctx.waitUntil(sealLedger(env)); ctx.waitUntil(letInWaiting(env)); ctx.waitUntil(askOutcomes(env)); }
   },
 };
 
@@ -448,7 +460,8 @@ async function deleteAccount(env, me) {
     q("DELETE FROM memberships WHERE person = ?", id),
     q(`UPDATE users SET email = ?, name = 'Former member', status = 'deleted', role = 'member', demo = 0, notify_deals = 0, notify_digest = 0,
        network = NULL, headline = NULL, location = NULL, bio = NULL, focus = NULL, check_size = NULL, linkedin = NULL, twitter = NULL,
-       website = NULL, photo = NULL, photo_at = NULL, thesis = NULL, involvement = NULL, record_link = NULL, tier = NULL, invited_by = NULL
+       website = NULL, photo = NULL, photo_at = NULL, thesis = NULL, involvement = NULL, record_link = NULL, tier = NULL, invited_by = NULL,
+       investor_type = NULL, years_investing = NULL
        WHERE id = ?`, `deleted-${id}@deleted.invalid`, id),
     // each hunt they were in carries on, as when someone leaves
     ...hunts.flatMap((h) => [
@@ -536,6 +549,7 @@ function publicUser(u) {
     terms_accepted_at: u.terms_accepted_at ?? null, notify_deals: u.notify_deals !== 0, notify_digest: u.notify_digest !== 0,
     headline: u.headline || "", location: u.location || "", bio: u.bio || "", focus: u.focus || "", check_size: u.check_size || "",
     tier: u.tier ?? null, thesis: u.thesis || "", involvement: u.involvement || "",
+    investor_type: u.investor_type || "", years_investing: u.years_investing ?? null,
     linkedin: u.linkedin || "", twitter: u.twitter || "", website: u.website || "", photo_at: u.photo_at ?? null, cohort: u.cohort ?? null,
     accredited: u.accredited ?? null, statement_at: u.statement_at ?? null, deals_open_at: dealsOpenAt(u), demo: !!u.demo };
 }
@@ -549,9 +563,12 @@ async function updateMe(request, env, me) {
   const f = { headline: clean(b.headline, 120), location: clean(b.location, 80), bio: clean(b.bio, 1000), focus: clean(b.focus, 200),
     linkedin: cleanUrl(b.linkedin), twitter: handle(b.twitter), website: cleanUrl(b.website),
     tier: dollars(b.tier), thesis: clean(b.thesis, 400),
-    involvement: INVOLVEMENT.includes(b.involvement) ? b.involvement : null };
-  await env.DB.prepare(`UPDATE users SET name = ?, network = ?, headline = ?, location = ?, bio = ?, focus = ?, tier = ?, thesis = ?, involvement = ?, linkedin = ?, twitter = ?, website = ? WHERE id = ?`)
-    .bind(name, clean(b.network, 500), f.headline, f.location, f.bio, f.focus, f.tier, f.thesis, f.involvement, f.linkedin, f.twitter, f.website, me.id).run();
+    involvement: INVOLVEMENT.includes(b.involvement) ? b.involvement : null,
+    investor_type: Object.hasOwn(INVESTOR_TYPES, b.investor_type) ? b.investor_type : null,
+    years_investing: String(b.years_investing ?? "").trim() === "" ? null : Number(b.years_investing) };
+  if (f.years_investing !== null && !(Number.isInteger(f.years_investing) && f.years_investing >= 0 && f.years_investing <= 80)) bad("Years investing should be a whole number, like 3.");
+  await env.DB.prepare(`UPDATE users SET name = ?, network = ?, headline = ?, location = ?, bio = ?, focus = ?, tier = ?, thesis = ?, involvement = ?, investor_type = ?, years_investing = ?, linkedin = ?, twitter = ?, website = ? WHERE id = ?`)
+    .bind(name, clean(b.network, 500), f.headline, f.location, f.bio, f.focus, f.tier, f.thesis, f.involvement, f.investor_type, f.years_investing, f.linkedin, f.twitter, f.website, me.id).run();
   await notify(env, { type: "changed", what: "members" });
   const u = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(me.id).first();
   return json({ ok: true, user: publicUser(u) });
@@ -1077,18 +1094,22 @@ async function applyFounder(request, env) {
 const APP_SQL = `SELECT a.*, COALESCE(u.name, u.email) AS claimer_name FROM applications a LEFT JOIN users u ON u.id = a.claimed_by`;
 // Founders apply to Stag Hunt, not to one hunt, so an application reaches every cleared member whose check size
 // fits it (I16), and whoever took the call. The App Review demo sees none. Admins can open any, to remove spam.
-const seesApp = (me, a) => a.claimed_by === me.id || (!me.demo && cleared(me) && (seesAll(me) || a.min_tier == null || a.min_tier <= me.tier));
+// Dec 3 (red team): a checkbox and 30 days are cheap to fake, so applications also need the member to have
+// shared at least one deal of their own. Admins follow their check size as before.
+const seesApp = (me, a) => a.claimed_by === me.id || (!me.demo && cleared(me) && (me.hasShared || me.role === "admin") && (seesAll(me) || a.min_tier == null || a.min_tier <= me.tier));
 async function listInbound(env, me) {
   const { results } = await env.DB.prepare(APP_SQL + " WHERE a.status IN ('open','claimed') ORDER BY a.created_at DESC").all();
   const mine = results.filter((a) => seesApp(me, a));
-  return json({ applications: mine.map(({ founder_email, ...x }) => x) });
+  return json({ applications: mine.map(({ founder_email, ...x }) => x), needs_share: !me.hasShared && me.role !== "admin" });
 }
 async function getApplication(env, me, id) {
   const a = await env.DB.prepare(APP_SQL + " WHERE a.id = ?").bind(id).first();
   if (!a || (!seesApp(me, a) && me.role !== "admin")) throw new HttpError(404, "not_found", "Application not found.");
   const mine = a.claimed_by === me.id;
   if (!mine && me.role !== "admin") delete a.founder_email;   // one member reaches out, not twelve
-  if (a.interview_id) a.interview = (await env.DB.prepare("SELECT transcript, duration_secs FROM interviews WHERE id = ?").bind(a.interview_id).first()) || null;
+  // Dec 3: the spoken interview (transcript and recording) is only for the member who took the call, and admins.
+  if (a.interview_id && (mine || me.role === "admin")) a.interview = (await env.DB.prepare("SELECT transcript, duration_secs FROM interviews WHERE id = ?").bind(a.interview_id).first()) || null;
+  else if (a.interview_id) a.pitched_aloud = true;
   return json({ application: a, mine });
 }
 async function claimApplication(env, me, id, action) {
@@ -1136,6 +1157,8 @@ async function withHunts(env, u) {
   SHARING = env.SHARING === "on";
   u.hunts = await huntsOf(env, u.id);
   u.shared = SHARING ? await sharedTo(env, u.id) : new Set();
+  // Dec 3: founder applications open only to members who have shared a deal (seesApp).
+  u.hasShared = !!(await env.DB.prepare("SELECT 1 FROM deals WHERE poster_id = ? LIMIT 1").bind(u.id).first());
   return u;
 }
 const REPORTED_SQL = `EXISTS (SELECT 1 FROM reports r WHERE (r.kind = 'deal' AND r.target_id = d.id)
@@ -1253,6 +1276,31 @@ async function makeStatement(request, env, me) {
   return json({ ok: true, user: publicUser(u) });
 }
 
+// Outcome check-ins (Dec 1). Six months after a deal is shared, and every six months after while nobody has said how
+// it turned out, the member who shared it gets one email asking. Their answer goes through the usual outcome rule:
+// it counts once a second member confirms it or it links a public source.
+const ASK_EVERY = 182 * 86400;
+async function askOutcomes(env) {
+  const t = now();
+  const { results } = await env.DB.prepare(`SELECT d.id, d.company, u.email, u.name FROM deals d JOIN users u ON u.id = d.poster_id
+    WHERE d.outcome IS NULL AND d.pending_outcome IS NULL AND d.created_at <= ?1 AND (d.outcome_asked_at IS NULL OR d.outcome_asked_at <= ?1)
+      AND u.status = 'active' AND COALESCE(u.demo, 0) = 0 AND d.home_hunt != ?2
+    ORDER BY d.created_at LIMIT 50`).bind(t - ASK_EVERY, SAMPLE_HUNT).all();
+  for (const d of results) {
+    await env.DB.prepare("UPDATE deals SET outcome_asked_at = ? WHERE id = ?").bind(t, d.id).run();
+    await sendMail(env, d.email, ...outcomeAskMail(env, d));
+  }
+}
+function outcomeAskMail(env, d) {
+  const link = dealLink(d.id), first = firstName(d), hi = first ? `${first}, ` : "";
+  return [`How is ${d.company} doing?`,
+    `${hi}you shared ${d.company} in Stag Hunt a while ago. You can say how it's going on the deal page: raised again, on track, struggling or shut down.\n\n${link}`,
+    mailLayout(env.APP_NAME,
+      mailKicker(`${escHtml(hi)}a quick question`) + mailTitle(`How is ${escHtml(d.company)} doing?`) +
+      mailPara(`You shared it in Stag Hunt a while ago. You can say how it's going on the deal page: raised again, on track, struggling or shut down.`, 6) +
+      mailBtn(link, "Say how it's going"))];
+}
+
 // Judge alone: a member sees others' calls only after making their own,
 // once a deal is past the scoring stage, or if they can't call it (observers, and whoever brought it).
 const SCORING = ["reviewing", "founder_call"];
@@ -1285,8 +1333,11 @@ function dealFields(b, partial = false) {
     website: cleanUrl(b.website),
     invest_url: investUrl(b.invest_url),
     sector: clean(b.sector, 80),
+    sector_key: Object.hasOwn(SECTORS, b.sector_key) ? b.sector_key : null,
+    stage: Object.hasOwn(STAGES, b.stage) ? b.stage : null,
+    region: Object.hasOwn(REGIONS, b.region) ? b.region : null,
     one_liner: clean(b.one_liner, 400),
-    round_type: ROUND_TYPES.includes(b.round_type) ? b.round_type : null,
+    round_type: ROUND_TYPES.includes(b.round_type) || OLD_ROUND_TYPES.includes(b.round_type) ? b.round_type : null,
     raise_amount: clean(b.raise_amount, 80),
     valuation_cap: clean(b.valuation_cap, 80),
     discount: clean(b.discount, 80),
@@ -1315,7 +1366,11 @@ function dealFields(b, partial = false) {
     if (!f.how_found) bad("Say how you came across this deal.");
     if (!f.why_now) bad("Add a one-line why now.");
     if (!f.min_tier) bad("Add the smallest check the founder takes, like $25,000.");
+    if (!f.sector_key) bad("Pick the company's space.");
+    if (!f.stage) bad("Pick the company's stage.");
+    if (!f.region) bad("Pick where the company is based.");
   }
+  if (f.sector_key && !f.sector) f.sector = SECTORS[f.sector_key];
   if (f.min_tier) f.min_check = tierLabel(f.min_tier);
   return f;
 }
@@ -1340,7 +1395,8 @@ const SCORE_KEYS = ["team", "problem", "product", "market", "moat", "money", "gr
 function scoreFields(b) {
   if (b.yes !== true && b.yes !== false) bad("Say yes or no: do you want to meet the team?");
   if (b.met !== true && b.met !== false) bad("Say whether you've met the founders.");
-  const s = { yes: b.yes ? 1 : 0, met: b.met ? 1 : 0, why: clean(b.why, 300), total: null };
+  const s = { yes: b.yes ? 1 : 0, met: b.met ? 1 : 0, why: clean(b.why, 300), total: null,
+    pass_reason: !b.yes && Object.hasOwn(PASS_REASONS, b.pass_reason) ? b.pass_reason : null };
   if (!s.why) bad("Add one line on why.");
   const given = SCORE_KEYS.filter((k) => b[k] !== undefined && b[k] !== null && b[k] !== "");
   if (given.length && given.length < SCORE_KEYS.length) bad("Score all ten questions, or leave them all empty.");
@@ -1357,6 +1413,9 @@ function scoreFields(b) {
 }
 
 async function createDeal(request, env, me, ctx) {
+  // Nobody shares a deal before making the investor statement (Dec 3): without it, a brand-new account could email
+  // every cleared member of its hunt with its own invest link. The app asks for the statement at sign-in; this holds for the API too.
+  if (me.accredited == null && me.role !== "admin") throw new HttpError(403, "no_statement", "Make your investor statement before sharing a deal. It takes a minute.");
   const b = await readJson(request);
   const f = dealFields(b);
   if (!f.customers || !f.traction || !f.acquisition || !f.competition) bad("Answer the four questions under Where is it today? \"None yet\" is a fine answer.");
@@ -2015,7 +2074,7 @@ const DRAFT_FIELDS = {
   next_goal: [300, "The next milestone the founder is chasing right now."],
   blocker: [300, "What the founder says stands between them and that next milestone."],
   why_now: [600, "Why the founder says the timing is right now."],
-  round_type: [40, "One of: SAFE, Convertible note, Priced round, Reg CF, Other. Empty if not said."],
+  round_type: [40, "One of: SAFE, Convertible note, Priced round, Other. Empty if not said."],
   raise_amount: [80, "How much they're raising, e.g. $1.5M."],
   valuation_cap: [80, "The valuation cap, e.g. $12M post."],
   discount: [80, "The discount, e.g. 20%."],
@@ -2320,7 +2379,7 @@ async function finishInterview(request, env, id) {
 // Members listen through the site; the recording itself stays with ElevenLabs.
 async function interviewAudio(env, me, appId) {
   const row = await env.DB.prepare("SELECT i.conversation_id, a.claimed_by, a.min_tier FROM applications a JOIN interviews i ON i.id = a.interview_id WHERE a.id = ?").bind(appId).first();
-  if (!row?.conversation_id || !env.ELEVENLABS_API_KEY || (!seesApp(me, row) && me.role !== "admin")) throw new HttpError(404, "not_found", "No recording for this application.");
+  if (!row?.conversation_id || !env.ELEVENLABS_API_KEY || (row.claimed_by !== me.id && me.role !== "admin")) throw new HttpError(404, "not_found", "No recording for this application.");
   const r = await elFetch(env, `/conversations/${row.conversation_id}/audio`);
   if (!r.ok) throw new HttpError(404, "not_found", "The recording isn't available.");
   return new Response(r.body, { headers: { "Content-Type": r.headers.get("Content-Type") || "audio/mpeg", "Cache-Control": "private, max-age=3600" } });

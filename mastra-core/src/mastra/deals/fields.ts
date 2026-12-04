@@ -2,7 +2,7 @@
 // One source for the drafters' instructions, the cleanup step and the Knowledge page.
 // Ported from the live site (staghunts-site/src/index.js, DRAFT_FIELDS).
 
-export const ROUND_TYPES = ["SAFE", "Convertible note", "Priced round", "Reg CF", "Other"] as const;
+export const ROUND_TYPES = ["SAFE", "Convertible note", "Priced round", "Other"] as const;
 
 export const DEAL_FIELDS = {
   company: { max: 80, about: "The company's name." },
