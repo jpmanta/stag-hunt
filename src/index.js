@@ -743,7 +743,7 @@ async function getMember(env, id, me) {
   const deals = (await env.DB.prepare(`SELECT d.id, d.company, d.one_liner, d.status, d.created_at FROM deals d WHERE d.poster_id = ? AND ${fitsSql(me)} ORDER BY d.created_at DESC LIMIT 20`).bind(id).all()).results;
   // What they actually back, learned from every yes or no on other members' deals
   const calls = (await env.DB.prepare(`SELECT s.yes, d.sector, d.round_type, d.min_tier FROM scores s JOIN deals d ON d.id = s.deal_id
-    WHERE s.member_id = ? AND d.poster_id != ?`).bind(id, id).all()).results;
+    WHERE s.member_id = ? AND d.poster_id != ? AND ${fitsSql(me)}`).bind(id, id).all()).results;   // Dec 3: only deals the viewer could see (I6)
   const tally = (key) => {
     const m = {};
     for (const c of calls) { const k = (c[key] || "").toString().trim(); if (!k) continue; const t = (m[k.toLowerCase()] ||= { name: k, yes: 0, n: 0 }); t.n++; t.yes += c.yes; }
