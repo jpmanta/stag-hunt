@@ -24,7 +24,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 </div></header>
 <main class="wrap legal datapage">
 <style>
-/* Dec 3: three plans, the usual SaaS layout. Solo angel runs the $50 / $100 price test (each visitor sees one at random, 50/50). Dec 5: volume pricing, each visitor sees one whole set: Solo $50/$100, Family fund $40/$80 a person (2-9 people), Venture firm $500/$1,000 flat (unlimited people since Dec 5, Jonathan: "it should be infinite"), no call link (Jonathan, Dec 5). Every button goes straight to Stripe.
+/* Dec 3: three plans, the usual SaaS layout. Solo angel runs the $50 / $100 price test (each visitor sees one at random, 50/50). Dec 5: volume pricing, each visitor sees one whole set: Solo $50/$100, Family fund $40/$80 a person (2-9 people), Venture firm $25/$50 a person (10+, no cap; Dec 5, Jonathan; was $500/$1,000 flat up to 25), no call link (Jonathan, Dec 5). Every button goes straight to Stripe.
    Dec 3 polish: cards centred and equal, every button on one line at the bottom, a quieter example table. */
 main.datapage{max-width:1040px}
 .datapage .dhead{max-width:640px;margin:0 auto;text-align:center}
@@ -105,6 +105,8 @@ main.datapage .dhead p.dlead{font:500 22px/1.45 var(--serif)!important;font-size
 .datapage .dsmall{text-align:center!important;font-size:15px!important;color:var(--muted);margin:10px 0 0}
 .datapage .hp{position:absolute;left:-9999px}
 @media(max-width:900px){.datapage .plans{grid-template-columns:1fr;max-width:440px}.datapage .plan .pfor{min-height:0}.datapage .plan .pcall{height:auto}}
+/* Dec 5 (Jonathan): a help call link under Family fund and Venture firm. */
+.phelp{height:auto!important;justify-content:center;margin-top:14px;font-size:16px!important}.phelp a{color:var(--muted);text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px}.phelp a:hover{color:#14244A;text-decoration-color:#B08D3E}
 </style>
 <div class="dhead">
 <p class="crest"><span>Stag Hunt Data</span></p><h1 class="learn-h1">See where investors are putting their own money.</h1>
@@ -116,21 +118,21 @@ main.datapage .dhead p.dlead{font:500 22px/1.45 var(--serif)!important;font-size
     <div class="pprice">$<span data-p>50</span> <small>a month</small></div>
     <div class="pfor">See which spaces investors are backing, each season.</div>
     <ul><li>Deals shared, by space</li><li>How members rated them</li><li>What happened next</li></ul>
-    <div class="pact"><a class="btn" data-pay="solo" href="https://buy.stripe.com/28EfZa8L32Nr2851Ch2oE00">Subscribe</a></div>
+    <div class="pact"><a class="btn" data-pay="solo" href="https://buy.stripe.com/28EfZa8L32Nr2851Ch2oE00">Subscribe</a><div class="pcall phelp" aria-hidden="true" style="visibility:hidden"><span>&nbsp;</span></div></div>
   </section>
   <section class="plan">
     <h2>Family fund</h2>
     <div class="pprice">$<span data-pf>40</span> <small>a person a month</small></div>
     <div class="pfor">Your whole team on one account, for less per person.</div>
     <ul><li>Everything in Solo angel</li><li>One account, one bill</li><li>2 to 9 people</li></ul>
-    <div class="pact"><a class="btn" data-pay="team" href="https://buy.stripe.com/4gM5kw5yR4Vz3c9ep32oE04">Subscribe</a></div>
+    <div class="pact"><a class="btn" data-pay="team" href="https://buy.stripe.com/4gM5kw5yR4Vz3c9ep32oE04">Subscribe</a><div class="pcall phelp"><a href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1LEFMRf_52CZJ6KeAeeOQ6eecb26lgelAwjGnLB2vS_q1c4qsqHuUs5vYH3CQHX7-itkzXTW-z" target="_blank" rel="noopener">Need help? Book a 15-minute call</a></div></div>
   </section>
   <section class="plan">
     <h2>Venture firm</h2>
-    <div class="pprice">$<span data-pv>500</span> <small>a month</small></div>
+    <div class="pprice">$<span data-pv>25</span> <small>a person a month</small></div>
     <div class="pfor">The full data set for your whole firm.</div>
-    <ul><li>Everything in Family fund</li><li>The full anonymous data set</li><li>Unlimited people</li></ul>
-    <div class="pact"><a class="btn" data-pay="firm" href="https://buy.stripe.com/dRm14g6CV5ZD4gdgxb2oE06">Subscribe</a></div>
+    <ul><li>Everything in Family fund</li><li>The full anonymous data set</li><li>10 people or more, no limit</li></ul>
+    <div class="pact"><a class="btn" data-pay="firm" href="https://buy.stripe.com/bJe5kw6CVew9h2Z94J2oE08">Subscribe</a><div class="pcall phelp"><a href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1LEFMRf_52CZJ6KeAeeOQ6eecb26lgelAwjGnLB2vS_q1c4qsqHuUs5vYH3CQHX7-itkzXTW-z" target="_blank" rel="noopener">Need help? Book a 15-minute call</a></div></div>
   </section>
 </div>
 <p class="dsmall" style="margin-top:24px"><a href="https://billing.stripe.com/p/login/28EfZa8L32Nr2851Ch2oE00">Cancel anytime</a> · <a href="/terms/#data">Billing terms</a></p>
@@ -152,15 +154,15 @@ main.datapage .dhead p.dlead{font:500 22px/1.45 var(--serif)!important;font-size
   if(!v){try{v=localStorage.getItem("sh_dp2");seen=localStorage.getItem("sh_dp2_seen")==="1";}catch(e){}}
   if(v!=="50"&&v!=="100"){v=Math.random()<0.5?"50":"100";try{localStorage.setItem("sh_dp2",v);}catch(e){}}
   document.querySelectorAll("[data-p]").forEach(function(el){el.textContent=v;});
-  // Dec 5: volume pricing. Family fund is 80% of the solo price per person; Venture firm is 10x the solo price, flat, unlimited people.
+  // Dec 5: volume pricing. Family fund is 80% of the solo price per person; Venture firm is half the solo price per person, 10 people or more, no cap (Stripe links: quantity 10 to 10,000).
   document.querySelectorAll("[data-pf]").forEach(function(el){el.textContent=v==="100"?"80":"40";});
-  document.querySelectorAll("[data-pv]").forEach(function(el){el.textContent=v==="100"?"1,000":"500";});
+  document.querySelectorAll("[data-pv]").forEach(function(el){el.textContent=v==="100"?"50":"25";});
   function send(body){return fetch("/api/data-interest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});}
   if(!q&&!seen){send({variant:v,event:"view"}).then(function(){try{localStorage.setItem("sh_dp2_seen","1");}catch(e){}}).catch(function(){});}
   // Dec 5: the buttons go to the live Stripe payment link for this visitor's price. Stripe counts payments by price.
   var PAY={solo:{"50":"https://buy.stripe.com/28EfZa8L32Nr2851Ch2oE00","100":"https://buy.stripe.com/00wcMYe5n1Jn6olft72oE01"},
            team:{"50":"https://buy.stripe.com/4gM5kw5yR4Vz3c9ep32oE04","100":"https://buy.stripe.com/9B600c6CVbjX141ep32oE05"},
-           firm:{"50":"https://buy.stripe.com/dRm14g6CV5ZD4gdgxb2oE06","100":"https://buy.stripe.com/00w8wIgdvbjX7spgxb2oE07"}};
+           firm:{"50":"https://buy.stripe.com/bJe5kw6CVew9h2Z94J2oE08","100":"https://buy.stripe.com/7sY28k8L32Nr5khft72oE09"}};
   document.querySelectorAll("a[data-pay]").forEach(function(a){a.href=PAY[a.dataset.pay][v];});
 })();
 </script>
