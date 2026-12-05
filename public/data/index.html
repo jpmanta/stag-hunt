@@ -24,7 +24,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 </div></header>
 <main class="wrap legal datapage">
 <style>
-/* Dec 3: three plans, the usual SaaS layout. Solo angel runs the $50 / $100 price test (each visitor sees one at random, 50/50). Family fund uses the same price per person. Venture firm books a call.
+/* Dec 3: three plans, the usual SaaS layout. Solo angel runs the $50 / $100 price test (each visitor sees one at random, 50/50). Dec 5: volume pricing, each visitor sees one whole set: Solo $50/$100, Family fund $40/$80 a person (2-9 people), Venture firm $500/$1,000 flat (up to 25 people). Every button goes straight to Stripe.
    Dec 3 polish: cards centred and equal, every button on one line at the bottom, a quieter example table. */
 main.datapage{max-width:1040px}
 .datapage .dhead{max-width:640px;margin:0 auto;text-align:center}
@@ -82,11 +82,15 @@ main.datapage .plan .pfor{text-align:left!important;margin:12px 0 0;color:var(--
 .datapage .plan ul{list-style:none;margin:20px 0 0;padding:18px 0 0;border-top:1px solid var(--line);flex:1}
 .datapage .plan li{margin:0 0 10px;padding-left:18px;position:relative;font-size:17px!important}
 .datapage .plan li:before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;background:var(--accent)}
-.datapage .pact{margin-top:22px}
+.datapage .pact{margin-top:22px;min-height:94px}
 .datapage .pact label{display:block;font:500 13px/1.3 var(--sans);color:var(--muted);margin:0 0 6px}
 .datapage .pact input{width:100%;box-sizing:border-box;height:44px;margin:0}
 .datapage .pact .two{display:grid;grid-template-columns:1fr 84px;gap:8px}
 .datapage .plan .btn{display:flex;width:100%;height:48px;font-size:11px!important;letter-spacing:.1em!important;white-space:normal;padding:0 10px;margin:10px 0 0!important;box-sizing:border-box;text-align:center}
+/* Dec 5: Subscribe buttons match the sign-in page (Jonathan: no navy buttons): white, rounded, thin gold line, plain case. */
+main.datapage .plan .btn,main.datapage .plan .btn:not(.ghost):not(.sm):not(.danger){border-radius:10px!important;outline:none!important;font:500 19px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;background:#fff!important;color:#14244A!important;border:1px solid #B08D3E!important;box-shadow:0 1px 2px rgba(20,36,74,.06)!important;transition:transform .25s,box-shadow .25s;align-items:center;justify-content:center;height:52px}
+main.datapage .plan .btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,36,74,.10)!important}
+main.datapage .plan .btn:after,main.datapage .plan .btn:before{display:none!important}
 .datapage .plan .pcall{font:400 14px/1.4 var(--serif);color:var(--muted);margin:0;height:63px;display:flex;align-items:flex-end}
 .datapage .plan .cmsg{margin:8px 0 0;font-size:.9em;min-height:0}
 .datapage .plan .cmsg:empty{display:none}
@@ -117,36 +121,25 @@ main.datapage .dhead p.dlead{font:500 22px/1.45 var(--serif)!important;font-size
     <div class="pprice">$<span data-p>50</span> <small>a month</small></div>
     <div class="pfor">For one investor.</div>
     <ul><li>Deals shared, by space, each season</li><li>How members rated them</li><li>What happened next</li></ul>
-    <form class="dform cform pact" data-kind="reserve" novalidate>
-      <label for="d-email">Email</label><input id="d-email" name="email" type="email" required autocomplete="email">
-      <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
-      <button class="btn" type="submit">Reserve a spot</button>
-      <p class="cmsg" role="status"></p>
-    </form>
+    <div class="pact"><a class="btn" data-pay="solo" href="https://buy.stripe.com/28EfZa8L32Nr2851Ch2oE00">Subscribe</a></div>
   </section>
   <section class="plan">
     <h2>Family fund</h2>
-    <div class="pprice">$<span data-p>50</span> <small>a person a month</small></div>
-    <div class="pfor">For a family office or small fund, 2 or more people.</div>
+    <div class="pprice">$<span data-pf>40</span> <small>a person a month</small></div>
+    <div class="pfor">For a family office or small fund, 2 to 9 people.</div>
     <ul><li>Everything in Solo angel</li><li>One account for the team</li><li>One bill</li></ul>
-    <form class="dform cform pact" data-kind="team" novalidate>
-      <div class="two"><label for="t-email">Work email</label><label for="t-size">People</label></div>
-      <div class="two"><input id="t-email" name="email" type="email" required autocomplete="email"><input id="t-size" name="size" type="number" min="2" max="500" required inputmode="numeric" placeholder="2+"></div>
-      <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
-      <button class="btn" type="submit">Reserve seats</button>
-      <p class="cmsg" role="status"></p>
-    </form>
+    <div class="pact"><a class="btn" data-pay="team" href="https://buy.stripe.com/4gM5kw5yR4Vz3c9ep32oE04">Subscribe</a></div>
   </section>
   <section class="plan">
     <h2>Venture firm</h2>
-    <div class="pprice">Custom <small>priced on a call</small></div>
-    <div class="pfor">For venture firms and researchers who want the data in bulk.</div>
+    <div class="pprice">$<span data-pv>500</span> <small>a month</small></div>
+    <div class="pfor">For venture firms and researchers, up to 25 people.</div>
     <ul><li>Everything in Family fund</li><li>The full anonymous data set</li><li>Terms that fit your firm</li></ul>
-    <div class="pact"><div class="pcall">A 15-minute call to set terms.</div><a class="btn" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1LEFMRf_52CZJ6KeAeeOQ6eecb26lgelAwjGnLB2vS_q1c4qsqHuUs5vYH3CQHX7-itkzXTW-z" target="_blank" rel="noopener">Book a call</a></div>
+    <div class="pact"><a class="btn" data-pay="firm" href="https://buy.stripe.com/dRm14g6CV5ZD4gdgxb2oE06">Subscribe</a><div class="pcall" style="height:auto;margin-top:12px;justify-content:center"><a href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1LEFMRf_52CZJ6KeAeeOQ6eecb26lgelAwjGnLB2vS_q1c4qsqHuUs5vYH3CQHX7-itkzXTW-z" target="_blank" rel="noopener">Or book a 15-minute call</a></div></div>
   </section>
 </div>
 <p class="dmoney"><b>How Stag Hunt makes money.</b> Today, only from this optional data. Joining, sharing deals, rating them and applying as a founder stay free.</p>
-<p class="dsmall">Founding prices. No charge today.</p>
+<p class="dsmall">Founding prices. Billed monthly through Stripe.</p>
 <p class="dsmall">Counts only: no names, companies, text or dollar amounts. <a href="/learn/the-group/">The rules for data</a></p>
 <section class="dashwrap" aria-labelledby="dash-h">
   <p class="dkick">What members would see</p>
@@ -159,23 +152,21 @@ main.datapage .dhead p.dlead{font:500 22px/1.45 var(--serif)!important;font-size
 <script src="/data/dash.js?v=1" defer></script>
 <script>
 (function(){
-  // Each visitor sees $50 or $100 at random (50/50) and keeps the same price. ?price=50 or ?price=100 previews one.
+  // Each visitor sees the $50 or $100 price set at random (50/50) and keeps the same price. ?price=50 or ?price=100 previews one.
   var q=(location.search.match(/[?&]price=(50|100)\b/)||[])[1], v=q, seen=false;
   if(!v){try{v=localStorage.getItem("sh_dp2");seen=localStorage.getItem("sh_dp2_seen")==="1";}catch(e){}}
   if(v!=="50"&&v!=="100"){v=Math.random()<0.5?"50":"100";try{localStorage.setItem("sh_dp2",v);}catch(e){}}
   document.querySelectorAll("[data-p]").forEach(function(el){el.textContent=v;});
+  // Dec 5: volume pricing. Family fund is 80% of the solo price per person; Venture firm is 10x the solo price, flat, up to 25 people.
+  document.querySelectorAll("[data-pf]").forEach(function(el){el.textContent=v==="100"?"80":"40";});
+  document.querySelectorAll("[data-pv]").forEach(function(el){el.textContent=v==="100"?"1,000":"500";});
   function send(body){return fetch("/api/data-interest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});}
   if(!q&&!seen){send({variant:v,event:"view"}).then(function(){try{localStorage.setItem("sh_dp2_seen","1");}catch(e){}}).catch(function(){});}
-  document.querySelectorAll("form.dform").forEach(function(f){f.addEventListener("submit",async function(e){
-    e.preventDefault();
-    var out=f.querySelector(".cmsg"),btn=f.querySelector("button"),b=Object.fromEntries(new FormData(f));
-    b.variant=v;b.event=f.dataset.kind;btn.disabled=true;out.textContent="Sending…";out.className="cmsg";
-    try{var r=await send(b);var d=await r.json().catch(function(){return{};});
-      if(!r.ok)throw new Error(d.message||"That didn't send. Please try again.");
-      f.reset();out.textContent="Thanks. Your spot is noted. No charge today.";out.className="cmsg ok";}
-    catch(err){out.textContent=err.message;out.className="cmsg err";}
-    btn.disabled=false;
-  });});
+  // Dec 5: the buttons go to the live Stripe payment link for this visitor's price. Stripe counts payments by price.
+  var PAY={solo:{"50":"https://buy.stripe.com/28EfZa8L32Nr2851Ch2oE00","100":"https://buy.stripe.com/00wcMYe5n1Jn6olft72oE01"},
+           team:{"50":"https://buy.stripe.com/4gM5kw5yR4Vz3c9ep32oE04","100":"https://buy.stripe.com/9B600c6CVbjX141ep32oE05"},
+           firm:{"50":"https://buy.stripe.com/dRm14g6CV5ZD4gdgxb2oE06","100":"https://buy.stripe.com/00w8wIgdvbjX7spgxb2oE07"}};
+  document.querySelectorAll("a[data-pay]").forEach(function(a){a.href=PAY[a.dataset.pay][v];});
 })();
 </script>
 <footer class="forestfoot"><div class="fbar"><div class="wrap">Stag Hunt is a new way to invest: investors share the good early-stage deals they find, and each decides alone. It is not a fund, broker-dealer, funding portal or investment adviser, and it does not offer, sell or recommend securities. It never pools, holds or moves money. Neither Stag Hunt nor its organizer or members take fees or compensation from any company discussed. Members' calls and comments are opinions, not investment advice. Every investment is made directly between a member and a company, on that company's own terms and documents. Startup investing is illiquid and high-risk; most startups fail. Invest only what you can afford to&nbsp;lose&nbsp;entirely.<span class="flinks"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="/careers/">Careers</a></span><span class="builtby" style="display:block;margin-top:10px">Built by <a href="https://jonathanmanta.com" rel="author">Jonathan Manta</a></span></div></div></footer>
