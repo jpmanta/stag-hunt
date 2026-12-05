@@ -177,6 +177,36 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 .landing .sc-bar em{display:block;height:100%;border-radius:3px;background:#b89a5e;transform-origin:left;transform:scaleX(0);transition:transform 1.1s cubic-bezier(.22,.61,.36,1) .25s}
 .landing .scene.on .sc-bar em{transform:scaleX(1)}
 .landing a.sc-btn{text-decoration:none;transition:background .3s,color .3s}.landing a.sc-btn:hover{background:#b89a5e;color:#fff}
+
+/* Dec 5 (Jonathan: "make it so you can also toggle it"): every scene can be played with. Nothing is sent or saved. */
+.landing .sc-in input,.landing .sc-in select{all:unset;box-sizing:border-box;width:100%;font:500 19px/1.3 var(--serif);color:#14244A;cursor:text}
+.landing .sc-in select{cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239a7b3f' stroke-width='1.5'/%3E%3C/svg%3E") right 2px center no-repeat}
+.landing .sc-in input::placeholder{color:#9b9488}
+.landing .sc-in{cursor:text;transition:border-color .3s,box-shadow .3s}
+.landing .sc-in:focus-within{border-color:#b89a5e;box-shadow:0 0 0 3px rgba(184,154,94,.2)}
+.landing .sc-check{cursor:pointer;user-select:none}
+.landing .sc-check input{position:absolute;opacity:0;width:1px;height:1px}
+.landing .sc-check i{transition:background .25s,color .25s,border-color .25s;border:1px solid #b89a5e}
+.landing .sc-check input:not(:checked)+i{background:#fff;color:transparent}
+.landing .sc-check input:focus-visible+i{outline:2px solid #b89a5e;outline-offset:2px}
+.landing button.sc-btn{cursor:pointer;transition:background .3s,color .3s,opacity .3s}
+.landing button.sc-btn:hover{background:#b89a5e;color:#fff}
+.landing button.sc-btn:disabled{opacity:.4;cursor:default;background:#fff;color:#14244A}
+.landing .sc-done{min-height:1.4em;margin:12px 0 0!important;font:500 14.5px/1.4 var(--sans);color:#7f6430}
+.landing .sc-done.on{animation:scfade .5s ease}
+@keyframes scfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.landing .sc-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.landing .sc-chips button{font:500 14px/1 var(--sans);padding:9px 14px;border-radius:999px;border:1px solid #d9c9a3;background:#fff;color:#14244A;cursor:pointer;transition:background .25s,border-color .25s,color .25s}
+.landing .sc-chips button:hover{border-color:#b89a5e}
+.landing .sc-chips button[aria-pressed=true]{background:#FBF6EA;border-color:#b89a5e;box-shadow:0 0 0 1px #b89a5e inset}
+.landing .sc-lab{margin-top:16px;font:500 12.5px/1.2 var(--sans);color:var(--muted)}
+.landing .sc-lab+.sc-chips{margin-top:8px}
+.landing .sc-bar em{transition:transform 1.1s cubic-bezier(.22,.61,.36,1) .25s,width .7s cubic-bezier(.22,.61,.36,1)}
+.landing .sc-stats b{transition:opacity .25s}
+.landing label.sc-field,.landing label.sc-check,.landing label.sc-field *,.landing label.sc-check *{text-transform:none!important;letter-spacing:normal!important}
+.landing label.sc-field{display:flex;margin:16px 0 0!important}
+.landing label.sc-check{display:flex;font:400 14.5px/1.45 var(--sans)!important;color:var(--fg)!important;margin:16px 0 0!important}
+.landing label.sc-field>span{font:500 12.5px/1.2 var(--sans)!important;color:var(--muted)!important}
 @keyframes scprog{to{width:100%}}
 @media(prefers-reduced-motion:reduce){.landing .scene{transition:none;transform:none}}
 </style>
@@ -266,23 +296,30 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
       
       <div class="hwork">
         <ol class="hpath" aria-label="How it works"><svg class="hcurve" viewBox="0 0 120 452" aria-hidden="true"><defs><mask id="hcm" maskUnits="userSpaceOnUse"><path class="mk" d="M18 18 C18 75.2, 64 64.8, 64 122 C64 179.2, 32 168.8, 32 226 C32 283.2, 76 272.8, 76 330 C76 387.2, 42 376.8, 42 434"/></mask></defs><path class="ln" d="M18 18 C18 75.2, 64 64.8, 64 122 C64 179.2, 32 168.8, 32 226 C32 283.2, 76 272.8, 76 330 C76 387.2, 42 376.8, 42 434" mask="url(#hcm)"/></svg><li style="--o:0px"><a href="/learn/how-it-works/#i-join" data-s="1"><span class="n">1</span><span class="tx"><b>Join</b><span>Free. No invite.</span></span></a></li><li style="--o:46px"><a href="/learn/how-it-works/#i-share" data-s="2"><span class="n">2</span><span class="tx"><b>Share</b><span>Bring deals you invest in.</span></span></a></li><li style="--o:14px"><a href="/data/" data-s="3"><span class="n">3</span><span class="tx"><b>Check the data</b><span>See which spaces investors are backing.</span></span></a></li><li style="--o:58px"><a href="/learn/how-it-works/#i-decide" data-s="4"><span class="n">4</span><span class="tx"><b>Decide</b><span>Yes or no, on your own.</span></span></a></li><li style="--o:24px"><a href="/learn/how-it-works/#i-invest" data-s="5"><span class="n">5</span><span class="tx"><b>Invest</b><span>Directly with the company.</span></span></a></li></ol>
-        <div class="sdwrap"><div class="scene" data-s="1"><figure class="sdeal sc-card" aria-label="Step 1, join"><div class="sd-top"><span class="sd-tag">Step 1 &middot; Join</span><span class="sd-sec">Free</span></div>
+        <div class="sdwrap"><div class="scene" data-s="1"><figure class="sdeal sc-card" aria-label="Step 1, join">
+        <div class="sd-top"><span class="sd-tag">Step 1 &middot; Join</span><span class="sd-sec">Free</span></div>
         <h2 class="sd-co">Sign up with your email</h2>
         <p class="sd-one">Enter your email and we send you a sign-in link. Your first sign-in makes your account. No invite, no call, no fee.</p>
-        <div class="sc-field"><span>Email</span><b>you@yourfund.com</b></div>
-        <div class="sc-btn">Join free <span aria-hidden="true">&rarr;</span></div></figure></div><div class="scene" data-s="2"><figure class="sdeal sc-card" aria-label="Step 2, share"><div class="sd-top"><span class="sd-tag">Step 2 &middot; Share</span><span class="sd-sec">Sample deal &middot; made up</span></div>
+        <label class="sc-field sc-in"><span>Email</span><input type="email" placeholder="you@yourfund.com" autocomplete="off" aria-label="Email (sample, nothing is sent)"></label>
+        <a class="sc-btn" href="/login">Join free <span aria-hidden="true">&rarr;</span></a>
+      </figure></div><div class="scene" data-s="2"><figure class="sdeal sc-card sc-share" aria-label="Step 2, share">
+        <div class="sd-top"><span class="sd-tag">Step 2 &middot; Share</span><span class="sd-sec">Sample deal &middot; made up</span></div>
         <h2 class="sd-co">Share a deal</h2>
         <p class="sd-one">When you meet a founder worth backing, share the deal with one of your hunts.</p>
-        <div class="sc-field"><span>Company name</span><b>Fieldline Robotics</b></div>
-        <div class="sc-field"><span>Which hunt is it for?</span><b>Founding hunt</b></div>
-        <div class="sc-check"><i aria-hidden="true">&#10003;</i>I am investing my own money in this round, or I have already.</div></figure></div><div class="scene" data-s="3"><figure class="sdeal sc-card" aria-label="Step 3, check the data">
+        <label class="sc-field sc-in"><span>Company name</span><input type="text" value="Fieldline Robotics" maxlength="40" autocomplete="off"></label>
+        <label class="sc-field sc-in"><span>Which hunt is it for?</span><select><option>Founding hunt</option><option>A hunt you start</option></select></label>
+        <label class="sc-check"><input type="checkbox" checked><i aria-hidden="true">&#10003;</i>I am investing my own money in this round, or I have already.</label>
+        <button type="button" class="sc-btn sc-go">Share with the hunt <span aria-hidden="true">&rarr;</span></button>
+        <p class="sc-done" aria-live="polite"></p>
+      </figure></div><div class="scene" data-s="3"><figure class="sdeal sc-card sc-data" aria-label="Step 3, check the data">
         <div class="sd-top"><span class="sd-tag">Step 3 &middot; Data</span><span class="sd-sec">Made-up numbers</span></div>
-        <h2 class="sd-co">Agriculture, this season</h2>
+        <h2 class="sd-co">This season, by space</h2>
         <p class="sd-one">Before you make your call, see which spaces investors are backing, each season.</p>
+        <div class="sc-chips" role="group" aria-label="Space"><button type="button" aria-pressed="true" data-k="0">Agriculture</button><button type="button" aria-pressed="false" data-k="1">Health</button><button type="button" aria-pressed="false" data-k="2">Housing</button></div>
         <div class="sc-stats">
-          <div><span>Deals shared, by space</span><b>12</b><i class="sc-bar"><em style="width:60%"></em></i></div>
-          <div><span>How members rated them</span><b>58% yes</b><i class="sc-bar"><em style="width:58%"></em></i></div>
-          <div><span>What happened next</span><b>4 raised again</b><i class="sc-bar"><em style="width:33%"></em></i></div>
+          <div><span>Deals shared, by space</span><b data-i="0">12</b><i class="sc-bar"><em data-i="0" style="width:60%"></em></i></div>
+          <div><span>How members rated them</span><b data-i="1">58% yes</b><i class="sc-bar"><em data-i="1" style="width:58%"></em></i></div>
+          <div><span>What happened next</span><b data-i="2">4 raised again</b><i class="sc-bar"><em data-i="2" style="width:33%"></em></i></div>
         </div>
         <a class="sc-btn" href="/data/">See Stag Hunt Data <span aria-hidden="true">&rarr;</span></a>
       </figure></div><div class="scene on" data-s="4"><div class="sdcar"><div class="sdtrack" tabindex="0" aria-label="Sample deals"><figure class="sdeal" data-y="4" data-n="1" aria-label="Sample deal 1 of 3, made up">
@@ -315,12 +352,16 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
           <p class="sd-wait">Make your call to see theirs.</p>
           <div class="sd-you"><span>Your call</span><span class="sd-yn"><button type="button" class="sd-b" data-v="y" aria-pressed="false">Yes</button><button type="button" class="sd-b" data-v="n" aria-pressed="false">No</button></span></div></div>
         <p class="sd-foot">Shared by a member who is investing their own money in this round.</p>
-      </figure></div></div><div class="sdnav"><button type="button" class="sdarrow" data-d="-1" aria-label="Previous sample deal">&larr;</button><span class="sdpips" aria-hidden="true"><i class="on"></i><i></i><i></i></span><button type="button" class="sdarrow" data-d="1" aria-label="Next sample deal">&rarr;</button></div></div><div class="scene" data-s="5"><figure class="sdeal sc-card" aria-label="Step 4, invest"><div class="sd-top"><span class="sd-tag">Step 5 &middot; Invest</span><span class="sd-sec">Sample deal &middot; made up</span></div>
+      </figure></div></div><div class="sdnav"><button type="button" class="sdarrow" data-d="-1" aria-label="Previous sample deal">&larr;</button><span class="sdpips" aria-hidden="true"><i class="on"></i><i></i><i></i></span><button type="button" class="sdarrow" data-d="1" aria-label="Next sample deal">&rarr;</button></div></div><div class="scene" data-s="5"><figure class="sdeal sc-card sc-inv" aria-label="Step 5, invest">
+        <div class="sd-top"><span class="sd-tag">Step 5 &middot; Invest</span><span class="sd-sec">Sample deal &middot; made up</span></div>
         <h2 class="sd-co">Invest in Fieldline Robotics</h2>
         <p class="sd-one">Members invest straight with the company; Stag Hunt never touches the money.</p>
         <div class="sc-field"><span>Where members invest</span><b>The founder&rsquo;s own link</b></div>
-        <div class="sc-field"><span>Smallest check</span><b>$5,000</b></div>
-        <div class="sc-btn">Open the company&rsquo;s link <span aria-hidden="true">&rarr;</span></div></figure></div></div>
+        <div class="sc-lab">Your check</div>
+        <div class="sc-chips" role="group" aria-label="Your check"><button type="button" aria-pressed="true">$5,000</button><button type="button" aria-pressed="false">$10,000</button><button type="button" aria-pressed="false">$25,000</button></div>
+        <button type="button" class="sc-btn sc-go">Open the company&rsquo;s link <span aria-hidden="true">&rarr;</span></button>
+        <p class="sc-done" aria-live="polite"></p>
+      </figure></div></div>
       </div>
     </div>
   </div>
@@ -445,5 +486,21 @@ document.querySelector(".landing .sdwrap").addEventListener("pointerdown",stop);
 if(reduce||!("IntersectionObserver" in window)){show(4);return;}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!playing&&timer===null){playing=true;show(1);timer=setTimeout(next,DUR);io.disconnect();}});},{threshold:.45});
 show(1);io.observe(document.querySelector(".landing .hwork"));})();</script>
+<script>/* Dec 5: the scenes respond to clicks and typing. Samples only; nothing is sent or saved. */
+(function(){var L=document.querySelector(".landing .sdwrap");if(!L)return;
+var stopAll=function(){var a=document.querySelector('.landing .hpath li.on a');};
+L.addEventListener("focusin",function(){L.dispatchEvent(new Event("pointerdown"))});
+var sh=L.querySelector(".sc-share");if(sh){var cb=sh.querySelector("input[type=checkbox]"),go=sh.querySelector(".sc-go"),done=sh.querySelector(".sc-done"),co=sh.querySelector("input[type=text]"),hu=sh.querySelector("select");
+var sync=function(){go.disabled=!cb.checked||!co.value.trim();done.textContent=cb.checked?"":"Members share only deals they invest in themselves.";};cb.addEventListener("change",sync);co.addEventListener("input",sync);sync();
+go.addEventListener("click",function(){done.classList.remove("on");void done.offsetWidth;done.textContent="Shared with "+hu.value+". Its members can now make their calls on "+(co.value.trim()||"the deal")+".";done.classList.add("on");
+setTimeout(function(){var a=document.querySelector('.landing .hpath a[data-s="3"]');if(a)a.click();},1800);});}
+var dt=L.querySelector(".sc-data");if(dt){var D=[[12,60,"58% yes",58,"4 raised again",33],[9,45,"67% yes",67,"3 raised again",33],[7,35,"43% yes",43,"2 raised again",29]];
+var nm=["Agriculture","Health","Housing"];
+dt.querySelectorAll(".sc-chips button").forEach(function(b){b.addEventListener("click",function(){dt.querySelectorAll(".sc-chips button").forEach(function(o){o.setAttribute("aria-pressed",o===b?"true":"false")});
+var d=D[+b.dataset.k],bs=dt.querySelectorAll(".sc-stats b"),es=dt.querySelectorAll(".sc-bar em");bs[0].textContent=d[0];bs[1].textContent=d[2];bs[2].textContent=d[4];es[0].style.width=d[1]+"%";es[1].style.width=d[3]+"%";es[2].style.width=d[5]+"%";});});}
+var iv=L.querySelector(".sc-inv");if(iv){var amt="$5,000",ch=iv.querySelectorAll(".sc-chips button"),g=iv.querySelector(".sc-go"),dn=iv.querySelector(".sc-done");
+ch.forEach(function(b){b.addEventListener("click",function(){ch.forEach(function(o){o.setAttribute("aria-pressed",o===b?"true":"false")});amt=b.textContent;dn.textContent="";});});
+g.addEventListener("click",function(){dn.classList.remove("on");void dn.offsetWidth;dn.textContent="In Stag Hunt this opens the founder’s own page, where you invest "+amt+" directly.";dn.classList.add("on");});}
+})();</script>
 </body>
 </html>
