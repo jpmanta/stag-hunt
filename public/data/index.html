@@ -34,42 +34,45 @@ main.datapage{max-width:1040px}
 .datapage .dkick{font:600 12px/1.3 var(--sans)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--oak-dark);text-align:center!important;margin:0 0 6px!important}
 .datapage h2.dash-h{font:500 38px/1.15 var(--serif)!important;text-align:center;margin:0 0 10px!important;padding:0!important;border:0!important}
 .datapage p.dnote2{max-width:640px;margin:0 auto 22px;font-size:16px!important;color:var(--muted);text-align:center!important}
-.dash{border:1px solid var(--line);background:#FBFAF7;padding:18px;font-family:var(--sans)}
+/* the sample dashboard's own colours; dash.js reads them, so the charts follow Reading help's dark theme */
+.dash{--d-blue:#2E5AAC;--d-gold:#B3832B;--d-green:#0F8F6E;--d-mid:#F1EEE8;--d-self:#E9E4DA;--d-grid:#E7E1D6;--d-grid2:#F0ECE4;--d-paper:#FBFAF7;--d-cell:var(--fg);--d-on:var(--panel)}
+html[data-a11y-theme=dark] .dash{--d-blue:#6A97E6;--d-gold:#C4943A;--d-green:#2AAE8A;--d-mid:#2A3244;--d-self:#353E52;--d-grid:var(--line);--d-grid2:var(--sunk);--d-paper:var(--bg);--d-cell:#12161F;--d-on:#12161F}
+.dash{border:1px solid var(--line);background:var(--d-paper);padding:18px;font-family:var(--sans)}
 .dash .dbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font:500 13px/1.4 var(--sans);margin:0 0 14px}
-.dash .dbar b{font-weight:600;color:var(--fg)}.dash .faint{color:#8C8E98}
-.dash .dlive{font:600 10.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;background:#14244A;color:#FAF9F6;padding:5px 8px;border-radius:3px}
+.dash .dbar b{font-weight:600;color:var(--fg)}.dash .faint{color:var(--faint)}
+.dash .dlive{font:600 10.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;background:var(--accent);color:var(--accent-fg);padding:5px 8px;border-radius:3px}
 .dash .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.dash .kpi{background:#fff;border:1px solid #E7E1D6;padding:12px 12px 8px;min-width:0}
+.dash .kpi{background:var(--panel);border:1px solid var(--d-grid);padding:12px 12px 8px;min-width:0}
 .dash .kl{font:500 11.5px/1.3 var(--sans);color:var(--muted)}
 .dash .kv{font:600 24px/1.2 var(--sans);color:var(--fg);margin:4px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.dash .kd{font:400 11px/1.35 var(--sans);color:#8C8E98;min-height:2.7em}
+.dash .kd{font:400 11px/1.35 var(--sans);color:var(--faint);min-height:2.7em}
 .dash .kpi svg{display:block;width:100%;height:26px;margin-top:4px}
 .dash .dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.dash .dp{background:#fff;border:1px solid #E7E1D6;padding:16px 16px 12px;min-width:0}
+.dash .dp{background:var(--panel);border:1px solid var(--d-grid);padding:16px 16px 12px;min-width:0}
 .dash .dp.wide{grid-column:1/-1}
 .dash .dp h3{font:600 14px/1.3 var(--sans);color:var(--fg);margin:0}
 .dash .dh{margin:0 0 10px}
 .dash .dsub{font:400 12.5px/1.45 var(--sans)!important;color:var(--muted);margin:3px 0 10px!important;text-align:left!important}
 .dash .dfoot{font:400 12px/1.45 var(--sans)!important;color:var(--muted);margin:8px 0 0!important;text-align:left!important}
 .dash .dsvg{display:block;width:100%;height:auto;overflow:visible}
-.dash .ax{font:400 10.5px var(--sans);fill:#8C8E98;font-variant-numeric:tabular-nums}
-.dash .ax.ink{fill:#57596A}
-.dash .lbl{font:500 11px var(--sans);fill:#1B2233}
-.dash .q{font:600 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;fill:#8C8E98}
-.dash .cell{font:500 10px var(--sans);fill:#1B2233}.dash .cell.on{fill:#fff}
+.dash .ax{font:400 10.5px var(--sans);fill:var(--faint);font-variant-numeric:tabular-nums}
+.dash .ax.ink{fill:var(--muted)}
+.dash .lbl{font:500 11px var(--sans);fill:var(--fg)}
+.dash .q{font:600 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;fill:var(--faint)}
+.dash .cell{font:500 10px var(--sans);fill:var(--d-cell)}.dash .cell.on{fill:var(--d-on)}
 .dash .dleg{display:flex;flex-wrap:wrap;gap:6px 16px;font:400 12px/1.3 var(--sans);color:var(--muted);margin-top:8px;align-items:center}
 .dash .dleg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
-.dash .dleg i.band{height:10px;background:rgba(46,90,172,.12)}
-.dash .dleg i.ring{width:9px;height:9px;border:2px solid #2E5AAC;border-radius:50%;background:#fff;box-sizing:border-box}
+.dash .dleg i.band{height:10px;background:var(--d-blue);opacity:.12}
+.dash .dleg i.ring{width:9px;height:9px;border:2px solid var(--d-blue);border-radius:50%;background:var(--panel);box-sizing:border-box}
 .dash .dleg.grad i{width:120px;height:8px;margin:0}
 .dash .dtable{overflow-x:auto}
 .dash table{width:100%;border-collapse:collapse;font:400 12.5px/1.3 var(--sans);font-variant-numeric:tabular-nums}
-.dash th{font:500 11px/1.3 var(--sans);color:#8C8E98;text-align:left;padding:6px 8px;border-bottom:1px solid #E7E1D6;white-space:nowrap}
-.dash td{padding:6px 8px;border-bottom:1px solid #F0ECE4;color:var(--fg);white-space:nowrap}
+.dash th{font:500 11px/1.3 var(--sans);color:var(--faint);text-align:left;padding:6px 8px;border-bottom:1px solid var(--d-grid);white-space:nowrap}
+.dash td{padding:6px 8px;border-bottom:1px solid var(--d-grid2);color:var(--fg);white-space:nowrap}
 .dash .n{text-align:right}
 .dash td svg{display:block}
 .dash .zchip{display:inline-block;min-width:40px;padding:2px 6px;border-radius:3px;text-align:center}
-.dtip{position:fixed;z-index:50;pointer-events:none;background:#14244A;color:#FAF9F6;font:400 12px/1.45 Inter,system-ui,sans-serif;padding:8px 10px;border-radius:4px;box-shadow:0 4px 14px rgba(20,36,74,.18);max-width:240px}
+.dtip{position:fixed;z-index:50;pointer-events:none;background:var(--accent);color:var(--accent-fg);font:400 12px/1.45 Inter,system-ui,sans-serif;padding:8px 10px;border-radius:4px;box-shadow:0 4px 14px rgba(20,36,74,.18);max-width:240px}
 .dtip b{font-weight:600}
 @media(max-width:900px){.dash{padding:10px}.dash .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash .dgrid{grid-template-columns:1fr}.datapage h2.dash-h{font-size:30px!important}}
 @media (prefers-reduced-motion:no-preference){.learnpage .datapage section.dashwrap>*{animation:none}}
@@ -100,8 +103,6 @@ main.datapage .dhead p.dlead{font:500 22px/1.45 var(--serif)!important;font-size
 @media(max-width:900px){.datapage .plans{grid-template-columns:1fr;max-width:440px}.datapage .plan .pfor{min-height:0}.datapage .plan .pcall{height:auto}}
 /* Dec 5 (Jonathan): a help call link under Family fund and Venture firm. */
 .datapage .plan .pcall.phelp{height:auto!important;display:flex;justify-content:center;align-items:center;width:100%;margin-top:16px;text-align:center;font-size:16px!important}.datapage .plan .phelp a{display:inline-block;color:var(--muted);text-decoration:none!important;border:0!important;background:none!important;box-shadow:inset 0 -1px 0 var(--line-strong)!important;padding:0 0 3px;line-height:1.3}.datapage .plan .phelp span{display:inline-block;padding:0 0 3px;line-height:1.3}.datapage .plan .phelp a:hover{color:var(--accent);box-shadow:inset 0 -1px 0 #B08D3E!important}
-/* the sample dashboard is drawn as a light sheet (dash.js uses fixed colours), so in the dark theme it keeps the light ink */
-html[data-a11y-theme=dark] .dash{--fg:#1B2233;--muted:#57596A;--faint:#8C8E98;--line:#DDD6C9;--accent:#14244A;color:var(--fg)}
 </style>
 <div class="dhead">
 <p class="crest"><span>Stag Hunt Data</span></p><h1 class="learn-h1">See where investors are putting their own money.</h1>
@@ -141,7 +142,7 @@ html[data-a11y-theme=dark] .dash{--fg:#1B2233;--muted:#57596A;--faint:#8C8E98;--
   <noscript><p class="dnote2">Turn on JavaScript to see the example dashboard.</p></noscript>
 </section>
 </main>
-<script src="/data/dash.js?v=1" defer></script>
+<script src="/data/dash.js?v=2" defer></script>
 <script>
 (function(){
   // Each visitor sees the $50 or $100 price set at random (50/50) and keeps the same price. ?price=50 or ?price=100 previews one.
