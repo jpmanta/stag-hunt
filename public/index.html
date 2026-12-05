@@ -27,9 +27,64 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 .sd-terms dd{margin:6px 0 0;font:500 22px/1 var(--serif);color:#14244A;font-variant-numeric:lining-nums}
 .sd-calls{margin:16px 0 0}
 .sd-ch{display:flex;justify-content:space-between;font:500 13.5px/1.2 var(--sans);color:var(--muted)}.sd-ch b{color:#14244A;font-weight:600}
-.sd-bar{height:6px;margin-top:9px;border-radius:3px;background:#efe9dc;overflow:hidden}.sd-bar i{display:block;height:100%;background:#b89a5e;border-radius:3px}
+.sd-barx{height:6px;margin-top:9px;border-radius:3px;background:#efe9dc;overflow:hidden}.sd-bar i{display:block;height:100%;background:#b89a5e;border-radius:3px}
 .landing .sd-foot{margin:16px 0 0!important;font:400 14px/1.45 var(--sans);color:var(--muted)}
 @media(max-width:480px){.landing .sdeal{padding:22px 20px 18px}.sd-terms dd{font-size:19px}.sd-top{flex-direction:column;gap:8px}}
+
+/* how it works beside the sample deal: a winding path on the left, the deal card on the right, slightly tilted on a second card */
+.landing .hwork{display:grid;grid-template-columns:300px 460px;justify-content:center;align-items:center;gap:72px;margin:clamp(56px,9vh,96px) auto 0;max-width:900px;text-align:left}
+.landing .hpath{list-style:none;padding:0;margin:0;position:relative;display:flex;flex-direction:column;gap:34px!important}
+.landing .hcurve{position:absolute;left:0;top:0;width:120px;height:348px;overflow:visible;pointer-events:none}
+.landing .hcurve path{fill:none}.landing .hcurve .ln{stroke:#b89a5e;stroke-width:1;stroke-dasharray:3 5}.landing .hcurve .mk{stroke:#fff;stroke-width:6}
+.landing .hpath li{position:relative;margin:0 0 0 var(--o)!important;padding:0!important;height:70px}
+.landing .hpath a{display:flex;align-items:flex-start;gap:16px;text-decoration:none;color:inherit}
+.landing .hpath .n{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#FAF9F6;border:1px solid #b89a5e;font:600 13.5px/normal var(--sans);color:#9a7b3f}
+.landing .hpath li.on .n{background:#fff;color:#14244A;box-shadow:0 0 0 4px #FAF9F6,0 0 0 5px #b89a5e}
+.landing .hpath .tx{display:flex;flex-direction:column;gap:3px;padding-top:2px}
+.landing .hpath b{font:500 23px/1.1 var(--serif);color:#14244A}
+.landing .hpath .tx span{font:400 15px/1.4 var(--sans);color:var(--muted)}
+.landing .hpath a:hover b{text-decoration:underline;text-decoration-color:#b89a5e;text-underline-offset:4px}
+.landing .sdwrap{position:relative}
+.landing .sdwrap::before{content:"";position:absolute;inset:14px -10px -12px 14px;background:#FAF6EC;border:1px solid #d9c9a3;border-radius:12px;transform:rotate(3deg);z-index:0}
+.landing .sdwrap .sdeal{position:relative;z-index:1;margin:0!important;transform:rotate(-1.2deg);transition:transform .4s cubic-bezier(.22,.61,.36,1)}
+.landing .sdwrap:hover .sdeal{transform:rotate(0)}
+@media(prefers-reduced-motion:reduce){.landing .sdwrap .sdeal{transition:none}}
+@media(max-width:900px){.landing .hwork{grid-template-columns:min(460px,100%);gap:48px}.landing .hpath{max-width:320px;margin:0 auto;width:100%}.landing .sdwrap .sdeal{transform:rotate(-.8deg)}.landing .sdwrap::before{inset:10px -4px -8px 8px;transform:rotate(2deg)}}
+.sd-dots{display:flex;gap:8px;margin-top:10px}.sd-dots i{width:22px;height:22px;border-radius:50%;border:1px solid #b89a5e}.sd-dots i.y{background:#b89a5e}.sd-dots i.n{background:#fff;border-color:var(--line-strong,#C9BDA2)}
+.sd-you{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font:500 13.5px/1.2 var(--sans);color:var(--muted)}
+.sd-yn{display:flex;gap:8px}.sd-yn b{font:500 17px/1 var(--serif);color:#14244A;border:1px solid #B08D3E;border-radius:8px;padding:8px 18px;background:#fff}.sd-yn b+b{border-color:var(--line-strong,#C9BDA2);color:var(--muted)}
+@media(max-width:560px){.landing .hpath{grid-template-columns:1fr 1fr;row-gap:26px}.landing .hpath::before{display:none}}
+
+/* three cards: investors, founders, data */
+.landing .ltext .doors{grid-template-columns:repeat(3,250px)!important;gap:28px!important;max-width:none!important}
+.landing .door{width:250px!important}
+@media(max-width:900px){.landing .ltext .doors{grid-template-columns:min(300px,100%)!important;gap:20px!important}.landing .door{width:auto!important;min-height:0!important}}
+
+/* Dec 5: quiet entrance animations. Only with JavaScript and only if the visitor allows motion; otherwise everything shows at once. */
+@media (prefers-reduced-motion:no-preference){
+.rvjs .landing .door{opacity:0;transform:translateY(14px);transition:opacity .9s cubic-bezier(.22,.61,.36,1),transform .9s cubic-bezier(.22,.61,.36,1),box-shadow .35s}
+.rvjs .landing .doors.in .door{opacity:1;transform:none}
+.rvjs .landing .doors.in .door:nth-child(2){transition-delay:.12s}.rvjs .landing .doors.in .door:nth-child(3){transition-delay:.24s}
+.rvjs .landing .doors.in .door:hover{transform:translateY(-2px);transition-delay:0s}
+.rvjs .landing .hcurve .mk{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 1.8s cubic-bezier(.45,.05,.25,1) .2s}
+.rvjs .landing .hwork.in .hcurve .mk{stroke-dashoffset:0}
+.rvjs .landing .hpath li{opacity:0;transform:translateX(-8px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,.61,.36,1)}
+.rvjs .landing .hwork.in .hpath li{opacity:1;transform:none}
+.rvjs .landing .hwork.in .hpath li:nth-child(2){transition-delay:.15s}.rvjs .landing .hwork.in .hpath li:nth-child(3){transition-delay:.6s}.rvjs .landing .hwork.in .hpath li:nth-child(4){transition-delay:1.05s}.rvjs .landing .hwork.in .hpath li:nth-child(5){transition-delay:1.5s}
+.rvjs .landing .sdwrap{opacity:0;transform:translateY(22px);transition:opacity 1s ease .3s,transform 1.1s cubic-bezier(.22,.61,.36,1) .3s}
+.rvjs .landing .hwork.in .sdwrap{opacity:1;transform:none}
+.rvjs .landing .sdwrap::before{transform:rotate(0);transition:transform 1.2s cubic-bezier(.22,.61,.36,1) .7s}
+.rvjs .landing .hwork.in .sdwrap::before{transform:rotate(3deg)}
+.rvjs .landing .sdwrap .sdeal{transform:rotate(0)}
+.rvjs .landing .hwork.in .sdwrap .sdeal{transform:rotate(-1.2deg);transition-delay:.7s}
+.rvjs .landing .hwork.in .sdwrap:hover .sdeal{transform:rotate(0);transition-delay:0s}
+.rvjs .landing .sd-dots i{transform:scale(.4);opacity:0;transition:transform .5s cubic-bezier(.34,1.56,.64,1),opacity .4s ease}
+.rvjs .landing .hwork.in .sd-dots i{transform:none;opacity:1}
+.rvjs .landing .hwork.in .sd-dots i:nth-child(1){transition-delay:1.3s}.rvjs .landing .hwork.in .sd-dots i:nth-child(2){transition-delay:1.45s}.rvjs .landing .hwork.in .sd-dots i:nth-child(3){transition-delay:1.6s}.rvjs .landing .hwork.in .sd-dots i:nth-child(4){transition-delay:1.75s}.rvjs .landing .hwork.in .sd-dots i:nth-child(5){transition-delay:1.9s}
+.rvjs .landing .sd-yn b:first-child{transition:box-shadow .6s ease 2.3s}
+.rvjs .landing .hwork.in .sd-yn b:first-child{box-shadow:0 0 0 3px rgba(184,154,94,.22)}
+}
+@media (max-width:900px) and (prefers-reduced-motion:no-preference){.rvjs .landing .hwork.in .sdwrap .sdeal{transform:rotate(-.8deg)}.rvjs .landing .hwork.in .sdwrap::before{transform:rotate(2deg)}}
 </style>
 <link rel="stylesheet" href="/home.css?v=1798300003"><link rel="stylesheet" href="/polish.css?v=5"><script src="/polish.js?v=1" defer></script>
 <link rel="stylesheet" href="/hero.css?v=3"><script src="/season-earth.js?v=5"></script><link rel="stylesheet" href="/season.css?v=5">
@@ -94,6 +149,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 .landing .lfee{margin:10px 0 0;text-align:center;font:400 18px/1.4 var(--serif);color:var(--muted)}
 .landing .ldata{margin-top:28px}
 </style>
+<script>if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rvjs");</script>
 </head>
 <body class="home landing">
 <div id="home">
@@ -110,17 +166,23 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
       <p class="lwhat">Investors share startup deals with investors they choose.</p>
       <div class="doors">
         <a class="door" href="/login"><span class="cn tl" aria-hidden="true">I</span><span class="cn br" aria-hidden="true">I</span><span class="k">For investors</span><span class="t"><span class="ln">Spend less</span> <span class="ln">time sorting deals.</span></span><span class="go">Join free</span></a>
+        <a class="door" href="/apply/"><span class="k">For founders</span><span class="t"><span class="ln">Pitch once</span> <span class="ln">to investors who fit.</span></span><span class="go">Apply free</span></a>
+        <a class="door" href="/data/"><span class="k">Stag Hunt Data</span><span class="t"><span class="ln">See where investors</span> <span class="ln">put their own money.</span></span><span class="go">See the data</span></a>
       </div>
-      <p class="lfound">For founders: pitch once to investors who fit. <a href="/apply/">Apply free <span aria-hidden="true">&rarr;</span></a></p>
-      <p class="ldata"><a href="/data/">See Stag Hunt Data <span aria-hidden="true">&rarr;</span></a></p>
-      <figure class="sdeal" aria-label="A sample deal, made up">
+      
+      <div class="hwork">
+        <ol class="hpath" aria-label="How it works"><svg class="hcurve" viewBox="0 0 120 348" aria-hidden="true"><defs><mask id="hcm" maskUnits="userSpaceOnUse"><path class="mk" d="M18 18 C18 75.2, 64 64.8, 64 122 C64 179.2, 32 168.8, 32 226 C32 283.2, 76 272.8, 76 330"/></mask></defs><path class="ln" d="M18 18 C18 75.2, 64 64.8, 64 122 C64 179.2, 32 168.8, 32 226 C32 283.2, 76 272.8, 76 330" mask="url(#hcm)"/></svg><li style="--o:0px"><a href="/learn/how-it-works/#i-join"><span class="n">1</span><span class="tx"><b>Join</b><span>Free. No invite.</span></span></a></li><li style="--o:46px"><a href="/learn/how-it-works/#i-share"><span class="n">2</span><span class="tx"><b>Share</b><span>Bring deals you invest in.</span></span></a></li><li class="on" style="--o:14px"><a href="/learn/how-it-works/#i-decide"><span class="n">3</span><span class="tx"><b>Decide</b><span>Yes or no, on your own.</span></span></a></li><li style="--o:58px"><a href="/learn/how-it-works/#i-invest"><span class="n">4</span><span class="tx"><b>Invest</b><span>Directly with the company.</span></span></a></li></ol>
+        <div class="sdwrap"><figure class="sdeal" aria-label="A sample deal, made up">
         <div class="sd-top"><span class="sd-tag">Sample deal &middot; made up</span><span class="sd-sec">Agriculture &middot; SAFE</span></div>
         <h2 class="sd-co">Fieldline Robotics</h2>
         <p class="sd-one">Small solar robots that pull weeds on vegetable farms, so growers spray less.</p>
         <dl class="sd-terms"><div><dt>Raising</dt><dd>$1.5M</dd></div><div><dt>Valuation cap</dt><dd>$12M</dd></div><div><dt>Smallest check</dt><dd>$5,000</dd></div></dl>
-        <div class="sd-calls"><div class="sd-ch"><span>Members' calls</span><span><b>4</b> yes &middot; <b>1</b> no</span></div><div class="sd-bar" aria-hidden="true"><i style="width:80%"></i></div></div>
+        <div class="sd-calls"><div class="sd-ch"><span>Members' calls</span><span><b>4</b> yes &middot; <b>1</b> no</span></div>
+          <div class="sd-dots" aria-hidden="true"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="n"></i></div>
+          <div class="sd-you"><span>Your call</span><span class="sd-yn"><b>Yes</b><b>No</b></span></div></div>
         <p class="sd-foot">Shared by a member who is investing their own money in this round.</p>
-      </figure>
+      </figure></div>
+      </div>
     </div>
   </div>
 </main>
@@ -210,5 +272,10 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 <script>(function(){const set=(on)=>document.querySelectorAll("[data-signin]").forEach(a=>{a.textContent=on?"Open Stag Hunt":"Member sign in";a.href=on?"/app":"/login";});
 let k;try{k=localStorage.getItem("sh_in")}catch(e){} if(k==="1")set(true);
 fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStorage.setItem("sh_in","1"):localStorage.removeItem("sh_in")}catch(e){}}).catch(()=>{});})();</script>
+<script>/* Dec 5: entrance animations for the cards and the sample deal (see the style block). */
+(function(){if(!document.documentElement.classList.contains("rvjs"))return;
+var p=document.querySelector(".hcurve .mk");if(p){var L=Math.ceil(p.getTotalLength());p.style.setProperty("--len",L);}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var t=e.target;t.classList.add("in");io.unobserve(t);});},{threshold:.2});
+document.querySelectorAll(".landing .doors,.landing .hwork").forEach(function(el){io.observe(el)});})();</script>
 </body>
 </html>
