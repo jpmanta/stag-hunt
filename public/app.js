@@ -548,9 +548,9 @@ async function viewDealForm(id) {
           ${[...ROUNDS, ...(d.round_type && !ROUNDS.includes(d.round_type) ? [d.round_type] : [])].map((r) => `<option ${d.round_type === r ? "selected" : ""}>${esc(r)}</option>`).join("")}</select></div>
           ${f("raise_amount", "How much are they raising?", { ph: "$1.5M" })}</div>
         <div class="grid3">${f("valuation_cap", "Valuation cap", { ph: "$12M post" })}${f("discount", "Discount", { ph: "20%" })}<div><label for="f-min_tier">Smallest check they take ($)</label><input id="f-min_tier" name="min_tier" required inputmode="decimal" maxlength="20" placeholder="25,000" value="${money(d.min_tier)}"><div class="hint">Members of the deal's hunt see it if their check size is this or more.</div></div></div>
-        <div class="grid2">${f("deadline", "When does it close?", { ph: "Nov 30, or rolling", max: 40 })}${hunts.length > 1
-          ? `<div><label for="f-home_hunt">Which hunt is it for?</label><select id="f-home_hunt" name="home_hunt" required><option value="">Choose a hunt</option>${hunts.map((h) => `<option value="${h.id}">${esc(h.name)}</option>`).join("")}</select><div class="hint">Only this hunt sees the deal.</div></div>`
-          : hunts.length === 1 ? `<div><label>Who sees it</label><div class="hint">Only members of ${esc(hunts[0].name)}.</div></div>` : "<div></div>"}</div>
+        <div class="grid2">${f("deadline", "When does it close?", { ph: "Nov 30, or rolling", max: 40 })}${hunts.length
+          ? `<div><label for="f-home_hunt">Which hunt is it for?</label><select id="f-home_hunt" name="home_hunt" required>${hunts.length > 1 ? '<option value="">Choose a hunt</option>' : ""}${hunts.map((h) => `<option value="${h.id}" ${hunts.length === 1 ? "selected" : ""}>${esc(h.name)}</option>`).join("")}</select><div class="hint">Only this hunt sees the deal.</div></div>`
+          : "<div></div>"}</div>
         ${f("invest_url", "Where members invest (optional)", { ph: "https://… the company's SAFE signing page, Wefunder page or wire instructions", max: 300, hint: "The founder's own link. Members invest straight with the company; Stag Hunt never touches the money. Share it only if the founder is happy for the group to have it." })}
         <label class="check"><input type="checkbox" name="accredited_only" ${d.accredited_only ? "checked" : ""}>Only open to accredited investors</label>
         <label class="check"><input type="checkbox" name="round_public" ${d.round_public ? "checked" : ""}>This round is already public (fine to mention outside the group)</label>

@@ -897,5 +897,3 @@ html body .filters button.on,html body .callbar button[data-pick="yes"],html bod
   #dealform>.row .btn{flex:1}
 }
 @media (max-width:360px){#dealform>.panel>.ph h3::before,#dealform>.panel>.ph h3::after{display:none}}
-/* Dec 5: "Who sees it" (one hunt, nothing to choose) reads as a fixed field lined up with "When does it close?" */
-#dealform .grid2>div>label:not([for])+.hint{display:flex;align-items:center;min-height:50px;margin:0;padding:13px 15px;background:var(--sunk);border:1px solid var(--line);border-radius:8px;font:16px/1.4 var(--sans);color:var(--fg)}
