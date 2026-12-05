@@ -14,7 +14,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <meta name="description" content="Open to anyone. Investors share the good startups they find, decide alone and invest their own money, with no fees.">
 <link rel="stylesheet" href="/fonts/web.css?v=1">
 <link rel="stylesheet" href="/style.css?v=1798200001"><link rel="stylesheet" href="/a11y.css?v=1798200001"><script src="/a11y.js?v=1797800005"></script>
-<link rel="stylesheet" href="/home.css?v=1798300002"><link rel="stylesheet" href="/polish.css?v=4"><script src="/polish.js?v=1" defer></script>
+<link rel="stylesheet" href="/home.css?v=1798300002"><link rel="stylesheet" href="/polish.css?v=5"><script src="/polish.js?v=1" defer></script>
 </head>
 <body class="home learnpage">
 <header><div class="in">
@@ -30,11 +30,6 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
       <p class="founder"><span class="by">Started by</span> <a class="sig" href="https://jonathanmanta.com" rel="author">Jonathan Manta</a></p>
       <div id="huntscene" class="huntscene"></div>
       <blockquote style="margin-top:24px">A deal anyone could find is a hare. A deal only you could find is how we catch the stag.</blockquote>
-    <section class="record">
-      <h2>The public record</h2>
-      <p class="clede">Jonathan&#39;s <a href="https://jonathanmanta.com/stag-hunt">Stag Hunt paper</a> made five predictions on November 26, 2026, before any results were in. These numbers come straight from the site and change as members play. Numbers only: no names, companies or dollar amounts.</p>
-      <div id="paper-record"><p class="small muted">The live numbers load here.</p></div>
-    </section>
     <section class="cohortlook">
       <h2>Who's in a hunt</h2>
       <p class="clede">Anyone can join. A hunt is a group of members who share deals with each other, and each new member may bring deals the others would never have seen.</p><details class="why why-p"><summary>Why</summary><p>Everyone who joins brings their own contacts, so the group can see more with each new member. Economists call this a network effect: like a phone, it gets more useful the more people have one.</p></details>
@@ -61,11 +56,11 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
       </div>
     </section>
     </div>
-    <p class="small muted" style="max-width:720px">Group results are for members, apart from the numbers in the public record.<br>Deal terms stay private, so each founder can announce their own round.</p>
+    <p class="small muted" style="max-width:720px">Group results are for members.<br>Deal terms stay private, so each founder can announce their own round.</p>
     <div class="row" style="margin-top:28px"><a class="btn" href="/login">Join free</a><span class="small muted">Already a member? <a href="/login" data-signin>Member sign in</a></span></div>
     <p class="small muted" style="margin-top:14px">Raising money for a startup? <a href="/apply/">Apply to share it with the group.</a></p>
   </section>
-  <nav class="pager"><a href="/learn/why-groups-settle/"><span>← Chapter I · Part 3</span>Catching the Stag</a><a class="nx" href="/learn/how-it-works/"><span>Next chapter →</span>The Hunt</a></nav>
+  <nav class="pager"><a href="/learn/why-groups-settle/"><span>← Chapter I · Part 3</span>Catching the Stag</a><a class="nx" href="/learn/how-it-works/"><span>Next →</span>The Hunt</a></nav>
 </main>
 <footer class="forestfoot"><div class="fbar"><div class="wrap">Stag Hunt is a new way to invest: investors share the good early-stage deals they find, and each decides alone. It is not a fund, broker-dealer, funding portal or investment adviser, and it does not offer, sell or recommend securities. It never pools, holds or moves money. Neither Stag Hunt nor its organizer or members take fees or compensation from any company discussed. Members' calls and comments are opinions, not investment advice. Every investment is made directly between a member and a company, on that company's own terms and documents. Startup investing is illiquid and high-risk; most startups fail. Invest only what you can afford to&nbsp;lose&nbsp;entirely.<span class="flinks"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/contact/?seat=1">Contact</a><a href="/careers/">Careers</a></span><span class="builtby" style="display:block;margin-top:10px">Built by <a href="https://jonathanmanta.com" rel="author">Jonathan Manta</a></span></div></div></footer>
 <script>(function(){const set=(on)=>document.querySelectorAll("[data-signin]").forEach(a=>{a.textContent=on?"Open Stag Hunt":"Member sign in";a.href=on?"/app":"/login";});
@@ -76,7 +71,6 @@ fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStora
 (function(){if(!matchMedia("(max-width:600px)").matches)return;document.querySelectorAll(".group-solo .clrow").forEach(function(r,i){var h=r.querySelector(".cl-h");if(!h)return;var op=i===0||(r.id&&location.hash==="#"+r.id);var b=document.createElement("button");b.type="button";b.className="cl-tog";b.setAttribute("aria-expanded",op?"true":"false");b.innerHTML=h.innerHTML+'<span class="cl-ch" aria-hidden="true"></span>';h.innerHTML="";h.appendChild(b);r.classList.add("fold");if(op)r.classList.add("open");b.addEventListener("click",function(){var o=r.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false")})})})();</script>
 <script src="/group-hunt.js?v=1798200001"></script>
 <script src="/quotes.js?v=1796110000" defer></script>
-<script src="/paper-record-live.js?v=2" defer></script>
 <script src="/season-earth.js?v=5" defer></script>
 <script src="/season-mini.js?v=4" defer></script>
 </body>

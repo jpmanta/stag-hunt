@@ -53,3 +53,14 @@ html:not(.scrolled) body.home header{border-bottom-color:transparent!important}
   .door .go::after{transition:transform .45s cubic-bezier(.22,.61,.36,1)}
   .door:hover .go::after,.door:focus-visible .go::after{transform:translateX(6px)}
 }
+
+/* Dec 5: three-step row (For Founders) */
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:44px 0 18px;text-align:left}
+.steps3 .st{border-top:1px solid var(--oak);padding-top:16px}
+.steps3 .n{font:500 34px/1 var(--serif);color:var(--oak)}
+.steps3 h3{font:600 22px/1.2 var(--serif);color:var(--accent);margin:10px 0 6px}
+.steps3 p{font:18px/1.55 var(--serif);color:var(--fg);margin:0}
+.stnote{font:15px/1.5 var(--sans);color:var(--muted);text-align:center;margin:0 0 40px}
+.ready{font:18px/1.55 var(--serif);background:var(--sunk);border-radius:4px;padding:16px 20px;margin:0 0 36px}
+.ready b{color:var(--accent)}
+@media (max-width:600px){.steps3{grid-template-columns:1fr;gap:22px}}
