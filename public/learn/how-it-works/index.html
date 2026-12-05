@@ -13,8 +13,8 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="The Hunt · Stag Hunt"><meta property="og:description" content="How to use Stag Hunt, step by step. Investors join free, share the deals they want to back, say yes or no alone and invest directly. Founders apply once, and members whose check size fits can read the application."><meta property="og:url" content="https://staghunts.com/learn/how-it-works/"><meta property="og:image" content="https://staghunts.com/og.png?v=5"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="How to use Stag Hunt, step by step. Investors join free, share the deals they want to back, say yes or no alone and invest directly. Founders apply once, and members whose check size fits can read the application.">
 <link rel="stylesheet" href="/fonts/web.css?v=1">
-<link rel="stylesheet" href="/style.css?v=1798200009"><link rel="stylesheet" href="/a11y.css?v=1798200001"><script src="/a11y.js?v=1797800005"></script>
-<link rel="stylesheet" href="/home.css?v=1798300004"><link rel="stylesheet" href="/polish.css?v=6"><script src="/polish.js?v=1" defer></script>
+<link rel="stylesheet" href="/style.css?v=1798200010"><link rel="stylesheet" href="/a11y.css?v=1798200001"><script src="/a11y.js?v=1797800005"></script>
+<link rel="stylesheet" href="/home.css?v=1798300005"><link rel="stylesheet" href="/polish.css?v=6"><script src="/polish.js?v=1" defer></script>
 <style>
 /* How it works: styles for this page only. Everything is scoped to #hw, and every color is one of the
    site's variables, so Reading help (dark, high contrast, larger text, other fonts) works here too. */
@@ -39,7 +39,6 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 #hw .hw-door[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 #hw .hw-door[aria-pressed=true]::before{width:100%;margin-left:-50%}
 #hw .hw-door[aria-pressed=true] .k{color:var(--gilt)}
-html[data-a11y-theme=dark] #hw .hw-door[aria-pressed=true] .k{color:#6B5A2F}
 #hw .hw-nojs{text-align:center!important;margin-top:22px!important}
 #hw.js .hw-nojs{display:none}
 
@@ -70,7 +69,7 @@ html[data-a11y-theme=dark] #hw .hw-door[aria-pressed=true] .k{color:#6B5A2F}
 #hw .hw-play[hidden]{display:none}
 #hw .hw-play::after{content:none}
 #hw .hw-play svg{width:100%;height:100%}
-#hw .hw-badge{position:absolute;right:3%;top:4.5%;display:inline-flex;align-items:center;gap:7px;background:#14244A;color:#F9F7F2;font:500 13px/1 Inter,system-ui,sans-serif;padding:7px 12px 7px 10px;border-radius:999px;pointer-events:none}
+#hw .hw-badge{position:absolute;right:3%;top:4.5%;display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:var(--bg);font:500 13px/1 Inter,system-ui,sans-serif;padding:7px 12px 7px 10px;border-radius:999px;pointer-events:none}
 #hw .hw-badge svg{width:11px;height:11px}
 #hw .hw-badge[hidden]{display:none}
 #hw .hw-video .vf.ready video{cursor:pointer}
@@ -270,32 +269,32 @@ html[data-a11y-theme=dark] #hw .hw-door[aria-pressed=true] .k{color:#6B5A2F}
 /* Dec 5 (Jonathan: "change the blue to gold", "make the buttons better"): no navy fills. The two doors match the homepage cards:
    white, rounded, thin gold border, lift and gold glow on hover; the chosen side gets a cream fill, a gold ring and navy text. */
 #hw .hw-doors{gap:20px!important;max-width:640px}
-#hw .hw-door{border-radius:12px!important;border:1px solid #d9c9a3!important;background:#fff!important;color:#14244A!important;overflow:hidden;cursor:pointer;
+#hw .hw-door{border-radius:12px!important;border:1px solid var(--h-edge)!important;background:var(--panel)!important;color:var(--accent)!important;overflow:hidden;cursor:pointer;
   box-shadow:0 1px 2px rgba(20,36,74,.05);transition:transform .4s cubic-bezier(.22,.61,.36,1),box-shadow .4s,border-color .3s,background .3s!important}
 #hw .hw-door::before{display:none!important}
-#hw .hw-door .k{color:#9a7b3f!important}
-#hw .hw-door .t{font-size:21px!important;color:#14244A}
-#hw .hw-door::after{content:"";position:absolute;left:50%;bottom:16px;width:28px;height:1px;margin-left:-14px;background:#b89a5e;transition:width .4s cubic-bezier(.22,.61,.36,1),margin .4s}
-#hw .hw-door:hover{transform:translateY(-3px);border-color:#b89a5e!important;box-shadow:0 14px 30px -16px rgba(20,36,74,.25)}
+#hw .hw-door .k{color:var(--gold)!important}
+#hw .hw-door .t{font-size:21px!important;color:var(--accent)}
+#hw .hw-door::after{content:"";position:absolute;left:50%;bottom:16px;width:28px;height:1px;margin-left:-14px;background:var(--gold-line);transition:width .4s cubic-bezier(.22,.61,.36,1),margin .4s}
+#hw .hw-door:hover{transform:translateY(-3px);border-color:var(--gold-line)!important;box-shadow:0 14px 30px -16px rgba(20,36,74,.25)}
 #hw .hw-door:hover::after{width:64px;margin-left:-32px}
-#hw .hw-door[aria-pressed=true]{background:#FBF6EA!important;border-color:#b89a5e!important;color:#14244A!important;box-shadow:0 0 0 1px #b89a5e inset,0 14px 30px -18px rgba(20,36,74,.22)}
-#hw .hw-door[aria-pressed=true] .k{color:#7f6430!important}
+#hw .hw-door[aria-pressed=true]{background:var(--h-chip)!important;border-color:var(--gold-line)!important;color:var(--accent)!important;box-shadow:0 0 0 1px var(--gold-line) inset,0 14px 30px -18px rgba(20,36,74,.22)}
+#hw .hw-door[aria-pressed=true] .k{color:var(--gold-ink)!important}
 #hw .hw-door[aria-pressed=true]::after{width:100px;margin-left:-50px;height:2px}
-#hw .hw-door:focus-visible{outline:2px solid #b89a5e;outline-offset:3px}
-#hw .pc.f{background:#b89a5e!important;color:#fff!important}
-#hw .hw-badge{background:#b89a5e!important;color:#fff!important}
-#hw .tr-yn button[aria-pressed=true]{background:#FBF6EA!important;color:#14244A!important;border-color:#b89a5e!important;box-shadow:0 0 0 1px #b89a5e inset}
+#hw .hw-door:focus-visible{outline:2px solid var(--gold-line);outline-offset:3px}
+#hw .pc.f{background:var(--gold-line)!important;color:var(--panel)!important}
+#hw .hw-badge{background:var(--gold-line)!important;color:var(--panel)!important}
+#hw .tr-yn button[aria-pressed=true]{background:var(--h-chip)!important;color:var(--accent)!important;border-color:var(--gold-line)!important;box-shadow:0 0 0 1px var(--gold-line) inset}
 @media (prefers-reduced-motion:reduce){#hw .hw-door,#hw .hw-door::after{transition:none!important}#hw .hw-door:hover{transform:none}}
 
 /* Dec 5 (Jonathan: "make the hunt page simpler"): each step shows its title and first line. Everything else (details, pictures, Why)
    folds under "More". The Try it game on Make your call stays open. Without JavaScript every step shows in full. */
 .hwjs #hw .hw-step .b>*:not(:first-child):not(.hw-try):not(.hw-more){display:none}
 #hw .hw-more{margin-top:10px}
-#hw .hw-more>summary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font:500 14px/1 var(--sans);color:#7f6430;padding:8px 14px;border:1px solid #d9c9a3;border-radius:999px;background:#fff;transition:border-color .25s,background .25s}
+#hw .hw-more>summary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font:500 14px/1 var(--sans);color:var(--gold-ink);padding:8px 14px;border:1px solid var(--h-edge);border-radius:999px;background:var(--panel);transition:border-color .25s,background .25s}
 #hw .hw-more>summary::-webkit-details-marker{display:none}
-#hw .hw-more>summary::after{content:"";width:6px;height:6px;border-right:1.5px solid #9a7b3f;border-bottom:1.5px solid #9a7b3f;transform:rotate(45deg) translate(-1px,-1px);transition:transform .25s}
+#hw .hw-more>summary::after{content:"";width:6px;height:6px;border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:rotate(45deg) translate(-1px,-1px);transition:transform .25s}
 #hw .hw-more[open]>summary::after{transform:rotate(-135deg) translate(-1px,-1px)}
-#hw .hw-more>summary:hover{border-color:#b89a5e;background:#FBF6EA}
+#hw .hw-more>summary:hover{border-color:var(--gold-line);background:var(--h-chip)}
 #hw .hw-more[open]>summary{margin-bottom:6px}
 #hw .hw-more>.in>*+*{margin-top:12px}
 #hw .hw-step .b>p:first-child{font-size:1.05em}
@@ -303,11 +302,11 @@ html[data-a11y-theme=dark] #hw .hw-door[aria-pressed=true] .k{color:#6B5A2F}
 #hw .hw-step .b>p:first-child:not(.hw-short){font-size:inherit}
 #hw .hw-step .b>p.hw-short{border:0!important;padding:0!important}
 #hw .hw-more{margin-top:12px!important}
-#hw .hw-try{border-color:#d9c9a3!important;border-radius:12px;overflow:hidden}
-#hw .tr-yn button{border:1px solid #d9c9a3!important;border-radius:8px!important;background:#fff!important;color:#14244A!important;font-family:var(--serif)!important;font-size:18px!important;transition:border-color .25s,background .25s}
-#hw .tr-yn button:hover{border-color:#b89a5e!important;background:#FBF6EA!important}
+#hw .hw-try{border-color:var(--h-edge)!important;border-radius:12px;overflow:hidden}
+#hw .tr-yn button{border:1px solid var(--h-edge)!important;border-radius:8px!important;background:var(--panel)!important;color:var(--accent)!important;font-family:var(--serif)!important;font-size:18px!important;transition:border-color .25s,background .25s}
+#hw .tr-yn button:hover{border-color:var(--gold-line)!important;background:var(--h-chip)!important}
 #hw details.hw-more{border:0!important;padding:0!important;margin-top:12px!important}
-#hw .hw-more p.hw-sub,#hw .hw-more p.hw-sub b{margin-top:18px!important;font:600 17px/1.3 var(--serif)!important;font-style:normal!important;color:#14244A!important;text-align:left!important}
+#hw .hw-more p.hw-sub,#hw .hw-more p.hw-sub b{margin-top:18px!important;font:600 17px/1.3 var(--serif)!important;font-style:normal!important;color:var(--accent)!important;text-align:left!important}
 #hw .hw-more .in>p.hw-sub:first-child{margin-top:0!important}
 </style>
 <script>document.documentElement.classList.add("hwjs")</script>

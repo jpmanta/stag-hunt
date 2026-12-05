@@ -13,8 +13,8 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="Stag Hunt Data · Stag Hunt"><meta property="og:description" content="See where investors are putting their own money in early-stage deals."><meta property="og:url" content="https://staghunts.com/data/"><meta property="og:image" content="https://staghunts.com/og.png?v=5"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="See where investors are putting their own money in early-stage deals.">
 <link rel="stylesheet" href="/fonts/web.css?v=1">
-<link rel="stylesheet" href="/style.css?v=1798200009"><link rel="stylesheet" href="/a11y.css?v=1798200001"><script src="/a11y.js?v=1797800005"></script>
-<link rel="stylesheet" href="/home.css?v=1798300004"><link rel="stylesheet" href="/polish.css?v=6"><script src="/polish.js?v=1" defer></script>
+<link rel="stylesheet" href="/style.css?v=1798200010"><link rel="stylesheet" href="/a11y.css?v=1798200001"><script src="/a11y.js?v=1797800005"></script>
+<link rel="stylesheet" href="/home.css?v=1798300005"><link rel="stylesheet" href="/polish.css?v=6"><script src="/polish.js?v=1" defer></script>
 </head>
 <body class="home learnpage">
 <header><div class="in">
@@ -74,7 +74,7 @@ main.datapage{max-width:1040px}
 @media(max-width:900px){.dash{padding:10px}.dash .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash .dgrid{grid-template-columns:1fr}.datapage h2.dash-h{font-size:30px!important}}
 @media (prefers-reduced-motion:no-preference){.learnpage .datapage section.dashwrap>*{animation:none}}
 .datapage .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:36px auto 0;max-width:1000px}
-.datapage .plan{border:1px solid #B08D3E;border-radius:10px;box-shadow:0 1px 2px rgba(20,36,74,.06);background:#fff;padding:30px 26px 26px;display:flex;flex-direction:column;text-align:left}
+.datapage .plan{border:1px solid #B08D3E;border-radius:10px;box-shadow:0 1px 2px rgba(20,36,74,.06);background:var(--panel);padding:30px 26px 26px;display:flex;flex-direction:column;text-align:left}
 .datapage .plan h2{font:600 12px/1.3 var(--sans)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--oak-dark);margin:0 0 14px!important;padding:0!important;border:0!important}
 .datapage .pprice{font:500 46px/1 var(--serif);color:var(--fg)}
 .datapage .pprice small{font:400 17px/1 var(--serif);color:var(--muted);margin-left:4px}
@@ -88,7 +88,7 @@ main.datapage .plan .pfor{text-align:left!important;margin:12px 0 0;color:var(--
 .datapage .pact .two{display:grid;grid-template-columns:1fr 84px;gap:8px}
 .datapage .plan .btn{display:flex;width:100%;height:48px;font-size:11px!important;letter-spacing:.1em!important;white-space:normal;padding:0 10px;margin:10px 0 0!important;box-sizing:border-box;text-align:center}
 /* Dec 5: Subscribe buttons match the sign-in page (Jonathan: no navy buttons): white, rounded, thin gold line, plain case. */
-main.datapage .plan .btn,main.datapage .plan .btn:not(.ghost):not(.sm):not(.danger){border-radius:10px!important;outline:none!important;font:500 19px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;background:#fff!important;color:#14244A!important;border:1px solid #B08D3E!important;box-shadow:0 1px 2px rgba(20,36,74,.06)!important;transition:transform .25s,box-shadow .25s;align-items:center;justify-content:center;height:52px}
+main.datapage .plan .btn,main.datapage .plan .btn:not(.ghost):not(.sm):not(.danger){border-radius:10px!important;outline:none!important;font:500 19px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;background:var(--panel)!important;color:var(--accent)!important;border:1px solid #B08D3E!important;box-shadow:0 1px 2px rgba(20,36,74,.06)!important;transition:transform .25s,box-shadow .25s;align-items:center;justify-content:center;height:52px}
 main.datapage .plan .btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,36,74,.10)!important}
 main.datapage .plan .btn:after,main.datapage .plan .btn:before{display:none!important}
 .datapage .plan .pcall{font:400 14px/1.4 var(--serif);color:var(--muted);margin:0;height:63px;display:flex;align-items:flex-end}
@@ -99,7 +99,9 @@ main.datapage .dhead p.dlead{font:500 22px/1.45 var(--serif)!important;font-size
 .datapage .hp{position:absolute;left:-9999px}
 @media(max-width:900px){.datapage .plans{grid-template-columns:1fr;max-width:440px}.datapage .plan .pfor{min-height:0}.datapage .plan .pcall{height:auto}}
 /* Dec 5 (Jonathan): a help call link under Family fund and Venture firm. */
-.datapage .plan .pcall.phelp{height:auto!important;display:flex;justify-content:center;align-items:center;width:100%;margin-top:16px;text-align:center;font-size:16px!important}.datapage .plan .phelp a{display:inline-block;color:var(--muted);text-decoration:none!important;border:0!important;background:none!important;box-shadow:inset 0 -1px 0 var(--line-strong)!important;padding:0 0 3px;line-height:1.3}.datapage .plan .phelp span{display:inline-block;padding:0 0 3px;line-height:1.3}.datapage .plan .phelp a:hover{color:#14244A;box-shadow:inset 0 -1px 0 #B08D3E!important}
+.datapage .plan .pcall.phelp{height:auto!important;display:flex;justify-content:center;align-items:center;width:100%;margin-top:16px;text-align:center;font-size:16px!important}.datapage .plan .phelp a{display:inline-block;color:var(--muted);text-decoration:none!important;border:0!important;background:none!important;box-shadow:inset 0 -1px 0 var(--line-strong)!important;padding:0 0 3px;line-height:1.3}.datapage .plan .phelp span{display:inline-block;padding:0 0 3px;line-height:1.3}.datapage .plan .phelp a:hover{color:var(--accent);box-shadow:inset 0 -1px 0 #B08D3E!important}
+/* the sample dashboard is drawn as a light sheet (dash.js uses fixed colours), so in the dark theme it keeps the light ink */
+html[data-a11y-theme=dark] .dash{--fg:#1B2233;--muted:#57596A;--faint:#8C8E98;--line:#DDD6C9;--accent:#14244A;color:var(--fg)}
 </style>
 <div class="dhead">
 <p class="crest"><span>Stag Hunt Data</span></p><h1 class="learn-h1">See where investors are putting their own money.</h1>

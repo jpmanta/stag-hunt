@@ -1,5 +1,9 @@
 /* Home page: board animation + long-form explainer */
 
+/* warm tints the public pages share; Reading help's dark and high-contrast themes give their own instead */
+:root{--h-warm:#FDFAF2;--h-cream:#FAF6EC;--h-chip:#FBF6EA;--h-track:#efe9dc;--h-prog:#efe6d2;--h-pip:#e3d8bf;--h-edge:#d9c9a3;--h-hint:#9b9488}
+html[data-a11y-theme=dark],html[data-a11y-theme=contrast]{--h-warm:var(--sunk);--h-cream:var(--sunk);--h-chip:var(--accent-soft);--h-track:var(--sunk);--h-prog:var(--sunk);--h-pip:var(--line-strong);--h-edge:var(--line-strong);--h-hint:var(--faint)}
+
 .home header{position:sticky;top:0;z-index:10;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .home header .in{display:flex;justify-content:space-between;align-items:center;max-width:1120px;margin:0 auto;padding:14px 24px}
 .home nav.toc{display:flex}
