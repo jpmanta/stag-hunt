@@ -252,6 +252,28 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 .landing .vp-data .vk{font:600 11px/1 var(--sans,Inter,sans-serif);letter-spacing:.22em;text-transform:uppercase;color:var(--gold-ink)}
 .landing .vp-data .vt{font:400 18px/1.3 var(--serif);color:var(--accent)}
 @media (max-width:600px){.landing .vp-data a{display:block!important;width:min(300px,100%);box-sizing:border-box;margin:0 auto;border-radius:10px;padding:16px 20px!important;text-wrap:balance}.landing .vp-data .vk{display:block;margin-bottom:8px}}
+/* Dec 5: the Data strip moves like the cards: fades up after them, gold light follows the pointer, and its four small bars rise in and shift on hover. */
+.landing .vp-data a{position:relative!important;isolation:isolate;overflow:hidden}
+.landing .vp-data a::before{display:block!important;content:"";position:absolute;inset:0;z-index:-1;opacity:0;transform:none!important;height:auto!important;transition:opacity .45s!important;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(184,154,94,.20),rgba(184,154,94,.06) 45%,transparent 70%)!important}
+.landing .vp-data a:hover::before,.landing .vp-data a:focus-visible::before{opacity:1}
+.landing .vp-data .vbars{width:22px;height:16px;flex:none;align-self:center;fill:var(--gold);overflow:visible}
+.landing .vp-data .vbars rect{transform-box:fill-box;transform-origin:50% 100%;transition:transform .6s cubic-bezier(.34,1.4,.64,1)}
+.landing .vp-data a:hover .vbars rect:nth-child(1),.rvjs .landing .doors.in + .vp-data a:hover .vbars rect:nth-child(1){transform:scaleY(1.6)}
+.landing .vp-data a:hover .vbars rect:nth-child(2),.rvjs .landing .doors.in + .vp-data a:hover .vbars rect:nth-child(2){transform:scaleY(.7)}
+.landing .vp-data a:hover .vbars rect:nth-child(3),.rvjs .landing .doors.in + .vp-data a:hover .vbars rect:nth-child(3){transform:scaleY(1.4)}
+.landing .vp-data a:hover .vbars rect:nth-child(4),.rvjs .landing .doors.in + .vp-data a:hover .vbars rect:nth-child(4){transform:scaleY(.85)}
+.rvjs .landing .vp-data a{opacity:0;transform:translateY(14px);transition:opacity .8s ease .45s,transform .9s cubic-bezier(.22,.61,.36,1) .45s,border-color .3s,box-shadow .3s}
+.rvjs .landing .doors.in + .vp-data a{opacity:1;transform:none}
+.rvjs .landing .doors.in + .vp-data a:hover{transform:translateY(-1px);transition-delay:0s}
+.rvjs .landing .vp-data .vbars rect{transform:scaleY(0)}
+.rvjs .landing .doors.in + .vp-data .vbars rect{transform:scaleY(1)}
+.rvjs .landing .doors.in + .vp-data .vbars rect:nth-child(1){transition-delay:.9s}
+.rvjs .landing .doors.in + .vp-data .vbars rect:nth-child(2){transition-delay:1s}
+.rvjs .landing .doors.in + .vp-data .vbars rect:nth-child(3){transition-delay:1.1s}
+.rvjs .landing .doors.in + .vp-data .vbars rect:nth-child(4){transition-delay:1.2s}
+.rvjs .landing .doors.in + .vp-data a:hover .vbars rect{transition-delay:0s}
+@media (max-width:600px){.landing .vp-data .vbars{display:block;margin:0 auto 10px}}
+@media (prefers-reduced-motion:reduce){.landing .vp-data a:hover{transform:none!important}.landing .vp-data a:hover .vbars rect{transform:none!important}}
 .landing .vp-why{font:400 clamp(16px,1.4vw,18px)/1.45 var(--serif);color:var(--gold-ink);text-align:center;margin:10px auto 40px!important;text-wrap:balance}
 </style>
 </head>
@@ -273,7 +295,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
         <a class="door" href="/login"><span class="k">For investors</span><span class="t"><span class="ln">See the deals</span> <span class="ln">other investors are backing.</span></span><span class="go">Join free</span></a>
         <a class="door" href="/apply/"><span class="k">For founders</span><span class="t"><span class="ln">Pitch once</span> <span class="ln">to investors who fit.</span></span><span class="go">Apply free</span></a>
       </div>
-      <p class="vp-data"><a href="/data/"><span class="vk">Stag Hunt Data</span><span class="vt">See where investors put their own money.</span></a></p>
+      <p class="vp-data"><a href="/data/"><svg class="vbars" viewBox="0 0 22 16" aria-hidden="true"><rect x="1" y="9" width="3.4" height="7"/><rect x="6.5" y="5" width="3.4" height="11"/><rect x="12" y="7" width="3.4" height="9"/><rect x="17.5" y="2" width="3.4" height="14"/></svg><span class="vk">Stag Hunt Data</span><span class="vt">See where investors put their own money.</span></a></p>
       
       <div class="hwork">
         <ol class="hpath" aria-label="How it works"><svg class="hcurve" viewBox="0 0 120 452" aria-hidden="true"><defs><mask id="hcm" maskUnits="userSpaceOnUse"><path class="mk" d="M18 18 C18 75.2, 64 64.8, 64 122 C64 179.2, 32 168.8, 32 226 C32 283.2, 76 272.8, 76 330 C76 387.2, 42 376.8, 42 434"/></mask></defs><path class="ln" d="M18 18 C18 75.2, 64 64.8, 64 122 C64 179.2, 32 168.8, 32 226 C32 283.2, 76 272.8, 76 330 C76 387.2, 42 376.8, 42 434" mask="url(#hcm)"/></svg><li style="--o:0px"><a href="/learn/how-it-works/#i-join" data-s="1"><span class="n">1</span><span class="tx"><b>Join</b><span>Free. No invite.</span></span></a></li><li style="--o:46px"><a href="/learn/how-it-works/#i-share" data-s="2"><span class="n">2</span><span class="tx"><b>Share</b><span>Bring deals you invest in.</span></span></a></li><li style="--o:14px"><a href="/data/" data-s="3"><span class="n">3</span><span class="tx"><b>Check the data</b><span>See which spaces investors are backing.</span></span></a></li><li style="--o:58px"><a href="/learn/how-it-works/#i-decide" data-s="4"><span class="n">4</span><span class="tx"><b>Decide</b><span>Yes or no, on your own.</span></span></a></li><li style="--o:24px"><a href="/learn/how-it-works/#i-invest" data-s="5"><span class="n">5</span><span class="tx"><b>Invest</b><span>Directly with the company.</span></span></a></li></ol>
@@ -439,7 +461,7 @@ var p=document.querySelector(".hcurve .mk");if(p){var L=Math.ceil(p.getTotalLeng
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var t=e.target;t.classList.add("in");io.unobserve(t);});},{threshold:.2});
 document.querySelectorAll(".landing .doors,.landing .hwork").forEach(function(el){io.observe(el)});})();</script>
 <script>/* Dec 5: the gold light on each card follows the pointer. */
-document.querySelectorAll(".landing .door").forEach(function(d){d.addEventListener("pointermove",function(e){var r=d.getBoundingClientRect();d.style.setProperty("--mx",(e.clientX-r.left)+"px");d.style.setProperty("--my",(e.clientY-r.top)+"px");});});</script>
+document.querySelectorAll(".landing .door,.landing .vp-data a").forEach(function(d){d.addEventListener("pointermove",function(e){var r=d.getBoundingClientRect();d.style.setProperty("--mx",(e.clientX-r.left)+"px");d.style.setProperty("--my",(e.clientY-r.top)+"px");});});</script>
 <script>/* Dec 5: sample deals carousel and Your call toggle. */
 (function(){var car=document.querySelector(".landing .sdcar");if(!car)return;document.documentElement.classList.add("sdjs");
 var tr=car.querySelector(".sdtrack"),figs=[].slice.call(tr.children),pips=[].slice.call(document.querySelectorAll(".landing .sdpips i")),arr=document.querySelectorAll(".landing .sdarrow");
