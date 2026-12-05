@@ -24,7 +24,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 </div></header>
 <main class="wrap legal datapage">
 <style>
-/* Dec 3: three plans, the usual SaaS layout. Solo angel runs the $50 / $100 price test (each visitor sees one at random, 50/50). Dec 5: volume pricing, each visitor sees one whole set: Solo $50/$100, Family fund $40/$80 a person (2-9 people), Venture firm $500/$1,000 flat (up to 25 people), no call link (Jonathan, Dec 5). Every button goes straight to Stripe.
+/* Dec 3: three plans, the usual SaaS layout. Solo angel runs the $50 / $100 price test (each visitor sees one at random, 50/50). Dec 5: volume pricing, each visitor sees one whole set: Solo $50/$100, Family fund $40/$80 a person (2-9 people), Venture firm $500/$1,000 flat (unlimited people since Dec 5, Jonathan: "it should be infinite"), no call link (Jonathan, Dec 5). Every button goes straight to Stripe.
    Dec 3 polish: cards centred and equal, every button on one line at the bottom, a quieter example table. */
 main.datapage{max-width:1040px}
 .datapage .dhead{max-width:640px;margin:0 auto;text-align:center}
@@ -129,7 +129,7 @@ main.datapage .dhead p.dlead{font:500 22px/1.45 var(--serif)!important;font-size
     <h2>Venture firm</h2>
     <div class="pprice">$<span data-pv>500</span> <small>a month</small></div>
     <div class="pfor">The full data set for your whole firm.</div>
-    <ul><li>Everything in Family fund</li><li>The full anonymous data set</li><li>Up to 25 people</li></ul>
+    <ul><li>Everything in Family fund</li><li>The full anonymous data set</li><li>Unlimited people</li></ul>
     <div class="pact"><a class="btn" data-pay="firm" href="https://buy.stripe.com/dRm14g6CV5ZD4gdgxb2oE06">Subscribe</a></div>
   </section>
 </div>
@@ -152,7 +152,7 @@ main.datapage .dhead p.dlead{font:500 22px/1.45 var(--serif)!important;font-size
   if(!v){try{v=localStorage.getItem("sh_dp2");seen=localStorage.getItem("sh_dp2_seen")==="1";}catch(e){}}
   if(v!=="50"&&v!=="100"){v=Math.random()<0.5?"50":"100";try{localStorage.setItem("sh_dp2",v);}catch(e){}}
   document.querySelectorAll("[data-p]").forEach(function(el){el.textContent=v;});
-  // Dec 5: volume pricing. Family fund is 80% of the solo price per person; Venture firm is 10x the solo price, flat, up to 25 people.
+  // Dec 5: volume pricing. Family fund is 80% of the solo price per person; Venture firm is 10x the solo price, flat, unlimited people.
   document.querySelectorAll("[data-pf]").forEach(function(el){el.textContent=v==="100"?"80":"40";});
   document.querySelectorAll("[data-pv]").forEach(function(el){el.textContent=v==="100"?"1,000":"500";});
   function send(body){return fetch("/api/data-interest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});}
