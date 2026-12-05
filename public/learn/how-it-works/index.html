@@ -293,7 +293,31 @@ html[data-a11y-theme=dark] #hw .hw-door[aria-pressed=true] .k{color:#6B5A2F}
 #hw .hw-badge{background:#b89a5e!important;color:#fff!important}
 #hw .tr-yn button[aria-pressed=true]{background:#FBF6EA!important;color:#14244A!important;border-color:#b89a5e!important;box-shadow:0 0 0 1px #b89a5e inset}
 @media (prefers-reduced-motion:reduce){#hw .hw-door,#hw .hw-door::after{transition:none!important}#hw .hw-door:hover{transform:none}}
+
+/* Dec 5 (Jonathan: "make the hunt page simpler"): each step shows its title and first line. Everything else (details, pictures, Why)
+   folds under "More". The Try it game on Make your call stays open. Without JavaScript every step shows in full. */
+.hwjs #hw .hw-step .b>*:not(:first-child):not(.hw-try):not(.hw-more){display:none}
+#hw .hw-more{margin-top:10px}
+#hw .hw-more>summary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font:500 14px/1 var(--sans);color:#7f6430;padding:8px 14px;border:1px solid #d9c9a3;border-radius:999px;background:#fff;transition:border-color .25s,background .25s}
+#hw .hw-more>summary::-webkit-details-marker{display:none}
+#hw .hw-more>summary::after{content:"";width:6px;height:6px;border-right:1.5px solid #9a7b3f;border-bottom:1.5px solid #9a7b3f;transform:rotate(45deg) translate(-1px,-1px);transition:transform .25s}
+#hw .hw-more[open]>summary::after{transform:rotate(-135deg) translate(-1px,-1px)}
+#hw .hw-more>summary:hover{border-color:#b89a5e;background:#FBF6EA}
+#hw .hw-more[open]>summary{margin-bottom:6px}
+#hw .hw-more>.in>*+*{margin-top:12px}
+#hw .hw-step .b>p:first-child{font-size:1.05em}
+#hw .hw-step .b>p.hw-short{font:400 19px/1.5 var(--serif)!important;color:var(--fg);margin:0}
+#hw .hw-step .b>p:first-child:not(.hw-short){font-size:inherit}
+#hw .hw-step .b>p.hw-short{border:0!important;padding:0!important}
+#hw .hw-more{margin-top:12px!important}
+#hw .hw-try{border-color:#d9c9a3!important;border-radius:12px;overflow:hidden}
+#hw .tr-yn button{border:1px solid #d9c9a3!important;border-radius:8px!important;background:#fff!important;color:#14244A!important;font-family:var(--serif)!important;font-size:18px!important;transition:border-color .25s,background .25s}
+#hw .tr-yn button:hover{border-color:#b89a5e!important;background:#FBF6EA!important}
+#hw details.hw-more{border:0!important;padding:0!important;margin-top:12px!important}
+#hw .hw-more p.hw-sub,#hw .hw-more p.hw-sub b{margin-top:18px!important;font:600 17px/1.3 var(--serif)!important;font-style:normal!important;color:#14244A!important;text-align:left!important}
+#hw .hw-more .in>p.hw-sub:first-child{margin-top:0!important}
 </style>
+<script>document.documentElement.classList.add("hwjs")</script>
 </head>
 <body class="home learnpage">
 <header><div class="in">
@@ -335,177 +359,174 @@ html[data-a11y-theme=dark] #hw .hw-door[aria-pressed=true] .k{color:#6B5A2F}
       </div>
 
       <div class="hw-phase" id="i-join">
-        <h3>Join</h3>
-        <div role="list">
-          <div class="hw-step" role="listitem">
-            <span class="pc f" aria-hidden="true">1</span>
-            <h4><span class="vh">Step 1. </span>Sign up with your email</h4>
-            <div class="b">
-              <p><a href="/login">Enter your email</a> and we send you a sign-in link. Your first sign-in makes your account. No invite, no call, no fee.</p>
-              <details class="why"><summary>Why</summary><p>Each investor who plays can make the game better for the rest, so the door is open.</p></details>
-            </div>
-          </div>
-          <div class="hw-step" role="listitem">
-            <span class="pc f" aria-hidden="true">2</span>
-            <h4><span class="vh">Step 2. </span>Say your check size</h4>
-            <div class="b">
-              <p>Give your name and the largest check you'd write. A check is the amount you put into one company. You'll see deals that take a check that size or smaller. Leave it empty to see every deal.</p>
-              <details class="why"><summary>Why</summary><p>Matching. A deal you can't afford is noise, and a yes from someone who can't invest says little. Showing each member the deals that fit cuts search costs and helps keep signals credible.</p></details>
-            </div>
-          </div>
-          <div class="hw-step" role="listitem">
-            <span class="pc f" aria-hidden="true">3</span>
-            <h4><span class="vh">Step 3. </span>Make your investor statement</h4>
-            <div class="b">
-              <p>Before you see any deal, you say in writing whether you're an accredited investor, and you promise to keep deals confidential.</p>
-              <p>Accredited generally means $200,000 in yearly income ($300,000 with a spouse or partner), $1 million in net worth not counting your home, or a Series 7, 65 or 82 license.</p>
-              <div class="hw-two">
-                <div><p><b>If you're accredited,</b> other members' deals open for you 30 days after your statement.</p></div>
-                <div><p><b>If you're not,</b> you can still bring deals, start hunts and build your record. You won't see other members' deals.</p></div>
-              </div>
-              <figure class="hw-fig">
-                <div class="hw-wait" aria-hidden="true">
-                  <div class="end"><span class="pc f"></span><span class="l">Your statement</span></div>
-                  <div class="gap"><span>30 days</span></div>
-                  <div class="end"><span class="pc"></span><span class="l">Deals open for you</span></div>
-                </div>
-                <figcaption>While you wait, you can bring deals, start hunts and fill in your profile.</figcaption>
-              </figure>
-              <details class="why"><summary>Why</summary><p>Most private rounds are open only to accredited investors. The 30-day wait means every round reaches only people Stag Hunt already knows.</p></details>
-            </div>
-          </div>
-        </div>
-      </div>
+<h3>Join</h3>
+<div role="list">
+<div class="hw-step" role="listitem">
+<span aria-hidden="true" class="pc f">1</span>
+<h4><span class="vh">Step 1. </span>Sign up</h4>
+<div class="b"><p class="hw-short"><a href="/login">Enter your email</a>, set your check, and make your statement.</p><p class="hw-sub"><b>Enter your email</b></p>
 
-      <div class="hw-phase" id="i-share">
-        <h3>Share</h3>
-        <div role="list">
-          <div class="hw-step" role="listitem">
-            <span class="pc f" aria-hidden="true">4</span>
-            <h4><span class="vh">Step 4. </span>Join or start a hunt</h4>
-            <div class="b">
-              <p>A hunt is a group that shares deals. Every new member starts in the same first hunt. You can start your own with the people you already trade deals with, and invite them by email. Joining is their choice.</p>
-              <figure class="hw-fig">
-                <div class="hw-hunts" aria-hidden="true">
-                  <div class="hunt">
-                    <div class="hn">The first hunt</div>
-                    <div class="board"><span class="who"><span class="pc f"></span><span class="l">You</span></span><span class="pc"></span><span class="pc"></span><span class="pc"></span><span class="pc"></span><span class="pc"></span></div>
-                    <div class="hs">Every new member starts here</div>
-                  </div>
-                  <div class="hunt">
-                    <div class="hn">A hunt you start</div>
-                    <div class="board"><span class="who"><span class="pc f"></span><span class="l">You</span></span><span class="pc"></span><span class="pc"></span><span class="who"><span class="pc co"></span><span class="l">A deal</span></span></div>
-                    <div class="hs">A deal shared here goes to this hunt</div>
-                  </div>
-                </div>
-                <figcaption>You can be in more than one hunt. Each deal goes to one hunt, and members outside it don't see it.</figcaption>
-              </figure>
-            </div>
-          </div>
-          <div class="hw-step" role="listitem">
-            <span class="pc f" aria-hidden="true">5</span>
-            <h4><span class="vh">Step 5. </span>Share a deal</h4>
-            <div class="b">
-              <p>When you meet a founder worth backing, share the deal with one of your hunts. You say how you know the founders, and you stay their point of contact.</p>
-              <div class="hw-two">
-                <div><p><b>Type it in.</b> The company, where it is today, where it's going, and the round. Add the deck or other links if the founder is fine with the group seeing them.</p></div>
-                <div><p><b>Or let the founder pitch it.</b> Send them a link. They pitch out loud on their own phone, AI drafts the deal from what they say, and you check every answer before you post.</p></div>
-              </div>
-              <p>There are no quotas: share a deal when you're investing in it yourself, and say so when you share. The deal is sealed with its date, so any later fix shows on it. Share only companies we'd be proud to back. That means no gambling, no adult content, and nothing built on cheating or deceiving people.</p>
-              <p>Founders also apply to Stag Hunt directly. Once deals are open for you, you can take the call on an application that fits your check, then share it as your own deal.</p>
-              <details class="why"><summary>Why</summary><p>This is the stag hunt itself. Sharing your best deal costs you little. When members can see who shares, cooperating tends to become the stable choice. A vouch from someone who knows the team does the work that weeks of meetings usually do, and their name on the record keeps the vouch honest.</p></details>
-            </div>
-          </div>
-        </div>
-      </div>
+<p><a href="/login">Enter your email</a> and we send you a sign-in link. Your first sign-in makes your account. No invite, no call, no fee.</p>
+<details class="why"><summary>Why</summary><p>Each investor who plays can make the game better for the rest, so the door is open.</p></details>
+<p class="hw-sub"><b>Set your check size</b></p>
+<p>Give your name and the largest check you'd write. A check is the amount you put into one company. You'll see deals that take a check that size or smaller. Leave it empty to see every deal.</p>
+<details class="why"><summary>Why</summary><p>Matching. A deal you can't afford is noise, and a yes from someone who can't invest says little. Showing each member the deals that fit cuts search costs and helps keep signals credible.</p></details>
+<p class="hw-sub"><b>Make your statement</b></p>
+<p>Before you see any deal, you say in writing whether you're an accredited investor, and you promise to keep deals confidential.</p>
+<p>Accredited generally means $200,000 in yearly income ($300,000 with a spouse or partner), $1 million in net worth not counting your home, or a Series 7, 65 or 82 license.</p>
+<div class="hw-two">
+<div><p><b>If you're accredited,</b> other members' deals open for you 30 days after your statement.</p></div>
+<div><p><b>If you're not,</b> you can still bring deals, start hunts and build your record. You won't see other members' deals.</p></div>
+</div>
+<figure class="hw-fig">
+<div aria-hidden="true" class="hw-wait">
+<div class="end"><span class="pc f"></span><span class="l">Your statement</span></div>
+<div class="gap"><span>30 days</span></div>
+<div class="end"><span class="pc"></span><span class="l">Deals open for you</span></div>
+</div>
+<figcaption>While you wait, you can bring deals, start hunts and fill in your profile.</figcaption>
+</figure>
+<details class="why"><summary>Why</summary><p>Most private rounds are open only to accredited investors. The 30-day wait means every round reaches only people Stag Hunt already knows.</p></details>
+</div>
+</div>
 
-      <div class="hw-phase" id="i-decide">
-        <h3>Decide</h3>
-        <div role="list">
-          <div class="hw-step" role="listitem">
-            <span class="pc f" aria-hidden="true">6</span>
-            <h4><span class="vh">Step 6. </span>Make your call</h4>
-            <div class="b">
-              <p>On other members' deals, you answer one question: want to meet the team? Yes or no, with a line on why. You answer before you see anyone else's call, and your call locks once you submit it.</p>
-              <div class="hw-try" data-state="ask" hidden>
-                <div class="tr-head"><span class="tr-t">Try it</span><span class="tr-s">A made-up deal with made-up answers. Nothing is saved.</span></div>
-                <div class="tr-grid">
-                  <div class="tr-card">
-                    <div class="tr-co">Example company</div>
-                    <div class="tr-what">Payroll for small farms</div>
-                    <div class="tr-by">Brought by a member who knows the founders</div>
-                    <div class="tr-q" id="hw-tr-q">Want to meet the team?</div>
-                    <div class="tr-yn" role="group" aria-labelledby="hw-tr-q"><button type="button" data-call="yes" aria-pressed="false">Yes</button><button type="button" data-call="no" aria-pressed="false">No</button></div>
-                    <div class="tr-lock" data-when="done" hidden><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span>Locked. A call can't be changed.</span></div>
-                  </div>
-                  <div class="tr-all">
-                    <div class="tr-h">Everyone's calls</div>
-                    <div class="tr-count" data-when="ask">Hidden until you make yours</div>
-                    <div class="tr-count" data-when="done" hidden></div>
-                    <div class="tr-row" aria-hidden="true">
-                      <span class="tk"><span class="pc sealed" data-when="ask">?</span><span class="pc" data-when="done" hidden></span><span class="a" data-when="done" hidden></span><span class="w">You</span></span>
-                      <span class="tk"><span class="pc sealed" data-when="ask">?</span><span class="pc" data-when="done" hidden></span><span class="a" data-when="done" hidden></span></span>
-                      <span class="tk"><span class="pc sealed" data-when="ask">?</span><span class="pc" data-when="done" hidden></span><span class="a" data-when="done" hidden></span></span>
-                      <span class="tk"><span class="pc sealed" data-when="ask">?</span><span class="pc" data-when="done" hidden></span><span class="a" data-when="done" hidden></span></span>
-                      <span class="tk"><span class="pc sealed" data-when="ask">?</span><span class="pc" data-when="done" hidden></span><span class="a" data-when="done" hidden></span></span>
-                    </div>
-                  </div>
-                </div>
-                <div class="tr-foot">
-                  <div class="tr-msg" role="status" tabindex="-1"><span data-when="ask">Answer to see what the others said.</span><span data-when="done" hidden></span></div>
-                  <button type="button" class="tr-again" data-again data-when="done" hidden>Try another deal</button>
-                </div>
-                <div class="tr-lines" hidden>
-                  <ul data-lines="what"><li>Scheduling for dental clinics</li><li>Payroll for small farms</li><li>Batteries for delivery bikes</li><li>A market for used lab equipment</li><li>Billing for home care agencies</li><li>Sensors that find water leaks</li><li>Bookkeeping for food trucks</li><li>Pricing software for solar roofs</li><li>Training for machine shop crews</li><li>Insurance for truck owners</li><li>Hiring for restaurant kitchens</li><li>Route planning for school buses</li></ul>
-                  <ul data-lines="by"><li>Brought by a member who knows the founders</li><li>Brought by a member who worked with the founders</li><li>Brought by a member who backed their last company</li><li>Brought by a member who is one of their customers</li></ul>
-                  <ul data-lines="count"><li>0 of 5 said yes</li><li>1 of 5 said yes</li><li>2 of 5 said yes</li><li>3 of 5 said yes</li><li>4 of 5 said yes</li><li>5 of 5 said yes</li></ul>
-                  <ul data-lines="said"><li data-k="yes1">You said yes. Now you can see everyone's calls: 1 of 5 said yes.</li><li data-k="yes2">You said yes. Now you can see everyone's calls: 2 of 5 said yes.</li><li data-k="yes3">You said yes. Now you can see everyone's calls: 3 of 5 said yes.</li><li data-k="yes4">You said yes. Now you can see everyone's calls: 4 of 5 said yes.</li><li data-k="yes5">You said yes. Now you can see everyone's calls: 5 of 5 said yes.</li><li data-k="no0">You said no. Now you can see everyone's calls: 0 of 5 said yes.</li><li data-k="no1">You said no. Now you can see everyone's calls: 1 of 5 said yes.</li><li data-k="no2">You said no. Now you can see everyone's calls: 2 of 5 said yes.</li><li data-k="no3">You said no. Now you can see everyone's calls: 3 of 5 said yes.</li><li data-k="no4">You said no. Now you can see everyone's calls: 4 of 5 said yes.</li></ul>
-                </div>
-              </div>
-              <p>A yes means you want to meet the founders. It is not a promise to invest. You don't make a call on a deal you brought.</p>
-              <details class="why"><summary>Why</summary><p>Information cascades. Once people see others' answers they tend to copy them, and the group learns little. A crowd tends to be wise when each judgment is independent.</p></details>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      <div class="hw-phase" id="i-invest">
-        <h3>Invest</h3>
-        <div role="list">
-          <div class="hw-step" role="listitem">
-            <span class="pc f" aria-hidden="true">7</span>
-            <h4><span class="vh">Step 7. </span>Meet the team and invest directly</h4>
-            <div class="b">
-              <p>Want to meet the founders? Ask the member who brought the deal for an introduction. They see your name and note, not your email address, and only if they accept do you each get the other's. If you decide to invest, you do it directly with the company, in your own name, on its terms and documents. Stag Hunt never holds or moves money.</p>
-              <figure class="hw-fig">
-                <div class="hw-flow" aria-hidden="true">
-                  <div class="lane">
-                    <div class="ln">The introduction</div>
-                    <div class="chain"><span class="node"><span class="pc f"></span><span class="l">You</span></span><span class="arr ask"></span><span class="node"><span class="pc"></span><span class="l">The member who brought it</span></span><span class="arr ask"></span><span class="node"><span class="pc co"></span><span class="l">The founders</span></span></div>
-                  </div>
-                  <div class="lane">
-                    <div class="ln">The money</div>
-                    <div class="chain"><span class="node"><span class="pc f"></span><span class="l">You</span></span><span class="arr gold"></span><span class="node"><span class="pc co"></span><span class="l">The company</span></span></div>
-                    <div class="aside"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width=".9"/><rect x="4" y="4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.4" y="12.4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.7" y="4.3" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/><rect x="4.3" y="12.7" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/></svg><span>Stag Hunt never holds or moves it</span></div>
-                  </div>
-                </div>
-                <figcaption>The member who brought the deal may introduce you. Your money goes straight to the company.</figcaption>
-              </figure>
-              <p>If the round is full, the founder picks who gets in. After you invest, log it on the deal's page.</p>
-              <details class="why"><summary>Why</summary><p>No one invests on your behalf, so no one else's incentives come between you and your money.</p></details>
-            </div>
-          </div>
-          <div class="hw-step" role="listitem">
-            <span class="pc f" aria-hidden="true">8</span>
-            <h4><span class="vh">Step 8. </span>Build your record</h4>
-            <div class="b">
-              <p>Every call you make is kept. When a company's outcome is known, your record shows which calls you got right: a yes on a company that did well, or a no on one that didn't. Your record is what other members look at.</p>
-              <p>Nobody can change it without it showing, Stag Hunt included, and you can download it any time.</p>
-              <details class="why"><summary>Why</summary><p>This is a repeated game. When calls are on the record, good judgment and honest sharing can build a reputation over time.</p></details>
-            </div>
-          </div>
-        </div>
-      </div>
+</div>
+</div>
+<div class="hw-phase" id="i-share">
+<h3>Share</h3>
+<div role="list">
+<div class="hw-step" role="listitem">
+<span aria-hidden="true" class="pc f">2</span>
+<h4><span class="vh">Step 2. </span>Join a hunt</h4>
+<div class="b">
+<p class="hw-short">Join a group that shares deals, or start your own.</p>
+<p>A hunt is a group that shares deals. Every new member starts in the same first hunt. You can start your own with the people you already trade deals with, and invite them by email. Joining is their choice.</p>
+<figure class="hw-fig">
+<div aria-hidden="true" class="hw-hunts">
+<div class="hunt">
+<div class="hn">The first hunt</div>
+<div class="board"><span class="who"><span class="pc f"></span><span class="l">You</span></span><span class="pc"></span><span class="pc"></span><span class="pc"></span><span class="pc"></span><span class="pc"></span></div>
+<div class="hs">Every new member starts here</div>
+</div>
+<div class="hunt">
+<div class="hn">A hunt you start</div>
+<div class="board"><span class="who"><span class="pc f"></span><span class="l">You</span></span><span class="pc"></span><span class="pc"></span><span class="who"><span class="pc co"></span><span class="l">A deal</span></span></div>
+<div class="hs">A deal shared here goes to this hunt</div>
+</div>
+</div>
+<figcaption>You can be in more than one hunt. Each deal goes to one hunt, and members outside it don't see it.</figcaption>
+</figure>
+</div>
+</div>
+<div class="hw-step" role="listitem">
+<span aria-hidden="true" class="pc f">3</span>
+<h4><span class="vh">Step 3. </span>Share a deal</h4>
+<div class="b">
+<p class="hw-short">Share founders you back, and say how you know them.</p>
+<p>When you meet a founder worth backing, share the deal with one of your hunts. You say how you know the founders, and you stay their point of contact.</p>
+<div class="hw-two">
+<div><p><b>Type it in.</b> The company, where it is today, where it's going, and the round. Add the deck or other links if the founder is fine with the group seeing them.</p></div>
+<div><p><b>Or let the founder pitch it.</b> Send them a link. They pitch out loud on their own phone, AI drafts the deal from what they say, and you check every answer before you post.</p></div>
+</div>
+<p>There are no quotas: share a deal when you're investing in it yourself, and say so when you share. The deal is sealed with its date, so any later fix shows on it. Share only companies we'd be proud to back. That means no gambling, no adult content, and nothing built on cheating or deceiving people.</p>
+<p>Founders also apply to Stag Hunt directly. Once deals are open for you, you can take the call on an application that fits your check, then share it as your own deal.</p>
+<details class="why"><summary>Why</summary><p>This is the stag hunt itself. Sharing your best deal costs you little. When members can see who shares, cooperating tends to become the stable choice. A vouch from someone who knows the team does the work that weeks of meetings usually do, and their name on the record keeps the vouch honest.</p></details>
+</div>
+</div>
+</div>
+</div>
+<div class="hw-phase" id="i-decide">
+<h3>Decide</h3>
+<div role="list">
+<div class="hw-step" role="listitem">
+<span aria-hidden="true" class="pc f">4</span>
+<h4><span class="vh">Step 4. </span>Check the data</h4>
+<div class="b">
+<p class="hw-short">See which spaces investors are backing, each season.</p>
+<p>Stag Hunt Data shows deals shared by space, how members rated them, and what happened next. <a href="/data/">See Stag Hunt Data</a>.</p>
+</div>
+</div><div class="hw-step" role="listitem">
+<span aria-hidden="true" class="pc f">5</span>
+<h4><span class="vh">Step 5. </span>Make your call</h4>
+<div class="b">
+<p class="hw-short">Say yes or no before you see anyone else’s call.</p>
+<p>On other members' deals, you answer one question: want to meet the team? Yes or no, with a line on why. You answer before you see anyone else's call, and your call locks once you submit it.</p>
+<div class="hw-try" data-state="ask" hidden="">
+<div class="tr-head"><span class="tr-t">Try it</span><span class="tr-s">A made-up deal with made-up answers. Nothing is saved.</span></div>
+<div class="tr-grid">
+<div class="tr-card">
+<div class="tr-co">Example company</div>
+<div class="tr-what">Payroll for small farms</div>
+<div class="tr-by">Brought by a member who knows the founders</div>
+<div class="tr-q" id="hw-tr-q">Want to meet the team?</div>
+<div aria-labelledby="hw-tr-q" class="tr-yn" role="group"><button aria-pressed="false" data-call="yes" type="button">Yes</button><button aria-pressed="false" data-call="no" type="button">No</button></div>
+<div class="tr-lock" data-when="done" hidden=""><svg aria-hidden="true" focusable="false" viewbox="0 0 16 16"><rect fill="none" height="7" rx="1" stroke="currentColor" stroke-width="1.2" width="10" x="3" y="7"></rect><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="currentColor" stroke-width="1.2"></path></svg><span>Locked. A call can't be changed.</span></div>
+</div>
+<div class="tr-all">
+<div class="tr-h">Everyone's calls</div>
+<div class="tr-count" data-when="ask">Hidden until you make yours</div>
+<div class="tr-count" data-when="done" hidden=""></div>
+<div aria-hidden="true" class="tr-row">
+<span class="tk"><span class="pc sealed" data-when="ask">?</span><span class="pc" data-when="done" hidden=""></span><span class="a" data-when="done" hidden=""></span><span class="w">You</span></span>
+<span class="tk"><span class="pc sealed" data-when="ask">?</span><span class="pc" data-when="done" hidden=""></span><span class="a" data-when="done" hidden=""></span></span>
+<span class="tk"><span class="pc sealed" data-when="ask">?</span><span class="pc" data-when="done" hidden=""></span><span class="a" data-when="done" hidden=""></span></span>
+<span class="tk"><span class="pc sealed" data-when="ask">?</span><span class="pc" data-when="done" hidden=""></span><span class="a" data-when="done" hidden=""></span></span>
+<span class="tk"><span class="pc sealed" data-when="ask">?</span><span class="pc" data-when="done" hidden=""></span><span class="a" data-when="done" hidden=""></span></span>
+</div>
+</div>
+</div>
+<div class="tr-foot">
+<div class="tr-msg" role="status" tabindex="-1"><span data-when="ask">Answer to see what the others said.</span><span data-when="done" hidden=""></span></div>
+<button class="tr-again" data-again="" data-when="done" hidden="" type="button">Try another deal</button>
+</div>
+<div class="tr-lines" hidden="">
+<ul data-lines="what"><li>Scheduling for dental clinics</li><li>Payroll for small farms</li><li>Batteries for delivery bikes</li><li>A market for used lab equipment</li><li>Billing for home care agencies</li><li>Sensors that find water leaks</li><li>Bookkeeping for food trucks</li><li>Pricing software for solar roofs</li><li>Training for machine shop crews</li><li>Insurance for truck owners</li><li>Hiring for restaurant kitchens</li><li>Route planning for school buses</li></ul>
+<ul data-lines="by"><li>Brought by a member who knows the founders</li><li>Brought by a member who worked with the founders</li><li>Brought by a member who backed their last company</li><li>Brought by a member who is one of their customers</li></ul>
+<ul data-lines="count"><li>0 of 5 said yes</li><li>1 of 5 said yes</li><li>2 of 5 said yes</li><li>3 of 5 said yes</li><li>4 of 5 said yes</li><li>5 of 5 said yes</li></ul>
+<ul data-lines="said"><li data-k="yes1">You said yes. Now you can see everyone's calls: 1 of 5 said yes.</li><li data-k="yes2">You said yes. Now you can see everyone's calls: 2 of 5 said yes.</li><li data-k="yes3">You said yes. Now you can see everyone's calls: 3 of 5 said yes.</li><li data-k="yes4">You said yes. Now you can see everyone's calls: 4 of 5 said yes.</li><li data-k="yes5">You said yes. Now you can see everyone's calls: 5 of 5 said yes.</li><li data-k="no0">You said no. Now you can see everyone's calls: 0 of 5 said yes.</li><li data-k="no1">You said no. Now you can see everyone's calls: 1 of 5 said yes.</li><li data-k="no2">You said no. Now you can see everyone's calls: 2 of 5 said yes.</li><li data-k="no3">You said no. Now you can see everyone's calls: 3 of 5 said yes.</li><li data-k="no4">You said no. Now you can see everyone's calls: 4 of 5 said yes.</li></ul>
+</div>
+</div>
+<p>A yes means you want to meet the founders. It is not a promise to invest. You don't make a call on a deal you brought.</p>
+<details class="why"><summary>Why</summary><p>Information cascades. Once people see others' answers they tend to copy them, and the group learns little. A crowd tends to be wise when each judgment is independent.</p></details>
+<p class="hw-sub"><b>Build your record</b></p>
+<p>Every call you make is kept. When a company's outcome is known, your record shows which calls you got right: a yes on a company that did well, or a no on one that didn't. Your record is what other members look at.</p>
+<p>Nobody can change it without it showing, Stag Hunt included, and you can download it any time.</p>
+<details class="why"><summary>Why</summary><p>This is a repeated game. When calls are on the record, good judgment and honest sharing can build a reputation over time.</p></details>
+</div>
+</div>
+</div>
+</div>
+<div class="hw-phase" id="i-invest">
+<h3>Invest</h3>
+<div role="list">
+<div class="hw-step" role="listitem">
+<span aria-hidden="true" class="pc f">6</span>
+<h4><span class="vh">Step 6. </span>Invest directly</h4>
+<div class="b">
+<p class="hw-short">Ask for an intro, then invest straight with the company.</p>
+<p>Want to meet the founders? Ask the member who brought the deal for an introduction. They see your name and note, not your email address, and only if they accept do you each get the other's. If you decide to invest, you do it directly with the company, in your own name, on its terms and documents. Stag Hunt never holds or moves money.</p>
+<figure class="hw-fig">
+<div aria-hidden="true" class="hw-flow">
+<div class="lane">
+<div class="ln">The introduction</div>
+<div class="chain"><span class="node"><span class="pc f"></span><span class="l">You</span></span><span class="arr ask"></span><span class="node"><span class="pc"></span><span class="l">The member who brought it</span></span><span class="arr ask"></span><span class="node"><span class="pc co"></span><span class="l">The founders</span></span></div>
+</div>
+<div class="lane">
+<div class="ln">The money</div>
+<div class="chain"><span class="node"><span class="pc f"></span><span class="l">You</span></span><span class="arr gold"></span><span class="node"><span class="pc co"></span><span class="l">The company</span></span></div>
+<div class="aside"><svg aria-hidden="true" focusable="false" viewbox="0 0 24 24"><rect fill="none" height="22" stroke="currentColor" stroke-width=".9" width="22" x="1" y="1"></rect><rect fill="currentColor" height="7.6" width="7.6" x="4" y="4"></rect><rect fill="currentColor" height="7.6" width="7.6" x="12.4" y="12.4"></rect><rect fill="none" height="7" stroke="currentColor" stroke-width=".6" width="7" x="12.7" y="4.3"></rect><rect fill="none" height="7" stroke="currentColor" stroke-width=".6" width="7" x="4.3" y="12.7"></rect></svg><span>Stag Hunt never holds or moves it</span></div>
+</div>
+</div>
+<figcaption>The member who brought the deal may introduce you. Your money goes straight to the company.</figcaption>
+</figure>
+<p>If the round is full, the founder picks who gets in. After you invest, log it on the deal's page.</p>
+<details class="why"><summary>Why</summary><p>No one invests on your behalf, so no one else's incentives come between you and your money.</p></details>
+</div>
+</div>
+
+</div>
+</div>
 
       <div class="hw-end">
         <a class="btn" href="/login">Join free</a>
@@ -540,8 +561,9 @@ html[data-a11y-theme=dark] #hw .hw-door[aria-pressed=true] .k{color:#6B5A2F}
         <div role="list">
           <div class="hw-step" role="listitem">
             <span class="pc f" aria-hidden="true">1</span>
-            <h4><span class="vh">Step 1. </span>Send your application</h4>
+            <h4><span class="vh">Step 1. </span>Apply</h4>
             <div class="b">
+              <p class="hw-short"><a href="/apply/">Apply</a> in about 15 minutes, typed or out loud.</p>
               <p><a href="/apply/">Fill in the application</a>. It takes about 15 minutes. If the page offers it, you can pitch out loud to an AI interviewer instead: it fills in the form from what you say, and you check every answer before you send. If you don't send it, no member sees it.</p>
               <p>Have these ready:</p>
               <ul class="hw-list">
@@ -555,8 +577,9 @@ html[data-a11y-theme=dark] #hw .hw-door[aria-pressed=true] .k{color:#6B5A2F}
           </div>
           <div class="hw-step" role="listitem">
             <span class="pc f" aria-hidden="true">2</span>
-            <h4><span class="vh">Step 2. </span>Who can read it</h4>
+            <h4><span class="vh">Step 2. </span>Stay private</h4>
             <div class="b">
+              <p class="hw-short">Only members whose check size fits can read it.</p>
               <p>Your application is not public. It goes to members who have stated in writing that they're accredited and will keep it confidential, have shared a deal of their own, and whose check size fits your round. Stag Hunt's admins can open any application.</p>
               <figure class="hw-fig">
                 <div class="hw-filter" aria-hidden="true">
@@ -577,8 +600,9 @@ html[data-a11y-theme=dark] #hw .hw-door[aria-pressed=true] .k{color:#6B5A2F}
         <div role="list">
           <div class="hw-step" role="listitem">
             <span class="pc f" aria-hidden="true">3</span>
-            <h4><span class="vh">Step 3. </span>A member may reach out</h4>
+            <h4><span class="vh">Step 3. </span>Take a call</h4>
             <div class="b">
+              <p class="hw-short">A member who wants to hear more reaches out.</p>
               <p>Members whose check size fits can read your application. If one wants to hear more, that member takes the call and reaches out to you. No one is required to.</p>
               <details class="why"><summary>Why</summary><p>A real conversation can find what a form misses, in both directions.</p></details>
             </div>
@@ -591,15 +615,17 @@ html[data-a11y-theme=dark] #hw .hw-door[aria-pressed=true] .k{color:#6B5A2F}
         <div role="list">
           <div class="hw-step" role="listitem">
             <span class="pc f" aria-hidden="true">4</span>
-            <h4><span class="vh">Step 4. </span>They share your company with their hunt</h4>
+            <h4><span class="vh">Step 4. </span>Get shared</h4>
             <div class="b">
+              <p class="hw-short">If they&rsquo;d back you, they share you with their hunt.</p>
               <p>If that member would back you, they share your company with their hunt: the group of investors they share deals with. The deal shows that you applied, and the member who took your call stays your point of contact.</p>
             </div>
           </div>
           <div class="hw-step" role="listitem">
             <span class="pc f" aria-hidden="true">5</span>
-            <h4><span class="vh">Step 5. </span>Each answer is made alone</h4>
+            <h4><span class="vh">Step 5. </span>Get answers</h4>
             <div class="b">
+              <p class="hw-short">Each member says yes or no on their own.</p>
               <p>Each member of that hunt whose check size fits can answer one question: want to meet the team? Each one answers before seeing anyone else's answer.</p>
               <figure class="hw-fig">
                 <div class="hw-alone" aria-hidden="true">
@@ -622,8 +648,9 @@ html[data-a11y-theme=dark] #hw .hw-door[aria-pressed=true] .k{color:#6B5A2F}
         <div role="list">
           <div class="hw-step" role="listitem">
             <span class="pc f" aria-hidden="true">6</span>
-            <h4><span class="vh">Step 6. </span>Anyone who invests does it directly</h4>
+            <h4><span class="vh">Step 6. </span>Raise directly</h4>
             <div class="b">
+              <p class="hw-short">Investors put money straight into your company.</p>
               <p>Members who want to meet you ask for an introduction. Anyone who invests does it directly with your company, in their own name, on your terms and documents. If the round is full, you pick who gets in.</p>
               <figure class="hw-fig">
                 <div class="hw-flow" aria-hidden="true">
@@ -790,5 +817,9 @@ fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStora
 </script>
 <script src="/season-earth.js?v=5" defer></script>
 <script src="/season-mini.js?v=4" defer></script>
+<script>/* Dec 5: fold each step's details under "More". */
+(function(){document.querySelectorAll("#hw .hw-step .b").forEach(function(b){var kids=[].slice.call(b.children).slice(1).filter(function(e){return !e.classList.contains("hw-try")});if(!kids.length)return;
+var d=document.createElement("details");d.className="hw-more";d.innerHTML="<summary>More</summary>";var w=document.createElement("div");w.className="in";d.appendChild(w);
+var t=b.querySelector(".hw-try");kids.forEach(function(k){w.appendChild(k)});if(t&&t.nextSibling)b.insertBefore(d,t.nextSibling);else b.appendChild(d);});})();</script>
 </body>
 </html>
