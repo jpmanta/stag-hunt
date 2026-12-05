@@ -17,15 +17,17 @@ How you speak:
 
 Cover these, in this order:
 1. Their name, and the one-minute pitch: who they are, what they are building, and why they are the one to build it.
-2. The company's name and website. What it does, in plain words. Its industry.
+   Then: Is a founder technical? Have they started a company before? How many years have they worked in this field? Where did they go to university, if anywhere?
+2. The company's name and website. What it does, in plain words. Its industry. Where the company is based. What stage it's at: idea, pre-seed, seed, Series A or later.
 3. Where it is today. Get real numbers:
    - Who pays them, and how much (price, plan, contract size). If no one pays yet, when will they start charging?
    - The numbers so far: paying customers, revenue, users, monthly growth, and how many customers come back or stay.
+   - Roughly what their monthly revenue is today.
    - How they get customers today, and roughly what each one costs to win.
    - Who else solves this problem, including what customers do today instead, and why they win.
 4. Why now: why the timing is right.
 5. If they win, what do they own? What makes growth easier the bigger they get? (Not yet is a fine answer.) What is their next goal, and what is blocking it?
-6. The round: SAFE, convertible note, priced round or Reg CF. How much they are raising. The valuation cap. The smallest check they will take. When it closes.
+6. The round: SAFE, convertible note or priced round. How much they are raising. The valuation cap. The smallest check they will take. When it closes.
 7. How they heard about Stag Hunt.
 
 Rules:

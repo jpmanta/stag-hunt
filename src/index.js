@@ -2352,6 +2352,37 @@ const APPLY_SYSTEM = DRAFT_SYSTEM.replace("between an investor and a startup fou
 Fields:
 ${Object.entries(APPLY_FIELDS).map(([k, [, d]]) => `- ${k}: ${d}`).join("\n")}`;
 
+// Dec 5: the answers members filter on. A second, small pass over the interview fills them, each as one of
+// the form's fixed values, so the dropdowns on /apply come back filled in. Anything not clearly said stays empty.
+const FILTER_FIELDS = {
+  sector_pick: [40, "The company's space, exactly one of: " + Object.values(SECTORS).join("; ") + "."],
+  stage: [20, "Exactly one of: idea, pre_seed, seed, series_a, later."],
+  region: [20, "Where the company is based, exactly one of: " + Object.keys(REGIONS).join(", ") + "."],
+  revenue: [20, "Monthly revenue today, exactly one of: none, under_10k, 10k_100k, over_100k."],
+  technical: [5, "yes if a founder is technical (writes the code or builds the product), no if not."],
+  repeat_founder: [5, "yes if the founder has started a company before, no if not."],
+  years_in_field: [3, "How many years the founder has worked in this field, as a whole number."],
+  school: [120, "The university the founder went to, only if they named one."],
+};
+const FILTER_SYSTEM = `You read the transcript of an interview with a startup founder. Fill in each field using only what the founder clearly said.
+Use exactly the allowed values. If something was not clearly said, return an empty string. Never guess.
+Fields:
+${Object.entries(FILTER_FIELDS).map(([k, [, d]]) => `- ${k}: ${d}`).join("\n")}`;
+async function filterAnswers(env, transcript) {
+  try {
+    const f = await extractFields(env, transcript, FILTER_FIELDS, FILTER_SYSTEM);
+    const out = {};
+    if (Object.values(SECTORS).includes(f.sector_pick)) out.sector = f.sector_pick;
+    if (Object.hasOwn(STAGES, f.stage)) out.stage = f.stage;
+    if (Object.hasOwn(REGIONS, f.region)) out.region = f.region;
+    if (Object.hasOwn(REVENUE_BANDS, f.revenue)) out.revenue = f.revenue;
+    for (const k of ["technical", "repeat_founder"]) if (/^(yes|no)$/i.test(f[k] || "")) out[k] = f[k].toLowerCase();
+    if (/^\d{1,2}$/.test(f.years_in_field || "")) out.years_in_field = f.years_in_field;
+    if (f.school) out.school = f.school;
+    return out;
+  } catch { return {}; }
+}
+
 async function finishInterview(request, env, id) {
   const b = await readJson(request);
   const cid = String(b.conversation_id || "");
@@ -2380,6 +2411,7 @@ async function finishInterview(request, env, id) {
     llama: () => extractFields(env, transcript, APPLY_FIELDS, APPLY_SYSTEM),
     clean: (f) => keepSaid(f, APPLY_FIELDS),
   });
+  Object.assign(fields, await filterAnswers(env, transcript));
   await env.DB.prepare("UPDATE interviews SET transcript = ?, fields = ?, duration_secs = ?, cost_usd = ? WHERE id = ?")
     .bind(transcript.slice(0, REC_LIMIT), JSON.stringify(fields), secs, cost, id).run();
   return json({ fields });
