@@ -73,12 +73,10 @@ blockquote cite{display:block;font-style:normal}
 }
 
 /* ---------- landing (single screen) ---------- */
-.landing{display:flex;flex-direction:column}
-.land{flex:1;max-width:1240px;width:100%;margin:0 auto;padding:clamp(18px,3vh,40px) 24px 24px;display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,3.2vh,36px)}
-.lgrid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,4vw,56px);align-items:center}
-@media(max-width:920px){.lgrid{grid-template-columns:1fr}}
-.ltext h1{font-size:clamp(48px,5vw,78px);font-weight:500;letter-spacing:-.02em;line-height:.95;margin:14px 0 18px;white-space:nowrap}
-.ltext h1 em{font-style:italic}
+.landing{flex-direction:column}
+.land{max-width:1240px;width:100%;margin:0 auto;display:flex;flex-direction:column}
+.lgrid{display:grid;gap:clamp(28px,4vw,56px);align-items:center}
+
 
 /* ---------- folders ---------- */
 .folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 16px;margin-top:28px}
@@ -92,8 +90,6 @@ blockquote cite{display:block;font-style:normal}
 
 /* ---------- folder pages ---------- */
 .learnpage main{padding-bottom:40px}
-.crumb{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding-top:40px}
-.crumb a{color:var(--fg);text-decoration:none}
 .sec.solo{border-top:0;padding-top:18px}
 .learn-h1{font-size:clamp(40px,6vw,68px);font-weight:500;margin:14px 0 14px;letter-spacing:-.015em}
 .learn-lede{font:400 21px/1.5 var(--serif);color:var(--muted);max-width:680px}
@@ -127,16 +123,12 @@ blockquote cite{display:block;font-style:normal}
 .learnpage .tool.compact .slider{gap:4px 8px;margin:0}
 .learnpage .tool.compact .slider label{grid-column:1/-1;margin:0;font-size:11px}
 .learnpage .tool.compact .warn{grid-column:1/-1;order:9;min-height:0}
-.home nav.toc a.on{text-underline-offset:6px}/* treeline */
+.home nav.toc a.on{text-underline-offset:6px}
 
 .forestfoot{border-top:0!important;padding:0!important}
 .box{border-color:var(--forest)}
 blockquote{border-left-color:var(--oak)}
 .group{border-top-color:var(--forest)}
-
-/* ---------- cleaner mini payoff table ---------- */
-
-/* ---------- treeline: whole trees, scaled not cropped ---------- */
 
 /* ---------- cleaner mini payoff table ---------- */
 .mini{display:grid;column-gap:0;width:max-content;justify-content:start;font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
@@ -145,17 +137,12 @@ blockquote{border-left-color:var(--oak)}
 .mini .c i{font-style:normal;color:var(--faint);margin-right:4px}
 .mini .c.on{background:var(--forest);border-color:var(--forest);color:var(--panel)}
 .mini .c.on i{color:rgba(250,247,239,.6)}
-/* ---------- treeline: whole trees, scaled not cropped ---------- */
-.treeline{display:block;width:100%;height:auto}
 /* mini table v2: axis labels instead of crowded prefixes */
 .mini{grid-template-columns:auto auto 66px 66px;grid-template-rows:auto auto 46px 46px auto}
 .mini .h1{grid-column:3}.mini .h2{grid-column:4}
 .mini .r1{grid-row:3}
 .mini .c[data-k="ss"]{grid-column:3;grid-row:3}.mini .c[data-k="sh"]{grid-column:4;grid-row:3}
 .mini .c[data-k="hs"]{grid-column:3;grid-row:4}.mini .c[data-k="hh"]{grid-column:4;grid-row:4}
-/* treeline must not be squeezed by the flex layout */
-.landing .land{padding-top:clamp(14px,2.4vh,32px)}
-.landing .land{padding-bottom:0}
 
 /* compact slider panel: three equal slider columns, warning + reset on their own row */
 .learnpage .tool.compact{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px 22px!important}
@@ -191,13 +178,8 @@ blockquote{border-left-color:var(--oak)}
 .controls.playbar button.pick{background:var(--forest)!important;border-color:var(--forest)!important;color:#FAF9F6!important}
 .controls.playbar button.pick[data-choice="H"]{background:transparent!important;color:var(--fg)!important;border-color:var(--fg)!important}
 .controls.playbar button.pick:hover:not(:disabled){filter:brightness(1.12)}
-/* phones & small tablets: center the landing page */
 @media(max-width:920px){
-  .ltext{text-align:center}
-  .ltext .row{justify-content:center}
-}
-@media(max-width:920px){
-  .landing header .btn{display:inline-flex!important;font-size:10.5px;padding:7px 10px;white-space:nowrap}
+  .landing header .btn{display:inline-flex!important;white-space:nowrap}
   .landing header .in{justify-content:space-between}
 }
 
@@ -241,7 +223,6 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 .learnpage .article.chapter > .sec:first-child{background-image:none!important}
 .learnpage .chapter .sec:first-of-type{padding-top:8px!important}
 /* italics match the weight and ink of the words around them */
-.ltext h1 em{font-weight:500!important;letter-spacing:-.01em}
 .brand .wm em{font-weight:inherit;font-style:normal}
 /* ===== less tacky ===== */
 /* footer: a quiet note under a hairline with the checker mark, no cartoon trees */
@@ -250,6 +231,7 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
   background-image:var(--mark),linear-gradient(90deg,transparent,var(--line) 20%,var(--line) 80%,transparent)!important;
   background-size:10px 10px,min(720px,90%) 1px!important;background-position:50% 0,50% 5px!important;background-repeat:no-repeat!important}
 .forestfoot .fbar .wrap{max-width:730px;margin:0 auto;text-wrap:pretty}
+.builtby{display:block;margin-top:10px}
 @media(min-width:780px){.forestfoot .fbar .wrap{text-wrap:wrap;text-align:justify;text-align-last:center}}
 /* founder line in the house serif */
 .home .founder{align-items:baseline!important}
@@ -259,12 +241,12 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 .board .frame{background:#b0935c!important;box-shadow:0 18px 36px -26px rgba(60,40,20,.55)!important}
 /* legal pages + fine print */
 .legal h2{font:500 26px/1.2 var(--serif);margin:34px 0 10px}
-.legal p,.legal li{font:400 18px/1.6 var(--serif);color:var(--fg)}
+.legal p,.legal li{font:400 18px/1.6 var(--serif);color:var(--fg);overflow-wrap:break-word}
 .legal ul{padding-left:20px;margin:8px 0 14px}.legal li{margin:6px 0}
 .legal .legal-meta{font:italic 400 15px var(--serif);color:var(--muted);margin-top:-4px}
 .flinks{display:block;margin-top:10px}
 .flinks a{color:var(--muted);margin:0 10px;text-decoration:underline;text-underline-offset:3px}
-.landfine{margin:22px 0 0;text-align:center;font-size:12px;color:var(--faint)}
+.landfine{margin:22px 0 0;color:var(--faint)}
 .landfine a{color:var(--muted)}
 /* full-screen heights stay one screen tall when the page is scaled */
 .landing{min-height:calc(100vh / var(--z,1))!important}
@@ -339,14 +321,7 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 .home nav.toc a{color:var(--muted)}
 .home header .btn.ghost.sm{font:italic 400 17px/1 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;border:0!important;padding:6px 0!important;background:none!important;color:var(--fg)!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}
 .home header .btn.ghost.sm:hover{border-bottom-color:var(--fg)!important}
-
-/* hero: more air, fewer sizes */
-.landing .land{gap:clamp(28px,5vh,64px)}
 .landing .ltext h1{font-size:clamp(54px,6vw,96px);font-weight:400;letter-spacing:-.025em;margin:0 0 26px}
-.landing .ltext .row{margin-top:36px!important}
-
-
-
 
 /* chapters: a contents line, not boxes */
 .home nav.toc a{font:400 17px/1 var(--serif)!important;letter-spacing:0!important;text-transform:none!important}
@@ -385,8 +360,6 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 .applypage .ascript li{font-size:16px}
 .applypage .ascript span{font:400 13px/1 var(--mono, "IBM Plex Mono", monospace);color:var(--muted);margin-right:8px}
 
-
-
 /* ===== Centered, plain layout (Nov 2, 2026) ===== */
 /* Chapters: every section centered */
 .learnpage .chapter .sec{text-align:center}
@@ -408,10 +381,6 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 .group-solo .clrow .cl-h{margin:0 0 12px!important;font:500 24px/1.3 var(--serif)!important;color:var(--fg)!important;font-style:normal!important}
 .group-solo>.row{justify-content:center;flex-wrap:wrap}
 .group-solo>p{margin-left:auto;margin-right:auto;text-align:center}
-/* Landing: centered text column */
-.landing .ltext{text-align:center}
-.landing .ltext .row{justify-content:center}
-.landing .ltext hr{margin-left:auto;margin-right:auto}
 /* Forms (Apply, Contact): centered intro, headings and button; fields stay readable */
 .learnpage form .row.submit{justify-content:center}
 .applypage>p,.contactpage>p,.applypage .asub{text-align:center;margin-left:auto;margin-right:auto}
@@ -643,19 +612,16 @@ body.learnpage main details.why-p p{margin:8px auto 4px!important;text-align:lef
 @keyframes tpulse{50%{transform:scale(.55);opacity:.5}}
 @media (prefers-reduced-motion:reduce){.applypage .tdot{animation:none}}
 /* Front page: two doors, one for investors, one for founders */
-.doors{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:34px auto 0;max-width:600px}
-.door{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px 18px 20px;border:1px solid var(--line);background:var(--panel);color:var(--fg);text-align:center;text-decoration:none;transition:background .25s,color .25s,border-color .25s}
+.doors{display:grid}
+.door{display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none}
 .door::before{content:"";position:absolute;top:-1px;left:50%;width:44px;height:2px;margin-left:-22px;background:var(--gilt,#b8955a);transition:width .25s,margin .25s}
 .door .k{font:500 10.5px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--oak);transition:color .25s}
-.door .t{font:400 17.5px/1.35 var(--serif);flex:1;text-wrap:balance}
+.door .t{font:400 17.5px/1.35 var(--serif);text-wrap:balance}
 .door .t .ln{display:block}
 .door .go{font:italic 400 17px/1 var(--serif);padding-bottom:4px;border-bottom:1px solid var(--gilt,#b8955a)}
-.door .go::after{content:"\2192";display:inline-block;margin-left:6px;transition:transform .25s}
-.door:hover,.door:focus-visible{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.door .go::after{content:"\2192";display:inline-block;margin-left:6px}
 .door:hover::before,.door:focus-visible::before{width:100%;margin-left:-50%}
-.door:hover .k,.door:focus-visible .k{color:var(--gilt,#b8955a)}
-.door:hover .go::after{transform:translateX(4px)}
-@media(max-width:560px){.doors{grid-template-columns:1fr;gap:12px}}
+
 /* Four ways table: the lever reads like the gold labels elsewhere in the chapters. */
 body.learnpage .article .tbl.ways td{white-space:nowrap}body.learnpage .article .tbl.ways td:first-child{font-weight:600;color:var(--gold-ink)}
 @media(max-width:640px){body.learnpage .article .tbl.ways td{white-space:normal!important}}
@@ -748,7 +714,6 @@ body.learnpage main .tool.lab .row.between{margin-top:2px}
 
 /* Nov 30: the game is easier to read. Normal digits, a one-line result, flat table labels, a note on whose number is first, lighter squares, Back to the film under the buttons. */
 html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){--board-sq:#F1EEE7;--board-sq2:#F9F7F3}
-
 
 /* Dec 5: the form's checkboxes match the framed button: gold check, serif label, aligned with the text above */
 .applypage .cform label.check{display:flex!important;align-items:flex-start;gap:14px;font:400 19px/1.5 var(--serif)!important;color:var(--fg)!important;padding-left:34px;margin:8px 0 18px}

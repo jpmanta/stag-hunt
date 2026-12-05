@@ -335,7 +335,6 @@ input[type=range]{border:0!important;box-shadow:none!important;background:none}
 }
 /* landing on phones: one sign-in button, controls wrap */
 @media(max-width:700px){
-  .landing header .btn{display:none}
   .landing .ltext h1{white-space:normal}
 }
 /* section kickers share the .num class with table number columns: keep them left-aligned */
@@ -657,7 +656,6 @@ ol:not([class])>li{padding-left:.35em}
 .pitchlink-url input{width:100%;margin:10px 0;font:13px/1.4 var(--mono,monospace);color:var(--muted)}
 .pitchlink .row{margin-top:10px;align-items:center}
 .pitchlink .msg:empty{display:none}
-
 
 /* ---------- Nov 18: the phone app behaves like an app ---------- */
 /* Our own "are you sure" sheet (replaces the built-in pop-ups, which don't show inside the iPhone app) */

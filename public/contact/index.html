@@ -13,8 +13,8 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="Contact · Stag Hunt"><meta property="og:description" content="Contact Stag Hunt."><meta property="og:url" content="https://staghunts.com/contact/"><meta property="og:image" content="https://staghunts.com/og.png?v=5"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Contact Stag Hunt.">
 <link rel="stylesheet" href="/fonts/web.css?v=1">
-<link rel="stylesheet" href="/style.css?v=1798200006"><link rel="stylesheet" href="/a11y.css?v=1798200001"><script src="/a11y.js?v=1797800005"></script>
-<link rel="stylesheet" href="/home.css?v=1798300003"><link rel="stylesheet" href="/polish.css?v=5"><script src="/polish.js?v=1" defer></script>
+<link rel="stylesheet" href="/style.css?v=1798200008"><link rel="stylesheet" href="/a11y.css?v=1798200001"><script src="/a11y.js?v=1797800005"></script>
+<link rel="stylesheet" href="/home.css?v=1798300004"><link rel="stylesheet" href="/polish.css?v=6"><script src="/polish.js?v=1" defer></script>
 </head>
 <body class="home learnpage">
 <header><div class="in">
@@ -25,7 +25,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <main class="wrap narrow legal contactpage">
 <h1 class="learn-h1">Contact</h1>
 <p>Questions about Stag Hunt, membership, the Terms or your data? Send a message. Replies come by email.</p>
-<p>Want to join? Say what you invest in and the size of your usual check.</p>
+<p>Want to join? It's free and there is no invite: <a href="/login">sign up with your email</a>.</p>
 <form id="cform" class="cform" novalidate>
   <div class="cgrid"><div><label for="c-name">Name</label><input id="c-name" name="name" required maxlength="80" autocomplete="name"></div>
   <div><label for="c-email">Email</label><input id="c-email" name="email" type="email" required autocomplete="email"></div></div>
@@ -36,7 +36,6 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
   <button class="btn" type="submit">Send message</button>
   <p class="cmsg" role="status"></p>
 </form>
-<script>if(/[?&]seat=1/.test(location.search)){var t=document.getElementById("c-topic");if(t)t.value="Joining the group";}if(/[?&]topic=data\b/.test(location.search)){var u=document.getElementById("c-topic");if(u)u.value="Stag Hunt Data for a firm";}</script>
 </main>
 <script>
 document.getElementById("cform").addEventListener("submit", async (e) => {
@@ -53,7 +52,7 @@ document.getElementById("cform").addEventListener("submit", async (e) => {
   btn.disabled = false;
 });
 </script>
-<footer class="forestfoot"><div class="fbar"><div class="wrap">Stag Hunt is a new way to invest: investors share the good early-stage deals they find, and each decides alone. It is not a fund, broker-dealer, funding portal or investment adviser, and it does not offer, sell or recommend securities. It never pools, holds or moves money. Neither Stag Hunt nor its organizer or members take fees or compensation from any company discussed. Members' calls and comments are opinions, not investment advice. Every investment is made directly between a member and a company, on that company's own terms and documents. Startup investing is illiquid and high-risk; most startups fail. Invest only what you can afford to&nbsp;lose&nbsp;entirely.<span class="flinks"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="/careers/">Careers</a></span><span class="builtby" style="display:block;margin-top:10px">Built by <a href="https://jonathanmanta.com" rel="author">Jonathan Manta</a></span></div></div></footer>
+<footer class="forestfoot"><div class="fbar"><div class="wrap">Stag Hunt is a new way to invest: investors share the good early-stage deals they find, and each decides alone. It is not a fund, broker-dealer, funding portal or investment adviser, and it does not offer, sell or recommend securities. It never pools, holds or moves money. Neither Stag Hunt nor its organizer or members take fees or compensation from any company discussed. Members' calls and comments are opinions, not investment advice. Every investment is made directly between a member and a company, on that company's own terms and documents. Startup investing is illiquid and high-risk; most startups fail. Invest only what you can afford to&nbsp;lose&nbsp;entirely.<span class="flinks"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="/careers/">Careers</a></span><span class="builtby">Built by <a href="https://jonathanmanta.com" rel="author">Jonathan Manta</a></span></div></div></footer>
 <script>(function(){const set=(on)=>document.querySelectorAll("[data-signin]").forEach(a=>{a.textContent=on?"Open Stag Hunt":"Member sign in";a.href=on?"/app":"/login";});
 let k;try{k=localStorage.getItem("sh_in")}catch(e){} if(k==="1")set(true);
 fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStorage.setItem("sh_in","1"):localStorage.removeItem("sh_in")}catch(e){}}).catch(()=>{});})();</script>

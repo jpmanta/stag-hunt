@@ -1,7 +1,7 @@
 {
   "name": "Stag Hunt",
   "short_name": "Stag Hunt",
-  "description": "Honest founders, anywhere. Investors share startup deals, founders raise their round.",
+  "description": "Investors share startup deals with investors they choose. Founders pitch once to investors who fit.",
   "start_url": "/app",
   "scope": "/",
   "display": "standalone",
