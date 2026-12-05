@@ -851,3 +851,7 @@ ol:not([class])>li{padding-left:.35em}
 .btn.sm:not(.ghost):not(.danger):not(.gbtn):not(#_){font-size:16px!important;padding:9px 18px;border-radius:8px!important}
 .btn:not(.ghost):not(.danger):not(.gbtn):not(#_)::after,.btn:not(.ghost):not(.danger):not(.gbtn):not(#_)::before{display:none!important}
 .ib-tog[aria-pressed=true]{background:#fff;color:#14244A;border-color:#B08D3E;box-shadow:0 0 0 1px #B08D3E inset}
+/* Same look for the other navy-filled controls: chosen filters, the app's round Share button, the yes button,
+   the game's pick buttons and the accessibility panel. */
+html body .filters button.on,html body .callbar button[data-pick="yes"],html body .controls.playbar button.pick,html body #a11y-panel button.b.go,html body #a11y-panel .seg button[aria-pressed=true]{background:#fff!important;color:#14244A!important;border-color:#B08D3E!important;box-shadow:0 0 0 1px #B08D3E inset!important}
+.tabbar .share .ic{background:#fff!important;color:#14244A!important;border:1px solid #B08D3E;box-shadow:0 8px 18px -8px rgba(20,36,74,.25)!important}
