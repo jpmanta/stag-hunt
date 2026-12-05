@@ -336,11 +336,10 @@ input[type=range]{border:0!important;box-shadow:none!important;background:none}
 /* landing on phones: one sign-in button, controls wrap */
 @media(max-width:700px){
   .landing header .btn{display:none}
-  .landing .controls{flex-wrap:wrap}
   .landing .ltext h1{white-space:normal}
 }
 /* section kickers share the .num class with table number columns: keep them left-aligned */
-.sec .num,.group .num{text-align:left!important;font-family:var(--mono)}
+.group .num{text-align:left!important;font-family:var(--mono)}
 .home .founder{flex-wrap:wrap;gap:4px 14px;align-items:center}
 .home .founder .by{white-space:nowrap}
 /* signature: smaller */
@@ -534,8 +533,6 @@ ol:not([class])>li{padding-left:.35em}
 :root{--gold:#9a7b3f;--gold-line:#b89a5e;--gold-ink:#7f6430}   /* gold-ink: gold dark enough for small labels on ivory */
 .crest{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 6px;font:500 12px/1 var(--serif)!important;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)!important}
 .crest::before,.crest::after{content:"";height:1px;width:36px;background:var(--gold-line)}
-.landing .crest{justify-content:flex-start}.landing .crest::after{display:none}
-@media (max-width:920px){.landing .crest{justify-content:center}.landing .crest::after{display:block}}
 /* gold rule under page titles */
 .learnpage .learn-h1::after{content:"";display:block;width:56px;height:1px;background:var(--gold-line);margin:22px auto 4px}
 .learnpage .learn-h1{text-align:center}
@@ -745,7 +742,6 @@ ol:not([class])>li{padding-left:.35em}
   .landing .ltext>:nth-child(3){animation-delay:.22s}
   .landing .ltext>:nth-child(4){animation-delay:.34s}
   .landing .ltext>:nth-child(5){animation-delay:.46s}
-  .landing .board{animation:fadein 1.2s var(--ease) .3s both}
   /* Reading pages: the title first, then each block rises as it scrolls into view */
   .learnpage main>h1,.learnpage .learn-h1{animation:riseslow .9s var(--ease-out) both}
   @supports (animation-timeline:view()){

@@ -26,7 +26,6 @@
 .article{padding:40px 0 20px}
 .sec{padding:56px 0;border-top:1px solid var(--line)}
 .sec:first-child{border-top:0}
-.sec .num{font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .sec h2{font-size:clamp(32px,4.4vw,48px);margin:12px 0 18px;font-weight:500}
 .sec h3{font-size:24px;margin:28px 0 8px;font-weight:500}
 .sec p,.sec li{font:400 19.5px/1.62 var(--serif);color:var(--fg)}
@@ -80,12 +79,6 @@ blockquote cite{display:block;font-style:normal}
 @media(max-width:920px){.lgrid{grid-template-columns:1fr}}
 .ltext h1{font-size:clamp(48px,5vw,78px);font-weight:500;letter-spacing:-.02em;line-height:.95;margin:14px 0 18px;white-space:nowrap}
 .ltext h1 em{font-style:italic}
-.ltext .syn{font:400 clamp(21px,2.1vw,26px)/1.4 var(--serif);color:var(--fg)}
-.ltext .syn2{font:400 15.5px/1.6 var(--sans);color:var(--muted);max-width:500px}
-.landing .board{margin:0;max-width:none}
-.landing .board .cap .d{font-size:13.5px}
-@media(min-width:921px){.landing .board .cap .d{display:none}.landing .board .under{margin-top:10px}.landing .controls{margin-top:10px}}
-.landing .controls{justify-content:flex-start}
 
 /* ---------- folders ---------- */
 .folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 16px;margin-top:28px}
@@ -129,7 +122,6 @@ blockquote cite{display:block;font-style:normal}
 .folder.alt{background:var(--sunk)}
 .folder.alt::before{background:var(--sunk)}
 .chapter .sec:first-child{border-top:1px solid var(--line)}
-.chapter .sec .num{color:var(--oak)}
 .learnpage .tool.compact{display:grid;align-items:end;margin-top:18px}
 .learnpage .tool.compact .k{grid-column:1/-1;margin-bottom:2px}
 .learnpage .tool.compact .slider{gap:4px 8px;margin:0}
@@ -149,8 +141,6 @@ blockquote{border-left-color:var(--oak)}
 /* ---------- cleaner mini payoff table ---------- */
 .mini{display:grid;column-gap:0;width:max-content;justify-content:start;font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
 .mini span{display:block;color:var(--muted);white-space:nowrap}
-.mini .mh{text-align:center;padding:0 0 8px}
-.mini .mr{display:flex!important;align-items:center;justify-content:flex-end!important}
 .mini .c{display:flex;align-items:center;justify-content:center;gap:1px;margin:-1px 0 0 -1px;border:1px solid var(--line);background:var(--panel);font:500 22px/1 var(--serif);letter-spacing:0;text-transform:none;color:var(--fg);transition:background .35s,color .35s,border-color .35s}
 .mini .c i{font-style:normal;color:var(--faint);margin-right:4px}
 .mini .c.on{background:var(--forest);border-color:var(--forest);color:var(--panel)}
@@ -159,28 +149,14 @@ blockquote{border-left-color:var(--oak)}
 .treeline{display:block;width:100%;height:auto}
 /* mini table v2: axis labels instead of crowded prefixes */
 .mini{grid-template-columns:auto auto 66px 66px;grid-template-rows:auto auto 46px 46px auto}
-.mini .ax-b{grid-column:3/5;grid-row:1;text-align:center;padding-bottom:6px;color:var(--oak);letter-spacing:.14em}
-.mini .mh{grid-row:2;padding-bottom:7px}
 .mini .h1{grid-column:3}.mini .h2{grid-column:4}
-.mini .ax-a{grid-column:1;grid-row:3/5;writing-mode:vertical-rl;transform:rotate(180deg);display:flex!important;padding-left:8px;color:var(--oak);letter-spacing:.14em}
-.mini .mr{grid-column:2;padding-right:10px}
-.mini .r1{grid-row:3}.mini .r2{grid-row:4}
+.mini .r1{grid-row:3}
 .mini .c[data-k="ss"]{grid-column:3;grid-row:3}.mini .c[data-k="sh"]{grid-column:4;grid-row:3}
 .mini .c[data-k="hs"]{grid-column:3;grid-row:4}.mini .c[data-k="hh"]{grid-column:4;grid-row:4}
 /* treeline must not be squeezed by the flex layout */
 .landing .land{padding-top:clamp(14px,2.4vh,32px)}
-@media(min-width:921px){.landing .board{max-width:570px;width:100%;justify-self:end}}
-.landing .controls{flex-wrap:nowrap;gap:5px}
-.landing .controls button{padding:6px 9px;font-size:10px;letter-spacing:.05em}
-.landing .board .under{gap:12px}
 .landing .land{padding-bottom:0}
 
-.ltext .syn{font-size:clamp(24px,2.4vw,30px)}
-.ltext .syn2{font-size:16px}
-/* center the vertical "A hunts" label on the two rows (an older nth-child rule was pushing it to one end) */
-.mini .ax-a{justify-content:center!important;align-items:center!important;align-self:stretch;margin:0}
-/* rotated label: visual right-hand gap is the element's left padding */
-.mini .ax-a{padding:0 0 0 12px!important}
 /* compact slider panel: three equal slider columns, warning + reset on their own row */
 .learnpage .tool.compact{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px 22px!important}
 .learnpage .tool.compact .slider{grid-template-columns:minmax(0,1fr) 34px!important;align-items:center}
@@ -212,31 +188,17 @@ blockquote{border-left-color:var(--oak)}
 .playbar .pick{background:var(--forest);border-color:var(--forest);color:var(--panel)}
 .playbar .pick[data-choice="H"]{background:var(--panel);color:var(--fg);border-color:var(--fg)}
 .playbar .pick:disabled{opacity:.45;cursor:default}
-.landing .board .cap .d{display:block!important}
-@media(min-width:921px){.landing .board .cap .d{font-size:13px;line-height:1.45;max-width:420px;min-height:2.9em}}
 .controls.playbar button.pick{background:var(--forest)!important;border-color:var(--forest)!important;color:#FAF9F6!important}
 .controls.playbar button.pick[data-choice="H"]{background:transparent!important;color:var(--fg)!important;border-color:var(--fg)!important}
 .controls.playbar button.pick:hover:not(:disabled){filter:brightness(1.12)}
-/* synopsis: one idea per line */
-.ltext .syn{line-height:1.22!important;max-width:none!important;margin-top:4px}
-.ltext .syn span{display:block;text-wrap:balance}
-.ltext .syn span:first-child{color:var(--muted)}
-.ltext .syn .two em{font-style:italic;color:var(--forest)}
-.ltext .syn2{margin-top:18px!important}
 /* phones & small tablets: center the landing page */
 @media(max-width:920px){
   .ltext{text-align:center}
-  .ltext .syn,.ltext .syn2{margin-left:auto;margin-right:auto}
   .ltext .row{justify-content:center}
-  .landing .board .under{grid-template-columns:1fr!important;justify-items:center;text-align:center}
-  .landing .board .cap .d{margin-left:auto;margin-right:auto}
-  .landing .board .mini{margin:0 auto}
-  .landing .controls{justify-content:center;flex-wrap:wrap}
 }
 @media(max-width:920px){
   .landing header .btn{display:inline-flex!important;font-size:10.5px;padding:7px 10px;white-space:nowrap}
   .landing header .in{justify-content:space-between}
-  .ltext .syn2{text-wrap:balance;max-width:340px}
 }
 
 /* ===== Classic refinement (public pages) ===== */
@@ -280,7 +242,6 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 .learnpage .chapter .sec:first-of-type{padding-top:8px!important}
 /* italics match the weight and ink of the words around them */
 .ltext h1 em{font-weight:500!important;letter-spacing:-.01em}
-.ltext .syn em,.ltext .syn .two em{font-weight:inherit!important;color:inherit!important}
 .brand .wm em{font-weight:inherit;font-style:normal}
 /* ===== less tacky ===== */
 /* footer: a quiet note under a hairline with the checker mark, no cartoon trees */
@@ -371,8 +332,6 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 .huntscene{max-width:600px;margin:30px auto 6px}.huntscene svg{display:block;width:100%;height:auto}
 /* Content labels in the serif italic, not small capitals (Oct 22) */
 .home .box .k{font:italic 500 17px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;color:var(--oak)!important}
-.home .mini .ax-a,.home .mini .ax-b{font:italic 500 15px/1 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;color:var(--oak)!important}
-.home .mini .mh,.home .mini .mr{font:500 15px/1 var(--serif)!important;letter-spacing:0!important;text-transform:none!important}
 .home .tbl th{font:italic 500 15px/1.3 var(--serif)!important;letter-spacing:0!important;text-transform:none!important}/* ===== Quieter, classier landing (Oct 22) ===== */
 
 /* one voice: serif for reading, capitals only on the main button */
@@ -384,44 +343,18 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 /* hero: more air, fewer sizes */
 .landing .land{gap:clamp(28px,5vh,64px)}
 .landing .ltext h1{font-size:clamp(54px,6vw,96px);font-weight:400;letter-spacing:-.025em;margin:0 0 26px}
-.landing .ltext .syn{font-size:clamp(24px,2.3vw,30px)}
 .landing .ltext .row{margin-top:36px!important}
 
-/* the board: hairline frame, no wood */
-.landing .board .frame{background:var(--bg)!important;box-shadow:none!important;border-radius:0!important}
-.landing .bprog{gap:10px;margin-top:14px}
-.landing .bprog i{height:1px;border-radius:0}
-.landing .bprog b{border-radius:0}
-.landing .board .cap .t{font-weight:400;font-size:24px}
-.landing .board .cap .k:empty{display:none}
 
-/* the payoff table only appears when you play */
-.landing .board:not(:has(.playbar:not([hidden]))) .mini{display:none}
-.landing .board:not(:has(.playbar:not([hidden]))) .under{grid-template-columns:1fr}
 
-/* film controls as quiet text links */
-.landing .controls:not(.playbar) button{border:0!important;background:none!important;padding:4px 0!important;margin-right:18px;font:italic 400 17px/1 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;color:var(--muted)!important;border-bottom:1px solid transparent!important;border-radius:0!important}
-.landing .controls:not(.playbar) button:hover{color:var(--fg)!important;border-bottom-color:var(--fg)!important}
-.landing .controls:not(.playbar) .yt{color:var(--forest)!important;border-bottom-color:var(--forest)!important}
-.landing .controls:not(.playbar) .yt::after{content:" →";font-style:normal}
-.landing .controls.playbar #backtofilm{border:0!important;background:none!important;font:italic 400 17px/1 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;color:var(--muted)!important;padding:4px 0!important;margin-left:10px}
-.landing .controls.playbar #backtofilm:hover{color:var(--fg)!important}
 
 /* chapters: a contents line, not boxes */
 .home nav.toc a{font:400 17px/1 var(--serif)!important;letter-spacing:0!important;text-transform:none!important}
 @media(max-width:820px){.home nav.toc a{font-size:16px!important}}
-.landing .board .cap .d{font:400 17px/1.45 var(--serif)!important;color:var(--muted)}
-.landing .controls.playbar button.pick{font:400 17px/1 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;padding:9px 16px!important;border-radius:0!important}
 .landfine{font:italic 400 15px/1.5 var(--serif)!important}
 
 /* ===== Second pass: flat board, one-line caption (Oct 22) ===== */
 :root{--board-sq:#ECE8DF;--board-sq2:#F7F5F0}
-.landing .board .frame{padding:0!important}
-.landing .board canvas{outline:0}
-.landing .bprog{display:none!important}
-.landing .board .under{margin-top:18px!important}
-.landing .board:not(:has(.playbar:not([hidden]))) .cap .d{display:none!important}
-.landing .controls:not(.playbar){margin-top:8px!important}
 
 /* Group page: argument rows, left-aligned (Oct 23) */
 .group-solo .clrows{max-width:760px;margin:44px auto 0;text-align:left;border-top:1px solid var(--fg)}
@@ -453,10 +386,6 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 .applypage .ascript span{font:400 13px/1 var(--mono, "IBM Plex Mono", monospace);color:var(--muted);margin-right:8px}
 
 
-/* Regal landing */
-.landing .ltext .syn2{position:relative;padding-top:22px!important;margin-top:26px!important}
-.landing .ltext .syn2::before{content:"";position:absolute;top:0;width:56px;height:1px;background:var(--gold-line)}
-@media (max-width:920px){.landing .ltext .syn2::before{left:50%;transform:translateX(-50%)}}
 
 /* ===== Centered, plain layout (Nov 2, 2026) ===== */
 /* Chapters: every section centered */
@@ -481,14 +410,10 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 .group-solo>p{margin-left:auto;margin-right:auto;text-align:center}
 /* Landing: centered text column */
 .landing .ltext{text-align:center}
-.landing .crest{justify-content:center}.landing .crest::after{display:block}
-.landing .ltext .syn,.landing .ltext .syn2{margin-left:auto;margin-right:auto}
 .landing .ltext .row{justify-content:center}
 .landing .ltext hr{margin-left:auto;margin-right:auto}
-.landing .board .under,.landing .board .controls{justify-content:center;text-align:center}
 /* Forms (Apply, Contact): centered intro, headings and button; fields stay readable */
 .learnpage form .row.submit{justify-content:center}
-.landing .ltext .syn2::before{left:50%;transform:translateX(-50%)}
 .applypage>p,.contactpage>p,.applypage .asub{text-align:center;margin-left:auto;margin-right:auto}
 .applypage .aprep ol{list-style:none;padding:0!important;margin:10px 0 0}
 .applypage .aprep li{padding:6px 0}
@@ -654,24 +579,13 @@ body.learnpage main :is(p,li,dd,td) :is(b,strong){font-weight:600!important}
 /* Apply: "Before you start" as labeled rows (Nov 9) */
 .applypage .aprep{background:var(--panel)!important;border:1px solid var(--line)!important;border-left:1px solid var(--line)!important;border-radius:4px;padding:26px 30px 14px!important;margin:30px auto 10px!important;max-width:680px;text-align:left!important}
 .applypage .aprep .aprep-h{font:500 26px/1.25 var(--serif)!important;font-style:normal!important;color:var(--fg)!important;text-align:center;margin:0 0 4px!important}
-.applypage .aprep .aprep-sub{text-align:center!important;width:auto!important;max-width:none!important;color:var(--muted)!important;font-size:17px!important;margin:0 0 14px!important}
-.applypage .aprep dl.spec{margin:0;padding:0}
-.applypage .aprep dl.spec>div{display:grid;grid-template-columns:120px 1fr;gap:20px;align-items:baseline;padding:13px 0;border-top:1px solid var(--line)}
-.applypage .aprep dl.spec dt{margin:0;font:600 17.5px/1.4 var(--serif);color:var(--gold-ink);text-align:right}
-.applypage .aprep dl.spec dd{margin:0;font:400 18.5px/1.5 var(--serif);color:var(--fg);text-wrap:pretty}
-@media(max-width:600px){.applypage .aprep{padding:22px 18px 8px!important}.applypage .aprep dl.spec>div{grid-template-columns:1fr;gap:2px}.applypage .aprep dl.spec dt{text-align:left}}
-body.learnpage main.applypage .aprep dl.spec dt{font:600 17.5px/1.4 var(--serif)!important;letter-spacing:.01em!important;text-transform:none!important;color:var(--gold-ink)!important}
-body.learnpage main.applypage .aprep p.aprep-sub{text-align:center!important;width:auto!important;max-width:none!important;margin:0 0 14px!important;font-size:17px!important}
-body.learnpage main.applypage .ahow{margin-top:22px!important}
-body.learnpage main.applypage .ahow + .aprep{margin-top:16px!important}
-body.learnpage main.applypage .ahow dl.spec>div:first-child{border-top:1px solid var(--line)}
-body.learnpage main.applypage .aprep dl.spec>div{grid-template-columns:130px 1fr}
+@media(max-width:600px){.applypage .aprep{padding:22px 18px 8px!important}}
 /* Labels never wrap; longer answers wrap to the next line instead of running off the page */
 .learnpage .group-solo dl.spec>div{grid-template-columns:170px 1fr!important}
 .learnpage dl.spec dt{white-space:nowrap}
 
 /* Labeled rows everywhere (Nov 9): same look as the Group page, one line per row */
-.learnpage .article dl.spec,.learnpage main.contactpage dl.spec{max-width:640px;margin:18px auto 8px;padding:0;text-align:left}
+.learnpage .article dl.spec{max-width:640px;margin:18px auto 8px;padding:0;text-align:left}
 .learnpage .article dl.spec>div{display:grid;grid-template-columns:170px 1fr;gap:22px;align-items:baseline;padding:14px 0;border-top:1px solid var(--line)}
 .learnpage .article dl.spec>div:last-child{border-bottom:1px solid var(--line)}
 body.learnpage .article dl.spec dt{margin:0;font:600 17.5px/1.4 var(--serif)!important;letter-spacing:.01em!important;text-transform:none!important;color:var(--gold-ink)!important;text-align:right}
@@ -729,7 +643,6 @@ body.learnpage main details.why-p p{margin:8px auto 4px!important;text-align:lef
 @keyframes tpulse{50%{transform:scale(.55);opacity:.5}}
 @media (prefers-reduced-motion:reduce){.applypage .tdot{animation:none}}
 /* Front page: two doors, one for investors, one for founders */
-.landing .ltext .syn2{font:400 20px/1.5 var(--serif)!important;color:var(--fg)!important}
 .doors{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:34px auto 0;max-width:600px}
 .door{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px 18px 20px;border:1px solid var(--line);background:var(--panel);color:var(--fg);text-align:center;text-decoration:none;transition:background .25s,color .25s,border-color .25s}
 .door::before{content:"";position:absolute;top:-1px;left:50%;width:44px;height:2px;margin-left:-22px;background:var(--gilt,#b8955a);transition:width .25s,margin .25s}
@@ -743,9 +656,6 @@ body.learnpage main details.why-p p{margin:8px auto 4px!important;text-align:lef
 .door:hover .k,.door:focus-visible .k{color:var(--gilt,#b8955a)}
 .door:hover .go::after{transform:translateX(4px)}
 @media(max-width:560px){.doors{grid-template-columns:1fr;gap:12px}}
-/* Front page board: draw the border on top of the board so all four sides match at any zoom */
-.landing .board .frame{position:relative;border:0!important;line-height:0}
-.landing .board .frame::after{content:"";position:absolute;inset:0;border:1px solid var(--fg);pointer-events:none}
 /* Four ways table: the lever reads like the gold labels elsewhere in the chapters. */
 body.learnpage .article .tbl.ways td{white-space:nowrap}body.learnpage .article .tbl.ways td:first-child{font-weight:600;color:var(--gold-ink)}
 @media(max-width:640px){body.learnpage .article .tbl.ways td{white-space:normal!important}}
@@ -837,20 +747,8 @@ body.learnpage main .tool.lab .slider input{grid-column:1/-1;grid-row:2;width:10
 body.learnpage main .tool.lab .row.between{margin-top:2px}
 
 /* Nov 30: the game is easier to read. Normal digits, a one-line result, flat table labels, a note on whose number is first, lighter squares, Back to the film under the buttons. */
-body.landing .board .cap .t,body.landing .board .cap .d,body.landing .board .mini .c,body.landing .board .mini span{font-variant-numeric:lining-nums!important;font-feature-settings:"lnum" 1!important}
-.landing .board .cap .t{font-size:20px!important;line-height:1.3}
-.home .mini .ax-a{writing-mode:horizontal-tb!important;transform:none!important;grid-column:1/3!important;grid-row:2!important;align-self:end!important;justify-self:end!important;display:block!important;padding:0 10px 7px 0!important}
-.mini .mnote{grid-column:1/5;grid-row:5;text-align:right;padding-top:8px;font:italic 400 14px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;color:var(--muted)}
 html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){--board-sq:#F1EEE7;--board-sq2:#F9F7F3}
-.landing .controls.playbar{flex-wrap:wrap!important;justify-content:center}
-.landing .controls.playbar #backtofilm{flex-basis:100%;margin-top:10px!important;font-size:15px!important}
 
-/* Nov 30 (Kevin Hale: say what the catch is, show where to get help): one quiet line under the two doors. */
-.landhelp{margin:18px 0 0;font:italic 400 16px/1.5 var(--serif);color:var(--muted)}
-.landhelp a{color:var(--ink,inherit)}
-.landhelp .sep{margin:0 .4em;color:var(--faint)}
-.landhelp .lh{white-space:nowrap}
-@media(max-width:600px){.landhelp .sep{display:none}.landhelp .lh{display:block}}
 
 /* Dec 5: the form's checkboxes match the framed button: gold check, serif label, aligned with the text above */
 .applypage .cform label.check{display:flex!important;align-items:flex-start;gap:14px;font:400 19px/1.5 var(--serif)!important;color:var(--fg)!important;padding-left:34px;margin:8px 0 18px}

@@ -27,7 +27,6 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 .sd-terms dd{margin:6px 0 0;font:500 22px/1 var(--serif);color:#14244A;font-variant-numeric:lining-nums}
 .sd-calls{margin:16px 0 0}
 .sd-ch{display:flex;justify-content:space-between;font:500 13.5px/1.2 var(--sans);color:var(--muted)}.sd-ch b{color:#14244A;font-weight:600}
-.sd-barx{height:6px;margin-top:9px;border-radius:3px;background:#efe9dc;overflow:hidden}.sd-bar i{display:block;height:100%;background:#b89a5e;border-radius:3px}
 .landing .sd-foot{margin:16px 0 0!important;font:400 14px/1.45 var(--sans);color:var(--muted)}
 @media(max-width:480px){.landing .sdeal{padding:22px 20px 18px}.sd-terms dd{font-size:19px}.sd-top{flex-direction:column;gap:8px}}
 
@@ -214,9 +213,8 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 <link rel="stylesheet" href="/hero.css?v=3"><script src="/season-earth.js?v=5"></script><link rel="stylesheet" href="/season.css?v=5">
 <style>.landing .lgrid{grid-template-columns:1fr;justify-items:center}
 .landing .ltext{text-align:center;max-width:640px}
-.landing .ltext .syn2{font:400 clamp(24px,2.4vw,30px)/1.3 var(--serif)!important;color:var(--fg);max-width:none;margin:10px auto 0!important;text-wrap:balance}
 .landing .doors{margin-left:auto;margin-right:auto}
-.landing .landhelp,.landing .landfine{text-align:center}
+.landing .landfine{text-align:center}
 /* Dec 2: the two options as playing cards, I and II, in gold frames. */
 .landing .doors{grid-template-columns:repeat(2,260px);justify-content:center;gap:44px;max-width:none;margin:8px auto 0}
 .landing .door{position:relative;width:260px;min-height:340px;justify-content:center;gap:14px;padding:28px 22px;background:#FAF6EC;border:1px solid #B08D3E;border-radius:12px;box-shadow:0 0 0 6px #FAF6EC,0 0 0 7px #B08D3E,0 14px 30px rgba(20,36,74,.12);color:#14244A;transition:transform .35s cubic-bezier(.22,.61,.36,1),box-shadow .35s}
@@ -231,11 +229,6 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 /* Dec 2: one continuous page. Hunting Season no longer fills its own screen, and shares the page colour, so there is no hard band or empty gap after the cards. */
 .landing .season{min-height:0;background:transparent;padding:clamp(40px,6vh,72px) 24px clamp(40px,6vh,72px)}
 .landing .land{padding-bottom:clamp(24px,4vh,48px)!important}
-/* Dec 2: the season wheel turns its hand around the centre. */
-.season-sun .wheel-hand{transform-origin:200px 200px;transform-box:view-box}
-.season-sun{width:min(340px,100%)!important}
-/* Dec 2: on phones the season note is two lines, one per sentence. */
-@media(max-width:640px){.season-note span{display:block}}
 /* Dec 2: the cave drawing ends on the tagline, so it reads as the lesson, not a hunt. */
 .cave-caption{margin:22px auto 0;text-align:center;font:400 clamp(20px,2vw,26px)/1.4 var(--serif);color:#14244A}.cave-caption span{display:block}.cave-caption span:first-child{color:var(--muted)}.cave-caption em{font-style:italic;color:var(--forest,#14244A)}
 /* Dec 2: only the two options under the film, sitting near the top instead of floating mid-screen. */
@@ -250,28 +243,14 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 .landing .door .cn{display:none}
 @media(max-width:640px){.landing .door{min-height:170px}.landing .land{padding-top:32px!important}}
 .landing .lsub{max-width:620px}
-.landing .lcta{margin:0 0 10px!important;text-align:center}
-.landing .datago{display:inline-block;background:#fff;color:#14244A;border:1px solid #B08D3E;padding:15px 30px;border-radius:10px;font:500 22px/1.2 var(--serif);letter-spacing:0;text-transform:none;text-decoration:none;box-shadow:0 1px 2px rgba(20,36,74,.06);transition:transform .25s,box-shadow .25s}
-.landing .datago span{color:#B08D3E;margin-left:6px}
-.landing .datago:hover,.landing .datago:focus-visible{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,36,74,.10)}
-.landing .lnote{margin:0 0 48px!important;text-align:center;color:var(--muted);font:400 17px/1.4 var(--serif)}
 /* Dec 3 (later): the hunt leads again. Data is a quiet link under the cards; the card links are upright, not italic. */
 .landing .lhead{font-size:clamp(44px,4.6vw,64px);line-height:1.1}
 .landing .lsub{color:#14244A;margin:14px auto 0!important}
 .landing .lwhat{font:400 clamp(19px,1.7vw,22px)/1.45 var(--serif);color:#14244A;margin:14px auto 40px!important;text-align:center}
 .landing .door .go{font-style:normal}
-.landing .ldata{margin:36px 0 0;text-align:center;font:400 19px/1.4 var(--serif)}
-.landing .ldata a{color:var(--muted);text-decoration:none;border-bottom:1px solid #B08D3E;padding-bottom:3px}
-.landing .ldata a:hover,.landing .ldata a:focus-visible{color:#14244A}
-.landing .ldata span{color:#B08D3E;margin-left:4px}
 /* Dec 3 (later): investors first. One main card; founders get a quiet line under it. */
 .landing .doors{grid-template-columns:min(340px,100%)!important}
 .landing .door{width:auto!important}
-.landing .lfound{margin:28px auto 0;text-align:center;font:400 20px/1.45 var(--serif);color:#14244A}
-.landing .lfound a{color:#14244A;text-decoration:none;border-bottom:1px solid #B08D3E;padding-bottom:2px;white-space:nowrap;margin-left:4px}
-.landing .lfound a span{color:#B08D3E;margin-left:4px}
-.landing .lfee{margin:10px 0 0;text-align:center;font:400 18px/1.4 var(--serif);color:var(--muted)}
-.landing .ldata{margin-top:28px}
 </style>
 <script>if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rvjs");</script>
 </head>
@@ -371,7 +350,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 <section class="season" id="season" aria-label="Alone, we catch hares. Together, we catch the stag.">
   <div class="cave-line">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="30 108 1440 292" role="img" aria-label="Cave drawing in one line: a hunter alone catches a hare, two archers hunt a stag together, and another hunter alone catches a hare" style="display: block">
-<style>.ch-flick{animation:chflick 2.6s infinite}@keyframes chflick{0%{opacity:.75}14%{opacity:.95}28%{opacity:.7}42%{opacity:1}57%{opacity:.8}71%{opacity:.92}85%{opacity:.72}100%{opacity:.75}}@media (prefers-reduced-motion: reduce){.ch-flick{animation:none}}</style>
+<style>@keyframes chflick{0%{opacity:.75}14%{opacity:.95}28%{opacity:.7}42%{opacity:1}57%{opacity:.8}71%{opacity:.92}85%{opacity:.72}100%{opacity:.75}}</style>
 <defs>
 <filter id="ch-paint" x="-5%" y="-5%" width="110%" height="110%">
 <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="14" result="t"></feTurbulence>
