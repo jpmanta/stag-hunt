@@ -1335,6 +1335,9 @@ function investUrl(v) {
   return u;
 }
 
+// Dec 5: the founder facts members filter on, the same on applications and deals.
+const yesNo = (v) => v === "yes" || v === 1 || v === true ? 1 : v === "no" || v === 0 || v === false ? 0 : null;
+const yearsIn = (v) => String(v ?? "").trim() !== "" && Number.isInteger(+v) && +v >= 0 && +v <= 60 ? +v : null;
 function dealFields(b, partial = false) {
   const f = {
     company: clean(b.company, 120),
@@ -1366,6 +1369,9 @@ function dealFields(b, partial = false) {
     competition: clean(b.competition, 400),
     round_public: b.round_public ? 1 : 0,
     materials: cleanMaterials(b.materials),
+    revenue: Object.hasOwn(REVENUE_BANDS, b.revenue) ? b.revenue : null,
+    technical: yesNo(b.technical), repeat_founder: yesNo(b.repeat_founder), years_in_field: yearsIn(b.years_in_field),
+    school: clean(b.school, 120),
   };
   if (!partial) {
     if (!f.company) bad("Company name is required.");
@@ -1377,6 +1383,7 @@ function dealFields(b, partial = false) {
     if (!f.sector_key) bad("Pick the company's space.");
     if (!f.stage) bad("Pick the company's stage.");
     if (!f.region) bad("Pick where the company is based.");
+    if (!f.revenue || f.technical == null || f.repeat_founder == null || f.years_in_field == null) bad("Answer the questions about the founders and revenue.");
   }
   if (f.sector_key && !f.sector) f.sector = SECTORS[f.sector_key];
   if (f.min_tier) f.min_check = tierLabel(f.min_tier);
@@ -2187,6 +2194,10 @@ async function draftFromRecording(env, me, id) {
     llama: () => extractFields(env, transcript, DRAFT_FIELDS, DRAFT_SYSTEM),
     clean: (f) => keepSaid(f, DRAFT_FIELDS),
   });
+  // Dec 5: the founder facts too, as the form's values (sector as its key)
+  const fa = await filterAnswers(env, transcript);
+  if (fa.sector) { const k = Object.keys(SECTORS).find((x) => SECTORS[x] === fa.sector); if (k) draft.sector_key = k; delete fa.sector; }
+  Object.assign(draft, fa);
   return json({ draft, transcript, truncated: transcript.length > REC_LIMIT });
 }
 async function fillFromRecording(env, me, id) {

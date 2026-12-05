@@ -58,6 +58,10 @@ const SECTORS = { ai: "AI and software", fintech: "Fintech", health: "Health and
   defense: "Defense and security", consumer: "Consumer", commerce: "Commerce and marketplaces", education: "Education", industrial: "Industrial and logistics",
   real_estate: "Real estate", media: "Media and gaming", other: "Other" };
 const STAGES = { idea: "Idea", pre_seed: "Pre-seed", seed: "Seed", series_a: "Series A", later: "Later" };
+// Dec 5: founder facts asked on deals, the same as on founder applications
+const REVENUE = { none: "No revenue yet", under_10k: "Under $10K a month", "10k_100k": "$10K to $100K a month", over_100k: "Over $100K a month" };
+const YES_NO = { yes: "Yes", no: "No" };
+const ynVal = (v) => v === 1 || v === "yes" ? "yes" : v === 0 || v === "no" ? "no" : "";
 const REGIONS = { us_northeast: "US Northeast", us_west: "US West", us_south: "US South", us_midwest: "US Midwest", canada: "Canada",
   latam: "Latin America", europe: "Europe", africa: "Africa", asia: "Asia", oceania: "Oceania" };
 const PASS_REASONS = { team: "Team", market: "Market", price: "Price", timing: "Timing", not_my_area: "Not my area" };
@@ -490,7 +494,7 @@ async function viewDealForm(id) {
     const r = await api("/api/inbound/" + fromApp); app = r.application;
     if (!r.mine || app.status !== "claimed") throw new Error("Take the call on this application before posting it.");
     rd = null;
-    d = { ...app, disclosure: "", how_found: `${app.founder_name} applied through staghunts.com. I took the call.`,
+    d = { ...app, sector_key: Object.keys(SECTORS).find((k) => SECTORS[k] === app.sector) || "", disclosure: "", how_found: `${app.founder_name} applied through staghunts.com. I took the call.`,
       materials: JSON.stringify([app.video_url && { label: "Founder video", url: app.video_url }, app.deck_url && { label: "Pitch deck", url: app.deck_url }].filter(Boolean)) };
   }
   const hunts = id ? [] : (await api("/api/hunts")).hunts;
@@ -520,8 +524,13 @@ async function viewDealForm(id) {
         <div class="grid3">${pick("sector_key", "What space are they in?", SECTORS, d.sector_key)}${pick("stage", "What stage?", STAGES, d.stage)}${pick("region", "Where are they based?", REGIONS, d.region)}</div>
         ${f("sector", "In a few words (optional)", { ph: "Payroll for clinics, grid batteries…", max: 80 })}
       </div></div>
+      <div class="panel"><div class="ph"><h3>Who are the founders?</h3></div><div class="pb">
+        <div class="grid2">${pick("technical", "Is a founder technical?", YES_NO, ynVal(d.technical))}${pick("repeat_founder", "Has a founder started a company before?", YES_NO, ynVal(d.repeat_founder))}</div>
+        <div class="grid2">${f("years_in_field", "Years working in this field", { req: true, max: 2, ph: "6" })}${f("school", "University (optional)", { ph: "Where they studied, if anywhere" })}</div>
+      </div></div>
       <div class="panel"><div class="ph"><h3>Where is it today?</h3></div><div class="pb">
         <p class="small" style="margin-top:-2px">The facts behind the ten questions. Get numbers where you can. "None yet" is a fine answer.</p>
+        <div class="grid2">${pick("revenue", "Revenue today", REVENUE, d.revenue)}<div></div></div>
         ${f("customers", "Who pays, and how much?", { area: true, req: !id, max: 400, ph: "Clinics pay $400 a month. Or: no one yet, we start charging in March" })}
         ${f("traction", "The numbers so far", { area: true, req: !id, max: 400, ph: "Paying customers, revenue, users, monthly growth, and how many come back" })}
         ${f("acquisition", "How do they get customers?", { area: true, req: !id, max: 400, ph: "Where the last ten came from, and what each one cost" })}
@@ -800,7 +809,7 @@ async function viewDeal(id, seq) {
 
   v.innerHTML = `
     <div class="dealhead">
-      <div><div class="row"><a href="#/deals" class="small">← Deals</a>${statusPill(d.status)}${d.accredited_only ? '<span class="pill">Accredited only</span>' : ""}${d.application_id ? '<span class="pill" title="The founder applied through staghunts.com">Founder applied</span>' : ""}${d.sector ? `<span class="pill">${esc(d.sector)}</span>` : ""}${STAGES[d.stage] ? `<span class="pill">${STAGES[d.stage]}</span>` : ""}${REGIONS[d.region] ? `<span class="pill">${REGIONS[d.region]}</span>` : ""}</div>
+      <div><div class="row"><a href="#/deals" class="small">← Deals</a>${statusPill(d.status)}${d.accredited_only ? '<span class="pill">Accredited only</span>' : ""}${d.application_id ? '<span class="pill" title="The founder applied through staghunts.com">Founder applied</span>' : ""}${d.sector ? `<span class="pill">${esc(d.sector)}</span>` : ""}${STAGES[d.stage] ? `<span class="pill">${STAGES[d.stage]}</span>` : ""}${REGIONS[d.region] ? `<span class="pill">${REGIONS[d.region]}</span>` : ""}${[REVENUE[d.revenue], d.technical ? "Technical founder" : "", d.repeat_founder ? "Started a company before" : "", d.years_in_field != null ? d.years_in_field + " years in the field" : "", d.school].filter(Boolean).map((t) => `<span class="pill">${esc(t)}</span>`).join("")}</div>
         <h1>${esc(d.company)}</h1><div class="one">${esc(d.one_liner)}</div>
         <div class="small faint" style="margin-top:8px">Posted by <span class="by">${avatar(d.poster_name, d.poster_id, "sm")}<b>${esc(d.poster_name)}</b></span> · ${date(d.created_at)}${d.website ? ` · <a href="${esc(d.website)}" target="_blank" rel="noopener noreferrer">${esc(bareUrl(d.website))}</a>` : ""} · <button class="link small" type="button" id="sharedeal">Share link</button>${brought ? "" : ` · ${reportBtn("deal", d.id, "", d.poster_id, d.poster_name)}`}</div>
         ${trustLine(trust, first)}
