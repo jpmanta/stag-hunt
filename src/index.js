@@ -38,6 +38,7 @@ const REGIONS = { us_northeast: "US Northeast", us_west: "US West", us_south: "U
 const PASS_REASONS = { team: "Team", market: "Market", price: "Price", timing: "Timing", not_my_area: "Not my area" };
 const INVESTOR_TYPES = { angel: "Angel", scout: "Scout", vc: "VC", operator: "Operator who invests", family_office: "Family office", other: "Other" };
 const OLD_ROUND_TYPES = ["Reg CF"];
+const REVENUE_BANDS = { none: "No revenue yet", under_10k: "Under $10K a month", "10k_100k": "$10K to $100K a month", over_100k: "Over $100K a month" };
 
 // Sent with every page and API answer: HTTPS only, no framing by other sites, no MIME guessing,
 // no full URLs leaked to other sites, and only this site may use the microphone.
@@ -1055,6 +1056,12 @@ async function applyFounder(request, env) {
     round_type: ROUND_TYPES.includes(b.round_type) ? b.round_type : null,
     raise_amount: clean(b.raise_amount, 80), valuation_cap: clean(b.valuation_cap, 80), min_check: clean(b.min_check, 80), deadline: clean(b.deadline, 40),
     accredited_only: b.accredited_only ? 1 : 0, deck_url: cleanUrl(b.deck_url), video_url: cleanUrl(b.video_url), why_now: clean(b.why_now, 600), heard_from: clean(b.heard_from, 200),
+    // Dec 5: the answers members filter on (migration 0039)
+    stage: Object.hasOwn(STAGES, b.stage) ? b.stage : null, region: Object.hasOwn(REGIONS, b.region) ? b.region : null,
+    revenue: Object.hasOwn(REVENUE_BANDS, b.revenue) ? b.revenue : null,
+    technical: b.technical === "yes" ? 1 : b.technical === "no" ? 0 : null, repeat_founder: b.repeat_founder === "yes" ? 1 : b.repeat_founder === "no" ? 0 : null,
+    years_in_field: Number.isInteger(+b.years_in_field) && +b.years_in_field >= 0 && +b.years_in_field <= 60 && String(b.years_in_field).trim() !== "" ? +b.years_in_field : null,
+    school: clean(b.school, 120),
   };
   if (!a.founder_name || !a.founder_email) bad("Add your name and a valid email.");
   if (!a.why_you) bad("Say why you're the one to build this.");
@@ -1063,6 +1070,7 @@ async function applyFounder(request, env) {
   if (!a.end_state || !a.flywheel || !a.next_goal || !a.blocker) bad("Answer the four questions under Where it's going.");
   if (!a.round_type) bad("Pick how you're raising.");
   if (!a.why_now) bad("Add a line on why now.");
+  if (!a.stage || !a.region || !a.revenue || a.technical == null || a.repeat_founder == null || a.years_in_field == null) bad("Answer the questions about your team, stage, location and revenue.");
   // A founder who did the spoken interview doesn't need a video: members hear the recording
   const iv = /^[0-9a-f-]{36}$/.test(b.interview_id || "") ? await env.DB.prepare(
     "SELECT id FROM interviews i WHERE id = ? AND transcript IS NOT NULL AND NOT EXISTS (SELECT 1 FROM applications WHERE interview_id = i.id)").bind(b.interview_id).first() : null;
@@ -1077,10 +1085,10 @@ async function applyFounder(request, env) {
   if (!(await allow(env, `apply-to:${a.founder_email}`, 2, 86400))) return json({ error: "rate_limited", message: "We already have applications from this email today. Try again tomorrow." }, 429);
   await insertRow(env, "applications", { id: crypto.randomUUID(), ...a, created_at: now() }).run();
   await sendMail(env, a.founder_email, `We got your application: ${a.company}`,
-    `Hi ${a.founder_name.split(" ")[0]},\n\nStag Hunt's members can now see your application for ${a.company}. If one of them wants to talk, they'll email you directly.\n\nIf you don't hear back, it doesn't mean the company is bad. Members only take calls that fit what they invest in. Stag Hunt itself doesn't invest. Each member decides alone, with their own money.\n\nStag Hunt`,
+    `Hi ${a.founder_name.split(" ")[0]},\n\nWe got your application for ${a.company}. Members whose check size fits your round can now read it. If one of them wants to talk, they'll email you directly.\n\nIf you don't hear back, it doesn't mean the company is bad. Members only take calls that fit what they invest in. Stag Hunt itself doesn't invest. Each member decides alone, with their own money.\n\nStag Hunt`,
     emailShell(env.APP_NAME,
       mailTitle("We got your application") +
-      mailPara(`Hi ${escHtml(a.founder_name.split(" ")[0])}. Stag Hunt's members can now see your application for <b>${escHtml(a.company)}</b>. If one of them wants to talk, they'll email you directly.`) +
+      mailPara(`Hi ${escHtml(a.founder_name.split(" ")[0])}. We got your application for <b>${escHtml(a.company)}</b>. Members whose check size fits your round can now read it. If one of them wants to talk, they'll email you directly.`) +
       mailNote("If you don't hear back, it doesn't mean the company is bad. Members only take calls that fit what they invest in. Stag Hunt itself doesn't invest. Each member decides alone, with their own money.", 0)));
   await notify(env, { type: "changed", what: "inbound" });
   // Dec 3: admins get an email for every founder application (company and sector only; the rest is in Inbound).

@@ -622,6 +622,71 @@ async function viewDealForm(id) {
 }
 
 // ------------------------------------------------------------ inbound (founder applications)
+
+// Dec 5 (Jonathan: "like Airbnb, a folder for each sector"): applications grouped by sector, with search.
+// Same sector list as SECTORS in src/index.js. Older applications have free-text sectors; keywords place them.
+const INBOUND_SECTORS = ["AI and software", "Fintech", "Health and bio", "Climate and energy", "Hardware and robotics",
+  "Defense and security", "Consumer", "Commerce and marketplaces", "Education", "Industrial and logistics",
+  "Real estate", "Media and gaming", "Other"];
+const SECTOR_WORDS = [["AI and software", /\b(ai|a\.i\.|software|saas|dev ?tools?|developer|data|cloud|ml|llm|security software)\b/i],
+  ["Fintech", /fin ?tech|payments?|bank|lending|insur|crypto|finance/i], ["Health and bio", /health|bio|medic|pharma|clinic|care\b|therap/i],
+  ["Climate and energy", /climate|energy|solar|battery|grid|nuclear|fusion|carbon|storage/i], ["Hardware and robotics", /hardware|robot|device|space|drone/i],
+  ["Defense and security", /defen[cs]e|military|security|cyber/i], ["Consumer", /consumer|d2c|dtc|social|food|beverage|apparel|fitness/i],
+  ["Commerce and marketplaces", /commerce|marketplace|retail|shop/i], ["Education", /educat|edtech|learning|school/i],
+  ["Industrial and logistics", /industr|logistic|manufactur|supply|freight|construction|agri/i], ["Real estate", /real estate|proptech|housing|property/i],
+  ["Media and gaming", /media|gaming|game|music|content|creator/i]];
+const sectorFolder = (t) => { t = String(t || "").trim(); if (INBOUND_SECTORS.includes(t)) return t;
+  const hit = SECTOR_WORDS.find(([, re]) => re.test(t)); return hit ? hit[0] : "Other"; };
+const IB_STAGES = { idea: "Idea", pre_seed: "Pre-seed", seed: "Seed", series_a: "Series A", later: "Later" };
+const IB_REGIONS = { us_northeast: "US Northeast", us_west: "US West", us_south: "US South", us_midwest: "US Midwest", canada: "Canada",
+  latam: "Latin America", europe: "Europe", africa: "Africa", asia: "Asia", oceania: "Oceania" };
+const IB_REVENUE = { none: "No revenue yet", under_10k: "Under $10K a month", "10k_100k": "$10K to $100K a month", over_100k: "Over $100K a month" };
+function inboundCard(a) {
+  const hay = [a.company, a.one_liner, a.sector, a.founder_name, a.round_type, a.school].join(" ").toLowerCase();
+  const facts = [IB_STAGES[a.stage], IB_REGIONS[a.region], IB_REVENUE[a.revenue], a.technical ? "Technical founder" : "", a.repeat_founder ? "Started a company before" : "",
+    a.years_in_field != null ? a.years_in_field + (a.years_in_field === 1 ? " year" : " years") + " in the field" : "", a.school].filter(Boolean);
+  return `<a href="#/inbound/${a.id}" class="ib-card" data-q="${esc(hay)}" data-stage="${esc(a.stage || "")}" data-region="${esc(a.region || "")}" data-revenue="${esc(a.revenue || "")}"
+    data-round="${esc(a.round_type || "")}" data-tech="${a.technical ? 1 : 0}" data-repeat="${a.repeat_founder ? 1 : 0}" data-years="${a.years_in_field ?? ""}"
+    data-deck="${a.deck_url ? 1 : 0}" data-aloud="${a.interview_id || a.pitched_aloud ? 1 : 0}" data-open="${a.status === "claimed" ? 0 : 1}"><span class="grow"><b>${esc(a.company)}</b> <span class="small muted">${esc(a.one_liner)}</span>
+    <span class="small faint" style="display:block;margin-top:2px">${esc(a.founder_name)} · ${esc(a.round_type)}${a.raise_amount ? " · Raising " + esc(a.raise_amount) : ""} · ${ago(a.created_at)}</span>
+    ${facts.length ? `<span class="ib-facts">${facts.map((f) => `<span>${esc(f)}</span>`).join("")}</span>` : ""}</span>
+    ${a.status === "claimed" ? `<span class="pill">${a.claimed_by === state.me.id ? "Your call" : esc(firstName(a.claimer_name)) + " is on it"}</span>` : '<span class="small">Open →</span>'}</a>`;
+}
+const ibSelect = (id, label, opts) => `<label class="ib-sel"><span>${label}</span><select id="${id}"><option value="">Any</option>${Object.entries(opts).map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join("")}</select></label>`;
+const ibToggle = (key, label) => `<button type="button" class="ib-tog" data-key="${key}" aria-pressed="false">${label}</button>`;
+function inboundBody(apps) {
+  if (!apps.length) return `<div class="panel">${emptyState("No applications waiting", "Founders apply at staghunts.com/apply. Send the link to anyone worth hearing from.")}</div>`;
+  const by = {}; apps.forEach((a) => (by[sectorFolder(a.sector)] ||= []).push(a));
+  const folders = INBOUND_SECTORS.filter((k) => by[k]);
+  return `<div class="ib-search"><input id="ib-q" type="search" placeholder="Search companies, what they do, a sector or a university" aria-label="Search applications" autocomplete="off"></div>
+    <div class="ib-filters">
+      <div class="ib-sels">${ibSelect("ib-stage", "Stage", IB_STAGES)}${ibSelect("ib-region", "Location", IB_REGIONS)}${ibSelect("ib-revenue", "Revenue", IB_REVENUE)}
+        ${ibSelect("ib-round", "Raising with", { SAFE: "SAFE", "Convertible note": "Convertible note", "Priced round": "Priced round", Other: "Other" })}
+        ${ibSelect("ib-years", "Years in the field", { 2: "2 or more", 5: "5 or more", 10: "10 or more" })}</div>
+      <div class="ib-togs">${ibToggle("tech", "Technical founder")}${ibToggle("repeat", "Started a company before")}${ibToggle("deck", "Has a deck")}${ibToggle("aloud", "Pitched out loud")}${ibToggle("open", "Nobody on it yet")}</div>
+    </div>
+    <div class="ib-folders">${folders.map((k) => `<details class="ib-folder panel" data-sector="${esc(k)}"><summary><span class="ib-name">${esc(k)}</span><span class="ib-n">${by[k].length}</span></summary><div class="list">${by[k].map(inboundCard).join("")}</div></details>`).join("")}</div>
+    <p class="muted ib-none" hidden>Nothing matches. Try fewer filters.</p>`;
+}
+function wireInbound() {
+  const q = $("#ib-q"); if (!q) return;
+  const val = (id) => $("#" + id).value;
+  const run = () => {
+    const v = q.value.trim().toLowerCase(), st = val("ib-stage"), rg = val("ib-region"), rv = val("ib-revenue"), rd = val("ib-round"), yr = +val("ib-years") || 0;
+    const on = [...document.querySelectorAll(".ib-tog[aria-pressed=true]")].map((b) => b.dataset.key);
+    const filtering = !!(v || st || rg || rv || rd || yr || on.length); let any = false;
+    document.querySelectorAll(".ib-folder").forEach((f) => { let n = 0;
+      f.querySelectorAll(".ib-card").forEach((c) => { const d = c.dataset;
+        const ok = (!v || d.q.includes(v) || f.dataset.sector.toLowerCase().includes(v)) && (!st || d.stage === st) && (!rg || d.region === rg) && (!rv || d.revenue === rv)
+          && (!rd || d.round === rd) && (!yr || (d.years !== "" && +d.years >= yr)) && on.every((k) => d[k] === "1");
+        c.hidden = !ok; if (ok) n++; });
+      f.hidden = !n; if (filtering) f.open = n > 0; f.querySelector(".ib-n").textContent = n; if (n) any = true; });
+    document.querySelector(".ib-none").hidden = any;
+  };
+  q.oninput = run;
+  document.querySelectorAll(".ib-filters select").forEach((s) => (s.onchange = run));
+  document.querySelectorAll(".ib-tog").forEach((b) => (b.onclick = () => { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); run(); }));
+}
 async function viewInbound(_, seq) {
   if (!dealsOpen() && state.me.role !== "admin") {
     $("#view").innerHTML = `<div class="pagehead"><div><h1>Founder applications</h1></div></div><div class="panel">${emptyState("Applications will show here", state.me.accredited === "none" ? "Founders' applications are for accredited investors." : `They open for you on ${dealsOpenOn()}, with deals.`)}</div>`;
@@ -636,11 +701,8 @@ async function viewInbound(_, seq) {
   $("#view").innerHTML = `
     <div class="pagehead"><div><h1>Founder applications</h1></div><button class="btn ghost" type="button" id="copyapply">Copy the apply link</button></div>
     <p class="muted" style="max-width:640px;margin-top:-6px">Founders who applied at staghunts.com/apply. Nothing here is a deal yet. If one fits what you'd back, take the call, then post it as your deal for members to say yes or no.</p>
-    <div class="panel"><div class="list">${apps.length ? apps.map((a) => `
-      <a href="#/inbound/${a.id}"><span class="grow"><b>${esc(a.company)}</b> <span class="small muted">${esc(a.one_liner)}</span>
-        <span class="small faint" style="display:block;margin-top:2px">${esc(a.founder_name)} · ${esc(a.round_type)}${a.raise_amount ? " · Raising " + esc(a.raise_amount) : ""} · ${ago(a.created_at)}</span></span>
-        ${a.status === "claimed" ? `<span class="pill">${a.claimed_by === state.me.id ? "Your call" : esc(firstName(a.claimer_name)) + " is on it"}</span>` : '<span class="small">Open →</span>'}</a>`).join("")
-      : emptyState("No applications waiting", "Founders apply at staghunts.com/apply. Send the link to anyone worth hearing from.")}</div></div>`;
+    ${inboundBody(apps)}`;
+  wireInbound();
   $("#copyapply").onclick = async () => { try { await navigator.clipboard.writeText("https://staghunts.com/apply/"); toast("Apply link copied"); } catch { toast("staghunts.com/apply"); } };
   live(() => router(), (ev) => ev.what === "inbound");
 }
@@ -659,7 +721,7 @@ async function viewApplication(id) {
           <div class="row"><a class="btn sm" href="#/deals/new?from=${a.id}">Share as my deal</a><a class="btn ghost sm" href="mailto:${esc(a.founder_email)}?subject=${encodeURIComponent(a.company + " and Stag Hunt")}">Email ${esc(first)}</a><button class="link small" id="release">Let someone else take it</button></div></div>`
       : `<div class="notice"><b>${esc(a.claimer_name)}</b> is taking this call. If they post it, it shows up in Deals for members to say yes or no.${state.me.role === "admin" ? ' <button class="link small" id="release">Reopen it</button>' : ""}</div>`;
   $("#view").innerHTML = `
-    <div class="dealhead"><div><div class="row"><a href="#/inbound" class="small">← Applications</a><span class="pill">Founder applied</span>${a.interview || a.pitched_aloud ? '<span class="pill">Pitched out loud</span>' : ""}${a.accredited_only ? '<span class="pill">Accredited only</span>' : ""}${a.sector ? `<span class="pill">${esc(a.sector)}</span>` : ""}</div>
+    <div class="dealhead"><div><div class="row"><a href="#/inbound" class="small">← Applications</a><span class="pill">Founder applied</span>${a.interview || a.pitched_aloud ? '<span class="pill">Pitched out loud</span>' : ""}${a.accredited_only ? '<span class="pill">Accredited only</span>' : ""}${a.sector ? `<span class="pill">${esc(a.sector)}</span>` : ""}${[IB_STAGES[a.stage], IB_REGIONS[a.region], IB_REVENUE[a.revenue], a.technical ? "Technical founder" : "", a.repeat_founder ? "Started a company before" : "", a.years_in_field != null ? a.years_in_field + " years in the field" : "", a.school].filter(Boolean).map((t) => `<span class="pill">${esc(t)}</span>`).join("")}</div>
       <h1>${esc(a.company)}</h1><div class="one">${esc(a.one_liner)}</div>
       <div class="small faint" style="margin-top:8px">${esc(a.founder_name)} applied ${ago(a.created_at)}${a.website ? ` · <a href="${esc(a.website)}" target="_blank" rel="noopener noreferrer">${esc(bareUrl(a.website))}</a>` : ""}${a.founder_link ? ` · <a href="${esc(a.founder_link)}" target="_blank" rel="noopener noreferrer">${esc(first)}'s profile</a>` : ""}</div></div></div>
     ${action}
