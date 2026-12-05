@@ -841,10 +841,13 @@ ol:not([class])>li{padding-left:.35em}
 .ib-facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .ib-facts span{font:500 12px/1 var(--sans);color:var(--oak-dark);background:var(--accent-soft);border-radius:3px;padding:5px 7px}
 
-/* Dec 5 (Jonathan: "change all the blue buttons to the nice new button"): every filled button, on every page
-   and in the member app, gets the framed look of "Start your interview": square, serif caps, a thin gold frame. */
-.btn:not(.ghost):not(.danger):not(.gbtn){border-radius:0!important;font-family:var(--serif)!important;font-weight:500!important;letter-spacing:.24em!important;text-transform:uppercase;outline:1px solid var(--gold-line,#b89a5e);outline-offset:4px;transition:outline-offset .25s ease}
-.btn:not(.ghost):not(.danger):not(.gbtn):hover{outline-offset:7px}
-.btn.sm:not(.ghost):not(.danger):not(.gbtn){outline-offset:3px;letter-spacing:.18em!important}
-.btn.sm:not(.ghost):not(.danger):not(.gbtn):hover{outline-offset:5px}
-.ib-tog[aria-pressed=true]{outline:1px solid var(--gold-line,#b89a5e);outline-offset:3px}
+/* Dec 5 (Jonathan: "I don't like the blue buttons, do it like the Subscribe button"): every filled button, on every
+   page and in the member app, matches the Subscribe buttons on /data: white, navy serif text, a thin gold border,
+   rounded corners and a soft lift on hover. Outline (ghost) and danger buttons keep their own look.
+   :not(#_) raises specificity above the older page rules in home.css. */
+.btn:not(.ghost):not(.danger):not(.gbtn):not(#_){border-radius:10px!important;outline:none!important;font:500 19px/1.2 var(--serif)!important;letter-spacing:0!important;word-spacing:normal!important;text-transform:none!important;background:#fff!important;color:#14244A!important;border:1px solid #B08D3E!important;box-shadow:0 1px 2px rgba(20,36,74,.06)!important;padding:14px 28px;transition:transform .25s,box-shadow .25s}
+.btn:not(.ghost):not(.danger):not(.gbtn):not(#_):hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,36,74,.10)!important}
+.btn:not(.ghost):not(.danger):not(.gbtn):not(#_):disabled{opacity:.55;transform:none}
+.btn.sm:not(.ghost):not(.danger):not(.gbtn):not(#_){font-size:16px!important;padding:9px 18px;border-radius:8px!important}
+.btn:not(.ghost):not(.danger):not(.gbtn):not(#_)::after,.btn:not(.ghost):not(.danger):not(.gbtn):not(#_)::before{display:none!important}
+.ib-tog[aria-pressed=true]{background:#fff;color:#14244A;border-color:#B08D3E;box-shadow:0 0 0 1px #B08D3E inset}
