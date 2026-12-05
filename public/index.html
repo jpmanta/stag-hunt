@@ -239,10 +239,13 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 .landing .vp-what{font:400 clamp(23px,2.3vw,29px)/1.35 var(--serif)!important;color:var(--accent);max-width:660px;margin:18px auto 0!important;text-align:center;text-wrap:balance}
 .landing .vp-sub{font:italic 400 clamp(18px,1.6vw,20px)/1.4 var(--serif)!important;margin:10px auto 0!important}
 .landing .lhead{margin-left:auto!important;margin-right:auto!important} /* the title box (max 760px) sat on the left of its column */
-@media (min-width:901px){.landing .ltext .doors{grid-template-columns:repeat(2,250px)!important}} /* two cards since Data became a link */
-.landing .vp-data{text-align:center;margin:22px auto 0;font:400 17px/1.4 var(--serif)}
-.landing .vp-data a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--gold-line,#D8BE86);padding-bottom:2px}
-.landing .vp-data a:hover{border-color:var(--gold,#B08D3E)}
+@media (min-width:901px){.landing .ltext .doors{grid-template-columns:repeat(2,320px)!important}} /* two cards since Data became a link; wide enough for two lines each */
+.landing .vp-data{text-align:center;margin:26px auto 0;font:400 17px/1.4 var(--serif)}
+.landing .vp-data a{position:relative;display:inline-block;padding-bottom:4px;color:var(--accent);text-decoration:none}
+.landing .vp-data a::before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--gold-line);transform:scaleX(.55);transition:transform .5s cubic-bezier(.22,.61,.36,1),background .3s}
+.landing .vp-data a::after{content:"\2192";display:inline-block;margin-left:6px;transition:transform .45s cubic-bezier(.22,.61,.36,1)}
+.landing .vp-data a:hover::before,.landing .vp-data a:focus-visible::before{transform:scaleX(1);background:var(--gold)}
+.landing .vp-data a:hover::after,.landing .vp-data a:focus-visible::after{transform:translateX(6px)}
 .landing .vp-why{font:400 clamp(16px,1.4vw,18px)/1.45 var(--serif);color:var(--gold-ink);text-align:center;margin:10px auto 40px!important;text-wrap:balance}
 </style>
 </head>
@@ -264,7 +267,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
         <a class="door" href="/login"><span class="k">For investors</span><span class="t"><span class="ln">See the deals</span> <span class="ln">other investors are backing.</span></span><span class="go">Join free</span></a>
         <a class="door" href="/apply/"><span class="k">For founders</span><span class="t"><span class="ln">Pitch once</span> <span class="ln">to investors who fit.</span></span><span class="go">Apply free</span></a>
       </div>
-      <p class="vp-data"><a href="/data/">Stag Hunt Data <span aria-hidden="true">&rarr;</span></a></p>
+      <p class="vp-data"><a href="/data/">Stag Hunt Data</a></p>
       
       <div class="hwork">
         <ol class="hpath" aria-label="How it works"><svg class="hcurve" viewBox="0 0 120 452" aria-hidden="true"><defs><mask id="hcm" maskUnits="userSpaceOnUse"><path class="mk" d="M18 18 C18 75.2, 64 64.8, 64 122 C64 179.2, 32 168.8, 32 226 C32 283.2, 76 272.8, 76 330 C76 387.2, 42 376.8, 42 434"/></mask></defs><path class="ln" d="M18 18 C18 75.2, 64 64.8, 64 122 C64 179.2, 32 168.8, 32 226 C32 283.2, 76 272.8, 76 330 C76 387.2, 42 376.8, 42 434" mask="url(#hcm)"/></svg><li style="--o:0px"><a href="/learn/how-it-works/#i-join" data-s="1"><span class="n">1</span><span class="tx"><b>Join</b><span>Free. No invite.</span></span></a></li><li style="--o:46px"><a href="/learn/how-it-works/#i-share" data-s="2"><span class="n">2</span><span class="tx"><b>Share</b><span>Bring deals you invest in.</span></span></a></li><li style="--o:14px"><a href="/data/" data-s="3"><span class="n">3</span><span class="tx"><b>Check the data</b><span>See which spaces investors are backing.</span></span></a></li><li style="--o:58px"><a href="/learn/how-it-works/#i-decide" data-s="4"><span class="n">4</span><span class="tx"><b>Decide</b><span>Yes or no, on your own.</span></span></a></li><li style="--o:24px"><a href="/learn/how-it-works/#i-invest" data-s="5"><span class="n">5</span><span class="tx"><b>Invest</b><span>Directly with the company.</span></span></a></li></ol>
