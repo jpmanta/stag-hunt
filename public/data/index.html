@@ -117,17 +117,17 @@ html[data-a11y-theme=dark] .dash{--fg:#1B2233;--muted:#57596A;--faint:#8C8E98;--
   </section>
   <section class="plan">
     <h2>Family fund</h2>
-    <div class="pprice">$<span data-pf>40</span> <small>a person a month</small></div>
-    <div class="pfor">Your whole team on one account, for less per person.</div>
+    <div class="pprice">$199 <small>a month</small></div>
+    <div class="pfor">Your whole team on one account.</div>
     <ul><li>Everything in Solo angel</li><li>One account, one bill</li><li>2 to 9 people</li></ul>
-    <div class="pact"><a class="btn" data-pay="team" href="https://buy.stripe.com/4gM5kw5yR4Vz3c9ep32oE04">Subscribe</a><div class="pcall phelp"><a href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1LEFMRf_52CZJ6KeAeeOQ6eecb26lgelAwjGnLB2vS_q1c4qsqHuUs5vYH3CQHX7-itkzXTW-z" target="_blank" rel="noopener">Need help? Book a 15-minute call</a></div></div>
+    <div class="pact"><a class="btn" data-pay="team" href="https://buy.stripe.com/5kQeV6f9rew9285a8N2oE0a">Subscribe</a><div class="pcall phelp"><a href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1LEFMRf_52CZJ6KeAeeOQ6eecb26lgelAwjGnLB2vS_q1c4qsqHuUs5vYH3CQHX7-itkzXTW-z" target="_blank" rel="noopener">Need help? Book a 15-minute call</a></div></div>
   </section>
   <section class="plan">
     <h2>Venture firm</h2>
-    <div class="pprice">$<span data-pv>25</span> <small>a person a month</small></div>
+    <div class="pprice">$999 <small>a month</small></div>
     <div class="pfor">The full data set for your whole firm.</div>
     <ul><li>Everything in Family fund</li><li>The full anonymous data set</li><li>10 people or more, no limit</li></ul>
-    <div class="pact"><a class="btn" data-pay="firm" href="https://buy.stripe.com/bJe5kw6CVew9h2Z94J2oE08">Subscribe</a><div class="pcall phelp"><a href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1LEFMRf_52CZJ6KeAeeOQ6eecb26lgelAwjGnLB2vS_q1c4qsqHuUs5vYH3CQHX7-itkzXTW-z" target="_blank" rel="noopener">Need help? Book a 15-minute call</a></div></div>
+    <div class="pact"><a class="btn" data-pay="firm" href="https://buy.stripe.com/00wbIU5yR0Fj7spa8N2oE0b">Subscribe</a><div class="pcall phelp"><a href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1LEFMRf_52CZJ6KeAeeOQ6eecb26lgelAwjGnLB2vS_q1c4qsqHuUs5vYH3CQHX7-itkzXTW-z" target="_blank" rel="noopener">Need help? Book a 15-minute call</a></div></div>
   </section>
 </div>
 <p class="dsmall" style="margin-top:24px"><a href="https://billing.stripe.com/p/login/28EfZa8L32Nr2851Ch2oE00">Cancel anytime</a> · <a href="/terms/#data">Billing terms</a></p>
@@ -149,15 +149,13 @@ html[data-a11y-theme=dark] .dash{--fg:#1B2233;--muted:#57596A;--faint:#8C8E98;--
   if(!v){try{v=localStorage.getItem("sh_dp2");seen=localStorage.getItem("sh_dp2_seen")==="1";}catch(e){}}
   if(v!=="50"&&v!=="100"){v=Math.random()<0.5?"50":"100";try{localStorage.setItem("sh_dp2",v);}catch(e){}}
   document.querySelectorAll("[data-p]").forEach(function(el){el.textContent=v;});
-  // Dec 5: volume pricing. Family fund is 80% of the solo price per person; Venture firm is half the solo price per person, 10 people or more, no cap (Stripe links: quantity 10 to 10,000).
-  document.querySelectorAll("[data-pf]").forEach(function(el){el.textContent=v==="100"?"80":"40";});
-  document.querySelectorAll("[data-pv]").forEach(function(el){el.textContent=v==="100"?"50":"25";});
+  // Dec 5, evening: Family fund $199 and Venture firm $999 a month, flat per account, the same for every visitor; only Solo angel runs the $50 / $100 test. Earlier: volume pricing. Family fund is 80% of the solo price per person; Venture firm is half the solo price per person, 10 people or more, no cap (Stripe links: quantity 10 to 10,000).
   function send(body){return fetch("/api/data-interest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});}
   if(!q&&!seen){send({variant:v,event:"view"}).then(function(){try{localStorage.setItem("sh_dp2_seen","1");}catch(e){}}).catch(function(){});}
   // Dec 5: the buttons go to the live Stripe payment link for this visitor's price. Stripe counts payments by price.
   var PAY={solo:{"50":"https://buy.stripe.com/28EfZa8L32Nr2851Ch2oE00","100":"https://buy.stripe.com/00wcMYe5n1Jn6olft72oE01"},
-           team:{"50":"https://buy.stripe.com/4gM5kw5yR4Vz3c9ep32oE04","100":"https://buy.stripe.com/9B600c6CVbjX141ep32oE05"},
-           firm:{"50":"https://buy.stripe.com/bJe5kw6CVew9h2Z94J2oE08","100":"https://buy.stripe.com/7sY28k8L32Nr5khft72oE09"}};
+           team:{"50":"https://buy.stripe.com/5kQeV6f9rew9285a8N2oE0a","100":"https://buy.stripe.com/5kQeV6f9rew9285a8N2oE0a"},
+           firm:{"50":"https://buy.stripe.com/00wbIU5yR0Fj7spa8N2oE0b","100":"https://buy.stripe.com/00wbIU5yR0Fj7spa8N2oE0b"}};
   document.querySelectorAll("a[data-pay]").forEach(function(a){a.href=PAY[a.dataset.pay][v];});
 })();
 </script>
