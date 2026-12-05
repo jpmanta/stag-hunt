@@ -894,9 +894,9 @@ html body .filters button.on,html body .callbar button[data-pick="yes"],html bod
 
 /* Dec 5: hunt picker on the deal form (replaces the native dropdown) */
 .huntpick{display:flex;flex-wrap:wrap;gap:8px}
-.huntpick label{margin:0;cursor:pointer}
+#dealform .huntpick label{margin:0;cursor:pointer}
 .huntpick input{position:absolute;opacity:0;pointer-events:none}
-.huntpick span{display:inline-block;padding:10px 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:15px;transition:border-color .15s,background .15s}
+.huntpick span{display:inline-block;padding:13px 18px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:16px;line-height:1.4;transition:border-color .15s,background .15s}
 .huntpick label:hover span{border-color:var(--gold-line)}
 .huntpick input:checked+span{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--panel));color:var(--fg);font-weight:600}
 .huntpick input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
