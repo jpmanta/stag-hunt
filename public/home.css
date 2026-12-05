@@ -851,3 +851,7 @@ html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){--board-sq:#F1E
 .landhelp .sep{margin:0 .4em;color:var(--faint)}
 .landhelp .lh{white-space:nowrap}
 @media(max-width:600px){.landhelp .sep{display:none}.landhelp .lh{display:block}}
+
+/* Dec 5: the form's checkboxes match the framed button: gold check, serif label, aligned with the text above */
+.applypage .cform label.check{display:flex!important;align-items:flex-start;gap:14px;font:400 19px/1.5 var(--serif)!important;color:var(--fg)!important;padding-left:34px;margin:8px 0 18px}
+.applypage .cform label.check input{width:20px!important;height:20px!important;flex:none;margin:4px 0 0!important;accent-color:var(--oak);cursor:pointer}
