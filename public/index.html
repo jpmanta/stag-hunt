@@ -85,6 +85,35 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 .rvjs .landing .hwork.in .sd-yn b:first-child{box-shadow:0 0 0 3px rgba(184,154,94,.22)}
 }
 @media (max-width:900px) and (prefers-reduced-motion:no-preference){.rvjs .landing .hwork.in .sdwrap .sdeal{transform:rotate(-.8deg)}.rvjs .landing .hwork.in .sdwrap::before{transform:rotate(2deg)}}
+
+/* Dec 5 (Jonathan: "more interactive" on hover). Cards: a soft gold light follows the pointer, the card warms to cream and lifts,
+   the label turns navy, the gold rule under the link draws full width and the arrow slides. Steps: the disc fills gold. Sample deal: the yes dots pulse. */
+.landing .door{position:relative;overflow:hidden;isolation:isolate;transition:transform .45s cubic-bezier(.22,.61,.36,1),box-shadow .45s,border-color .35s,background-color .45s!important}
+.landing .door::after{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .45s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(184,154,94,.20),rgba(184,154,94,.06) 45%,transparent 70%)}
+.landing .door .t{transition:color .35s}
+.landing .door .go{position:relative;border-bottom-color:transparent!important;transition:color .3s}
+.landing .door .go::before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:#b89a5e;transform:scaleX(.55);transition:transform .5s cubic-bezier(.22,.61,.36,1),background .3s}
+.landing .door .go::after{transition:transform .45s cubic-bezier(.22,.61,.36,1)!important}
+@media (hover:hover){
+.landing .door:hover,.landing .door:focus-visible{background-color:#FDFAF2!important;border-color:#9a7b3f!important;transform:translateY(-6px)!important;box-shadow:0 2px 4px rgba(20,36,74,.05),0 22px 44px -18px rgba(20,36,74,.28)!important;transition-delay:0s!important}
+.landing .door:hover::after,.landing .door:focus-visible::after{opacity:1}
+.landing .door:hover .k,.landing .door:focus-visible .k{color:#14244A!important}
+.landing .door:hover .go::before,.landing .door:focus-visible .go::before{transform:scaleX(1);background:#9a7b3f}
+.landing .door:hover .go::after,.landing .door:focus-visible .go::after{transform:translateX(6px)}
+.landing .doors:hover .door:not(:hover){opacity:.72}
+.landing .hpath a .n{transition:background .35s,color .35s,transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s}
+.landing .hpath a:hover .n{background:#b89a5e;color:#fff;transform:scale(1.12)}
+.landing .hpath li.on a:hover .n{box-shadow:0 0 0 4px #FAF9F6,0 0 0 5px #b89a5e}
+.landing .hpath a .tx span{transition:color .3s}
+.landing .hpath a:hover .tx span{color:#14244A}
+.landing .sdwrap:hover .sd-dots i.y{animation:sdp 1.2s ease-in-out}
+.landing .sdwrap:hover .sd-dots i.y:nth-child(2){animation-delay:.08s}.landing .sdwrap:hover .sd-dots i.y:nth-child(3){animation-delay:.16s}.landing .sdwrap:hover .sd-dots i.y:nth-child(4){animation-delay:.24s}
+.landing .sd-yn b{transition:background .3s,color .3s,border-color .3s}
+.landing .sdwrap:hover .sd-yn b:first-child{background:#FDFAF2;border-color:#9a7b3f}
+}
+.landing .doors .door{transition-property:transform,box-shadow,border-color,background-color,opacity!important}
+@keyframes sdp{0%,100%{transform:scale(1)}40%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){.landing .door:hover{transform:none!important}.landing .sdwrap:hover .sd-dots i.y{animation:none}.landing .hpath a:hover .n{transform:none}}
 </style>
 <link rel="stylesheet" href="/home.css?v=1798300003"><link rel="stylesheet" href="/polish.css?v=5"><script src="/polish.js?v=1" defer></script>
 <link rel="stylesheet" href="/hero.css?v=3"><script src="/season-earth.js?v=5"></script><link rel="stylesheet" href="/season.css?v=5">
@@ -277,5 +306,7 @@ fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStora
 var p=document.querySelector(".hcurve .mk");if(p){var L=Math.ceil(p.getTotalLength());p.style.setProperty("--len",L);}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var t=e.target;t.classList.add("in");io.unobserve(t);});},{threshold:.2});
 document.querySelectorAll(".landing .doors,.landing .hwork").forEach(function(el){io.observe(el)});})();</script>
+<script>/* Dec 5: the gold light on each card follows the pointer. */
+document.querySelectorAll(".landing .door").forEach(function(d){d.addEventListener("pointermove",function(e){var r=d.getBoundingClientRect();d.style.setProperty("--mx",(e.clientX-r.left)+"px");d.style.setProperty("--my",(e.clientY-r.top)+"px");});});</script>
 </body>
 </html>
