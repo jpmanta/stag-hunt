@@ -855,3 +855,47 @@ ol:not([class])>li{padding-left:.35em}
    the game's pick buttons and the accessibility panel. */
 html body .filters button.on,html body .callbar button[data-pick="yes"],html body .controls.playbar button.pick,html body #a11y-panel button.b.go,html body #a11y-panel .seg button[aria-pressed=true]{background:#fff!important;color:#14244A!important;border-color:#B08D3E!important;box-shadow:0 0 0 1px #B08D3E inset!important}
 .tabbar .share .ic{background:#fff!important;color:#14244A!important;border:1px solid #B08D3E;box-shadow:0 8px 18px -8px rgba(20,36,74,.25)!important}
+
+/* Dec 5 (Jonathan: "make it continuous, regal looking"): Share a deal / edit deal is one continuous sheet instead of
+   separate boxes. One white page with a thin gold inner frame; each part opens with a centered serif title between
+   two gold hairlines; parts are divided by a gold hairline that fades at both ends. Scoped to #dealform. Colours come
+   from the palette variables so Reading help themes still work. Copy before: backups/before-deal-sheet-2026-12-05/ */
+#dealform{position:relative;max-width:780px!important;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 48px 44px;box-shadow:0 1px 2px rgba(20,36,74,.04),0 24px 48px -32px rgba(20,36,74,.22)}
+#dealform::before{content:"";position:absolute;inset:7px;border:1px solid color-mix(in srgb,var(--gold-line) 55%,transparent);border-radius:9px;pointer-events:none}
+#dealform.stack-lg>*+*{margin-top:0}
+#dealform>.notice{margin:26px 0 0}
+#dealform>.panel{background:none;border:0;border-radius:0;box-shadow:none}
+#dealform>.panel+.panel{background-image:linear-gradient(90deg,transparent,var(--gold-line) 20%,var(--gold-line) 80%,transparent);background-size:100% 1px;background-repeat:no-repeat;background-position:top}
+#dealform>.panel>.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:44px 0 10px;border:0;text-align:center}
+#dealform>.panel:first-of-type>.ph{padding-top:30px}
+#dealform>.panel>.ph h3{display:flex;align-items:center;gap:18px;font:500 29px/1.15 var(--serif);color:var(--accent);letter-spacing:.005em;white-space:normal}
+#dealform>.panel>.ph h3::before,#dealform>.panel>.ph h3::after{content:"";flex:none;width:40px;height:1px;background:var(--gold-line)}
+#dealform>.panel>.ph .small{font-size:13.5px;color:var(--gold-ink)}
+#dealform>.panel>.pb{padding:6px 0 30px}
+#dealform>.panel>.pb>p.small:first-child{text-align:center;max-width:560px;margin:0 auto 4px!important;font-size:14.5px;line-height:1.55;color:var(--muted)}
+#dealform label:not(.check){font:500 15px/1.3 var(--sans);color:var(--accent);margin:22px 0 8px}
+#dealform input:not([type=checkbox]):not([type=radio]),#dealform select,#dealform textarea,#dealform .cs-btn{background-color:var(--field);border:1px solid var(--line-strong);border-radius:8px;padding:13px 15px;font-size:16px}
+#dealform input::placeholder,#dealform textarea::placeholder{color:var(--faint);opacity:1}
+#dealform input:hover:not(:focus),#dealform select:hover:not(:focus),#dealform textarea:hover:not(:focus){border-color:var(--gold-line)}
+#dealform input:focus,#dealform select:focus,#dealform textarea:focus{border-color:var(--gold-line)!important;box-shadow:0 0 0 3px rgba(184,154,94,.22)}
+#dealform .grid2,#dealform .grid3{gap:0 22px}
+#dealform .hint{font-size:13.5px;line-height:1.5;color:var(--muted);margin-top:7px}
+#dealform .check{align-items:flex-start;gap:2px;margin:18px 0 0;font-size:15px;line-height:1.45;color:var(--fg)}
+#dealform .check input{margin:3px 10px 0 0;width:17px;height:17px;flex:none;accent-color:var(--accent)}
+#dealform .matrow select,#dealform .matrow input{margin:0}
+#dealform>.row{justify-content:center;gap:14px;margin-top:6px;padding-top:30px;background:linear-gradient(90deg,transparent,var(--gold-line) 20%,var(--gold-line) 80%,transparent) top/100% 1px no-repeat}
+#dealform>.msg{text-align:center}
+#dealform>.row .btn.ghost{border-radius:10px!important;font:500 19px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;padding:14px 28px!important;border-color:var(--line-strong)!important;color:var(--muted)!important}
+#dealform>.row .btn.ghost:hover{border-color:var(--gold-line)!important;color:var(--accent)!important;background:transparent!important}
+#dealform>p.small.muted{text-align:center;margin:0 0 18px!important}
+@media (max-width:640px){
+  #dealform{padding:6px 20px 32px;border-radius:12px}
+  #dealform::before{inset:5px;border-radius:8px}
+  #dealform>.panel>.ph{padding-top:34px}
+  #dealform>.panel>.ph h3{font-size:25px;gap:12px}
+  #dealform>.panel>.ph h3::before,#dealform>.panel>.ph h3::after{width:20px}
+  #dealform>.row .btn{flex:1}
+}
+@media (max-width:360px){#dealform>.panel>.ph h3::before,#dealform>.panel>.ph h3::after{display:none}}
+/* Dec 5: "Who sees it" (one hunt, nothing to choose) reads as a fixed field lined up with "When does it close?" */
+#dealform .grid2>div>label:not([for])+.hint{display:flex;align-items:center;min-height:50px;margin:0;padding:13px 15px;background:var(--sunk);border:1px solid var(--line);border-radius:8px;font:16px/1.4 var(--sans);color:var(--fg)}
