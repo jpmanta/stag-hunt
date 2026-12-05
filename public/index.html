@@ -235,6 +235,11 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 .landing .door{width:auto!important}
 </style>
 <script>if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rvjs");</script>
+<style>/* Dec 5 (Flint McGlaughlin, "Discovering Your Value Proposition"): the "what" comes first and speaks to the visitor; the stag line supports it; one line names what is different. Own block because the block above has an unclosed comment ("investors first. One main card;"). Backup: backups/index.before-value-prop-2026-12-05.html */
+.landing .vp-what{font:400 clamp(23px,2.3vw,29px)/1.35 var(--serif)!important;color:var(--accent);max-width:660px;margin:18px auto 0!important;text-align:center;text-wrap:balance}
+.landing .vp-sub{font:italic 400 clamp(18px,1.6vw,20px)/1.4 var(--serif)!important;margin:10px auto 0!important}
+.landing .vp-why{font:400 clamp(16px,1.4vw,18px)/1.45 var(--serif);color:var(--gold-ink);text-align:center;margin:10px auto 40px!important;text-wrap:balance}
+</style>
 </head>
 <body class="home landing">
 <div id="home">
@@ -247,10 +252,11 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
   <div class="lgrid">
     <div class="ltext">
       <h1 class="lhead">The Stag Hunt</h1>
-      <p class="lsub">Alone, we catch hares. Together, we catch the stag.</p>
-      <p class="lwhat">Investors share startup deals with investors they choose.</p>
+      <p class="lwhat vp-what">Share startup deals with investors you choose.</p>
+      <p class="lsub vp-sub">Alone, we catch hares. Together, we catch the stag.</p>
+      <p class="vp-why">No fees on deals. You invest directly with the company.</p>
       <div class="doors">
-        <a class="door" href="/login"><span class="k">For investors</span><span class="t"><span class="ln">Spend less</span> <span class="ln">time sorting deals.</span></span><span class="go">Join free</span></a>
+        <a class="door" href="/login"><span class="k">For investors</span><span class="t"><span class="ln">See the deals</span> <span class="ln">other investors are backing.</span></span><span class="go">Join free</span></a>
         <a class="door" href="/apply/"><span class="k">For founders</span><span class="t"><span class="ln">Pitch once</span> <span class="ln">to investors who fit.</span></span><span class="go">Apply free</span></a>
         <a class="door" href="/data/"><span class="k">Stag Hunt Data</span><span class="t"><span class="ln">See where investors</span> <span class="ln">put their own money.</span></span><span class="go">See the data</span></a>
       </div>
