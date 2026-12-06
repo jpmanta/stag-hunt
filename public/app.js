@@ -704,6 +704,8 @@ async function viewInbound(_, seq) {
     $("#view").innerHTML = `<div class="pagehead"><div><h1>Founder applications</h1></div></div><div class="panel">${emptyState("Applications will show here", state.me.accredited === "none" ? "Founders' applications are for accredited investors." : `They open for you on ${dealsOpenOn()}, with deals.`)}</div>`;
     return;
   }
+  const cal = query().get("calendar");
+  if (cal) { toast(cal === "connected" ? "Google Calendar connected" : "Couldn't connect Google Calendar. Try again."); history.replaceState(null, "", "#/inbound"); }
   const { applications: apps, needs_share } = await api("/api/inbound");
   if (seq !== renderSeq) return;
   if (needs_share) {
@@ -720,7 +722,7 @@ async function viewInbound(_, seq) {
 }
 
 async function viewApplication(id) {
-  const { application: a, mine } = await api("/api/inbound/" + id);
+  const { application: a, mine, calendar_ready } = await api("/api/inbound/" + id);
   if (a.status === "posted" && a.deal_id) { location.replace("#/deals/" + a.deal_id); return; }
   const first = firstName(a.founder_name);
   const fact = (l, val) => (val ? `<div><dt>${l}</dt><dd>${esc(val)}</dd></div>` : "");
@@ -730,6 +732,7 @@ async function viewApplication(id) {
     ? (observer ? "" : `<div class="notice"><p style="margin:0 0 10px"><b>Want to take the call?</b> You'll get ${esc(first)}'s email. After you talk, post it as your deal. Others see that you're on it.</p><button class="btn sm" id="claim">I'll take the call</button></div>`)
     : mine
       ? `<div class="notice"><p style="margin:0 0 10px"><b>You're taking this call.</b> Reach ${esc(first)} at <a href="mailto:${esc(a.founder_email)}">${esc(a.founder_email)}</a>. When you've talked, post it as your deal.</p>
+          ${callBox(a, first, calendar_ready)}
           <div class="row"><a class="btn sm" href="#/deals/new?from=${a.id}">Share as my deal</a><a class="btn ghost sm" href="mailto:${esc(a.founder_email)}?subject=${encodeURIComponent(a.company + " and Stag Hunt")}">Email ${esc(first)}</a><button class="link small" id="release">Let someone else take it</button></div></div>`
       : `<div class="notice"><b>${esc(a.claimer_name)}</b> is taking this call. If they post it, it shows up in Deals for members to say yes or no.${state.me.role === "admin" ? ' <button class="link small" id="release">Reopen it</button>' : ""}</div>`;
   $("#view").innerHTML = `
@@ -755,9 +758,92 @@ async function viewApplication(id) {
   const act = (sel, path, after) => { const b = $(sel); if (b) b.onclick = async () => { b.disabled = true; try { await api(path, {}); after(); } catch (e) { toast(e.message); b.disabled = false; } }; };
   act("#claim", `/api/inbound/${id}/claim`, () => router());
   act("#release", `/api/inbound/${id}/release`, () => router());
+  wireCallBox(a, id);
   const rm = $("#remove");
   if (rm) rm.onclick = async () => { if (!(await ask("Remove this application? Use this for spam or companies that break our standard."))) return; await api(`/api/admin/inbound/${id}/delete`, {}); location.hash = "#/inbound"; };
   live(() => router(), (ev) => ev.what === "inbound" && (!ev.id || ev.id === id));
+}
+
+// ------------------------------------------------------------ founder calls (Dec 6)
+// The member who took the call offers a few times; the founder picks one on a private link, and
+// Stag Hunt's Google calendar invites both with a Meet link. Times show in this browser's time zone.
+const callTime = (s) => new Date(s * 1000).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+function callBox(a, first, ready) {
+  if (!ready) return state.me.role === "admin"
+    ? `<div class="callbox"><p class="small" style="margin:0 0 8px">Calls can be booked with a Google Meet link once a Google account is connected for the "Stag Hunt calls" calendar.</p><button class="btn ghost sm" type="button" id="gcal">Connect Google Calendar</button></div>` : "";
+  const c = a.call, form = (lead) => `<form class="callbox" id="callform" novalidate>
+      ${lead ? `<p class="small" style="margin:0 0 8px">${lead}</p>` : ""}
+      <p class="small" style="margin:0 0 8px"><b>Offer ${esc(first)} a few times</b> (your time zone). ${esc(first)} picks one, and Google Calendar invites you both with a Meet link. ${esc(first)} sees your name and email on the invite.</p>
+      ${slotPicker()}
+      <div class="row" style="margin-top:10px">
+        <label class="small">Length <select id="callmin">${[15, 30, 45].map((m) => `<option value="${m}"${m === 30 ? " selected" : ""}>${m} min</option>`).join("")}</select></label></div>
+      <div class="row" style="margin-top:10px"><button class="btn sm" type="submit">Send times to ${esc(first)}</button></div></form>`;
+  if (!c || c.status === "canceled") return form("");
+  if (c.status === "booked") return `<div class="callbox"><p style="margin:0 0 8px"><b>Call booked:</b> ${esc(callTime(c.starts_at))}, ${c.minutes} min.</p>
+      <div class="row">${c.meet_url ? `<a class="btn sm" href="${esc(c.meet_url)}" target="_blank" rel="noopener noreferrer">Join Google Meet</a>` : ""}<button class="link small" type="button" id="callcancel">Cancel the call</button></div></div>`;
+  if (c.status === "offered" || c.status === "booking") return `<div class="callbox"><p style="margin:0 0 6px"><b>Times sent ${esc(ago(c.sent_at))}.</b> Waiting for ${esc(first)} to pick one.</p>
+      <ul class="small" style="margin:0 0 8px">${c.slots.map((s) => `<li>${esc(callTime(s))}</li>`).join("")}</ul>
+      <div class="row"><button class="link small" type="button" id="callnew">Send new times</button><button class="link small" type="button" id="callcancel">Withdraw the times</button></div><div id="callnewbox" hidden>${form("")}</div></div>`;
+  if (c.status === "other_times") return form(`<b>${esc(first)} asked for other times.</b>${c.founder_note ? ` &ldquo;${esc(c.founder_note)}&rdquo;` : ""}`);
+  if (c.status === "expired") return form(`None of your times were picked, and they've passed.`);
+  if (c.status === "held") return `<div class="callbox"><p class="small" style="margin:0">You had the call on ${esc(callTime(c.starts_at))}.</p></div>`;
+  return form("");
+}
+// A simple picker (Dec 6): a row of days, then the times that day, then the times picked so far (up to 5).
+const PICK_DAYS = 14, PICK_FROM = 8, PICK_TO = 20;   // 8am to 8pm, every 30 minutes
+function slotPicker() {
+  const days = [...Array(PICK_DAYS)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); return d; });
+  const dayBtn = (d, i) => `<button type="button" class="pk-day${i === 0 ? " on" : ""}" data-day="${d.getTime()}"><span>${i === 0 ? "Today" : i === 1 ? "Tomorrow" : esc(d.toLocaleDateString(undefined, { weekday: "short" }))}</span><b>${esc(d.toLocaleDateString(undefined, { month: "short", day: "numeric" }))}</b></button>`;
+  return `<div class="picker"><div class="pk-days" role="group" aria-label="Day">${days.map(dayBtn).join("")}</div>
+    <div class="pk-times" id="pktimes" role="group" aria-label="Time"></div>
+    <div class="pk-picked" id="pkpicked"><span class="small muted">Pick up to 5 times.</span></div></div>`;
+}
+function wirePicker(form) {
+  const picked = [];
+  let day = Number(form.querySelector(".pk-day.on").dataset.day);
+  const lbl = (s) => new Date(s * 1000).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const times = () => {
+    const soon = Date.now() / 1000 + 3600, out = [];
+    for (let m = PICK_FROM * 60; m < PICK_TO * 60; m += 30) { const d = new Date(day); d.setHours(Math.floor(m / 60), m % 60, 0, 0); out.push(Math.floor(d.getTime() / 1000)); }
+    form.querySelector("#pktimes").innerHTML = out.map((t) => `<button type="button" class="pk-time${picked.includes(t) ? " on" : ""}" data-t="${t}"${t < soon ? " disabled" : ""}>${esc(new Date(t * 1000).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }))}</button>`).join("");
+  };
+  const list = () => {
+    form.querySelector("#pkpicked").innerHTML = picked.length
+      ? picked.sort((a, b) => a - b).map((t) => `<span class="pk-chip">${esc(lbl(t))}<button type="button" aria-label="Remove" data-rm="${t}">&times;</button></span>`).join("")
+      : '<span class="small muted">Pick up to 5 times.</span>';
+  };
+  form.querySelector(".pk-days").onclick = (e) => { const b = e.target.closest(".pk-day"); if (!b) return; form.querySelectorAll(".pk-day").forEach((x) => x.classList.toggle("on", x === b)); day = Number(b.dataset.day); times(); };
+  form.querySelector("#pktimes").onclick = (e) => {
+    const b = e.target.closest(".pk-time"); if (!b || b.disabled) return;
+    const t = Number(b.dataset.t), i = picked.indexOf(t);
+    if (i >= 0) picked.splice(i, 1); else if (picked.length < 5) picked.push(t); else return toast("Up to 5 times.");
+    times(); list();
+  };
+  form.querySelector("#pkpicked").onclick = (e) => { const b = e.target.closest("[data-rm]"); if (!b) return; picked.splice(picked.indexOf(Number(b.dataset.rm)), 1); times(); list(); };
+  times();
+  return () => picked.slice();
+}
+
+function wireCallBox(a, id) {
+  const g = $("#gcal");
+  if (g) g.onclick = async () => { g.disabled = true; try { const r = await api("/api/admin/calendar/connect"); location.href = r.url; } catch (e) { toast(e.message); g.disabled = false; } };
+  const nw = $("#callnew"); if (nw) nw.onclick = () => { const b = $("#callnewbox"); b.hidden = !b.hidden; };
+  const cx = $("#callcancel");
+  if (cx) cx.onclick = async () => {
+    if (!(await ask(a.call && a.call.status === "booked" ? "Cancel this call? Google Calendar tells both of you." : "Withdraw these times? The founder's link stops working."))) return;
+    cx.disabled = true; try { await api(`/api/inbound/${id}/call/cancel`, {}); router(); } catch (e) { toast(e.message); cx.disabled = false; } };
+  const f = $("#callform");
+  const getPicked = f ? wirePicker(f) : null;
+  if (f) f.onsubmit = async (e) => {
+    e.preventDefault();
+    const slots = getPicked();
+    if (!slots.length) return toast("Pick at least one time.");
+    const btn = f.querySelector("button[type=submit]"); btn.disabled = true;
+    try {
+      const r = await api(`/api/inbound/${id}/call`, { slots, minutes: Number($("#callmin").value), tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
+      toast(r.emailed === false ? "Saved, but the email didn't go out. Try again." : "Times sent"); router();
+    } catch (err) { toast(err.message); btn.disabled = false; }
+  };
 }
 
 // ------------------------------------------------------------ deal page

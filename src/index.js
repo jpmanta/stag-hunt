@@ -8,6 +8,7 @@ import { withCache } from "./asset-cache.js";
 import { movedTo } from "./moved.js";
 import { INVESTING, sealBody, sealedChanges, answerProblem, FIELD_LABELS } from "./trust.js";
 import { rate, NEW_UNDER } from "./rating.js";
+import { CALL_MINUTES, GCAL_SCOPE, CALENDAR_NAME, checkSlots, checkPick, openSlots, when, validZone, eventBody, meetLink, seal, unseal } from "./calls.js";
 
 const RP_ID = "staghunts.com";
 const RP_ORIGIN = "https://staghunts.com";
@@ -81,7 +82,7 @@ export default {
     ctx.waitUntil(cleanup(env));
     if (event.cron === "7 13 * * 1") ctx.waitUntil(sendWeeklyDigest(env));
     if (event.cron === "17 14 1 * *") ctx.waitUntil(sendMonthlyBackup(env));
-    if (event.cron === "23 4 * * *") { ctx.waitUntil(sealLedger(env)); ctx.waitUntil(letInWaiting(env)); ctx.waitUntil(askOutcomes(env)); }
+    if (event.cron === "23 4 * * *") { ctx.waitUntil(sealLedger(env)); ctx.waitUntil(letInWaiting(env)); ctx.waitUntil(askOutcomes(env)); ctx.waitUntil(askAfterCalls(env)); }
   },
 };
 
@@ -156,7 +157,12 @@ async function route(request, env, ctx, url) {
   if (m === "POST" && p === "/api/auth/link") return verifyLink(request, env);
   if (m === "GET" && p === "/api/auth/config") return json({ google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) });
   if (m === "GET" && p === "/api/auth/google") return googleStart(env);
-  if (m === "GET" && p === "/api/auth/google/callback") return googleCallback(request, env, url);
+  if (m === "GET" && p === "/api/auth/google/callback") return getCookie(request, "sh_gc") ? calendarCallback(request, env, url) : googleCallback(request, env, url);
+  // A founder's private link to pick a call time (Dec 6). The token is the only key.
+  if ((mt = p.match(/^\/api\/call\/([A-Za-z0-9_-]{43})(?:\/(pick|other|cancel))?$/))) {
+    if (m === "GET" && !mt[2]) return getFounderCall(env, mt[1]);
+    if (m === "POST" && mt[2]) return founderCallAction(request, env, mt[1], mt[2]);
+  }
   if (m === "POST" && p === "/api/passkey/login/options") return passkeyLoginOptions(env);
   if (m === "POST" && p === "/api/passkey/login/verify") return passkeyLoginVerify(request, env);
   if (m === "POST" && p === "/api/auth/logout") return logout(request, env);
@@ -271,6 +277,8 @@ async function route(request, env, ctx, url) {
   if ((mt = p.match(/^\/api\/inbound\/([0-9a-f-]{36})$/)) && m === "GET") return getApplication(env, me, mt[1]);
   if ((mt = p.match(/^\/api\/inbound\/([0-9a-f-]{36})\/interview$/)) && m === "GET") return interviewAudio(env, me, mt[1]);
   if (m === "POST" && (mt = p.match(/^\/api\/inbound\/([0-9a-f-]{36})\/(claim|release)$/))) return claimApplication(env, me, mt[1], mt[2]);
+  if (m === "POST" && (mt = p.match(/^\/api\/inbound\/([0-9a-f-]{36})\/call$/))) return offerCall(request, env, me, mt[1]);
+  if (m === "POST" && (mt = p.match(/^\/api\/inbound\/([0-9a-f-]{36})\/call\/cancel$/))) return memberCancelCall(env, me, mt[1]);
   if (m === "GET" && p === "/api/hunts") return listHunts(env, me);
   if (m === "POST" && p === "/api/hunts") return createHunt(request, env, me);
   if ((mt = p.match(/^\/api\/hunts\/([0-9a-f-]{36})$/))) {
@@ -286,6 +294,7 @@ async function route(request, env, ctx, url) {
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/members\/([0-9a-f-]{32,36})$/))) return editMember(request, env, me, mt[1]);
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/deals\/([0-9a-f-]{36})\/delete$/))) return deleteDeal(env, mt[1]);
     if (m === "GET" && p === "/api/admin/growth") return growth(env);
+    if (m === "GET" && p === "/api/admin/calendar/connect") return calendarStart(env);
     if (m === "GET" && p === "/api/admin/price-test") return priceTestResults(env);
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/checkins\/([0-9a-f-]{32,36})$/))) { await env.DB.prepare("INSERT OR IGNORE INTO checkins (member_id, done_at) VALUES (?, ?)").bind(mt[1], now()).run(); return json({ ok: true }); }
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/inbound\/([0-9a-f-]{36})\/delete$/))) { await env.DB.prepare("DELETE FROM applications WHERE id = ? AND status != 'posted'").bind(mt[1]).run(); return json({ ok: true }); }
@@ -1118,7 +1127,10 @@ async function getApplication(env, me, id) {
   // Dec 3: the spoken interview (transcript and recording) is only for the member who took the call, and admins.
   if (a.interview_id && (mine || me.role === "admin")) a.interview = (await env.DB.prepare("SELECT transcript, duration_secs FROM interviews WHERE id = ?").bind(a.interview_id).first()) || null;
   else if (a.interview_id) a.pitched_aloud = true;
-  return json({ application: a, mine });
+  // Dec 6: the call the member set up, for the member who took it and admins.
+  if (mine || me.role === "admin") a.call = callView(await latestCall(env, id));
+  const calendar_ready = !!(await calendarRow(env));
+  return json({ application: a, mine, calendar_ready });
 }
 async function claimApplication(env, me, id, action) {
   const a = await env.DB.prepare("SELECT claimed_by, min_tier FROM applications WHERE id = ?").bind(id).first();
@@ -1127,8 +1139,258 @@ async function claimApplication(env, me, id, action) {
     ? await env.DB.prepare("UPDATE applications SET status = 'claimed', claimed_by = ?, claimed_at = ? WHERE id = ? AND status = 'open'").bind(me.id, now(), id).run()
     : await env.DB.prepare("UPDATE applications SET status = 'open', claimed_by = NULL, claimed_at = NULL WHERE id = ? AND status = 'claimed' AND (claimed_by = ? OR ? = 'admin')").bind(id, me.id, me.role).run();
   if (!r.meta.changes) bad(action === "claim" ? "Another member already took this one." : "Only the member taking the call can let it go.");
+  if (action === "release") await endCall(env, await latestCall(env, id), "canceled");   // the founder's link closes and any invite is canceled
   await notify(env, { type: "changed", what: "inbound", id });
   return json({ ok: true });
+}
+
+// ---------------------------------------------------------------- founder calls (Dec 6)
+// The member who took an application's call offers a few times. The founder picks one on a private link
+// (/call/#<token>), and Stag Hunt's own "Stag Hunt calls" Google calendar makes the event with a Meet link
+// and invites both of them. Google sends the invites, the reminders and any cancellation.
+// One Google account is connected once by an admin (/api/admin/calendar/connect). Its refresh token is
+// kept encrypted with AUTH_SECRET (src/calls.js), so the monthly backup never holds a usable token.
+
+const ACTIVE_CALL = ["offered", "booking", "booked"];
+const appLink = (id) => `${RP_ORIGIN}/app#/inbound/${id}`;
+const callLink = (token) => `${RP_ORIGIN}/call/#${token}`;
+const GCAL_REDIRECT = "https://staghunts.com/api/auth/google/callback";   // the same address as Google sign-in, so nothing new to register
+let gcalCache = null;   // { token, until }
+
+async function calendarRow(env) {
+  try { return await env.DB.prepare("SELECT * FROM calendar_link WHERE id = 1").first(); } catch { return null; }
+}
+
+async function gcal(env, method, path, body) {
+  const row = await calendarRow(env);
+  if (!row) throw new HttpError(503, "calendar_off", "Calls aren't connected to Google Calendar yet.");
+  if (!gcalCache || gcalCache.until < Date.now() || gcalCache.box !== row.refresh_box) {
+    const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID.trim(), client_secret: String(env.GOOGLE_CLIENT_SECRET).trim(),
+        refresh_token: await unseal(env.AUTH_SECRET, row.refresh_box), grant_type: "refresh_token" }) });
+    const tok = await r.json().catch(() => ({}));
+    if (!r.ok || !tok.access_token) { console.error("gcal token", r.status, tok.error); throw new HttpError(502, "calendar_failed", "Google Calendar didn't answer. Try again in a moment."); }
+    gcalCache = { token: tok.access_token, until: Date.now() + (Number(tok.expires_in) || 3600) * 1000 - 120000, box: row.refresh_box };
+  }
+  const r = await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(row.calendar_id)}${path}`, {
+    method, headers: { Authorization: `Bearer ${gcalCache.token}`, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  if (method === "DELETE" && (r.status === 204 || r.status === 404 || r.status === 410)) return null;
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) { console.error("gcal", method, path.split("?")[0], r.status, data.error && data.error.message); throw new HttpError(502, "calendar_failed", "Google Calendar didn't answer. Try again in a moment."); }
+  return data;
+}
+
+// Connect the calendar: an admin signs in with Google and allows "make secondary calendars and manage their events".
+async function calendarStart(env) {
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.AUTH_SECRET) bad("Google isn't set up on this site.");
+  const state = randomToken(), verifier = randomToken() + randomToken();
+  const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  const q = new URLSearchParams({
+    client_id: env.GOOGLE_CLIENT_ID.trim(), redirect_uri: GCAL_REDIRECT, response_type: "code",
+    scope: `openid email ${GCAL_SCOPE}`, state, code_challenge: challenge, code_challenge_method: "S256",
+    access_type: "offline", prompt: "consent select_account", include_granted_scopes: "false",
+  });
+  return json({ url: "https://accounts.google.com/o/oauth2/v2/auth?" + q }, 200, {
+    "Set-Cookie": `sh_gc=${state}.${verifier}; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=600`,
+  });
+}
+
+async function calendarCallback(request, env, url) {
+  const clear = { "Set-Cookie": "sh_gc=; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=0" };
+  const done = (ok) => redirectTo(`/app#/inbound?calendar=${ok ? "connected" : "failed"}`, clear);
+  const [state, verifier] = String(getCookie(request, "sh_gc") || "").split(".");
+  if (!state || !verifier || url.searchParams.get("state") !== state || !url.searchParams.get("code")) return done(false);
+  const me = await currentUser(request, env);
+  if (!me || me.role !== "admin") return done(false);
+  try {
+    const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ code: url.searchParams.get("code"), client_id: env.GOOGLE_CLIENT_ID.trim(), client_secret: String(env.GOOGLE_CLIENT_SECRET).trim(),
+        redirect_uri: GCAL_REDIRECT, grant_type: "authorization_code", code_verifier: verifier }) });
+    const tok = await r.json();
+    if (!r.ok || !tok.refresh_token || !String(tok.scope || "").includes(GCAL_SCOPE)) throw new Error(tok.error || "no refresh token or scope");
+    let email = null;
+    try { email = JSON.parse(atob(tok.id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).email || null; } catch {}
+    // A new "Stag Hunt calls" calendar under that account, unless this account already has one here.
+    const old = await calendarRow(env);
+    let calendarId = old && old.email === email ? old.calendar_id : null;
+    if (!calendarId) {
+      const c = await fetch("https://www.googleapis.com/calendar/v3/calendars", { method: "POST",
+        headers: { Authorization: `Bearer ${tok.access_token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ summary: CALENDAR_NAME, description: "Founder calls set up through staghunts.com.", timeZone: "America/New_York" }) });
+      const cal = await c.json();
+      if (!c.ok || !cal.id) throw new Error((cal.error && cal.error.message) || "calendar not made");
+      calendarId = cal.id;
+    }
+    await env.DB.prepare(`INSERT INTO calendar_link (id, email, calendar_id, refresh_box, connected_by, connected_at) VALUES (1, ?, ?, ?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET email = excluded.email, calendar_id = excluded.calendar_id, refresh_box = excluded.refresh_box,
+        connected_by = excluded.connected_by, connected_at = excluded.connected_at`)
+      .bind(email, calendarId, await seal(env.AUTH_SECRET, tok.refresh_token), me.id, now()).run();
+    gcalCache = null;
+    return done(true);
+  } catch (e) { console.error("calendar connect", e && e.message); return done(false); }
+}
+
+async function latestCall(env, appId) {
+  try { return await env.DB.prepare("SELECT * FROM founder_calls WHERE application_id = ? ORDER BY created_at DESC LIMIT 1").bind(appId).first(); } catch { return null; }
+}
+function callView(c) {
+  if (!c) return null;
+  const slots = JSON.parse(c.slots || "[]");
+  const expired = c.status === "offered" && !openSlots(slots, now()).length;
+  return { status: expired ? "expired" : c.status, slots, minutes: c.minutes, starts_at: c.starts_at, meet_url: c.meet_url, founder_note: c.founder_note, sent_at: c.created_at };
+}
+
+// Close a call: cancel its Google event (Google emails both guests) and mark it.
+async function endCall(env, c, status) {
+  if (!c || !ACTIVE_CALL.includes(c.status)) return false;
+  if (c.event_id) { try { await gcal(env, "DELETE", `/events/${encodeURIComponent(c.event_id)}?sendUpdates=all`); } catch (e) { console.error("gcal cancel", e && e.message); } }
+  await env.DB.prepare("UPDATE founder_calls SET status = ?, updated_at = ? WHERE id = ?").bind(status, now(), c.id).run();
+  return true;
+}
+
+// The member who took the call offers times. The founder gets one email with a link to pick.
+async function offerCall(request, env, me, id) {
+  if (me.demo) bad("The App Review account is a demo and can't set up calls.");
+  const a = await env.DB.prepare("SELECT * FROM applications WHERE id = ?").bind(id).first();
+  if (!a || a.status !== "claimed" || a.claimed_by !== me.id) bad("Take the call on this application first.");
+  if (!(await calendarRow(env))) bad("Calls aren't connected to Google Calendar yet. Email the founder for now.");
+  if (!(await allow(env, `calloffer:${me.id}`, 20, 86400))) bad("That's a lot of calls for one day. Try again tomorrow.", "rate_limited");
+  const b = await readJson(request);
+  const slots = checkSlots(b.slots, now());
+  if (typeof slots === "string") bad(slots);
+  const minutes = CALL_MINUTES.includes(Number(b.minutes)) ? Number(b.minutes) : 30;
+  await endCall(env, await latestCall(env, id), "canceled");   // new times replace any earlier offer or booking
+  const t = now(), c = { id: crypto.randomUUID(), token: randomToken() };
+  await env.DB.prepare(`INSERT INTO founder_calls (id, application_id, member_id, token, slots, minutes, member_tz, status, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 'offered', ?, ?)`).bind(c.id, id, me.id, c.token, JSON.stringify(slots), minutes, validZone(b.tz), t, t).run();
+  const sent = await sendMail(env, a.founder_email, ...founderOfferMail(env, a, me, minutes, c.token));
+  await notify(env, { type: "changed", what: "inbound", id });
+  return json({ ok: true, emailed: sent });
+}
+
+async function memberCancelCall(env, me, id) {
+  const a = await env.DB.prepare("SELECT claimed_by, founder_email, founder_name, company FROM applications WHERE id = ?").bind(id).first();
+  if (!a || (a.claimed_by !== me.id && me.role !== "admin")) bad("Only the member taking the call can cancel it.");
+  const c = await latestCall(env, id);
+  if (!(await endCall(env, c, "canceled"))) bad("There's no call to cancel.");
+  await notify(env, { type: "changed", what: "inbound", id });
+  return json({ ok: true });
+}
+
+const CALL_SQL = `SELECT c.*, a.company, a.founder_name, a.founder_email, a.status AS app_status, COALESCE(u.name, '') AS member_name, u.email AS member_email
+  FROM founder_calls c JOIN applications a ON a.id = c.application_id JOIN users u ON u.id = c.member_id`;
+const memberShown = (c) => String(c.member_name || "").trim() || "A Stag Hunt investor";
+
+// What the founder's page shows. No emails, no ids.
+async function getFounderCall(env, token) {
+  const c = await env.DB.prepare(CALL_SQL + " WHERE c.token = ?").bind(token).first().catch(() => null);
+  if (!c) throw new HttpError(404, "not_found", "This link isn't valid. Copy the whole link from the email and open it again.");
+  const v = callView(c);
+  return json({ status: v.status, company: c.company, founder: firstName({ name: c.founder_name }), member: memberShown(c),
+    minutes: c.minutes, slots: openSlots(v.slots, now()), starts_at: c.starts_at, meet_url: v.status === "booked" ? c.meet_url : null });
+}
+
+async function founderCallAction(request, env, token, action) {
+  if (!(await allow(env, `callact:${token.slice(0, 16)}`, 20, 3600))) bad("Too many tries. Wait a little and try again.", "rate_limited");
+  const c = await env.DB.prepare(CALL_SQL + " WHERE c.token = ?").bind(token).first().catch(() => null);
+  if (!c) throw new HttpError(404, "not_found", "This link isn't valid.");
+  const b = await readJson(request);
+  const t = now(), mTz = c.member_tz || "America/New_York";
+  if (action === "pick") {
+    if (c.status === "booked") bad("This call is already booked. Check your email for the invite.");
+    if (c.status !== "offered") bad("These times are no longer open.");
+    const slots = JSON.parse(c.slots), err = checkPick(slots, b.slot, t);
+    if (err) bad(err);
+    const start = Number(b.slot);
+    const lock = await env.DB.prepare("UPDATE founder_calls SET status = 'booking', updated_at = ? WHERE id = ? AND status = 'offered'").bind(t, c.id).run();
+    if (!lock.meta.changes) bad("This call is already being booked. Refresh the page.");
+    let ev;
+    try {
+      ev = await gcal(env, "POST", "/events?conferenceDataVersion=1&sendUpdates=all", eventBody({ id: c.id, start, minutes: c.minutes, company: c.company,
+        founderName: c.founder_name, founderEmail: c.founder_email, memberName: memberShown(c), memberEmail: c.member_email }));
+    } catch (e) {
+      await env.DB.prepare("UPDATE founder_calls SET status = 'offered', updated_at = ? WHERE id = ?").bind(now(), c.id).run();
+      throw new HttpError(502, "calendar_failed", "We couldn't make the calendar invite just now. Try again in a moment.");
+    }
+    const meet = meetLink(ev);
+    await env.DB.prepare("UPDATE founder_calls SET status = 'booked', starts_at = ?, meet_url = ?, event_id = ?, updated_at = ? WHERE id = ?")
+      .bind(start, meet, ev.id, now(), c.id).run();
+    await sendMail(env, c.member_email, ...memberBookedMail(env, c, start, meet, mTz));
+    await notify(env, { type: "changed", what: "inbound", id: c.application_id });
+    return json({ ok: true, starts_at: start, meet_url: meet });
+  }
+  if (action === "other") {
+    if (c.status !== "offered") bad("These times are no longer open.");
+    const note = clean(b.note, 600);
+    await env.DB.prepare("UPDATE founder_calls SET status = 'other_times', founder_note = ?, updated_at = ? WHERE id = ? AND status = 'offered'").bind(note, t, c.id).run();
+    await sendMail(env, c.member_email, ...memberOtherTimesMail(env, c, note));
+    await notify(env, { type: "changed", what: "inbound", id: c.application_id });
+    return json({ ok: true });
+  }
+  if (action === "cancel") {
+    if (!(await endCall(env, c, "canceled"))) bad("There's no call to cancel.");
+    await sendMail(env, c.member_email, ...memberCanceledMail(env, c));
+    await notify(env, { type: "changed", what: "inbound", id: c.application_id });
+    return json({ ok: true });
+  }
+  bad("Unknown action.");
+}
+
+// The day after a booked call, ask the member once whether to share it (the daily cron).
+async function askAfterCalls(env) {
+  const t = now();
+  const { results } = await env.DB.prepare(CALL_SQL + ` WHERE c.status = 'booked' AND c.starts_at + c.minutes * 60 < ? AND c.after_asked_at IS NULL LIMIT 50`)
+    .bind(t).all().catch(() => ({ results: [] }));
+  for (const c of results) {
+    await env.DB.prepare("UPDATE founder_calls SET status = 'held', after_asked_at = ?, updated_at = ? WHERE id = ?").bind(t, t, c.id).run();
+    if (c.app_status === "claimed") await sendMail(env, c.member_email, ...afterCallMail(env, c));
+  }
+}
+
+// ---- the five emails (wording waits for Jonathan's yes before going live)
+function founderOfferMail(env, a, me, minutes, token) {
+  const first = firstName({ name: a.founder_name }), member = String(me.name || "").trim() || "A Stag Hunt investor", link = callLink(token);
+  return [`${member} from Stag Hunt would like to talk`,
+    `${first ? `${first}, ` : ""}${member}, an investor in Stag Hunt, read your application for ${a.company} and would like a ${minutes}-minute call.\n\nPick a time that works: ${link}\n\nOnce you pick, Google Calendar sends you both an invite with a Google Meet link. If none of the times work, you can say so on the same page.`,
+    mailLayout(env.APP_NAME,
+      mailKicker(`${first ? `${escHtml(first)}, ` : ""}an investor would like to talk`) + mailTitle(escHtml(a.company)) +
+      mailPara(`${escHtml(member)}, an investor in Stag Hunt, read your application and would like a ${minutes}-minute call.`, 6) +
+      mailBtn(link, "Pick a time") +
+      mailNote(`Once you pick, Google Calendar sends you both an invite with a Google Meet link. If none of the times work, you can say so on the same page.`),
+      "", false)];
+}
+function memberBookedMail(env, c, start, meet, tz) {
+  const f = firstName({ name: c.founder_name }) || c.founder_name, t = when(start, tz), hi = firstName({ name: c.member_name });
+  return [`${f} picked a time: ${t}`,
+    `${hi ? `${hi}, ` : ""}${c.founder_name} (${c.company}) picked ${t} for your call.\n\n${meet ? `Google Meet: ${meet}\n\n` : ""}The calendar invite is in your email.\n\n${appLink(c.application_id)}`,
+    mailLayout(env.APP_NAME,
+      mailKicker(`${escHtml(f)} picked a time`) + mailTitle(escHtml(c.company)) + mailPara(escHtml(t), 6) +
+      (meet ? mailBtn(meet, "Google Meet") : "") + mailNote("The calendar invite is in your email."), "", false)];
+}
+function memberOtherTimesMail(env, c, note) {
+  const f = firstName({ name: c.founder_name }) || c.founder_name, link = appLink(c.application_id);
+  return [`${f} asked for other times`,
+    `None of the times you offered work for ${c.founder_name} (${c.company}).${note ? `\n\nTheir note: "${note}"` : ""}\n\nSend new times: ${link}`,
+    mailLayout(env.APP_NAME,
+      mailKicker(`${escHtml(f)} asked for other times`) + mailTitle(escHtml(c.company)) +
+      (note ? mailPara(`&ldquo;${escHtml(note)}&rdquo;`, 6) : "") + mailBtn(link, "Send new times"), "", false)];
+}
+function memberCanceledMail(env, c) {
+  const f = firstName({ name: c.founder_name }) || c.founder_name, link = appLink(c.application_id);
+  return [`${f} canceled the call`,
+    `${c.founder_name} canceled the call about ${c.company}. Google Calendar has removed the invite.\n\nYou can offer new times from the application: ${link}`,
+    mailLayout(env.APP_NAME,
+      mailKicker(`${escHtml(f)} canceled the call`) + mailTitle(escHtml(c.company)) +
+      mailPara("Google Calendar has removed the invite. You can offer new times from the application.", 6) + mailBtn(link, "Open the application"), "", false)];
+}
+function afterCallMail(env, c) {
+  const f = firstName({ name: c.founder_name }) || c.founder_name, link = `${RP_ORIGIN}/app#/deals/new?from=${c.application_id}`;
+  return [`How was the call with ${f}?`,
+    `If ${c.company} fits what you'd back, you can share it as your deal. Members in your hunt may then say yes or no.\n\nShare it: ${link}\n\nIf it isn't a fit, you can let someone else take it from the application: ${appLink(c.application_id)}`,
+    mailLayout(env.APP_NAME,
+      mailKicker(`How was the call with ${escHtml(f)}?`) + mailTitle(escHtml(c.company)) +
+      mailPara(`If it fits what you'd back, you can share it as your deal. Members in your hunt may then say yes or no.`, 6) +
+      mailBtn(link, "Share as my deal") + mailNote(`Not a fit? You can let someone else take it from <a href="${appLink(c.application_id)}" style="color:${M_NAVY}">the application</a>.`), "", false)];
 }
 
 

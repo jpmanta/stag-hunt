@@ -900,3 +900,68 @@ html body .filters button.on,html body .callbar button[data-pick="yes"],html bod
 .huntpick label:hover span{border-color:var(--gold-line)}
 .huntpick input:checked+span{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--panel));color:var(--fg);font-weight:600}
 .huntpick input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+
+/* Founder calls (Dec 6): offer times, then the booked call, inside the "You are taking this call" notice */
+.callbox{margin:10px 0 12px;padding-top:10px;border-top:1px solid var(--line)}
+.callbox .stack{display:flex;flex-direction:column;gap:6px}
+.callbox .slot{max-width:280px;font:inherit;padding:6px 8px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--panel);color:inherit}
+.callbox select{font:inherit;margin-left:4px}
+.callbox ul{padding-left:18px}
+/* Dec 6: the call box uses the gold-line look of the homepage and the founder page: plain-case serif buttons, white with a gold border. */
+#view .callbox .btn:not(#_){border-radius:10px!important;border:1px solid #B08D3E!important;background:var(--panel)!important;color:var(--accent)!important;font:500 17px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;padding:10px 18px!important;box-shadow:none!important;transition:transform .15s,box-shadow .15s}
+#view .callbox .btn:not(#_):hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(20,36,74,.10)!important}
+.callbox .link{background:none;border:0;border-bottom:1px solid #B08D3E;padding:1px 0;font:400 15px/1.3 var(--serif);color:var(--muted);text-decoration:none;cursor:pointer}
+.callbox .link:hover{color:var(--accent)}
+#view .callbox .slot:not(#_){border-radius:10px!important;border-color:#B08D3E!important;font-family:var(--serif)!important;font-size:16px!important}
+.callbox select{border-radius:8px;border:1px solid var(--line-strong);padding:4px 6px;background:var(--panel);color:inherit}
+.callbox p,.callbox li{font-family:var(--serif);font-size:16px}
+/* Dec 6: every dropdown on the site in the gold-line look: rounded, a gold arrow, a gold line on focus. */
+select:not(#_){-webkit-appearance:none!important;-moz-appearance:none!important;appearance:none!important;border-radius:10px!important;padding-right:40px!important;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23B08D3E' stroke-width='1.6'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:right 15px center!important;background-size:12px 8px!important}
+select:not(#_):hover{border-color:#B08D3E!important}
+select:not(#_):focus{outline:none!important;border-color:#B08D3E!important;box-shadow:0 0 0 3px color-mix(in srgb,#B08D3E 22%,transparent)!important}
+body.home main select:not(#_),body.learnpage main select:not(#_){font-family:var(--serif)!important;font-size:18px!important}
+/* Dec 6: the form in the gold-line look of the homepage cards: rounded white fields, serif text, a gold line on focus, gold-bordered plain-case buttons. */
+body.learnpage main .cform label:not(.check):not(#_){font:400 18px/1.4 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;color:var(--fg)!important}
+body.learnpage main .cform :is(input:not([type=checkbox]):not([type=hidden]),select,textarea):not(#_){border-radius:10px!important;border:1px solid var(--line-strong)!important;background-color:var(--panel)!important;color:var(--fg)!important;font:400 18px/1.4 var(--serif)!important;padding:12px 14px!important;box-shadow:none!important;transition:border-color .15s,box-shadow .15s}
+body.learnpage main .cform :is(input,select,textarea):not(#_)::placeholder{color:var(--faint,#9a9a9a);opacity:1}
+body.learnpage main .cform :is(input:not([type=checkbox]),select,textarea):not(#_):focus{outline:none!important;border-color:#B08D3E!important;box-shadow:0 0 0 3px color-mix(in srgb,#B08D3E 22%,transparent)!important}
+body.learnpage main .cform select:not(#_){appearance:none;-webkit-appearance:none;padding-right:40px!important;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23B08D3E' stroke-width='1.6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 16px center!important}
+body.learnpage main:is(.applypage,.contactpage) .btn:not(.sm):not(#_){border-radius:10px!important;border:1px solid #B08D3E!important;background:var(--panel)!important;color:var(--accent)!important;font:500 19px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;padding:15px 26px!important;box-shadow:none!important;transition:transform .15s,box-shadow .15s}
+body.learnpage main:is(.applypage,.contactpage) .btn:not(.sm):not(#_):hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,36,74,.10)!important}
+/* Dec 6: the time picker in the call box: days, then times, then the picked times. Gold-line look. */
+.picker{margin:6px 0 4px}
+.pk-days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
+.pk-day{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:74px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-strong);background:var(--panel);color:var(--fg);cursor:pointer;font:400 13px/1.2 var(--serif)}
+.pk-day b{font:500 16px/1.2 var(--serif)}
+.pk-day span{color:var(--muted)}
+.pk-day:hover,.pk-time:hover:not(:disabled){border-color:#B08D3E}
+.pk-day.on{border-color:#B08D3E;background:color-mix(in srgb,#B08D3E 12%,var(--panel));box-shadow:0 0 0 1px #B08D3E inset}
+.pk-times{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin:6px 0 10px}
+.pk-time{padding:8px 6px;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel);color:var(--accent);font:500 15px/1.2 var(--serif);cursor:pointer}
+.pk-time:disabled{opacity:.35;cursor:default}
+.pk-time.on{border-color:#B08D3E;background:#B08D3E;color:#fff}
+.pk-picked{display:flex;flex-wrap:wrap;gap:6px;min-height:30px;align-items:center}
+.pk-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 12px;border-radius:999px;border:1px solid #B08D3E;background:var(--panel);color:var(--accent);font:400 14px/1.2 var(--serif)}
+.pk-chip button{background:none;border:0;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;padding:0 4px}
+.pk-chip button:hover{color:var(--accent)}
+/* the buttons next to the call box (Share as my deal, Email) in the same look */
+#view .notice:has(.callbox) .btn:not(#_){border-radius:10px!important;border:1px solid #B08D3E!important;background:var(--panel)!important;color:var(--accent)!important;font:500 17px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;padding:10px 18px!important}
+/* Dec 6: the app's dropdowns in the gold-line look. The menu is as wide as its longest choice, so nothing spills out. */
+.cs-btn:not(#_){border-radius:10px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23B08D3E' stroke-width='1.6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 15px center!important;background-size:12px 8px!important}
+.cs-btn:not(#_):hover{border-color:#B08D3E}
+.cs.open .cs-btn:not(#_),.cs-btn:not(#_):focus-visible{border-color:#B08D3E!important;box-shadow:0 0 0 3px color-mix(in srgb,#B08D3E 22%,transparent)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 6.5l5-5 5 5' fill='none' stroke='%23B08D3E' stroke-width='1.6'/%3E%3C/svg%3E")!important}
+.cs-menu:not(#_){right:auto!important;min-width:100%!important;width:max-content;max-width:min(360px,92vw);border-color:#B08D3E;border-radius:12px;box-sizing:border-box}
+.cs.inline .cs-menu:not(#_){left:auto!important;right:0!important}
+.cs-opt:not(#_){padding-right:18px}
+.cs-opt.kb:not(#_){background:color-mix(in srgb,#B08D3E 12%,var(--panel))}
+.cs-opt.on:not(#_){color:var(--accent)}
+.cs-opt.on:not(#_)::before{border-color:#B08D3E}
+/* Dec 6: every button in the members' app in the gold-line look (no navy, no all-capitals): white, rounded, a thin gold line, serif, plain case. Danger buttons keep their red. */
+#app .btn:not(.danger):not(.rec-stop):not(#_):not(#__){border-radius:10px!important;border:1px solid #B08D3E!important;background:var(--panel)!important;color:var(--accent)!important;font:500 17px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;padding:11px 20px!important;box-shadow:none!important;transition:transform .15s,box-shadow .15s,background .15s}
+#app .btn.sm:not(.danger):not(.rec-stop):not(#_):not(#__){font-size:16px!important;padding:8px 16px!important}
+#app .btn:not(.danger):not(.rec-stop):not(#_):not(#__):hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(20,36,74,.10)!important;background:color-mix(in srgb,#B08D3E 6%,var(--panel))!important}
+#app .btn:not(.danger):not(.rec-stop):not(#_):not(#__):disabled{opacity:.5;transform:none}
+#app .btn.danger:not(#_):not(#__){border-radius:10px!important;font:500 16px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important}
