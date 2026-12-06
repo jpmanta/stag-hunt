@@ -486,7 +486,7 @@ body.observer [href="#/deals/new"],body.observer #score,body.observer #hunt .hun
 
 /* ---------- Record a founder call ---------- */
 /* The other way to share a deal: a quiet card under the title, never louder than the page */
-.rec-cta{display:flex;align-items:center;gap:16px;max-width:760px;margin:0 0 28px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);color:var(--fg);text-decoration:none;transition:border-color .2s var(--ease)}
+.rec-cta{display:flex;align-items:center;gap:16px;max-width:780px;margin:0 0 28px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);color:var(--fg);text-decoration:none;transition:border-color .2s var(--ease)}
 .rec-cta .ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--forest) 8%,var(--panel));color:var(--forest)}
 .rec-cta .ic svg{width:18px;height:18px}
 .rec-cta .tx{flex:1;min-width:0}
