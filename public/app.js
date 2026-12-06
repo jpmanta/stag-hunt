@@ -156,7 +156,9 @@ function connect(attempt = 0) {
     state.wsOk = false; clearInterval(ping); renderMe();
     if (e.code === 4001) { location.replace("/login"); return; }
     if (e.code === 4002) { location.reload(); return; }   // your role changed
-    setTimeout(() => connect(attempt + 1), Math.min(15000, 1000 * 2 ** attempt));
+    // Random wait so a crowd that dropped at once (a deploy) doesn't all come back in the same second.
+    const wait = Math.min(15000, 1000 * 2 ** attempt);
+    setTimeout(() => connect(attempt + 1), wait / 2 + Math.random() * wait);
   };
   ws.onmessage = (e) => {
     let ev; try { ev = JSON.parse(e.data); } catch { return; }
@@ -272,7 +274,8 @@ async function router() {
 const query = () => new URLSearchParams(location.hash.split("?")[1] || "");
 function live(fn, filter) { // re-render the current view when relevant data changes (debounced)
   let t;
-  state.refresh = (ev) => { if (filter && !filter(ev)) return; clearTimeout(t); t = setTimeout(fn, 250); };
+  // A small random wait spreads the reload: one change reaches every open app at once.
+  state.refresh = (ev) => { if (filter && !filter(ev)) return; clearTimeout(t); t = setTimeout(fn, 250 + Math.random() * 750); };
 }
 
 // ------------------------------------------------------------ add to home screen
