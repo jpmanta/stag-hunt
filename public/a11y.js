@@ -24,7 +24,7 @@
 
   const inApp = location.pathname === "/app" || location.pathname.startsWith("/app/");
   // Dec 7: public pages can be shown in other languages (i18n.js). The members' app stays out of it.
-  if (!inApp) { const s = document.createElement("script"); s.src = "/i18n.js?v=3"; document.head.appendChild(s); }
+  if (!inApp) { const s = document.createElement("script"); s.src = "/i18n.js?v=4"; document.head.appendChild(s); }
   const curLang = () => window.SHi18n?.lang() || "en";
   const changed = () => Object.keys(prefs).some((k) => k !== "voice" && k !== "rate" && k !== "lang" && prefs[k] !== undefined && prefs[k] !== DEFAULTS[k] && prefs[k] !== false);
 

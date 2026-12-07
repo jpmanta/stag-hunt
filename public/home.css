@@ -722,3 +722,11 @@ html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){--board-sq:#F1E
 /* Dec 5: the form's checkboxes match the framed button: gold check, serif label, aligned with the text above */
 .applypage .cform label.check{display:flex!important;align-items:flex-start;gap:14px;font:400 19px/1.5 var(--serif)!important;color:var(--fg)!important;padding-left:34px;margin:8px 0 18px}
 .applypage .cform label.check input{width:20px!important;height:20px!important;flex:none;margin:4px 0 0!important;accent-color:var(--oak);cursor:pointer}
+/* Dec 7 (Jonathan: the menu isn't centered). Above phone width the header is three columns with equal outer columns,
+   so the menu sits on the page's center whatever the logo and the sign-in link measure (space-between pushed it ~28px right). */
+@media(min-width:821px){
+  .home header .in{display:grid;grid-template-columns:1fr auto 1fr;column-gap:24px}
+  .home header .in>.brand{justify-self:start}
+  .home header .in>nav.toc{justify-self:center}
+  .home header .in>:last-child:not(nav){justify-self:end}
+}

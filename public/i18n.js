@@ -98,22 +98,31 @@
     return rec;
   }
 
-  // Batches go out four at a time; each one shows as soon as it's back. A language someone already read is instant.
+  // Batches go out two at a time; each one shows as soon as it's back. Lines that come back still English (the model
+  // was busy) are asked for again, up to three more times, while "Translating…" stays up. A language read before is instant.
   async function fetchMissing(strings, show) {
-    const want = [...new Set(strings.filter((s) => !(s in cache)))], parts = [];
-    for (let i = 0; i < want.length; i += 60) parts.push(want.slice(i, i + 60));
-    if (parts.length) status(true);
-    let next = 0;
-    const worker = async () => {
-      while (next < parts.length) {
-        const part = parts[next++], my = lang; let map = {};
-        try { const r = await fetch("/api/translate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang, page, strings: part }) }); if (r.ok) map = (await r.json()).map || {}; } catch {}
-        if (my !== lang) return;
-        for (const s of part) cache[s] = map[s] ?? null;
-        show();
-      }
-    };
-    await Promise.all([worker(), worker(), worker(), worker()]);
+    let want = [...new Set(strings.filter((s) => !(s in cache)))];
+    if (!want.length) return;
+    status(true);
+    for (let round = 0; round < 4 && want.length; round++) {
+      if (round) await new Promise((r) => setTimeout(r, 2500 * round));
+      const my = lang, parts = [];
+      for (let i = 0; i < want.length; i += 120) parts.push(want.slice(i, i + 120));
+      let next = 0;
+      const worker = async () => {
+        while (next < parts.length) {
+          const part = parts[next++]; let map = {};
+          try { const r = await fetch("/api/translate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang, page, strings: part }) }); if (r.ok) map = (await r.json()).map || {}; } catch {}
+          if (my !== lang) return;
+          for (const s of part) cache[s] = map[s] ?? null;
+          show();
+        }
+      };
+      await Promise.all([worker(), worker()]);
+      if (my !== lang) return;
+      want = want.filter((s) => cache[s] === null);
+      if (round < 3) want.forEach((s) => delete cache[s]);
+    }
     status(false);
   }
   function status(on) { const el = document.querySelector("#i18n-bar [data-i18n-wait]"); if (el) el.hidden = !on; }

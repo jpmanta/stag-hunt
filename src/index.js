@@ -3562,11 +3562,16 @@ async function modelTranslate(env, lang, strings) {
     `checkboxes): keep every tag exactly once, with the same number, around the words that match, reordering them only if the grammar needs it. ` +
     `Plain, warm, everyday wording.`;
   try {
-    const out = await env.AI.run(TR_MODEL, {
+    // The model allows a set number of calls a minute per account (error 3021). When it's busy, wait and ask again.
+    let out;
+    for (let wait = 1500; ; wait *= 2) {
+      try { out = await env.AI.run(TR_MODEL, {
       messages: [{ role: "system", content: system }, { role: "user", content: JSON.stringify(strings) }],
       response_format: { type: "json_schema", json_schema: { type: "object", properties: { t: { type: "array", items: { type: "string" } } }, required: ["t"] } },
-      max_tokens: 4000, temperature: 0.1,
-    });
+      max_tokens: 8000, temperature: 0.1,
+    }); break; }
+      catch (e) { if (!/3021|rate limit/i.test(String(e)) || wait > 12000) throw e; await new Promise((r) => setTimeout(r, wait + Math.random() * 500)); }
+    }
     let r = out?.response ?? out?.choices?.[0]?.message?.content;
     if (typeof r === "string") r = JSON.parse(r.slice(r.indexOf("{"), r.lastIndexOf("}") + 1));
     const t = r?.t;
@@ -3585,22 +3590,23 @@ async function translateStrings(env, lang, strings) {
   }
   const missing = strings.map((s, i) => [s, hashes[i]]).filter(([, h]) => !got.has(h));
   const fresh = [];
-  // 30 strings a call, 3 calls at a time; whatever a call misses is retried 5 at a time. What still fails stays
+  // 60 strings a call, 2 calls at a time (the model allows a set number of calls a minute); whatever a call misses is
+  // retried 10 at a time. What still fails stays
   // English (and is asked again next visit): English beats a wrong translation (m2m100 turned "seed rounds" into vegetables).
   const run = async (list, size) => {
     const groups = [];
     for (let i = 0; i < list.length; i += size) groups.push(list.slice(i, i + size));
-    for (let g = 0; g < groups.length; g += 3) {
-      await Promise.all(groups.slice(g, g + 3).map(async (grp) => {
+    for (let g = 0; g < groups.length; g += 2) {
+      await Promise.all(groups.slice(g, g + 2).map(async (grp) => {
         const t = await modelTranslate(env, lang, grp.map(([x]) => x));
         grp.forEach(([, h], i) => { if (t[i]) { got.set(h, t[i]); fresh.push([h, t[i]]); } });
       }));
     }
   };
   if (LANG_NAMES[lang] && missing.length) {
-    await run(missing, 30);
+    await run(missing, 60);
     const left = missing.filter(([, h]) => !got.has(h));
-    if (left.length) await run(left, 5);
+    if (left.length) await run(left, 10);
   }
   if (fresh.length) await env.DB.batch(fresh.map(([h, t]) => env.DB.prepare("INSERT OR IGNORE INTO translations (lang, hash, text, created_at) VALUES (?, ?, ?, ?)").bind(lang, h, t, now())));
   return hashes.map((h) => got.get(h) ?? null);
