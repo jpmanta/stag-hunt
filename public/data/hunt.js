@@ -211,7 +211,7 @@ function corrC(W){const C=corrM();if(!C)return'<div class="hd-empty">Needs four 
 function profile(){const i=st.sel,s=st.q,C=corrM();$("hdPname").textContent=SP[i][0];
   const mx=Math.max(...cnt.map(c=>c[i]));
   let h=`<div class="hd-pf"><div><b class="hd-big">${fmt(cnt[s][i])}</b><span>deals this season, ${pct(shareOf(s,i))} of all</span></div><div><b class="hd-big">${pct(yesRate(s,i),0)}</b><span>of votes were yes</span></div><div><b class="hd-big">${pct(snap(s).breadth[i],0)}</b><span>of hunts shared one</span></div></div>`;
-  h+=`<div class="hd-cols" aria-label="Deals each season">${cnt.map((c,q)=>`<span class="${q===s?"on":q>s?"fut":""}" style="height:${(c[i]/mx*100).toFixed(1)}%;background:${q===s?"var(--gold)":GC(i)}" data-tip="<b>${label(q)}</b><br>${fmt(c[i])} deals"></span>`).join("")}</div><div class="hd-ticks"><span>Year 1</span><span>Year 2</span><span>Year 3</span></div>`;
+  h+=`<div class="hd-cols" role="img" aria-label="Deals each season">${cnt.map((c,q)=>`<span class="${q===s?"on":q>s?"fut":""}" style="height:${(c[i]/mx*100).toFixed(1)}%;background:${q===s?"var(--gold)":GC(i)}" data-tip="<b>${label(q)}</b><br>${fmt(c[i])} deals"></span>`).join("")}</div><div class="hd-ticks"><span>Year 1</span><span>Year 2</span><span>Year 3</span></div>`;
   if(C){const o=[...Array(N).keys()].filter(b=>b!==i).sort((a,b)=>C[i][b]-C[i][a]);h+=`<div class="hd-mw"><div><span>Moves most with</span>${o.slice(0,2).map(b=>`<button type="button" data-i="${b}">${esc(SP[b][0])} <i>${C[i][b].toFixed(2)}</i></button>`).join("")}</div><div><span>Moves against</span><button type="button" data-i="${o[N-2]}">${esc(SP[o[N-2]][0])} <i>${C[i][o[N-2]].toFixed(2)}</i></button></div></div>`}
   $("hdProf").innerHTML=h;$("hdProf").querySelectorAll("button[data-i]").forEach(b=>b.addEventListener("click",()=>pick(+b.dataset.i)))}
 function screener(){const s=st.q,S=snap(s),rows=SP.map((p,i)=>{const r=dl[i].slice(1,s+1),mu=mean(r),vo=sdev(r);
@@ -270,9 +270,13 @@ $("hdPlay").addEventListener("click",()=>st.play?stop():start());
 $("hdSeason").addEventListener("input",e=>{stop();go(+e.target.value)});
 $("hdThr").addEventListener("input",e=>{stop();st.thr=+e.target.value;next()});
 root.addEventListener("keydown",e=>{if(/INPUT|BUTTON/.test(e.target.tagName)&&e.target.type!=="button")return;if(e.key==="ArrowRight"){e.preventDefault();stop();go(st.q+1)}if(e.key==="ArrowLeft"){e.preventDefault();stop();go(st.q-1)}});
+/* Dec 7: everything below waits until the dashboard is about to scroll into view, so /data opens without drawing every chart first. */
+function boot(){
 wheelInit();barsInit();$("hdPi").innerHTML=PLAY;render();
 let rw=0;new ResizeObserver(()=>{const w=root.clientWidth;if(w!==rw){rw=w;charts()}}).observe(root);
 new MutationObserver(charts).observe(document.documentElement,{attributes:true,attributeFilter:["data-a11y-theme"]});
 /* Starts on the latest season. The first time it scrolls into view, it runs quickly through all twelve seasons once. */
 if(!reduce&&"IntersectionObserver" in window){const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();if(st.play)return;go(0);let k=0;intro=setInterval(()=>{if(++k>11){clearInterval(intro);return}go(k)},300)},{threshold:.15});io.observe($("hdWheelC"))}
+}
+if("IntersectionObserver" in window){const bo=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){bo.disconnect();boot()}},{rootMargin:"900px 0px"});bo.observe(root)}else boot();
 })();

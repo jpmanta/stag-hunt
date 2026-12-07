@@ -103,7 +103,10 @@ async function handle(request, env, ctx) {
     if (/\.(mp4|webm)$/.test(url.pathname) && request.headers.has("range")) return withCache(await videoPart(request, env), url.pathname);
     // Browsers and search engines ask for this by name; the pages themselves carry their own icon.
     if (url.pathname === "/favicon.ico") return withCache(await env.ASSETS.fetch(new URL("/icon-192.png", url.origin)), "/icon-192.png");
-    return withCache(await env.ASSETS.fetch(request), url.pathname);
+    const res = await env.ASSETS.fetch(request);
+    // Dec 7: count visits to public pages (countVisit, below); never blocks the page.
+    if (request.method === "GET" && res.status === 200 && TRANSLATABLE.test(url.pathname)) ctx.waitUntil(countVisit(request, env, url));
+    return withCache(res, url.pathname);
   }
 
   try {
@@ -306,6 +309,7 @@ async function route(request, env, ctx, url) {
     if (m === "GET" && p === "/api/admin/growth") return growth(env);
     if (m === "GET" && p === "/api/admin/calendar/connect") return calendarStart(env);
     if (m === "GET" && p === "/api/admin/price-test") return priceTestResults(env);
+    if (m === "GET" && p === "/api/admin/visits") return visitStats(env);
     if (m === "POST" && p === "/api/admin/data-access") return setDataAccess(request, env);
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/checkins\/([0-9a-f-]{32,36})$/))) { await env.DB.prepare("INSERT OR IGNORE INTO checkins (member_id, done_at) VALUES (?, ?)").bind(mt[1], now()).run(); return json({ ok: true }); }
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/inbound\/([0-9a-f-]{36})\/delete$/))) { await env.DB.prepare("DELETE FROM applications WHERE id = ? AND status != 'posted'").bind(mt[1]).run(); return json({ ok: true }); }
@@ -2523,6 +2527,7 @@ async function cleanup(env) {
     env.DB.prepare("DELETE FROM login_codes WHERE expires_at < ?").bind(t),
     env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(t),
     env.DB.prepare("DELETE FROM rate_limits WHERE expires_at < ?").bind(t),
+    env.DB.prepare("DELETE FROM page_views WHERE day < ?").bind(new Date((t - 400 * 86400) * 1000).toISOString().slice(0, 10)),
     // Recordings, their transcripts and pitch links last REC_KEEP_DAYS.
     env.DB.prepare("DELETE FROM rec_segments WHERE rec_id IN (SELECT id FROM recordings WHERE created_at < ?)").bind(t - REC_KEEP_DAYS * 86400),
     env.DB.prepare("DELETE FROM recordings WHERE created_at < ?").bind(t - REC_KEEP_DAYS * 86400),
@@ -3654,6 +3659,35 @@ async function translatePage(request, env, url) {
   const map = {};
   ok.forEach((s, i) => { if (out[i]) map[s] = out[i]; });
   return json({ lang, map });
+}
+
+// ------------------------------------------------------------ visit counts (public pages only)
+// Dec 7 (Jonathan: know what works, and keep the Privacy Policy's "no third-party analytics" true). The site counts its
+// own visits: day (UTC), page, the referring site's host name and the visitor's country. No IP address, no cookie, no
+// script, nothing that identifies a person. Bots, link previews and prefetches aren't counted. Admins see the totals
+// on /growth (GET /api/admin/visits). Rows older than 400 days go in the nightly cleanup.
+const NOT_PEOPLE = /bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit|embedly|curl|wget|python|httpclient|monitor|uptime|scan/i;
+async function countVisit(request, env, url) {
+  try {
+    const ua = request.headers.get("user-agent") || "";
+    if (!ua || NOT_PEOPLE.test(ua) || /prefetch|prerender/i.test(request.headers.get("sec-purpose") || request.headers.get("purpose") || "")) return;
+    let ref = "";
+    try { ref = new URL(request.headers.get("referer") || "").hostname.replace(/^www\./, "").slice(0, 80); } catch {}
+    const country = String(request.cf?.country || "").slice(0, 2);
+    await env.DB.prepare("INSERT INTO page_views (day, path, ref, country, n) VALUES (?, ?, ?, ?, 1) ON CONFLICT(day, path, ref, country) DO UPDATE SET n = n + 1")
+      .bind(new Date().toISOString().slice(0, 10), url.pathname, ref, country).run();
+  } catch {}
+}
+async function visitStats(env) {
+  const since = new Date(Date.now() - 29 * 86400e3).toISOString().slice(0, 10);
+  const q = (sql) => env.DB.prepare(sql).bind(since).all().then((r) => r.results);
+  const [days, pages, refs, countries] = await Promise.all([
+    q("SELECT day, SUM(n) AS n FROM page_views WHERE day >= ? GROUP BY day ORDER BY day"),
+    q("SELECT path, SUM(n) AS n FROM page_views WHERE day >= ? GROUP BY path ORDER BY n DESC LIMIT 25"),
+    q("SELECT ref, SUM(n) AS n FROM page_views WHERE day >= ? AND ref NOT IN ('', 'staghunts.com') GROUP BY ref ORDER BY n DESC LIMIT 15"),
+    q("SELECT country, SUM(n) AS n FROM page_views WHERE day >= ? GROUP BY country ORDER BY n DESC LIMIT 15"),
+  ]);
+  return json({ since, days, pages, refs, countries });
 }
 
 // ---------------------------------------------------------------- the paper's live record

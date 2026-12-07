@@ -474,7 +474,7 @@ body.observer [href="#/deals/new"],body.observer #score,body.observer #hunt .hun
 
 /* Regal palette (Oct 2026): ivory paper, deep navy ink, gold accents. Delete this block to restore oak & forest. */
 :root{
-  --bg:#F9F7F2;--panel:#FFFFFF;--sunk:#F3EFE7;--fg:#1B2233;--muted:#57596A;--faint:#8C8E98;--line:#DDD6C9;
+  --bg:#F9F7F2;--panel:#FFFFFF;--sunk:#F3EFE7;--fg:#1B2233;--muted:#57596A;--faint:#6B6E79;--line:#DDD6C9;
   --accent:#14244A;--accent-soft:#F3EDE1;--accent-fg:#FAF9F6;
   --forest:#14244A;--moss:#5A6A8A;--oak:#B39556;--oak-dark:#7D6838;
   --sq:#D9D2C1;--sq2:#ECE8DF;--gilt:#B39556;
@@ -530,7 +530,7 @@ ol:not([class])>li{padding-left:.35em}
 
 /* ===== Regal system: gold hairlines, crests, gilded buttons (site-wide) ===== */
 :root{--gold:#9a7b3f;--gold-line:#b89a5e;--gold-ink:#7f6430}   /* gold-ink: gold dark enough for small labels on ivory */
-.crest{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 6px;font:500 12px/1 var(--serif)!important;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)!important}
+.crest{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 6px;font:500 12px/1 var(--serif)!important;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-ink)!important}
 .crest::before,.crest::after{content:"";height:1px;width:36px;background:var(--gold-line)}
 /* gold rule under page titles */
 .learnpage .learn-h1::after{content:"";display:block;width:56px;height:1px;background:var(--gold-line);margin:22px auto 4px}

@@ -25,6 +25,8 @@ tr.now td{font-weight:600}
 .person a{color:var(--ink)}
 button{font:inherit;padding:8px 16px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:6px;cursor:pointer}
 .empty,.err{color:var(--muted)}
+.spark{display:flex;align-items:flex-end;gap:3px;height:64px;padding:0 2px;border-bottom:1px solid var(--line)}
+.spark span{flex:1;background:#b89a5e;border-radius:2px 2px 0 0;min-width:4px}
 </style>
 </head>
 <body>
@@ -60,6 +62,19 @@ button{font:inherit;padding:8px 16px;border:1px solid var(--ink);background:var(
     <h2>Who to email</h2>
     <p class="note">People whose first deal or call was 7 to 14 days ago. Press Done once you've written to them.</p>
     <div id="people">${people}</div>`;
+  // Dec 7: visits, counted by the site itself (no cookies, no IP addresses).
+  try {
+    const v = await (await fetch("/api/admin/visits", { credentials: "same-origin" })).json();
+    const total = v.days.reduce((t, x) => t + x.n, 0), max = Math.max(1, ...v.days.map((x) => x.n));
+    const bars = v.days.map((x) => `<span title="${esc(x.day)}: ${x.n}" style="height:${Math.max(2, Math.round((x.n / max) * 60))}px"></span>`).join("");
+    const list = (rows, key, label) => rows.length ? `<div class="wrap"><table><thead><tr><th>${label}</th><th>Visits</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r[key] || "Unknown")}</td><td>${r.n}</td></tr>`).join("")}</tbody></table></div>` : '<p class="empty">None yet.</p>';
+    out.insertAdjacentHTML("beforeend", `<h2>Visits, last 30 days</h2>
+      <p class="note">${total} visits to public pages. Counted by the site itself: no cookies, no IP addresses, bots left out. Days are in UTC.</p>
+      <div class="spark">${bars}</div>
+      <h2>Pages</h2>${list(v.pages, "path", "Page")}
+      <h2>Where visitors came from</h2>${list(v.refs, "ref", "Site")}
+      <h2>Countries</h2>${list(v.countries, "country", "Country")}`);
+  } catch (e) { out.insertAdjacentHTML("beforeend", '<p class="err">Visits could not load.</p>'); }
   document.getElementById("people").addEventListener("click", async (e) => {
     const b = e.target.closest("button"); if (!b) return;
     const card = b.closest(".person"); b.disabled = true;
