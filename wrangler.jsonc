@@ -58,7 +58,7 @@
     // Same secrets as DRAFT_VIA_MASTRA.
     "FILL_VIA_MASTRA": "on",
     // Where "Get the full newsletter" on /picks and in Stag Hunt Weekly goes. A Stripe payment link, or /data/ until there is one.
-    "NEWSLETTER_PAY_URL": "https://staghunts.com/data/"
+    "NEWSLETTER_PAY_URL": "https://buy.stripe.com/6oU6oAd1j2Nr1415Sx2oE0c"
   },
   "routes": [
     { "pattern": "staghunts.com", "custom_domain": true },

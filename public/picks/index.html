@@ -65,6 +65,8 @@ main.feedpage article.fitem h3.co{text-align:left!important}
 .feedpage .lock{margin:36px auto 0;max-width:580px;text-align:center;border:1px solid #B08D3E;border-radius:10px;padding:28px 26px;background:var(--panel);box-shadow:0 1px 2px rgba(20,36,74,.06)}
 .feedpage .lock .lk{font:500 12px/1 var(--serif)!important;letter-spacing:.32em!important;text-transform:uppercase;color:var(--gold)!important;margin:0 0 14px!important;text-align:center!important}
 .feedpage .lock .gbtn{margin-top:16px}
+.feedpage .subs{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:22px 0 0}
+.feedpage .subs .gbtn{text-decoration:none}
 .feedpage .empty{color:var(--muted);text-align:center!important}
 @media(max-width:900px){.feedpage h1.learn-h1{font-size:32px!important}.feedpage .sign{flex-direction:column}}
 </style>
@@ -72,12 +74,11 @@ main.feedpage article.fitem h3.co{text-align:left!important}
   <p class="crest">Stag Hunt Weekly</p>
   <h1 class="learn-h1">This week in early-stage</h1>
   <p class="dlead" style="text-align:center!important">The hottest pre-seed and seed rounds, and our deal flow picks. Each one is checked against public sources before it shows up here.</p>
-  <form class="sign" id="sign" novalidate aria-label="Get Stag Hunt Weekly by email">
-    <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
-    <label for="nl-email" class="hp">Your email</label><input id="nl-email" type="email" name="email" placeholder="you@email.com" autocomplete="email" inputmode="email" required>
-    <button class="gbtn" type="submit">Get it weekly</button>
-  </form>
-  <p class="dsmall" id="signmsg" role="status" aria-live="polite">Free, every Monday. Unsubscribe anytime.</p>
+  <div class="subs" aria-label="Subscribe to Stag Hunt Weekly">
+    <a class="gbtn" href="https://buy.stripe.com/6oU6oAd1j2Nr1415Sx2oE0c" rel="noopener">Subscribe · $10/month</a>
+    <a class="gbtn" href="https://buy.stripe.com/9B69AMe5n9bPfYVbcR2oE0d" rel="noopener">Subscribe · $100/year</a>
+  </div>
+  <p class="dsmall" id="signmsg" role="status" aria-live="polite">Every Monday. Cancel anytime.</p>
 </div>
 <section aria-labelledby="rounds-h"><h2 class="fk" id="rounds-h">Hottest pre-seed and seed rounds</h2><ol id="rounds" class="list" aria-busy="true"><li class="empty">Loading…</li></ol></section>
 <section aria-labelledby="picks-h"><h2 class="fk" id="picks-h">Deal flow picks</h2><ol id="picks" class="list" aria-busy="true"><li class="empty">Loading…</li></ol></section>
@@ -116,7 +117,7 @@ main.feedpage article.fitem h3.co{text-align:left!important}
   }).catch(function(){fill("rounds",[],"Couldn't load. Please reload the page.");fill("picks",[],"");});
   var msg=document.getElementById("signmsg");
   if(/[?&]subscribed=1/.test(location.search))msg.textContent="You're in. The next one comes Monday.";
-  document.getElementById("sign").addEventListener("submit",function(e){
+  var sf=document.getElementById("sign");if(sf)sf.addEventListener("submit",function(e){
     e.preventDefault();var f=e.target;msg.textContent="Sending…";
     fetch("/api/newsletter",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:f.email.value,website:f.website.value})})
       .then(function(r){return r.json();}).then(function(d){msg.textContent=d.error?(d.message||"Something went wrong."):d.already?"You're already subscribed.":"Check your inbox to confirm.";if(!d.error)f.reset();})
