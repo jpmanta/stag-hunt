@@ -628,7 +628,7 @@ async function viewDealForm(id) {
       o.materials = readMats();
       if (o.materials.some((m) => !/^https:\/\//i.test(m.url) && !/^[\w.-]+\.[a-z]{2,}/i.test(m.url))) throw new Error("One of the links doesn't look right. Paste the full link, starting with https://");
       if (id) { await api("/api/deals/" + id, o); location.hash = "#/deals/" + id; }
-      else { const r = await api("/api/deals", { ...o, score: scoreFromForm(o), rec_id: rd ? rd.rec_id : undefined, app_id: app ? app.id : undefined }); sessionStorage.removeItem("recDraft"); location.hash = "#/deals/" + r.id; }
+      else { const r = await api("/api/deals", { ...o, score: scoreFromForm(o), rec_id: rd ? rd.rec_id : undefined, app_id: app ? app.id : undefined }); sessionStorage.removeItem("recDraft"); location.hash = "#/deals/" + r.id; if (r.held) toast("Shared. Since your account is new, members aren't emailed and the invest link is left off until your 30 days are up."); }
     });
   });
 }

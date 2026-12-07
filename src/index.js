@@ -2,7 +2,6 @@
 export { Hub } from "./hub.js";
 import { generateRegistrationOptions, verifyRegistrationResponse, generateAuthenticationOptions, verifyAuthenticationResponse } from "@simplewebauthn/server";
 import { isoBase64URL } from "@simplewebauthn/server/helpers";
-import { draftApplication, draftDeal, fillDeal } from "./draft-via-mastra.js";
 import { videoPart } from "./video-part.js";
 import { withCache } from "./asset-cache.js";
 import { movedTo } from "./moved.js";
@@ -327,6 +326,19 @@ async function passkeyOnly(env, email) {
   return !!(await env.DB.prepare("SELECT 1 FROM users u JOIN passkeys p ON p.user_id = u.id WHERE u.email = ? AND u.role = 'admin' AND u.status = 'active' LIMIT 1").bind(email).first());
 }
 
+// Cloudflare Turnstile: true if the token is good, or if Cloudflare can't be reached (never lock people out over an outage).
+async function humanCheck(env, token, ip) {
+  if (typeof token !== "string" || !token || token.length > 2048) return false;
+  try {
+    const form = new FormData();
+    form.append("secret", env.TURNSTILE_SECRET); form.append("response", token);
+    if (ip && ip !== "unknown") form.append("remoteip", ip);
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form });
+    if (!r.ok) return true;
+    return !!(await r.json()).success;
+  } catch (e) { console.error("turnstile", e && e.message); return true; }
+}
+
 async function requestCode(request, env) {
   const body = await readJson(request);
   const email = normalizeEmail(body.email);
@@ -356,6 +368,12 @@ async function requestCode(request, env) {
     ).bind(email, await sha256(`${env.AUTH_SECRET}:${email}:${env.REVIEW_CODE}`), t + CODE_TTL, t).run();
     return json({ ok: true });
   }
+
+  // Dec 7 (security): a new account needs Cloudflare's bot check (Turnstile) on the sign-in page. Existing members,
+  // Google and Face ID skip it. Off until the secret TURNSTILE_SECRET is set; if Cloudflare can't be reached, let them in.
+  if (env.TURNSTILE_SECRET && !(await env.DB.prepare("SELECT 1 FROM users WHERE email = ?").bind(email).first())
+      && !(await humanCheck(env, body.ts, ip)))
+    return json({ error: "bot_check", message: "We couldn't confirm you're a person. Refresh the page and try again." }, 403);
 
   // One address can't be flooded with sign-in emails, whoever asks and from wherever.
   if (!(await allow(env, `mail:${email}`, CODES_PER_HOUR, 3600)))
@@ -1929,6 +1947,10 @@ async function createDeal(request, env, me, ctx) {
   if (me.accredited == null && me.role !== "admin") throw new HttpError(403, "no_statement", "Make your investor statement before sharing a deal. It takes a minute.");
   const b = await readJson(request);
   const f = dealFields(b);
+  // Dec 7 (security): until the sharer is cleared (statement plus the 30-day wait), the deal carries no invest link and
+  // sends no new-deal email or live notice. A brand-new account can't put a payment link in front of members.
+  const held = !cleared(me) && me.role !== "admin";
+  if (held) f.invest_url = null;
   if (!f.customers || !f.traction || !f.acquisition || !f.competition) bad("Answer the four questions under Where is it today? \"None yet\" is a fine answer.");
   if (!f.end_state || !f.flywheel || !f.next_goal || !f.blocker) bad("Answer the four questions under Where is it going?");
   if (b.meets_standard !== true) bad("Confirm the company meets our standard: no gambling, adult content, or cheating.");
@@ -1962,6 +1984,7 @@ async function createDeal(request, env, me, ctx) {
   // and not anyone who blocked the bringer. The bringer's own open apps hear it too.
   const inHome = (await env.DB.prepare(`SELECT id FROM users WHERE status = 'active' AND (id = ?1 OR ((tier IS NULL OR ?2 IS NULL OR tier >= ?2) AND ${clearedSql()}
     AND id IN (SELECT person FROM memberships WHERE hunt = ?3) AND id NOT IN (SELECT user_id FROM blocks WHERE blocked_id = ?1)))`).bind(me.id, f.min_tier, home).all()).results.map((r) => r.id);
+  if (held) return json({ ok: true, id, held: true });
   await notify(env, { type: "deal_posted", deal: { id, company: f.company, one_liner: f.one_liner, poster: name } }, inHome);
   if (ctx) ctx.waitUntil(emailNewDeal(env, { id, company: f.company, one_liner: f.one_liner, round_type: f.round_type, min_tier: f.min_tier, poster: name, poster_id: me.id, home_hunt: home }));
   return json({ ok: true, id });
@@ -2098,6 +2121,7 @@ async function updateDeal(request, env, me, id) {
     await env.DB.prepare("UPDATE deals SET status = ?, updated_at = ? WHERE id = ?").bind(b.status, now(), id).run();
   } else {
     const f = dealFields(b);
+    if (!cleared(me) && me.role !== "admin") f.invest_url = deal.invest_url || null;   // Dec 7: no invest link until cleared
     const t = now();
     const row = { ...f, status: STATUSES.includes(b.status) ? b.status : deal.status, updated_at: t };
     const cols = Object.keys(row);
@@ -2662,16 +2686,36 @@ async function recTranscript(env, me, id) {
   await aiBudget(env, me, "draft");
   return transcript;
 }
-const REC_LIMIT = 60000; // the model reads about 24k tokens
-async function extractFields(env, transcript, fields, system) {
-  const schema = { type: "object", properties: Object.fromEntries(Object.keys(fields).map((k) => [k, { type: "string" }])), required: Object.keys(fields) };
-  const out = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
-    messages: [{ role: "system", content: system }, { role: "user", content: "Transcript:\n" + transcript.slice(0, REC_LIMIT) }],
-    response_format: { type: "json_schema", json_schema: schema },
-    max_tokens: 1800, temperature: 0.1,
+const REC_LIMIT = 60000; // about 15k tokens
+// Dec 7 (Jonathan: "I only want to use Claude"): every piece of writing and translating on the site goes straight to
+// Claude through Anthropic's API (secret ANTHROPIC_API_KEY). No Mastra, no other models. Speech-to-text stays on
+// Whisper, because Claude doesn't take audio. Claude answers by filling one tool's fields, so the shape is always JSON.
+// Logs only the status code, never the prompt, the transcript or the answer.
+const CLAUDE_DRAFT = "claude-sonnet-5-5";   // drafts from calls and interviews
+const CLAUDE_QUICK = "claude-haiku-5-5";    // translation and the small founder-facts pass
+async function claudeJson(env, { model, system, user, schema, maxTokens }) {
+  if (!env.ANTHROPIC_API_KEY) throw new HttpError(503, "no_ai", "Drafting isn't set up yet. You can fill this in by hand.");
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    // Claude 5.5 models refuse temperature and a forced tool, so the tool is strict (its input must match the schema)
+    // and the prompt says to always answer with it. Low effort: these are extraction jobs, not hard thinking.
+    body: JSON.stringify({ model, max_tokens: maxTokens, system: system + "\n\nAlways give your answer by calling the answer tool, once.",
+      tools: [{ name: "answer", description: "Give the answer.", strict: true, input_schema: { ...schema, additionalProperties: false } }],
+      tool_choice: { type: "auto" }, output_config: { effort: "low" },
+      messages: [{ role: "user", content: user }] }),
+    signal: AbortSignal.timeout(60_000),
   });
-  let f = out?.response;
-  if (typeof f === "string") { try { f = JSON.parse(f); } catch { f = {}; } }
+  if (!r.ok) { console.error("claude", r.status); const e = new Error("claude_" + r.status); e.status = r.status; throw e; }
+  const out = await r.json();
+  const use = (out.content || []).find((c) => c.type === "tool_use");
+  return use && typeof use.input === "object" ? use.input : {};
+}
+async function extractFields(env, transcript, fields, system, model = CLAUDE_DRAFT) {
+  const schema = { type: "object", properties: Object.fromEntries(Object.keys(fields).map((k) => [k, { type: "string" }])), required: Object.keys(fields) };
+  let f = {};
+  try { f = await claudeJson(env, { model, system, user: "Transcript:\n" + transcript.slice(0, REC_LIMIT), schema, maxTokens: 8000 }); }
+  catch (e) { if (e instanceof HttpError) throw e; throw new HttpError(502, "ai_failed", "The draft didn't come through. Try again, or fill it in by hand."); }
   return keepSaid(f, fields);
 }
 function keepSaid(f, fields) {
@@ -2686,10 +2730,7 @@ function keepSaid(f, fields) {
 }
 async function draftFromRecording(env, me, id) {
   const transcript = await recTranscript(env, me, id);
-  const draft = await draftDeal(env, transcript, {
-    llama: () => extractFields(env, transcript, DRAFT_FIELDS, DRAFT_SYSTEM),
-    clean: (f) => keepSaid(f, DRAFT_FIELDS),
-  });
+  const draft = await extractFields(env, transcript, DRAFT_FIELDS, DRAFT_SYSTEM);
   // Dec 5: the founder facts too, as the form's values (sector as its key)
   const fa = await filterAnswers(env, transcript);
   if (fa.sector) { const k = Object.keys(SECTORS).find((x) => SECTORS[x] === fa.sector); if (k) draft.sector_key = k; delete fa.sector; }
@@ -2698,10 +2739,7 @@ async function draftFromRecording(env, me, id) {
 }
 async function fillFromRecording(env, me, id) {
   const transcript = await recTranscript(env, me, id);
-  const fields = await fillDeal(env, transcript, {
-    llama: () => extractFields(env, transcript, FILL_FIELDS, FILL_SYSTEM),
-    clean: (f) => keepSaid(f, FILL_FIELDS),
-  });
+  const fields = await extractFields(env, transcript, FILL_FIELDS, FILL_SYSTEM);
   return json({ fields });
 }
 async function deleteRecording(env, me, id) {
@@ -2877,7 +2915,7 @@ Fields:
 ${Object.entries(FILTER_FIELDS).map(([k, [, d]]) => `- ${k}: ${d}`).join("\n")}`;
 async function filterAnswers(env, transcript) {
   try {
-    const f = await extractFields(env, transcript, FILTER_FIELDS, FILTER_SYSTEM);
+    const f = await extractFields(env, transcript, FILTER_FIELDS, FILTER_SYSTEM, CLAUDE_QUICK);
     const out = {};
     if (Object.values(SECTORS).includes(f.sector_pick)) out.sector = f.sector_pick;
     if (Object.hasOwn(STAGES, f.stage)) out.stage = f.stage;
@@ -2914,10 +2952,7 @@ async function finishInterview(request, env, id) {
     bad("We didn't hear enough to fill in your application. You can try again, or use the form.");
   }
   if (!(await allow(env, `iv-draft:${id}`, 3, 86400))) bad("We couldn't fill in your application from the interview. Please use the form.");
-  const fields = await draftApplication(env, transcript, {
-    llama: () => extractFields(env, transcript, APPLY_FIELDS, APPLY_SYSTEM),
-    clean: (f) => keepSaid(f, APPLY_FIELDS),
-  });
+  const fields = await extractFields(env, transcript, APPLY_FIELDS, APPLY_SYSTEM);
   Object.assign(fields, await filterAnswers(env, transcript));
   await env.DB.prepare("UPDATE interviews SET transcript = ?, fields = ?, duration_secs = ?, cost_usd = ? WHERE id = ?")
     .bind(transcript.slice(0, REC_LIMIT), JSON.stringify(fields), secs, cost, id).run();
@@ -3546,11 +3581,10 @@ async function pageCorpus(env, url, page) {
   corpusCache.set(page, c);
   return c;
 }
-// Every language goes to DeepSeek V4.1 on Workers AI (Dec 7: Cloudflare's recommended frontier model; Llama 3.3 and
+// Every language goes to Claude (Dec 7, Jonathan: only Claude; before that DeepSeek V4.1 on Workers AI. Llama 3.3 and
 // m2m100 got the stag and hare wrong in tests). It is told to keep "may" as "may" (Nov 24 wording rule), 30 strings per
 // call. Sentences with links or bold words come as one string with numbered tags, so the grammar holds together.
 const LANG_NAMES = { af: "Afrikaans", am: "Amharic", ar: "Arabic", ast: "Asturian", az: "Azerbaijani", ba: "Bashkir", be: "Belarusian", bg: "Bulgarian", bn: "Bengali", br: "Breton", bs: "Bosnian", ca: "Catalan", ceb: "Cebuano", cs: "Czech", cy: "Welsh", da: "Danish", de: "German", el: "Greek", es: "Spanish", et: "Estonian", fa: "Persian", ff: "Fula", fi: "Finnish", fr: "French", fy: "Frisian", ga: "Irish", gd: "Scottish Gaelic", gl: "Galician", gu: "Gujarati", ha: "Hausa", he: "Hebrew", hi: "Hindi", hr: "Croatian", ht: "Haitian Creole", hu: "Hungarian", hy: "Armenian", id: "Indonesian", ig: "Igbo", ilo: "Ilocano", is: "Icelandic", it: "Italian", ja: "Japanese", jv: "Javanese", ka: "Georgian", kk: "Kazakh", km: "Khmer", kn: "Kannada", ko: "Korean", lb: "Luxembourgish", lg: "Ganda", ln: "Lingala", lo: "Lao", lt: "Lithuanian", lv: "Latvian", mg: "Malagasy", mk: "Macedonian", ml: "Malayalam", mn: "Mongolian", mr: "Marathi", ms: "Malay", my: "Burmese", ne: "Nepali", nl: "Dutch", no: "Norwegian", oc: "Occitan", or: "Odia", pa: "Punjabi", pl: "Polish", ps: "Pashto", pt: "Portuguese", ro: "Romanian", ru: "Russian", sd: "Sindhi", si: "Sinhala", sk: "Slovak", sl: "Slovenian", so: "Somali", sq: "Albanian", sr: "Serbian", su: "Sundanese", sv: "Swedish", sw: "Swahili", ta: "Tamil", th: "Thai", tl: "Tagalog", tn: "Tswana", tr: "Turkish", uk: "Ukrainian", ur: "Urdu", uz: "Uzbek", vi: "Vietnamese", wo: "Wolof", xh: "Xhosa", yi: "Yiddish", yo: "Yoruba", zh: "Chinese", zu: "Zulu", zh: "Simplified Chinese", sr: "Serbian (Cyrillic)", no: "Norwegian (Bokmal)" };
-const TR_MODEL = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
 async function modelTranslate(env, lang, strings) {
   const system = `You translate text from a website into ${LANG_NAMES[lang]}. The input is a JSON array of English strings; reply with {"t": [...]}, ` +
     `the translations in the same order, exactly one per input string. Keep the name "Stag Hunt" in English. Context: Stag Hunt is a network where investors share startup deals, named after a game from game ` +
@@ -3563,17 +3597,13 @@ async function modelTranslate(env, lang, strings) {
     `Plain, warm, everyday wording.`;
   try {
     // The model allows a set number of calls a minute per account (error 3021). When it's busy, wait and ask again.
-    let out;
+    // When Claude is busy (429 or 529), wait and ask again.
+    let r;
     for (let wait = 1500; ; wait *= 2) {
-      try { out = await env.AI.run(TR_MODEL, {
-      messages: [{ role: "system", content: system }, { role: "user", content: JSON.stringify(strings) }],
-      response_format: { type: "json_schema", json_schema: { type: "object", properties: { t: { type: "array", items: { type: "string" } } }, required: ["t"] } },
-      max_tokens: 8000, temperature: 0.1,
-    }); break; }
-      catch (e) { if (!/3021|rate limit/i.test(String(e)) || wait > 12000) throw e; await new Promise((r) => setTimeout(r, wait + Math.random() * 500)); }
+      try { r = await claudeJson(env, { model: CLAUDE_QUICK, system, user: JSON.stringify(strings), maxTokens: 16000,
+        schema: { type: "object", properties: { t: { type: "array", items: { type: "string" } } }, required: ["t"] } }); break; }
+      catch (e) { if (![429, 529].includes(e.status) || wait > 12000) throw e; await new Promise((ok) => setTimeout(ok, wait + Math.random() * 500)); }
     }
-    let r = out?.response ?? out?.choices?.[0]?.message?.content;
-    if (typeof r === "string") r = JSON.parse(r.slice(r.indexOf("{"), r.lastIndexOf("}") + 1));
     const t = r?.t;
     if (!Array.isArray(t) || t.length !== strings.length) return strings.map(() => null);
     const tags = (x) => (x.match(/<\/?\d+\/?>/g) || []).sort().join("");

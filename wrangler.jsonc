@@ -50,17 +50,6 @@
     "ANDROID_CERT_SHA256": "A4:22:62:36:70:67:BD:DE:CF:F3:8F:EC:F9:E1:34:5D:C6:BA:1D:44:19:EC:DF:31:C6:2B:50:8A:29:CB:EA:F8",
     // Apple's app reviewer signs in here (read-only observer) with the fixed code in the secret REVIEW_CODE.
     "REVIEW_EMAIL": "review@staghunts.com",
-    // "on" drafts deals from recorded calls with the Mastra deal workflow (Anthropic via Mastra Gateway),
-    // falling back to Workers AI. Needs the secrets MASTRA_URL and MASTRA_SERVER_TOKEN (for wrangler dev, in .dev.vars).
-    "DRAFT_VIA_MASTRA": "on",
-    // "on" fills /apply applications from the AI interview with the Mastra application workflow (Anthropic via
-    // Mastra Gateway), falling back to Workers AI. Same secrets as DRAFT_VIA_MASTRA. Before turning it on, update
-    // the "AI pitch interviews" section of public/privacy/ to say interview transcripts go to Anthropic through Mastra.
-    "APPLY_VIA_MASTRA": "on",
-    // "on" fills the rest of a deal from a recorded call (including how the investor found it and any
-    // connection) with the Mastra fill workflow (Anthropic via Mastra Gateway), falling back to Workers AI.
-    // Same secrets as DRAFT_VIA_MASTRA.
-    "FILL_VIA_MASTRA": "on",
     // Where "Get the full newsletter" on /picks and in Stag Hunt Weekly goes. A Stripe payment link, or /data/ until there is one.
     "NEWSLETTER_PAY_URL": "https://buy.stripe.com/6oU6oAd1j2Nr1415Sx2oE0c"
   },
