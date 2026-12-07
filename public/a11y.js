@@ -24,7 +24,7 @@
 
   const inApp = location.pathname === "/app" || location.pathname.startsWith("/app/");
   // Dec 7: public pages can be shown in other languages (i18n.js). The members' app stays out of it.
-  if (!inApp) { const s = document.createElement("script"); s.src = "/i18n.js?v=2"; document.head.appendChild(s); }
+  if (!inApp) { const s = document.createElement("script"); s.src = "/i18n.js?v=3"; document.head.appendChild(s); }
   const curLang = () => window.SHi18n?.lang() || "en";
   const changed = () => Object.keys(prefs).some((k) => k !== "voice" && k !== "rate" && k !== "lang" && prefs[k] !== undefined && prefs[k] !== DEFAULTS[k] && prefs[k] !== false);
 
@@ -41,7 +41,7 @@
       <div id="a11y-bar" role="status" hidden><span>Reading aloud</span><button type="button" data-tts="pause">Pause</button><button type="button" data-tts="stop">Stop</button></div>
       <div id="a11y-panel" role="dialog" aria-modal="false" aria-labelledby="a11y-title" tabindex="-1" hidden>
         <div class="a11y-head"><div><h2 id="a11y-title">Read it your way</h2><p class="a11y-intro">Try anything you like. You can undo it any time.</p></div><button type="button" class="a11y-x" aria-label="Close reading help">&times;</button></div>
-        ${inApp ? "" : `<section id="a11y-langsec"><h3>Language</h3><select id="a11y-lang" translate="no" aria-label="Language"></select><p class="hint">Translated by machine from English.</p></section>`}
+        ${inApp ? "" : `<section id="a11y-langsec"><h3>Language</h3><button type="button" id="a11y-lang" class="a11y-langbtn" translate="no" aria-haspopup="listbox" aria-expanded="false"><span data-i18n-current>English</span><svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><p class="hint">Translated by machine from English.</p></section>`}
         <section><h3>Listen</h3>
           <div class="row"><button type="button" class="b go" data-tts="play">Read this page aloud</button><button type="button" class="b" data-tts="stop">Stop</button></div>
           <p class="hint">Select some text first to hear just that part.</p>
@@ -78,11 +78,7 @@
     p.querySelector("#a11y-size").textContent = get("size") + "%";
     p.querySelector("[data-reset]").hidden = !changed();
     const ls = p.querySelector("#a11y-lang"), i18n = window.SHi18n;
-    if (ls) {
-      p.querySelector("#a11y-langsec").hidden = !i18n || !i18n.ok;
-      if (i18n && !ls.options.length) ls.innerHTML = i18n.langs.map(([c, n, e]) => `<option value="${c}" lang="${c}">${c === "en" || n === e ? n : n + " \u00b7 " + e}</option>`).join("");
-      if (i18n) ls.value = i18n.lang();
-    }
+    if (ls) { p.querySelector("#a11y-langsec").hidden = !i18n || !i18n.ok; i18n?.label(); }
   }
   const set = (k, v) => { prefs[k] = v; save(); apply(); sync(); };
 
@@ -91,8 +87,8 @@
     const open = (on) => { p.hidden = !on; t.setAttribute("aria-expanded", String(on)); if (on) { sync(); loadVoices(); p.focus(); } else t.focus(); };
     t.onclick = () => open(true);
     p.querySelector(".a11y-x").onclick = () => open(false);
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !p.hidden) open(false); });
-    document.addEventListener("click", (e) => { if (!p.hidden && !p.contains(e.target) && e.target !== t && !t.contains(e.target)) open(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !p.hidden && !document.querySelector("#i18n-pick:not([hidden])")) open(false); });
+    document.addEventListener("click", (e) => { if (!p.hidden && !p.contains(e.target) && e.target !== t && !t.contains(e.target) && !e.target.closest("#i18n-pick")) open(false); });
     p.querySelectorAll("[data-group]").forEach((g) => g.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       const k = g.dataset.group; set(k, k === "rate" ? Number(b.dataset.v) : b.dataset.v);
@@ -103,7 +99,7 @@
     p.querySelector("[data-reset]").onclick = () => { const keep = { voice: prefs.voice, rate: prefs.rate, lang: prefs.lang }; prefs = keep; save(); apply(); sync(); };
     p.querySelector("#a11y-voice").onchange = (e) => set("voice", e.target.value);
     const ls = p.querySelector("#a11y-lang");
-    if (ls) ls.onchange = (e) => { Reader.stop(); window.SHi18n?.set(e.target.value); prefs = read(); loadVoices(); };
+    if (ls) ls.onclick = (e) => { e.stopPropagation(); Reader.stop(); window.SHi18n?.open(ls); };
     document.addEventListener("sh-lang", () => { prefs = read(); if (!p.hidden) { sync(); loadVoices(); } });
     document.querySelectorAll("[data-tts]").forEach((b) => (b.onclick = () => { if (b.dataset.tts === "play" && !p.hidden) open(false); Reader[b.dataset.tts](); }));
     // Reading guide follows the pointer

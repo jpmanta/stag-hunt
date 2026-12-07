@@ -176,18 +176,80 @@
     document.querySelector("#i18n-bar [data-i18n-en]").onclick = () => set("en");
   }
 
-  // Dec 7 (Jonathan: "an easy way of making it toggleable"): a globe button on every public page, bottom left.
-  // It shows the language the page is in; tapping it opens the device's own list, and English switches back.
+  // Dec 7 (Jonathan: "an easy way of making it toggleable", then "classier and cleaner… no old Apple browser stuff"):
+  // a globe button bottom left, and the site's own language picker (white card, gold line, serif, search box) in place of
+  // the device's list. Reading help's Language row opens the same picker. On phones it rises from the bottom.
+  const icon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+  const chev = '<svg class="chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const SORTED = [L[0], ...L.slice(1).sort((a, b) => a[2].localeCompare(b[2]))];
+  const fold = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  let pick = null, opener = null, active = -1;
   function globe() {
-    const icon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
-    document.body.insertAdjacentHTML("beforeend", `<label id="i18n-globe" translate="no">${icon}<span></span><select aria-label="Language">${L.map(([c, n, e]) => `<option value="${c}" lang="${c}">${c === "en" || n === e ? n : n + " \u00b7 " + e}</option>`).join("")}</select></label>`);
-    document.querySelector("#i18n-globe select").onchange = (e) => set(e.target.value);
+    document.body.insertAdjacentHTML("beforeend", `<button type="button" id="i18n-globe" translate="no" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">${icon}<span></span>${chev}</button>`);
+    document.getElementById("i18n-globe").onclick = (e) => { e.stopPropagation(); pick && !pick.hidden ? close() : open(e.currentTarget); };
     label();
   }
+  function build() {
+    document.body.insertAdjacentHTML("beforeend", `<div id="i18n-pick" role="dialog" aria-label="Language" hidden>
+      <div class="ip-head"><input type="search" placeholder="Search languages" aria-label="Search languages" autocomplete="off" spellcheck="false" aria-controls="i18n-list"></div>
+      <ul id="i18n-list" role="listbox" aria-label="Languages" translate="no">${SORTED.map(([c, n, e]) => `<li role="option" id="ip-${c}" data-c="${c}" data-k="${fold(c + " " + n + " " + e)}" aria-selected="false"><span class="n" lang="${c}" dir="auto">${n}</span>${n === e ? "" : `<span class="e">${e}</span>`}</li>`).join("")}</ul>
+      <p class="ip-none" hidden>No language found.</p></div>`);
+    pick = document.getElementById("i18n-pick");
+    const q = pick.querySelector("input"), list = pick.querySelector("ul");
+    q.oninput = () => filter(q.value);
+    q.onkeydown = (e) => {
+      const items = shown();
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); move(items, e.key === "ArrowDown" ? 1 : -1); }
+      else if (e.key === "Enter") { e.preventDefault(); if (items[active]) choose(items[active].dataset.c); }
+      else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(true); }
+      else if (e.key === "Tab") close();
+    };
+    list.onclick = (e) => { const li = e.target.closest("li"); if (li) choose(li.dataset.c); };
+    list.onmousemove = (e) => { const li = e.target.closest("li"); if (li) { const items = shown(); mark(items, items.indexOf(li)); } };
+    document.addEventListener("pointerdown", (e) => { if (pick && !pick.hidden && !pick.contains(e.target) && !opener?.contains(e.target)) close(); });
+    addEventListener("resize", () => { if (pick && !pick.hidden) place(); });
+  }
+  const shown = () => [...pick.querySelectorAll("li:not([hidden])")];
+  function mark(items, i) {
+    items.forEach((li) => li.classList.remove("on"));
+    active = Math.max(0, Math.min(items.length - 1, i));
+    const li = items[active]; if (!li) return;
+    li.classList.add("on"); pick.querySelector("input").setAttribute("aria-activedescendant", li.id);
+    li.scrollIntoView({ block: "nearest" });
+  }
+  const move = (items, d) => mark(items, active + d);
+  function filter(v) {
+    const f = fold(v.trim()); let n = 0;
+    pick.querySelectorAll("li").forEach((li) => { const hit = !f || li.dataset.k.includes(f); li.hidden = !hit; n += hit; });
+    pick.querySelector(".ip-none").hidden = n > 0;
+    mark(shown(), 0);
+  }
+  function place() {
+    if (matchMedia("(max-width: 600px)").matches) { pick.style.cssText = ""; return; }
+    const r = opener.getBoundingClientRect(), w = 300, h = Math.min(420, innerHeight - 32);
+    const below = innerHeight - r.bottom - 12, above = r.top - 12;
+    const left = Math.min(Math.max(12, r.left), innerWidth - w - 12);
+    pick.style.cssText = `left:${left}px;width:${w}px;max-height:${Math.min(h, Math.max(below, above))}px;` + (below >= Math.min(h, 360) || below > above ? `top:${r.bottom + 8}px` : `bottom:${innerHeight - r.top + 8}px`);
+  }
+  function open(from) {
+    if (!pick) build();
+    opener = from; pick.hidden = false; place();
+    opener.setAttribute("aria-expanded", "true");
+    const q = pick.querySelector("input"); q.value = ""; filter("");
+    pick.querySelectorAll("li").forEach((li) => li.setAttribute("aria-selected", String(li.dataset.c === lang)));
+    const items = shown(); mark(items, items.findIndex((li) => li.dataset.c === lang));
+    requestAnimationFrame(() => { pick.classList.add("in"); if (!matchMedia("(pointer: coarse)").matches) q.focus(); });
+  }
+  function close(refocus) {
+    if (!pick || pick.hidden) return;
+    pick.classList.remove("in"); pick.hidden = true;
+    opener?.setAttribute("aria-expanded", "false");
+    if (refocus) opener?.focus();
+  }
+  function choose(code) { close(true); set(code); }
   function label() {
-    const g = document.getElementById("i18n-globe"); if (!g) return;
-    g.querySelector("select").value = lang;
-    g.querySelector("span").textContent = L.find((x) => x[0] === lang)[1];
+    const name = L.find((x) => x[0] === lang)[1];
+    document.querySelectorAll("#i18n-globe span, [data-i18n-current]").forEach((el) => (el.textContent = name));
   }
 
   function set(code, quiet) {
@@ -240,6 +302,6 @@
   }
   const source = (el) => enText(el).replace(/\s+/g, " ").trim();
 
-  window.SHi18n = { langs: L, rtl: RTL, ok, lang: () => lang, set, source };
+  window.SHi18n = { langs: L, rtl: RTL, ok, lang: () => lang, set, source, open, label };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
