@@ -15,6 +15,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <link rel="stylesheet" href="/fonts/web.css?v=1">
 <link rel="stylesheet" href="/style.css?v=1798200017"><link rel="stylesheet" href="/a11y.css?v=1798200001"><script src="/a11y.js?v=1797800005"></script>
 <link rel="stylesheet" href="/home.css?v=1798300005"><link rel="stylesheet" href="/polish.css?v=6"><script src="/polish.js?v=1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"This week in early-stage","description":"The hottest pre-seed and seed rounds and verified deal flow picks.","url":"https://staghunts.com/picks/","isPartOf":{"@type":"WebSite","name":"Stag Hunt","url":"https://staghunts.com/"}}</script>
 </head>
 <body class="home learnpage">
 <header><div class="in">
@@ -38,7 +39,9 @@ main.feedpage .dhead p.dlead{font:500 22px/1.45 var(--serif)!important;margin:0 
 .feedpage .hp{position:absolute;left:-9999px}
 .feedpage .fk{display:flex;align-items:center;justify-content:center;gap:14px;font:500 12px/1 var(--serif)!important;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)!important;margin:64px 0 20px!important;border:0!important;padding:0!important}
 .feedpage .fk::before,.feedpage .fk::after{content:"";height:1px;width:36px;background:var(--gold-line)}
-.feedpage .list{display:grid;gap:14px}
+.feedpage .list{display:grid;gap:14px;list-style:none;margin:0;padding:0}
+.feedpage .list>li{margin:0;padding:0}
+.feedpage .list>li::before{display:none}
 .feedpage .fitem{display:block!important;background:var(--panel);border:1px solid var(--gold-line);border-radius:10px;box-shadow:0 1px 2px rgba(20,36,74,.06);padding:20px 24px;text-align:left;transition:transform .25s,box-shadow .25s}
 .feedpage .fitem:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,36,74,.10)}
 .feedpage .fitem .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -47,8 +50,16 @@ main.feedpage .dhead p.dlead{font:500 22px/1.45 var(--serif)!important;margin:0 
 .feedpage .fitem .tag{font:500 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink);border:1px solid var(--gold-line);border-radius:999px;padding:6px 10px;white-space:nowrap}
 .feedpage .fitem .ol{font:400 18px/1.5 var(--serif);margin:6px 0 0;color:var(--fg)}
 .feedpage .fitem .mt{font:400 13px/1.5 var(--sans);color:var(--muted);margin-top:8px}
-.feedpage .fitem .more{font:400 16px/1.55 var(--serif);margin:10px 0 0;color:var(--fg)}
-.feedpage .fitem .more b{font-weight:600;color:var(--gold-ink)}
+.feedpage .fitem .co{margin:0!important;padding:0!important;border:0!important}
+main.feedpage article.fitem p.ol{margin:6px 0 0!important;text-align:left!important;font:400 18px/1.5 var(--serif)!important;padding:0!important}
+main.feedpage article.fitem p.mt{margin:8px 0 0!important;text-align:left!important;font:400 13px/1.5 var(--sans)!important;color:var(--muted)!important;padding:0!important}
+main.feedpage article.fitem h3.co{text-align:left!important}
+.feedpage .fitem dl.more{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font:400 16px/1.55 var(--serif);color:var(--fg)}
+.feedpage .fitem dl.more dt{font-weight:600;color:var(--gold-ink)}
+.feedpage .fitem dl.more dd{margin:0}
+.feedpage .fitem .src ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px}
+.feedpage .fitem .src li::before{display:none}
+@media(max-width:600px){.feedpage .fitem dl.more{grid-template-columns:1fr}}
 .feedpage .fitem .src{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .feedpage .fitem .src a{font:400 13px/1.5 var(--sans);margin-right:14px;color:var(--accent)}
 .feedpage .lock{margin:36px auto 0;max-width:580px;text-align:center;border:1px solid #B08D3E;border-radius:10px;padding:28px 26px;background:var(--panel);box-shadow:0 1px 2px rgba(20,36,74,.06)}
@@ -61,37 +72,43 @@ main.feedpage .dhead p.dlead{font:500 22px/1.45 var(--serif)!important;margin:0 
   <p class="crest">Stag Hunt Weekly</p>
   <h1 class="learn-h1">This week in early-stage</h1>
   <p class="dlead" style="text-align:center!important">The hottest pre-seed and seed rounds, and our deal flow picks. Each one is checked against public sources before it shows up here.</p>
-  <form class="sign" id="sign" novalidate>
-    <label class="hp">Website <input name="website" tabindex="-1" autocomplete="off"></label>
-    <input type="email" name="email" placeholder="you@email.com" aria-label="Your email" autocomplete="email" required>
+  <form class="sign" id="sign" novalidate aria-label="Get Stag Hunt Weekly by email">
+    <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <label for="nl-email" class="hp">Your email</label><input id="nl-email" type="email" name="email" placeholder="you@email.com" autocomplete="email" inputmode="email" required>
     <button class="gbtn" type="submit">Get it weekly</button>
   </form>
-  <p class="dsmall" id="signmsg">Free, every Monday. Unsubscribe anytime.</p>
+  <p class="dsmall" id="signmsg" role="status" aria-live="polite">Free, every Monday. Unsubscribe anytime.</p>
 </div>
-<section aria-labelledby="rounds-h"><h2 class="fk" id="rounds-h">Hottest pre-seed and seed rounds</h2><div id="rounds" class="list"><p class="empty">Loading…</p></div></section>
-<section aria-labelledby="picks-h"><h2 class="fk" id="picks-h">Deal flow picks</h2><div id="picks" class="list"><p class="empty">Loading…</p></div></section>
-<div class="lock" id="lock" hidden>
-  <p class="lk">The full newsletter</p>
+<section aria-labelledby="rounds-h"><h2 class="fk" id="rounds-h">Hottest pre-seed and seed rounds</h2><ol id="rounds" class="list" aria-busy="true"><li class="empty">Loading…</li></ol></section>
+<section aria-labelledby="picks-h"><h2 class="fk" id="picks-h">Deal flow picks</h2><ol id="picks" class="list" aria-busy="true"><li class="empty">Loading…</li></ol></section>
+<aside class="lock" id="lock" hidden aria-labelledby="lock-h">
+  <h2 class="lk" id="lock-h">The full newsletter</h2>
   <p style="margin:0;text-align:center!important">The full version has the amount, lead, founders, why each one could be a moonshot, and every source.</p>
   <a class="gbtn" id="pay" href="/data/">Get the full newsletter</a>
-</div>
-<p class="dsmall" style="margin-top:28px;text-align:center!important">Public startups from public sources, not deals Stag Hunt members shared. Not investment advice.</p>
+</aside>
+<noscript><p class="dsmall">Turn on JavaScript to see this week's rounds and picks.</p></noscript>
+<p class="dsmall" role="note" style="margin-top:28px;text-align:center!important">Public startups from public sources, not deals Stag Hunt members shared. Not investment advice.</p>
 </main>
 <script>
 (function(){
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
   function safe(u){return /^https?:\/\//.test(u||"")?u:null;}
   function item(i){
-    var d=el("div","fitem"),co=el("div","co");
+    var li=el("li"),d=el("article","fitem");d.setAttribute("aria-labelledby","co-"+i.kind+"-"+i.id);li.appendChild(d);
+    var top=el("div","top"),co=el("h3","co");co.id="co-"+i.kind+"-"+i.id;
     if(i.url&&safe(i.url)){var a=el("a",null,i.company);a.href=i.url;a.rel="noopener nofollow";a.target="_blank";co.appendChild(a);}else co.textContent=i.company;
-    var top=el("div","top");top.appendChild(co);if(i.stage)top.appendChild(el("span","tag",i.stage));d.appendChild(top);d.appendChild(el("div","ol",i.one_liner));
-    var m=[i.amount,i.lead&&("led by "+i.lead),i.region,i.announced_on].filter(Boolean).join(" · ");if(m)d.appendChild(el("div","mt",m));
-    function more(label,t){if(!t)return;var x=el("div","more");x.appendChild(el("b",null,label+" "));x.appendChild(document.createTextNode(t));d.appendChild(x);}
+    top.appendChild(co);if(i.stage){var tg=el("span","tag",i.stage);tg.setAttribute("aria-label","Stage: "+i.stage);top.appendChild(tg);}d.appendChild(top);
+    d.appendChild(el("p","ol",i.one_liner));
+    var bits=[i.amount,i.lead&&("led by "+i.lead),i.region].filter(Boolean);
+    if(bits.length||i.announced_on){var mt=el("p","mt",bits.join(" · "));if(i.announced_on){if(bits.length)mt.appendChild(document.createTextNode(" · "));var t=el("time",null,i.announced_on);t.dateTime=i.announced_on;mt.appendChild(t);}d.appendChild(mt);}
+    var dl=el("dl","more");
+    function more(label,t){if(!t)return;dl.appendChild(el("dt",null,label));dl.appendChild(el("dd",null,t));}
     more("Founders",i.founders);more(i.kind==="pick"?"Why a moonshot":"Why it matters",i.why);more("Best fit",i.best_fit);more("Still checking",i.unclear);
-    if(i.sources&&i.sources.length){var s=el("div","src");i.sources.forEach(function(u,n){if(!safe(u))return;var a=el("a",null,"Source "+(n+1));a.href=u;a.rel="noopener nofollow";a.target="_blank";s.appendChild(a);});d.appendChild(s);}
-    return d;
+    if(dl.children.length)d.appendChild(dl);
+    if(i.sources&&i.sources.length){var s=el("div","src");var ul=el("ul");i.sources.forEach(function(u,n){if(!safe(u))return;var sl=el("li"),a=el("a",null,"Source "+(n+1));a.href=u;a.rel="noopener nofollow";a.target="_blank";sl.appendChild(a);ul.appendChild(sl);});s.appendChild(ul);d.appendChild(s);}
+    return li;
   }
-  function fill(id,list,none){var box=document.getElementById(id);box.textContent="";if(!list.length){box.appendChild(el("p","empty",none));return;}list.forEach(function(i){box.appendChild(item(i));});}
+  function fill(id,list,none){var box=document.getElementById(id);box.textContent="";box.removeAttribute("aria-busy");if(!list.length){box.appendChild(el("li","empty",none));return;}list.forEach(function(i){box.appendChild(item(i));});}
   fetch("/api/feed").then(function(r){return r.json();}).then(function(d){
     fill("rounds",d.rounds||[],"Nothing verified yet this month.");
     fill("picks",d.picks||[],"Nothing verified yet this month.");
