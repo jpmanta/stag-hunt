@@ -128,3 +128,28 @@ export function weeklyMail({ rounds, picks }, opts) {
   all.forEach((i) => { delete i._n; });
   return [subject, text, html];
 }
+
+// Student code email (Dec 7): matches the student page. Six digit tiles in lining figures (Georgia's
+// old-style numerals bob up and down), a gold kicker, and one quiet line on what the code is for.
+export function studentCodeMail(code, email) {
+  const digits = String(code).split("").map((d) => `<td align="center" valign="middle" width="46" height="58" style="width:46px;height:58px;border:1px solid ${GOLD_LINE};border-radius:8px;background:${TINT};font:600 28px/58px ${SANS};color:${NAVY};font-variant-numeric:lining-nums tabular-nums">${d}</td>`)
+    .join(`<td width="8" style="width:8px;font-size:0;line-height:0">&nbsp;</td>`);
+  const mark = `<table role="presentation" cellpadding="0" cellspacing="0" style="border:1.5px solid ${NAVY};border-collapse:separate"><tr><td width="7" height="7" style="width:7px;height:7px;font-size:0;line-height:0;background:${NAVY}">&nbsp;</td><td width="7" height="7" style="width:7px;height:7px;font-size:0;line-height:0">&nbsp;</td></tr><tr><td width="7" height="7" style="width:7px;height:7px;font-size:0;line-height:0">&nbsp;</td><td width="7" height="7" style="width:7px;height:7px;font-size:0;line-height:0;background:${NAVY}">&nbsp;</td></tr></table>`;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"><title>Your Stag Hunt student code</title></head>
+<body style="margin:0;padding:0;background:${PAPER};-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Your code is ${esc(code)}. It works for 15 minutes.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${PAPER}"><tr><td align="center" style="padding:38px 14px 44px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
+  <tr><td align="center" style="padding:0 0 24px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="padding-right:10px;vertical-align:middle">${mark}</td><td style="font:500 22px/1 ${SERIF};color:${INK};vertical-align:middle">Stag Hunt</td></tr></table></td></tr>
+  <tr><td style="background:${CARD};border:1px solid ${RULE};border-top:2px solid ${GOLD};border-radius:0 0 14px 14px;padding:40px 28px 36px" align="center">
+    ${kicker("Stag Hunt Weekly &nbsp;&middot;&nbsp; Students")}
+    <div style="padding:14px 0 8px;font:400 34px/1.15 ${SERIF};color:${INK}">Your student code</div>
+    <div style="font:italic 17px/1.5 ${SERIF};color:${MUTED}">For ${esc(email)}</div>
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px auto 26px;border-collapse:separate"><tr>${digits}</tr></table>
+    <div style="font:15px/1.6 ${BODY};color:${MUTED}">Enter it on the Stag Hunt page. It works for 15 minutes.</div>
+  </td></tr>
+  <tr><td align="center" style="padding:22px 10px 0;font:13px/1.7 ${BODY};color:${FAINT}">Didn't ask for this? You can ignore this email.</td></tr>
+</table></td></tr></table></body></html>`;
+  return html;
+}

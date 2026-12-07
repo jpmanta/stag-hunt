@@ -9,7 +9,7 @@ import { movedTo } from "./moved.js";
 import { INVESTING, sealBody, sealedChanges, answerProblem, FIELD_LABELS } from "./trust.js";
 import { rate, NEW_UNDER } from "./rating.js";
 import { fullFeed, splitFeed, FEED_DAYS, NEWSLETTER_DAYS } from "./feed.js";
-import { weeklyMail } from "./weekly-mail.js";
+import { weeklyMail, studentCodeMail } from "./weekly-mail.js";
 import { CALL_MINUTES, GCAL_SCOPE, CALENDAR_NAME, checkSlots, checkPick, openSlots, when, validZone, eventBody, meetLink, seal, unseal } from "./calls.js";
 
 const RP_ID = "staghunts.com";
@@ -1153,7 +1153,7 @@ async function studentCode(request, env) {
       to: email, from: { email: env.MAIL_FROM, name: env.APP_NAME },
       subject: "Your Stag Hunt student code",
       text: `Your code is ${code}. It works for 15 minutes.\n\nDidn't ask for this? You can ignore this email.`,
-      html: emailShell(env.APP_NAME, mailTitle("Your student code") + mailCode(code) + mailNote("It works for 15 minutes. Didn't ask for this? You can ignore this email.", 0)),
+      html: studentCodeMail(code, email),
     });
   } catch (err) {
     console.error("student code send failed", err && err.message);
