@@ -315,6 +315,17 @@ async function route(request, env, ctx, url) {
 
 // ---------------------------------------------------------------- auth
 
+// Dec 7 (Jonathan): an admin who has set up Face ID or Touch ID signs in only with it, so getting into the
+// admin's inbox or Google account is not enough to get into Stag Hunt. Members keep every way in. An admin
+// with no passkey can still use email or Google, so this rule can't lock anyone out before Face ID is set up.
+// If every device with the passkey is lost: delete the admin's rows from the passkeys table in the Cloudflare
+// dashboard (D1, staghunt-auth), then sign in by email and set Face ID up again.
+const PASSKEY_ONLY = "This account signs in with Face ID or Touch ID only. Use the button on a device where it's set up.";
+async function passkeyOnly(env, email) {
+  if (!email) return false;
+  return !!(await env.DB.prepare("SELECT 1 FROM users u JOIN passkeys p ON p.user_id = u.id WHERE u.email = ? AND u.role = 'admin' AND u.status = 'active' LIMIT 1").bind(email).first());
+}
+
 async function requestCode(request, env) {
   const body = await readJson(request);
   const email = normalizeEmail(body.email);
@@ -327,6 +338,7 @@ async function requestCode(request, env) {
 
   // Anyone can make an account (Nov 19). Someone an admin removed gets the same answer but no code.
   if (await env.DB.prepare("SELECT 1 FROM users WHERE email = ? AND status = 'removed'").bind(email).first()) return json({ ok: true });
+  if (await passkeyOnly(env, email)) return json({ error: "passkey_only", message: PASSKEY_ONLY }, 403);
 
   const t = now();
   const existing = await env.DB.prepare("SELECT sent_at FROM login_codes WHERE email = ?").bind(email).first();
@@ -399,6 +411,7 @@ async function verifyCode(request, env) {
     return json({ error: "wrong_code", message: left > 0 ? `Wrong code. ${left} tries left.` : "Too many wrong tries. Request a new code." }, 400);
   }
 
+  if (await passkeyOnly(env, email)) return json({ error: "passkey_only", message: PASSKEY_ONLY }, 403);
   const user = await signUp(env, email);
   if (!user) return json({ error: "code_expired", message: "That code has expired. Request a new one." }, 400);
   const s = await newSession(env, user.id, t);
@@ -436,6 +449,7 @@ async function verifyLink(request, env) {
   const row = await env.DB.prepare("SELECT link_hash, expires_at FROM login_codes WHERE email = ?").bind(email).first();
   if (!row || !row.link_hash || row.expires_at < t) return fail();
   if (!timingSafeEqual(await sha256(`${env.AUTH_SECRET}:link:${email}:${token}`), row.link_hash)) return fail();
+  if (await passkeyOnly(env, email)) return go("/login?passkey=only");
   const user = await signUp(env, email);
   if (!user) return fail();
   const s = await newSession(env, user.id, t);
@@ -3436,6 +3450,7 @@ async function googleCallback(request, env, url) {
     return redirectTo("/login?google=failed", clear);
   }
   const email = normalizeEmail(claims.email);
+  if (await passkeyOnly(env, email)) return redirectTo("/login?passkey=only", clear);
   const user = email && await signUp(env, email, clean(claims.name, 80));
   if (!user) return redirectTo("/login?google=notmember", clear);
   const s = await newSession(env, user.id, t);

@@ -137,8 +137,9 @@ $("step-code").addEventListener("submit", async e => {
 // Google doesn't allow its sign-in inside apps, so the iPhone app shows email and Face ID only.
 if (!/StagHuntApp/.test(navigator.userAgent)) fetch("/api/auth/config").then(r => r.json()).then(c => { if (c.google) $("gwrap").hidden = false; }).catch(() => {});
 (function () {
-  const g = new URLSearchParams(location.search).get("google");
-  const m = { notmember: "That account can't sign in. If you think that's a mistake, write to us from the contact page.",
+  const q = new URLSearchParams(location.search), g = q.get("passkey") === "only" ? "passkey" : q.get("google");
+  const m = { passkey: "This account signs in with Face ID or Touch ID only. Use the button on a device where it's set up.",
+              notmember: "That account can't sign in. If you think that's a mistake, write to us from the contact page.",
               failed: "Google sign-in didn't go through. Please try again.", off: "Google sign-in isn't switched on yet. Use email instead." }[g];
   if (m) $("msg1").textContent = m;
 })();
