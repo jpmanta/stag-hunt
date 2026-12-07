@@ -67,6 +67,12 @@ main.feedpage article.fitem h3.co{text-align:left!important}
 .feedpage .lock .gbtn{margin-top:16px}
 .feedpage .subs{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:22px 0 0}
 .feedpage .subs .gbtn{text-decoration:none}
+.feedpage .student{max-width:460px;margin:18px auto 0;text-align:center}
+.feedpage .student .stulink{font:italic 400 20px/1.4 var(--serif)!important;color:var(--gold-ink,#7f6430)!important;text-decoration:none!important;border-bottom:1px solid var(--gold-line,#b89a5e);padding-bottom:2px}
+.feedpage .student .stulink:hover{color:var(--accent,#14244A)!important}
+.feedpage .student .row{display:flex;gap:10px}
+.feedpage .student input{flex:1;min-width:0;height:52px;padding:0 14px;border:1px solid #d9d3c4;border-radius:10px;font:400 18px var(--serif);background:#fff;color:var(--ink,#14244A)}
+@media(max-width:520px){.feedpage .student .row{flex-direction:column}}
 .feedpage .sample-cap{margin:-8px 0 0!important;text-align:center!important;font:italic 400 17px/1.5 var(--serif)!important;color:var(--muted)!important}
 .feedpage .empty{color:var(--muted);text-align:center!important}
 @media(max-width:900px){.feedpage h1.learn-h1{font-size:32px!important}.feedpage .sign{flex-direction:column}}
@@ -79,6 +85,7 @@ main.feedpage article.fitem h3.co{text-align:left!important}
     <a class="gbtn" href="https://buy.stripe.com/6oU6oAd1j2Nr1415Sx2oE0c" rel="noopener">Subscribe · $10/month</a>
     <a class="gbtn" href="https://buy.stripe.com/9B69AMe5n9bPfYVbcR2oE0d" rel="noopener">Subscribe · $100/year</a>
   </div>
+  <p class="student"><a class="stulink" href="/picks/students/">Students: $1 a month →</a></p>
   <p class="dsmall" id="signmsg" role="status" aria-live="polite">Every Monday. Cancel anytime.</p>
 </div>
 <section aria-labelledby="rounds-h"><h2 class="fk" id="rounds-h">Hottest pre-seed and seed rounds</h2><ol id="rounds" class="list" aria-busy="true"><li class="empty">Loading…</li></ol></section>
@@ -122,6 +129,12 @@ main.feedpage article.fitem h3.co{text-align:left!important}
   }).catch(function(){fill("rounds",[],"Couldn't load. Please reload the page.");fill("picks",[],"");});
   var msg=document.getElementById("signmsg");
   if(/[?&]subscribed=1/.test(location.search))msg.textContent="You're in. The next one comes Monday.";
+  var st=document.getElementById("student");if(st)st.addEventListener("submit",function(e){
+    e.preventDefault();msg.textContent="One moment…";
+    fetch("/api/picks/student",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:st.email.value})})
+      .then(function(r){return r.json();}).then(function(d){if(d.url&&/^https:\/\/buy\.stripe\.com\//.test(d.url))location.href=d.url;else msg.textContent=d.message||"Something went wrong.";})
+      .catch(function(){msg.textContent="Something went wrong. Please try again.";});
+  });
   var sf=document.getElementById("sign");if(sf)sf.addEventListener("submit",function(e){
     e.preventDefault();var f=e.target;msg.textContent="Sending…";
     fetch("/api/newsletter",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:f.email.value,website:f.website.value})})

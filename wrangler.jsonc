@@ -31,6 +31,10 @@
   ],
   "vars": {
     "APP_NAME": "Stag Hunt",
+    // Student Weekly ($12/year with a school email). Paste the Stripe payment link and its plink_ id here.
+    // While empty, the student form on /picks says "The student plan opens soon."
+    "STUDENT_PAY_URL": "https://buy.stripe.com/3cIaEQaTbfAd3c9gxb2oE0e",
+    "STUDENT_WEEKLY_LINK": "plink_1Uk5Qb32WjW5lZoUmxdDPhiz",
     "MAIL_FROM": "login@staghunts.com",
     "GOOGLE_CLIENT_ID": "795415665596-dom1la3kfqa6o9blhumhmlnl0qgeujmp.apps.googleusercontent.com",
     // The AI pitch interviewer on /apply (scripts/interview-agent.mjs). The key is the secret ELEVENLABS_API_KEY.
