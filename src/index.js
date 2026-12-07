@@ -1050,9 +1050,11 @@ async function dataInterest(request, env) {
 const payUrl = (env) => env.NEWSLETTER_PAY_URL || `${RP_ORIGIN}/data/`;
 
 async function feedRows(env, days) {
-  const { results } = await env.DB.prepare(
-    "SELECT * FROM feed_items WHERE removed_at IS NULL AND verified_at > ? ORDER BY verified_at DESC LIMIT 60").bind(now() - days * 86400).all();
-  return results;
+  try {
+    const { results } = await env.DB.prepare(
+      "SELECT * FROM feed_items WHERE removed_at IS NULL AND verified_at > ? ORDER BY verified_at DESC LIMIT 60").bind(now() - days * 86400).all();
+    return results;
+  } catch (e) { console.error("feed not ready", e && e.message); return []; }   // before migration 0042 runs, the page shows an empty feed
 }
 
 async function getFeed(env, me) {
@@ -1066,7 +1068,8 @@ async function newsletterSignup(request, env) {
   if (!(await allow(env, `news:${clientIp(request)}`, 5, 3600))) return json({ error: "rate_limited", message: "Too many tries from here. Please try again later." }, 429);
   const email = normalizeEmail(b.email);
   if (!email) bad("Add a valid email.");
-  const row = await env.DB.prepare("SELECT token, confirmed_at, unsubscribed_at FROM newsletter WHERE email = ?").bind(email).first();
+  const row = await env.DB.prepare("SELECT token, confirmed_at, unsubscribed_at FROM newsletter WHERE email = ?").bind(email).first()
+    .catch(() => { throw new HttpError(503, "not_ready", "Sign-up opens shortly. Please try again later."); });
   if (row && row.confirmed_at && !row.unsubscribed_at) return json({ ok: true, already: true });
   const token = row ? row.token : randomToken();
   if (row) await env.DB.prepare("UPDATE newsletter SET unsubscribed_at = NULL, confirmed_at = NULL WHERE email = ?").bind(email).run();
