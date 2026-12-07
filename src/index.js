@@ -3471,7 +3471,7 @@ async function googleCallback(request, env, url) {
 // really on that public page, never anything from the members' app, so no deal or call ever leaves the site.
 // Each clip is cached at the edge, and fresh clips are limited per visitor and per day.
 const VOICES = [
-  { key: "jonathan", name: "Jonathan (the founder)", env: "JONATHAN_VOICE_ID" },   // his own voice; the id stays a secret
+  { key: "jonathan", name: "Jonathan's AI voice", env: "JONATHAN_VOICE_ID" },   // his own voice, cloned; the id stays a secret. Dec 7: says "AI" (lawyer question 29)
   { key: "rachel", name: "Rachel, calm", id: "21m00Tcm4TlvDq8ikWAM" },
   { key: "adam", name: "Adam, deep", id: "pNInz6obpgDQGcFmaJgB" },
   { key: "bella", name: "Bella, soft", id: "EXAVITQu4vr4xnSDxMaL" },
