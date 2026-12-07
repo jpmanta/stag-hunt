@@ -176,6 +176,20 @@
     document.querySelector("#i18n-bar [data-i18n-en]").onclick = () => set("en");
   }
 
+  // Dec 7 (Jonathan: "an easy way of making it toggleable"): a globe button on every public page, bottom left.
+  // It shows the language the page is in; tapping it opens the device's own list, and English switches back.
+  function globe() {
+    const icon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+    document.body.insertAdjacentHTML("beforeend", `<label id="i18n-globe" translate="no">${icon}<span></span><select aria-label="Language">${L.map(([c, n, e]) => `<option value="${c}" lang="${c}">${c === "en" || n === e ? n : n + " \u00b7 " + e}</option>`).join("")}</select></label>`);
+    document.querySelector("#i18n-globe select").onchange = (e) => set(e.target.value);
+    label();
+  }
+  function label() {
+    const g = document.getElementById("i18n-globe"); if (!g) return;
+    g.querySelector("select").value = lang;
+    g.querySelector("span").textContent = L.find((x) => x[0] === lang)[1];
+  }
+
   function set(code, quiet) {
     code = CODES.has(code) ? code : "en";
     if (!quiet) savePref(code);
@@ -184,7 +198,7 @@
     if (was !== "en") restore();
     root.lang = code; root.dir = RTL.has(code) ? "rtl" : "ltr";
     if (code === "en") root.removeAttribute("dir");
-    bar();
+    bar(); label();
     if (code !== "en") run();
     document.dispatchEvent(new CustomEvent("sh-lang", { detail: code }));
   }
@@ -210,6 +224,7 @@
 
   function start() {
     if (!ok) return;
+    globe();
     new MutationObserver(() => { if (lang !== "en") { clearTimeout(start.t); start.t = setTimeout(run, 120); } }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
     const saved = prefs().lang;
     if (saved && saved !== "en" && CODES.has(saved)) set(saved, true); else offer();
