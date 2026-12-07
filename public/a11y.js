@@ -21,6 +21,9 @@
   }
   const TINTS = { none: "", turquoise: "#BFE4E4", blue: "#C8DAFF", green: "#D3EFC8", yellow: "#FFF0A6", peach: "#FFD9BD", rose: "#FFD0DC", lilac: "#E3D5FA", grey: "#D6D6D6" };
   apply();
+  // Dec 7: Calm motion also skips the cross-fade between pages.
+  addEventListener("pagereveal", (e) => { if (prefs.calm) e.viewTransition?.skipTransition(); });
+  addEventListener("pageswap", (e) => { if (prefs.calm) e.viewTransition?.skipTransition(); });
 
   const inApp = location.pathname === "/app" || location.pathname.startsWith("/app/");
   // Dec 7: public pages can be shown in other languages (i18n.js). The members' app stays out of it.

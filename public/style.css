@@ -965,3 +965,11 @@ body.learnpage main:is(.applypage,.contactpage) .btn:not(.sm):not(#_):hover{tran
 #app .btn:not(.danger):not(.rec-stop):not(#_):not(#__):hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(20,36,74,.10)!important;background:color-mix(in srgb,#B08D3E 6%,var(--panel))!important}
 #app .btn:not(.danger):not(.rec-stop):not(#_):not(#__):disabled{opacity:.5;transform:none}
 #app .btn.danger:not(#_):not(#__){border-radius:10px!important;font:500 16px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important}
+/* Dec 7 (Jonathan: "classy"): typeset lines (no lone word at the end of a paragraph, balanced headings),
+   soft gold when text is selected, and a gentle cross-fade between pages (off for reduced motion; Calm motion skips it in a11y.js). */
+p,li,dd,blockquote,figcaption{text-wrap:pretty}
+h1,h2,h3{text-wrap:balance}
+::selection{background:rgba(184,154,94,.32);color:inherit}
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}

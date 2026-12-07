@@ -13,7 +13,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 <meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="Stag Hunt"><meta property="og:description" content="Investors share startup deals with investors they choose. Founders pitch once to investors who fit."><meta property="og:url" content="https://staghunts.com/"><meta property="og:image" content="https://staghunts.com/og.png?v=5"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Investors share startup deals with investors they choose. Founders pitch once to investors who fit.">
 <link rel="stylesheet" href="/fonts/web.css?v=1">
-<link rel="stylesheet" href="/style.css?v=1798200017"><link rel="stylesheet" href="/a11y.css?v=1798200004"><script src="/a11y.js?v=1797800009"></script>
+<link rel="stylesheet" href="/style.css?v=1798200018"><link rel="stylesheet" href="/a11y.css?v=1798200004"><script src="/a11y.js?v=1797800010"></script>
 <style>
 .landing main.land{zoom:var(--landz,1)}
 /* Dec 5 (Jonathan approved): a sample deal under the cards, so visitors see what members see. Made up, labeled as such. */
@@ -289,6 +289,18 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 @media (max-width:600px){.landing .vp-end{flex-direction:column;align-items:center}.landing .vp-join{width:min(300px,100%)}}
 @media (prefers-reduced-motion:reduce){.landing .vp-join:hover{transform:none}}
 .landing .vp-why{font:400 clamp(16px,1.4vw,18px)/1.45 var(--serif);color:var(--gold-ink);text-align:center;margin:10px auto 40px!important;text-wrap:balance}
+</style>
+<style>
+/* Dec 7 (Jonathan: "what else can you do to be classy… do all").
+   Card links: one even gold line under the words only (it used to sit at 55% width under part of them), darker on hover. */
+.landing .door .go::before{right:1.35em!important;transform:none!important;background:var(--gold-line)!important}
+.landing .door:hover .go::before,.landing .door:focus-visible .go::before{background:var(--gold)!important}
+/* The Data and Weekly strips keep their shape in any language: the label stays on one line, the sentence wraps evenly. */
+.landing .vp-data a{align-items:center!important;max-width:min(100%,880px);box-sizing:border-box}
+.landing .vp-data .vk{white-space:nowrap;flex:none}
+.landing .vp-data .vt{text-wrap:balance;min-width:0}
+.landing .vp-data .vbars,.landing .vp-data svg{flex:none}
+@media (max-width:600px){.landing .vp-data .vk{white-space:normal}}
 </style>
 </head>
 <body class="home landing">
