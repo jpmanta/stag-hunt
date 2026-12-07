@@ -14,6 +14,7 @@ const MOVED = {
   "/learn/group-size": "/learn/why-groups-settle/",
   "/learn/summary": "/learn/why-groups-settle/",
   "/account": "/app#/profile",
+  "/careers": "/",   // Dec 7, 2026: careers page taken down (Jonathan)
 };
 
 // Where an old address went, or null if it never moved.
