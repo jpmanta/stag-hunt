@@ -171,6 +171,7 @@ async function route(request, env, ctx, url) {
   if (m === "POST" && p === "/api/data-interest") return dataInterest(request, env);
   // The live feed and its weekly email (Dec 7). Anyone sees the teaser; Data subscribers and admins see it all.
   if (m === "GET" && p === "/api/feed") return getFeed(env, await currentUser(request, env));
+  if (m === "POST" && p === "/api/stripe/webhook") return stripeWebhook(request, env);
   if (m === "POST" && p === "/api/newsletter") return newsletterSignup(request, env);
   if (m === "GET" && p === "/api/newsletter/confirm") return newsletterConfirm(env, url);
   if ((m === "GET" || m === "POST") && p === "/api/newsletter/unsubscribe") return newsletterUnsubscribe(env, url, m);
@@ -1113,6 +1114,50 @@ async function setDataAccess(request, env) {
       .bind(email, randomToken(), now(), on ? now() : null, on),
   ]);
   return json({ ok: true, email, on: !!on });
+}
+
+// Stripe webhook (Dec 7): paying for Stag Hunt Weekly turns on the full newsletter; cancelling turns it off.
+// Needs the secret STRIPE_WEBHOOK_SECRET (the endpoint's signing secret, whsec_...). Only the two Weekly
+// payment links count, so Stag Hunt Data purchases are left to the admin as before.
+const WEEKLY_LINKS = new Set(["plink_1Uk4KH32WjW5lZoUnzN1BtGX", "plink_1Uk4Kc32WjW5lZoUvgksD3xA"]);
+async function stripeVerify(body, header, secret) {
+  if (!header || !secret) return false;
+  const parts = Object.fromEntries(header.split(",").map((kv) => kv.split("=")).filter((a) => a.length === 2).map(([k, v]) => [k.trim(), v.trim()]));
+  const sigs = header.split(",").filter((kv) => kv.trim().startsWith("v1=")).map((kv) => kv.trim().slice(3));
+  const t = Number(parts.t);
+  if (!t || !sigs.length || Math.abs(now() - t) > 300) return false;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${t}.${body}`)));
+  const hex = [...mac].map((x) => x.toString(16).padStart(2, "0")).join("");
+  return sigs.some((s) => s.length === hex.length && [...s].reduce((d, c, i) => d | (c.charCodeAt(0) ^ hex.charCodeAt(i)), 0) === 0);
+}
+async function stripeWebhook(request, env) {
+  const body = await request.text();
+  if (!(await stripeVerify(body, request.headers.get("stripe-signature"), env.STRIPE_WEBHOOK_SECRET))) return json({ error: "bad_signature" }, 400);
+  let ev; try { ev = JSON.parse(body); } catch { return json({ error: "bad_json" }, 400); }
+  const o = (ev.data && ev.data.object) || {};
+  if (ev.type === "checkout.session.completed" && WEEKLY_LINKS.has(o.payment_link)) {
+    const email = normalizeEmail((o.customer_details && o.customer_details.email) || o.customer_email);
+    if (!email) return json({ ok: true, skipped: "no_email" });
+    const stmts = [env.DB.prepare(`INSERT INTO newsletter (email, token, created_at, confirmed_at, paid) VALUES (?, ?, ?, ?, 1)
+      ON CONFLICT(email) DO UPDATE SET paid = 1, unsubscribed_at = NULL, confirmed_at = COALESCE(newsletter.confirmed_at, excluded.confirmed_at)`)
+      .bind(email, randomToken(), now(), now())];
+    if (o.subscription) stmts.push(env.DB.prepare("INSERT OR REPLACE INTO stripe_subs (subscription_id, email, created_at) VALUES (?, ?, ?)").bind(o.subscription, email, now()));
+    await env.DB.batch(stmts);
+    return json({ ok: true, email });
+  }
+  if (ev.type === "customer.subscription.deleted" && o.id) {
+    const row = await env.DB.prepare("SELECT email FROM stripe_subs WHERE subscription_id = ? AND ended_at IS NULL").bind(o.id).first();
+    if (!row) return json({ ok: true, skipped: "not_weekly" });
+    await env.DB.batch([
+      env.DB.prepare("UPDATE stripe_subs SET ended_at = ? WHERE subscription_id = ?").bind(now(), o.id),
+      // Back to the free email unless another live Weekly subscription has the same address.
+      env.DB.prepare(`UPDATE newsletter SET paid = 0 WHERE email = ? AND NOT EXISTS
+        (SELECT 1 FROM stripe_subs WHERE email = ? AND ended_at IS NULL)`).bind(row.email, row.email),
+    ]);
+    return json({ ok: true, email: row.email, ended: true });
+  }
+  return json({ ok: true, ignored: ev.type });
 }
 
 const MAIL_ADDRESS = "Stag Hunt, 125 Newport Drive, Naples, FL 34114";
