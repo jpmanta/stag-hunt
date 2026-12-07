@@ -23,7 +23,10 @@
   apply();
 
   const inApp = location.pathname === "/app" || location.pathname.startsWith("/app/");
-  const changed = () => Object.keys(prefs).some((k) => k !== "voice" && k !== "rate" && prefs[k] !== undefined && prefs[k] !== DEFAULTS[k] && prefs[k] !== false);
+  // Dec 7: public pages can be shown in other languages (i18n.js). The members' app stays out of it.
+  if (!inApp) { const s = document.createElement("script"); s.src = "/i18n.js?v=1"; document.head.appendChild(s); }
+  const curLang = () => window.SHi18n?.lang() || "en";
+  const changed = () => Object.keys(prefs).some((k) => k !== "voice" && k !== "rate" && k !== "lang" && prefs[k] !== undefined && prefs[k] !== DEFAULTS[k] && prefs[k] !== false);
 
   function build() {
     const icon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="4.2" r="2.1" fill="currentColor"/><path d="M4.5 8.2c2.4.7 4.9 1 7.5 1s5.1-.3 7.5-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 9.6v5.2M12 14.4l-3.3 6.3M12 14.4l3.3 6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -38,6 +41,7 @@
       <div id="a11y-bar" role="status" hidden><span>Reading aloud</span><button type="button" data-tts="pause">Pause</button><button type="button" data-tts="stop">Stop</button></div>
       <div id="a11y-panel" role="dialog" aria-modal="false" aria-labelledby="a11y-title" tabindex="-1" hidden>
         <div class="a11y-head"><div><h2 id="a11y-title">Read it your way</h2><p class="a11y-intro">Try anything you like. You can undo it any time.</p></div><button type="button" class="a11y-x" aria-label="Close reading help">&times;</button></div>
+        ${inApp ? "" : `<section id="a11y-langsec"><h3>Language</h3><select id="a11y-lang" translate="no" aria-label="Language"></select><p class="hint">Translated by machine from English.</p></section>`}
         <section><h3>Listen</h3>
           <div class="row"><button type="button" class="b go" data-tts="play">Read this page aloud</button><button type="button" class="b" data-tts="stop">Stop</button></div>
           <p class="hint">Select some text first to hear just that part.</p>
@@ -73,6 +77,12 @@
     p.querySelectorAll("[data-pref]").forEach((c) => (c.checked = !!prefs[c.dataset.pref]));
     p.querySelector("#a11y-size").textContent = get("size") + "%";
     p.querySelector("[data-reset]").hidden = !changed();
+    const ls = p.querySelector("#a11y-lang"), i18n = window.SHi18n;
+    if (ls) {
+      p.querySelector("#a11y-langsec").hidden = !i18n || !i18n.ok;
+      if (i18n && !ls.options.length) ls.innerHTML = i18n.langs.map(([c, n, e]) => `<option value="${c}" lang="${c}">${c === "en" || n === e ? n : n + " \u00b7 " + e}</option>`).join("");
+      if (i18n) ls.value = i18n.lang();
+    }
   }
   const set = (k, v) => { prefs[k] = v; save(); apply(); sync(); };
 
@@ -90,8 +100,11 @@
     }));
     p.querySelectorAll("[data-pref]").forEach((c) => (c.onchange = () => set(c.dataset.pref, c.checked)));
     p.querySelectorAll("[data-size]").forEach((b) => (b.onclick = () => set("size", Math.min(200, Math.max(80, get("size") + Number(b.dataset.size))))));
-    p.querySelector("[data-reset]").onclick = () => { const keep = { voice: prefs.voice, rate: prefs.rate }; prefs = keep; save(); apply(); sync(); };
+    p.querySelector("[data-reset]").onclick = () => { const keep = { voice: prefs.voice, rate: prefs.rate, lang: prefs.lang }; prefs = keep; save(); apply(); sync(); };
     p.querySelector("#a11y-voice").onchange = (e) => set("voice", e.target.value);
+    const ls = p.querySelector("#a11y-lang");
+    if (ls) ls.onchange = (e) => { Reader.stop(); window.SHi18n?.set(e.target.value); prefs = read(); loadVoices(); };
+    document.addEventListener("sh-lang", () => { prefs = read(); if (!p.hidden) { sync(); loadVoices(); } });
     document.querySelectorAll("[data-tts]").forEach((b) => (b.onclick = () => { if (b.dataset.tts === "play" && !p.hidden) open(false); Reader[b.dataset.tts](); }));
     // Reading guide follows the pointer
     const guide = document.getElementById("a11y-guide");
@@ -104,16 +117,22 @@
   }
 
   // ---------- Voices ----------
-  let cloud = [], voicesLoaded = false;
+  let cloud = [], cloudLangs = ["en"], voicesLoaded = false;
   // Five studio voices on public pages; the app (or a page with studio voices off) reads in the device's own voice.
   async function loadVoices() {
     const sel = document.getElementById("a11y-voice");
-    if (!inApp && !voicesLoaded) { try { const r = await fetch("/api/voices"); if (r.ok) cloud = (await r.json()).voices || []; } catch {} }
+    if (!inApp && !voicesLoaded) { try { const r = await fetch("/api/voices"); if (r.ok) { const j = await r.json(); cloud = j.voices || []; cloudLangs = j.langs || ["en"]; } } catch {} }
     voicesLoaded = true;
     sel.hidden = sel.previousElementSibling.hidden = !cloud.length;
     sel.innerHTML = cloud.map((v) => `<option value="cloud:${v.key}">${v.name}</option>`).join("");
     const want = get("voice");
     sel.value = cloud.some((v) => "cloud:" + v.key === want) ? want : cloud.length ? "cloud:" + cloud[0].key : "";
+    let note = document.getElementById("a11y-vnote");
+    if (!inApp && cloud.length) {
+      if (!note) { sel.insertAdjacentHTML("afterend", '<p class="hint" id="a11y-vnote"></p>'); note = document.getElementById("a11y-vnote"); }
+      note.hidden = cloudLangs.includes(curLang());
+      note.textContent = "Studio voices speak about 30 languages. This one is read in your device's own voice.";
+    }
     if (inApp && !sel.nextElementSibling?.classList.contains("hint")) sel.insertAdjacentHTML("afterend", '<p class="hint">In the app, pages are read in your device&rsquo;s own voice, so deals never leave it.</p>');
   }
 
@@ -133,13 +152,14 @@
     const chunks = (text) => { const out = []; let cur = ""; for (const s of text.match(/[^.!?]+[.!?]*\s*/g) || [text]) { if ((cur + s).length > 500 && cur) { out.push(cur.trim()); cur = ""; } cur += s; } if (cur.trim()) out.push(cur.trim()); return out; };
     const sayDevice = (text, my) => new Promise((done) => {
       if (!window.speechSynthesis) return done();
-      const u = new SpeechSynthesisUtterance(text), en = speechSynthesis.getVoices().filter((x) => /^en/i.test(x.lang));
-      const v = en.find((x) => x.default) || en.find((x) => /en-US/i.test(x.lang) && x.localService) || en[0]; if (v) u.voice = v;
+      const lg = curLang(), u = new SpeechSynthesisUtterance(text), en = speechSynthesis.getVoices().filter((x) => x.lang.toLowerCase().replace("_", "-").split("-")[0] === (lg === "no" ? "nb" : lg) || (lg === "no" && /^n[on]/i.test(x.lang)));
+      const v = en.find((x) => x.default) || (lg === "en" && en.find((x) => /en-US/i.test(x.lang) && x.localService)) || en.find((x) => x.localService) || en[0]; if (v) u.voice = v;
+      u.lang = lg;
       u.rate = get("rate"); u.onend = u.onerror = () => done();
       if (my === token) speechSynthesis.speak(u); else done();
     });
-    const sayCloud = async (text, my) => {
-      const r = await fetch("/api/voice", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ page: location.pathname, voice: voice().slice(6), text }) });
+    const sayCloud = async (text, my, lang) => {
+      const r = await fetch("/api/voice", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ page: location.pathname, voice: voice().slice(6), text, lang }) });
       if (!r.ok) throw new Error("voice");
       const url = URL.createObjectURL(await r.blob());
       if (my !== token) return;
@@ -149,6 +169,16 @@
     async function run(my) {
       while (my === token && i < queue.length) {
         const item = queue[i]; if (item.el) mark(item.el);
+        const lg = curLang();
+        if (lg !== "en") {
+          // Another language: studio voices speak the server's translation of the English text behind this block.
+          let done = false;
+          if (!inApp && voice().startsWith("cloud:") && cloudLangs.includes(lg) && item.el) {
+            try { for (const part of chunks(window.SHi18n.source(item.el))) { if (my !== token) return; await sayCloud(part, my, lg); } done = true; } catch {}
+          }
+          if (!done) for (const part of chunks(item.text)) { if (my !== token) return; await sayDevice(part, my); }
+          i++; continue;
+        }
         for (const part of chunks(item.text)) {
           if (my !== token) return;
           if (!inApp && voice().startsWith("cloud:")) { try { await sayCloud(part, my); continue; } catch {} }

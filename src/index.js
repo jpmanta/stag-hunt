@@ -184,6 +184,7 @@ async function route(request, env, ctx, url) {
   if (m === "OPTIONS" && p === "/api/paper/record") return new Response(null, { status: 204, headers: paperCors(request) });
   if (m === "GET" && p === "/api/voices") return listVoices(env);
   if (m === "POST" && p === "/api/voice") return speak(request, env, url);
+  if (m === "POST" && p === "/api/translate") return translatePage(request, env, url);
   if ((mt = p.match(/^\/api\/pitch\/([A-Za-z0-9_-]{40,60})(?:\/(start|done|seg\/(\d{1,3})))?$/))) {
     if (m === "GET" && !mt[2]) return getPitch(env, mt[1]);
     if (m === "POST" && mt[2] === "start") return startPitch(request, env, mt[1]);
@@ -3485,7 +3486,7 @@ const plain = (s) => s.replace(/<(script|style|svg)[\s\S]*?<\/\1>/gi, " ").repla
 
 function listVoices(env) {
   if (!env.ELEVENLABS_KEY) return json({ voices: [] });
-  return json({ voices: VOICES.filter((v) => voiceId(env, v)).map(({ key, name }) => ({ key, name })) });
+  return json({ voices: VOICES.filter((v) => voiceId(env, v)).map(({ key, name }) => ({ key, name })), langs: [...VOICE_LANGS] });
 }
 
 async function speak(request, env, url) {
@@ -3494,8 +3495,9 @@ async function speak(request, env, url) {
   const v = VOICES.find((x) => x.key === b.voice), id = v && voiceId(env, v);
   const text = String(b.text || "").replace(/\s+/g, " ").trim();
   const page = String(b.page || "");
-  if (!id || !text || text.length > 600 || !READABLE.test(page)) return json({ error: "invalid" }, 400);
-  const cacheKey = new Request(`https://staghunts.com/__voice/${v.key}/${await sha256(text)}`);
+  const lang = b.lang && b.lang !== "en" ? String(b.lang) : "";   // Dec 7: the page is shown in this language
+  if (!id || !text || text.length > 600 || !READABLE.test(page) || (lang && !VOICE_LANGS.has(lang))) return json({ error: "invalid" }, 400);
+  const cacheKey = new Request(`https://staghunts.com/__voice/${v.key}/${lang ? lang + "/" : ""}${await sha256(text)}`);
   const hit = await caches.default.match(cacheKey);
   if (hit) return hit;
   // Only words that are on the public page (or its margin quotes) can be read.
@@ -3504,14 +3506,118 @@ async function speak(request, env, url) {
   if (!corpus.replace(/\s/g, "").includes(plain(text).replace(/\s/g, ""))) return json({ error: "not_on_page" }, 403);   // spacing between tags varies, words don't
   const ip = clientIp(request);
   if (!(await allow(env, `voice:${ip}`, 80, 86400)) || !(await allow(env, "voice:all", 1500, 86400))) return json({ error: "rate_limited" }, 429);
+  // In another language the English text (checked above) is translated the same way the page is, then spoken.
+  const say = lang ? (await translateStrings(env, lang, [text]))[0] : text;
+  if (!say) return json({ error: "voice_failed" }, 502);
   const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${id}?output_format=mp3_44100_96`, {
     method: "POST", headers: { "xi-api-key": env.ELEVENLABS_KEY, "content-type": "application/json", accept: "audio/mpeg" },
-    body: JSON.stringify({ text, model_id: "eleven_turbo_v2_5" }),
+    body: JSON.stringify({ text: say, model_id: lang ? "eleven_multilingual_v2" : "eleven_turbo_v2_5" }),
   });
   if (!r.ok) return json({ error: "voice_failed" }, 502);
   const res = new Response(await r.arrayBuffer(), { headers: { "content-type": "audio/mpeg", "cache-control": "public, max-age=2592000" } });
   await caches.default.put(cacheKey, res.clone());
   return res;
+}
+
+// ------------------------------------------------------------ translation (public pages only)
+// Dec 7 (Jonathan: "make the entire site translatable in every language", "read out loud in any language").
+// Reading help can show a public page in about 100 languages. The page sends its English strings; only strings
+// really found on that page (or the scripts it loads) are translated, by Workers AI (Cloudflare keeps
+// no data), once per language, and kept in the translations table. Nothing from the members' app is sent.
+const LANGS = new Set(("af am ar ast az ba be bg bn br bs ca ceb cs cy da de el es et fa ff fi fr fy ga gd gl gu ha he hi hr ht hu hy id ig " +
+  "ilo is it ja jv ka kk km kn ko lb lg ln lo lt lv mg mk ml mn mr ms my ne nl no oc or pa pl ps pt ro ru sd si sk sl so sq sr su sv sw " +
+  "ta th tl tn tr uk ur uz vi wo xh yi yo zh zu").split(" "));
+// Languages the studio voices can speak (ElevenLabs eleven_multilingual_v2). Others are read in the device's own voice.
+const VOICE_LANGS = new Set("en ja zh de hi fr ko pt it es id nl tr tl pl sv bg ro ar cs el fi hr ms sk da ta uk ru".split(" "));
+const TRANSLATABLE = /^\/(|login|apply\/|contact\/|terms\/|privacy\/|pitch\/|data\/|picks\/|picks\/students\/|learn\/|learn\/[a-z-]+\/|learn\/[a-z-]+\/[a-z-]+\/)$/;
+const corpusCache = new Map();
+const letters = (t) => String(t).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+async function pageCorpus(env, url, page) {
+  if (corpusCache.has(page)) return corpusCache.get(page);
+  const r = await env.ASSETS.fetch(new URL(page, url.origin));
+  const html = r.ok ? await r.text() : "";
+  const srcs = new Set(["/a11y.js", "/i18n.js", "/quotes.js"]);
+  for (const m of html.matchAll(/<script[^>]+src="(\/[^"?#]+\.js)/g)) srcs.add(m[1]);
+  const js = await Promise.all([...srcs].map(async (s) => { const x = await env.ASSETS.fetch(new URL(s, url.origin)); return x.ok ? x.text() : ""; }));
+  // Letters and digits only, page text plus the labels kept in attributes (aria-label, title…), so spacing, punctuation and
+  // the way a page writes a character (&middot; or ·) never matter. A string passes only if all its letters are on the page.
+  const attrs = [...html.matchAll(/\b(?:aria-label|title|alt|placeholder|value|content)="([^"]*)"/gi)].map((m) => m[1]);
+  const c = letters([html.replace(/<[^>]*>/g, " "), ...attrs, ...js].join(" ").replace(/&[a-z]+;|&#[0-9]+;/gi, ""));
+  corpusCache.set(page, c);
+  return c;
+}
+// Every language goes to DeepSeek V4.1 on Workers AI (Dec 7: Cloudflare's recommended frontier model; Llama 3.3 and
+// m2m100 got the stag and hare wrong in tests). It is told to keep "may" as "may" (Nov 24 wording rule), 30 strings per
+// call. Sentences with links or bold words come as one string with numbered tags, so the grammar holds together.
+const LANG_NAMES = { af: "Afrikaans", am: "Amharic", ar: "Arabic", ast: "Asturian", az: "Azerbaijani", ba: "Bashkir", be: "Belarusian", bg: "Bulgarian", bn: "Bengali", br: "Breton", bs: "Bosnian", ca: "Catalan", ceb: "Cebuano", cs: "Czech", cy: "Welsh", da: "Danish", de: "German", el: "Greek", es: "Spanish", et: "Estonian", fa: "Persian", ff: "Fula", fi: "Finnish", fr: "French", fy: "Frisian", ga: "Irish", gd: "Scottish Gaelic", gl: "Galician", gu: "Gujarati", ha: "Hausa", he: "Hebrew", hi: "Hindi", hr: "Croatian", ht: "Haitian Creole", hu: "Hungarian", hy: "Armenian", id: "Indonesian", ig: "Igbo", ilo: "Ilocano", is: "Icelandic", it: "Italian", ja: "Japanese", jv: "Javanese", ka: "Georgian", kk: "Kazakh", km: "Khmer", kn: "Kannada", ko: "Korean", lb: "Luxembourgish", lg: "Ganda", ln: "Lingala", lo: "Lao", lt: "Lithuanian", lv: "Latvian", mg: "Malagasy", mk: "Macedonian", ml: "Malayalam", mn: "Mongolian", mr: "Marathi", ms: "Malay", my: "Burmese", ne: "Nepali", nl: "Dutch", no: "Norwegian", oc: "Occitan", or: "Odia", pa: "Punjabi", pl: "Polish", ps: "Pashto", pt: "Portuguese", ro: "Romanian", ru: "Russian", sd: "Sindhi", si: "Sinhala", sk: "Slovak", sl: "Slovenian", so: "Somali", sq: "Albanian", sr: "Serbian", su: "Sundanese", sv: "Swedish", sw: "Swahili", ta: "Tamil", th: "Thai", tl: "Tagalog", tn: "Tswana", tr: "Turkish", uk: "Ukrainian", ur: "Urdu", uz: "Uzbek", vi: "Vietnamese", wo: "Wolof", xh: "Xhosa", yi: "Yiddish", yo: "Yoruba", zh: "Chinese", zu: "Zulu", zh: "Simplified Chinese", sr: "Serbian (Cyrillic)", no: "Norwegian (Bokmal)" };
+const TR_MODEL = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
+async function modelTranslate(env, lang, strings) {
+  const system = `You translate text from a website into ${LANG_NAMES[lang]}. The input is a JSON array of English strings; reply with {"t": [...]}, ` +
+    `the translations in the same order, exactly one per input string. Keep the name "Stag Hunt" in English. Context: Stag Hunt is a network where investors share startup deals, named after a game from game ` +
+    `theory in which each hunter can catch a hare alone, or all hunters can work together to catch a stag (a male deer). Words like "stag", "hare", ` +
+    `"hunt" and "hunter" are these animals and this game: translate them as such, never as the site's name. Keep numbers, prices, dates, emails, ` +
+    `web addresses and the arrows or symbols as they are. Keep the meaning exact and never make a statement stronger or weaker: "may" stays "may", ` +
+    `"can" stays "can", nothing becomes a promise. Short strings are buttons, labels or parts of one sentence split by links: translate them so they ` +
+    `read naturally in place. Some strings carry numbered tags like <0>words</0> or <3/> (links, bold words, line breaks, ` +
+    `checkboxes): keep every tag exactly once, with the same number, around the words that match, reordering them only if the grammar needs it. ` +
+    `Plain, warm, everyday wording.`;
+  try {
+    const out = await env.AI.run(TR_MODEL, {
+      messages: [{ role: "system", content: system }, { role: "user", content: JSON.stringify(strings) }],
+      response_format: { type: "json_schema", json_schema: { type: "object", properties: { t: { type: "array", items: { type: "string" } } }, required: ["t"] } },
+      max_tokens: 4000, temperature: 0.1,
+    });
+    let r = out?.response ?? out?.choices?.[0]?.message?.content;
+    if (typeof r === "string") r = JSON.parse(r.slice(r.indexOf("{"), r.lastIndexOf("}") + 1));
+    const t = r?.t;
+    if (!Array.isArray(t) || t.length !== strings.length) return strings.map(() => null);
+    const tags = (x) => (x.match(/<\/?\d+\/?>/g) || []).sort().join("");
+    return t.map((x, i) => (typeof x === "string" && x.trim() && x.length <= strings[i].length * 4 + 40 && tags(x) === tags(strings[i]) ? x.replace(/\s+/g, " ").trim() : null));
+  } catch { return strings.map(() => null); }
+}
+async function translateStrings(env, lang, strings) {
+  const hashes = await Promise.all(strings.map((s) => sha256(s)));
+  const got = new Map();
+  for (let i = 0; i < hashes.length; i += 90) {
+    const part = hashes.slice(i, i + 90);
+    const { results } = await env.DB.prepare(`SELECT hash, text FROM translations WHERE lang = ? AND hash IN (${part.map(() => "?").join(",")})`).bind(lang, ...part).all();
+    for (const row of results) got.set(row.hash, row.text);
+  }
+  const missing = strings.map((s, i) => [s, hashes[i]]).filter(([, h]) => !got.has(h));
+  const fresh = [];
+  // 30 strings a call, 3 calls at a time; whatever a call misses is retried 5 at a time. What still fails stays
+  // English (and is asked again next visit): English beats a wrong translation (m2m100 turned "seed rounds" into vegetables).
+  const run = async (list, size) => {
+    const groups = [];
+    for (let i = 0; i < list.length; i += size) groups.push(list.slice(i, i + size));
+    for (let g = 0; g < groups.length; g += 3) {
+      await Promise.all(groups.slice(g, g + 3).map(async (grp) => {
+        const t = await modelTranslate(env, lang, grp.map(([x]) => x));
+        grp.forEach(([, h], i) => { if (t[i]) { got.set(h, t[i]); fresh.push([h, t[i]]); } });
+      }));
+    }
+  };
+  if (LANG_NAMES[lang] && missing.length) {
+    await run(missing, 30);
+    const left = missing.filter(([, h]) => !got.has(h));
+    if (left.length) await run(left, 5);
+  }
+  if (fresh.length) await env.DB.batch(fresh.map(([h, t]) => env.DB.prepare("INSERT OR IGNORE INTO translations (lang, hash, text, created_at) VALUES (?, ?, ?, ?)").bind(lang, h, t, now())));
+  return hashes.map((h) => got.get(h) ?? null);
+}
+async function translatePage(request, env, url) {
+  // Not readJson: the Terms themselves name the words its filter refuses, and only text already on the page gets through.
+  let b; try { b = await request.json(); } catch { b = {}; }
+  const lang = String(b.lang || ""), page = String(b.page || "");
+  if (!LANGS.has(lang) || lang === "en" || !TRANSLATABLE.test(page) || !Array.isArray(b.strings) || b.strings.length > 120) return json({ error: "invalid" }, 400);
+  if (!(await allow(env, `tr:${clientIp(request)}`, 400, 3600))) return json({ error: "rate_limited" }, 429);
+  const strings = [...new Set(b.strings.map((s) => String(s).replace(/\s+/g, " ").trim()).filter((s) => s.length > 1 && s.length <= 2000 && /\p{L}/u.test(s)))];
+  const corpus = await pageCorpus(env, url, page);
+  const ok = strings.filter((s) => { const l = letters(s.replace(/<\/?\d+\/?>/g, " ")); return l.length > 0 && corpus.includes(l); });
+  const out = await translateStrings(env, lang, ok);
+  const map = {};
+  ok.forEach((s, i) => { if (out[i]) map[s] = out[i]; });
+  return json({ lang, map });
 }
 
 // ---------------------------------------------------------------- the paper's live record

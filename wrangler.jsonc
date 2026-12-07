@@ -39,7 +39,7 @@
     "GOOGLE_CLIENT_ID": "795415665596-dom1la3kfqa6o9blhumhmlnl0qgeujmp.apps.googleusercontent.com",
     // The AI pitch interviewer on /apply (scripts/interview-agent.mjs). The key is the secret ELEVENLABS_API_KEY.
     // Monthly spending cap in dollars; past it, founders see only the typed form. Raise it to allow more interviews.
-    "INTERVIEW_AGENT_ID": "agent_4701m7gzwrnzfyvr786mc8m2xtdj",
+    "INTERVIEW_AGENT_ID": "agent_5501m99805c3e6cbre4tg7zj2epa",
     "INTERVIEW_BUDGET_USD": "100",
     // The iPhone app ("Stag Hunt iPhone App" folder). Team ID from developer.apple.com > Membership.
     "APPLE_TEAM_ID": "8S7Q2XFHJ2",

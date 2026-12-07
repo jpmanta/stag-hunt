@@ -113,3 +113,8 @@ html[data-a11y-guide] #a11y-guide{display:block}
 #a11y-guide::before{top:0;height:var(--gy-top,0)}
 #a11y-guide::after{top:var(--gy-bot,100vh);bottom:0}
 html[data-a11y-calm] *,html[data-a11y-calm] *::before,html[data-a11y-calm] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+/* Dec 7: Language. A slim note at the top of a translated page, and the one-time offer of the reader's language. */
+.i18n-bar{position:relative;z-index:50;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;padding:8px 16px;background:var(--panel,#fff);color:var(--fg,#14244A);border-bottom:1px solid var(--gold-line,#D8BE86);font:15px/1.4 var(--serif,Georgia,serif);text-align:center}
+.i18n-bar button{font:inherit;font-size:14px;padding:4px 12px;border:1px solid var(--gold,#B08D3E);border-radius:999px;background:transparent;color:inherit;cursor:pointer}
+.i18n-bar button:hover{background:var(--field,#FAF9F6)}
+#a11y-lang{width:100%}
