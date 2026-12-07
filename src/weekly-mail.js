@@ -3,11 +3,12 @@
 // each company is a card that scans in a few seconds (name, stage, one line, a small facts grid),
 // with the longer notes under short gold labels.
 
-const INK = "#1B2233", NAVY = "#14244A", MUTED = "#5B6070", FAINT = "#8C8E98", RULE = "#E4DED2",
-  GOLD = "#9A7B3F", GOLD_LINE = "#C9AE78", PAPER = "#F6F2EA", CARD = "#FFFFFF", TINT = "#FBF8F2";
+// The site's palette (public/style.css :root), Dec 7
+const INK = "#1B2233", NAVY = "#14244A", MUTED = "#57596A", FAINT = "#8C8E98", RULE = "#DDD6C9",
+  GOLD = "#7F6430", GOLD_LINE = "#B89A5E", PAPER = "#F9F7F2", CARD = "#FFFFFF", TINT = "#FDFBF6";
 const SERIF = "'Cormorant Garamond',Georgia,'Times New Roman',serif";
 const BODY = "Georgia,'Times New Roman',serif";
-const SANS = "-apple-system,'Helvetica Neue',Arial,sans-serif";
+const SANS = "Inter,-apple-system,'Helvetica Neue',Arial,sans-serif";
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const pad2 = (n) => String(n).padStart(2, "0");
@@ -92,14 +93,14 @@ export function weeklyMail({ rounds, picks }, opts) {
   const preheader = all.slice(0, 3).map((i) => i.company).join(", ") + (all.length > 3 ? ` and ${all.length - 3} more` : "");
 
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"><title>${esc(subject)}</title>
+<meta name="color-scheme" content="light only"><link href="https://staghunts.com/fonts/web.css?v=1" rel="stylesheet"><meta name="supported-color-schemes" content="light"><title>${esc(subject)}</title>
 <style>:root{color-scheme:light only}@media (max-width:520px){.wrap{padding:22px 12px 34px!important}.cpad{padding:20px 18px!important}}</style></head>
 <body style="margin:0;padding:0;background:${PAPER};-webkit-text-size-adjust:100%">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${PAPER}"><tr><td align="center" class="wrap" style="padding:34px 16px 44px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
   <tr><td align="center" style="padding:0 0 22px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="padding-right:10px;vertical-align:middle">${mark}</td><td style="font:500 22px/1 ${SERIF};color:${INK};vertical-align:middle">Stag Hunt</td></tr></table></td></tr>
-  <tr><td style="border-top:2px solid ${GOLD};padding:30px 0 0" align="center">
+  <tr><td style="border-top:2px solid #9A7B3F;padding:30px 0 0" align="center">
     ${kicker("Stag Hunt Weekly")}
     <div style="padding:12px 0 6px;font:400 40px/1.1 ${SERIF};color:${INK}">This week&#8217;s hunt</div>
     <div style="font:italic 17px/1.5 ${SERIF};color:${MUTED}">Week of ${esc(opts.week)}${counts ? ` &nbsp;&middot;&nbsp; ${counts}` : ""}</div>
@@ -136,13 +137,13 @@ export function studentCodeMail(code, email) {
     .join(`<td width="8" style="width:8px;font-size:0;line-height:0">&nbsp;</td>`);
   const mark = `<table role="presentation" cellpadding="0" cellspacing="0" style="border:1.5px solid ${NAVY};border-collapse:separate"><tr><td width="7" height="7" style="width:7px;height:7px;font-size:0;line-height:0;background:${NAVY}">&nbsp;</td><td width="7" height="7" style="width:7px;height:7px;font-size:0;line-height:0">&nbsp;</td></tr><tr><td width="7" height="7" style="width:7px;height:7px;font-size:0;line-height:0">&nbsp;</td><td width="7" height="7" style="width:7px;height:7px;font-size:0;line-height:0;background:${NAVY}">&nbsp;</td></tr></table>`;
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"><title>Your Stag Hunt student code</title></head>
+<meta name="color-scheme" content="light only"><link href="https://staghunts.com/fonts/web.css?v=1" rel="stylesheet"><meta name="supported-color-schemes" content="light"><title>Your Stag Hunt student code</title></head>
 <body style="margin:0;padding:0;background:${PAPER};-webkit-text-size-adjust:100%">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">Your code is ${esc(code)}. It works for 15 minutes.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${PAPER}"><tr><td align="center" style="padding:38px 14px 44px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
   <tr><td align="center" style="padding:0 0 24px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="padding-right:10px;vertical-align:middle">${mark}</td><td style="font:500 22px/1 ${SERIF};color:${INK};vertical-align:middle">Stag Hunt</td></tr></table></td></tr>
-  <tr><td style="background:${CARD};border:1px solid ${RULE};border-top:2px solid ${GOLD};border-radius:0 0 14px 14px;padding:40px 28px 36px" align="center">
+  <tr><td style="background:${CARD};border:1px solid ${RULE};border-top:2px solid #9A7B3F;border-radius:0 0 14px 14px;padding:40px 28px 36px" align="center">
     ${kicker("Stag Hunt Weekly &nbsp;&middot;&nbsp; Students")}
     <div style="padding:14px 0 8px;font:400 34px/1.15 ${SERIF};color:${INK}">Your student code</div>
     <div style="font:italic 17px/1.5 ${SERIF};color:${MUTED}">For ${esc(email)}</div>

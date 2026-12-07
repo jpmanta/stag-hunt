@@ -1187,7 +1187,12 @@ async function studentVerify(request, env) {
 }
 async function stripeWebhook(request, env) {
   const body = await request.text();
-  if (!(await stripeVerify(body, request.headers.get("stripe-signature"), env.STRIPE_WEBHOOK_SECRET))) return json({ error: "bad_signature" }, 400);
+  const whsec = String(env.STRIPE_WEBHOOK_SECRET || "").trim();
+  if (!(await stripeVerify(body, request.headers.get("stripe-signature"), whsec))) {
+    // Dec 7 debugging: the shape of the saved secret (never its value), so a bad paste shows up in Stripe's log.
+    const shape = { set: !!whsec, length: whsec.length, starts_whsec: whsec.startsWith("whsec_"), plain: /^whsec_[A-Za-z0-9]+$/.test(whsec), has_header: !!request.headers.get("stripe-signature") };
+    return json({ error: "bad_signature", secret: shape }, 400);
+  }
   let ev; try { ev = JSON.parse(body); } catch { return json({ error: "bad_json" }, 400); }
   const o = (ev.data && ev.data.object) || {};
   const student = !!env.STUDENT_WEEKLY_LINK && o.payment_link === env.STUDENT_WEEKLY_LINK;
@@ -2942,7 +2947,9 @@ function json(data, status = 200, headers = {}) {
 const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // ---- Emails: one centered card that matches the site (navy, gold hairlines, serif type)
-const M_INK = "#1B2233", M_NAVY = "#14244A", M_MUTED = "#555C6B", M_RULE = "#D9D6CE", M_GOLD = "#9a7b3f";
+// Dec 7: the site's own palette (public/style.css :root): ivory page, white card, navy ink, gold lines.
+const M_INK = "#1B2233", M_NAVY = "#14244A", M_MUTED = "#57596A", M_RULE = "#DDD6C9", M_GOLD = "#9A7B3F";
+const M_PAPER = "#F9F7F2", M_TINT = "#FDFBF6", M_GOLD_LINE = "#B89A5E", M_GOLD_INK = "#7F6430", M_FAINT = "#8C8E98";
 const M_SERIF = "'Cormorant Garamond',Georgia,'Times New Roman',serif";
 const M_SANS = "Inter,-apple-system,'Helvetica Neue',Arial,sans-serif";
 
@@ -2955,29 +2962,32 @@ function checkerMark(size = 16) {
 function emailShell(app, inner) {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light">
-<link href="/fonts/web.css?v=1" rel="stylesheet">
+<link href="https://staghunts.com/fonts/web.css?v=1" rel="stylesheet">
 <style>:root{color-scheme:light only}</style></head>
-<body style="margin:0;padding:0;background:#F3F1EC;font-family:Georgia,'Times New Roman',serif;color:${M_INK}">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F1EC"><tr><td align="center" style="padding:48px 16px">
+<body style="margin:0;padding:0;background:${M_PAPER};font-family:Georgia,'Times New Roman',serif;color:${M_INK}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${M_PAPER}"><tr><td align="center" style="padding:48px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px">
 <tr><td align="center" style="padding-bottom:26px">
   <table role="presentation" cellpadding="0" cellspacing="0"><tr>
     <td style="padding-right:10px;vertical-align:middle">${checkerMark()}</td>
-    <td style="vertical-align:middle;font:600 21px/1 ${M_SERIF};color:${M_NAVY};letter-spacing:.01em">${escHtml(app)}</td>
+    <td style="vertical-align:middle;font:500 22px/1 ${M_SERIF};color:${M_INK}">${escHtml(app)}</td>
   </tr></table>
 </td></tr>
-<tr><td align="center" style="background:#FFFFFF;border:1px solid ${M_RULE};border-top:2px solid ${M_GOLD};padding:40px 32px 32px;text-align:center">
+<tr><td align="center" style="background:#FFFFFF;border:1px solid ${M_RULE};border-top:2px solid ${M_GOLD};border-radius:0 0 14px 14px;padding:40px 32px 34px;text-align:center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 ${inner}</table></td></tr></table></td></tr></table></body></html>`;
 }
 
 // Building blocks. Every line is centered.
-const mailKicker = (t) => `<tr><td align="center" style="padding:0 0 10px;font:italic 16px/1.4 Georgia,serif;color:${M_MUTED}">${t}</td></tr>`;
+const mailKicker = (t) => `<tr><td align="center" style="padding:0 0 10px;font:italic 17px/1.4 ${M_SERIF};color:${M_MUTED}">${t}</td></tr>`;
 const mailTitle = (t) => `<tr><td align="center" style="padding:0 0 14px;font:500 30px/1.15 ${M_SERIF};color:${M_INK}">${t}</td></tr>`;
 const mailPara = (t, pad = 14) => `<tr><td align="center" style="padding:0 0 ${pad}px;font:16px/1.65 Georgia,serif;color:#2E3445">${t}</td></tr>`;
 const mailNote = (t, pad = 14) => `<tr><td align="center" style="padding:0 0 ${pad}px;font:14px/1.6 Georgia,serif;color:${M_MUTED}">${t}</td></tr>`;
-const mailCode = (t) => `<tr><td align="center" style="padding:4px 0 18px;font:600 30px/1.2 ${M_SANS};letter-spacing:.22em;color:${M_INK}">${t}</td></tr>`;
-const openBtn = (href, label) => `<a href="${href}" style="display:inline-block;background:${M_NAVY};color:#FAF9F6;text-decoration:none;font:500 12px/1 ${M_SANS};letter-spacing:.16em;text-transform:uppercase;padding:15px 26px">${escHtml(label)}</a>`;
+// A code as six gold-edged tiles in lining figures, as on the site's code boxes
+const mailCode = (t) => `<tr><td align="center" style="padding:6px 0 22px"><table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:separate"><tr>${String(t).split("").map((d) =>
+  `<td align="center" valign="middle" width="44" height="56" style="width:44px;height:56px;border:1px solid ${M_GOLD_LINE};border-radius:8px;background:${M_TINT};font:600 26px/56px ${M_SANS};color:${M_NAVY};font-variant-numeric:lining-nums tabular-nums">${d}</td>`).join(`<td width="7" style="width:7px;font-size:0;line-height:0">&nbsp;</td>`)}</tr></table></td></tr>`;
+// The site's buttons (Jonathan, Dec 5: no navy buttons): white, rounded, a thin gold line, plain case
+const openBtn = (href, label) => `<a href="${href}" style="display:inline-block;background:#FFFFFF;color:${M_NAVY};text-decoration:none;font:500 18px/1 ${M_SERIF};border:1px solid ${M_GOLD_LINE};border-radius:10px;padding:15px 28px">${escHtml(label)}</a>`;
 const mailBtn = (href, label) => `<tr><td align="center" style="padding:10px 0 4px">${openBtn(href, label)}</td></tr>`;
 
 function codeEmailHtml(app, code, link) {
