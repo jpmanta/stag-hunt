@@ -56,7 +56,9 @@
     // "on" fills the rest of a deal from a recorded call (including how the investor found it and any
     // connection) with the Mastra fill workflow (Anthropic via Mastra Gateway), falling back to Workers AI.
     // Same secrets as DRAFT_VIA_MASTRA.
-    "FILL_VIA_MASTRA": "on"
+    "FILL_VIA_MASTRA": "on",
+    // Where "Get the full newsletter" on /picks and in Stag Hunt Weekly goes. A Stripe payment link, or /data/ until there is one.
+    "NEWSLETTER_PAY_URL": "https://staghunts.com/data/"
   },
   "routes": [
     { "pattern": "staghunts.com", "custom_domain": true },

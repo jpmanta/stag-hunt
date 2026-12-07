@@ -8,6 +8,7 @@ import { withCache } from "./asset-cache.js";
 import { movedTo } from "./moved.js";
 import { INVESTING, sealBody, sealedChanges, answerProblem, FIELD_LABELS } from "./trust.js";
 import { rate, NEW_UNDER } from "./rating.js";
+import { fullFeed, splitFeed, FEED_DAYS, NEWSLETTER_DAYS } from "./feed.js";
 import { CALL_MINUTES, GCAL_SCOPE, CALENDAR_NAME, checkSlots, checkPick, openSlots, when, validZone, eventBody, meetLink, seal, unseal } from "./calls.js";
 
 const RP_ID = "staghunts.com";
@@ -80,7 +81,7 @@ export default {
   // Scheduled jobs: weekly digest (Mondays) and monthly backup (1st of the month)
   async scheduled(event, env, ctx) {
     ctx.waitUntil(cleanup(env));
-    if (event.cron === "7 13 * * 1") ctx.waitUntil(sendWeeklyDigest(env));
+    if (event.cron === "7 13 * * 1") { ctx.waitUntil(sendWeeklyDigest(env)); ctx.waitUntil(sendNewsletter(env)); }
     if (event.cron === "17 14 1 * *") ctx.waitUntil(sendMonthlyBackup(env));
     if (event.cron === "23 4 * * *") { ctx.waitUntil(sealLedger(env)); ctx.waitUntil(letInWaiting(env)); ctx.waitUntil(askOutcomes(env)); ctx.waitUntil(askAfterCalls(env)); }
   },
@@ -168,6 +169,11 @@ async function route(request, env, ctx, url) {
   if (m === "POST" && p === "/api/auth/logout") return logout(request, env);
   if (m === "POST" && p === "/api/contact") return contactUs(request, env);
   if (m === "POST" && p === "/api/data-interest") return dataInterest(request, env);
+  // The live feed and its weekly email (Dec 7). Anyone sees the teaser; Data subscribers and admins see it all.
+  if (m === "GET" && p === "/api/feed") return getFeed(env, await currentUser(request, env));
+  if (m === "POST" && p === "/api/newsletter") return newsletterSignup(request, env);
+  if (m === "GET" && p === "/api/newsletter/confirm") return newsletterConfirm(env, url);
+  if ((m === "GET" || m === "POST") && p === "/api/newsletter/unsubscribe") return newsletterUnsubscribe(env, url, m);
   if (m === "POST" && p === "/api/apply") return applyFounder(request, env);
   if (m === "GET" && p === "/api/ledger/fingerprints") return ledgerFingerprints(env);
   if (m === "GET" && p === "/api/paper/record") return paperRecord(request, env);
@@ -296,6 +302,7 @@ async function route(request, env, ctx, url) {
     if (m === "GET" && p === "/api/admin/growth") return growth(env);
     if (m === "GET" && p === "/api/admin/calendar/connect") return calendarStart(env);
     if (m === "GET" && p === "/api/admin/price-test") return priceTestResults(env);
+    if (m === "POST" && p === "/api/admin/data-access") return setDataAccess(request, env);
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/checkins\/([0-9a-f-]{32,36})$/))) { await env.DB.prepare("INSERT OR IGNORE INTO checkins (member_id, done_at) VALUES (?, ?)").bind(mt[1], now()).run(); return json({ ok: true }); }
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/inbound\/([0-9a-f-]{36})\/delete$/))) { await env.DB.prepare("DELETE FROM applications WHERE id = ? AND status != 'posted'").bind(mt[1]).run(); return json({ ok: true }); }
   }
@@ -1034,6 +1041,125 @@ async function dataInterest(request, env) {
   }
   await env.DB.prepare("INSERT INTO price_test_2 (variant, event, created_at) VALUES (?, ?, ?)").bind(variant, event, now()).run();
   return json({ ok: true });
+}
+
+// ---------------------------------------------------------------- live feed and weekly newsletter (Dec 7, 2026)
+// The data QA agent writes each verified pick or round to feed_items. Anyone sees the teaser at /picks and in the
+// free weekly email; paid subscribers (newsletter.paid or users.data_access) and admins see everything.
+// NEWSLETTER_PAY_URL in wrangler.jsonc is where "Get the full newsletter" goes (a Stripe link, or /data/).
+const payUrl = (env) => env.NEWSLETTER_PAY_URL || `${RP_ORIGIN}/data/`;
+
+async function feedRows(env, days) {
+  const { results } = await env.DB.prepare(
+    "SELECT * FROM feed_items WHERE removed_at IS NULL AND verified_at > ? ORDER BY verified_at DESC LIMIT 60").bind(now() - days * 86400).all();
+  return results;
+}
+
+async function getFeed(env, me) {
+  const full = fullFeed(me);
+  return json({ full, signed_in: !!me, pay_url: payUrl(env), ...splitFeed(await feedRows(env, FEED_DAYS), full) });
+}
+
+async function newsletterSignup(request, env) {
+  const b = await readJson(request);
+  if (b.website) return json({ ok: true });                       // honeypot
+  if (!(await allow(env, `news:${clientIp(request)}`, 5, 3600))) return json({ error: "rate_limited", message: "Too many tries from here. Please try again later." }, 429);
+  const email = normalizeEmail(b.email);
+  if (!email) bad("Add a valid email.");
+  const row = await env.DB.prepare("SELECT token, confirmed_at, unsubscribed_at FROM newsletter WHERE email = ?").bind(email).first();
+  if (row && row.confirmed_at && !row.unsubscribed_at) return json({ ok: true, already: true });
+  const token = row ? row.token : randomToken();
+  if (row) await env.DB.prepare("UPDATE newsletter SET unsubscribed_at = NULL, confirmed_at = NULL WHERE email = ?").bind(email).run();
+  else await env.DB.prepare("INSERT INTO newsletter (email, token, created_at) VALUES (?, ?, ?)").bind(email, token, now()).run();
+  const link = `${RP_ORIGIN}/api/newsletter/confirm?t=${token}`;
+  await sendMail(env, email, "Confirm your Stag Hunt weekly email",
+    `Confirm you want the Stag Hunt weekly email: ${link}\n\nDidn't ask for this? Ignore this email and you won't hear from us.\n\n${MAIL_ADDRESS}`,
+    mailLayout(env.APP_NAME, mailTitle("Confirm your weekly email") +
+      mailPara("The hottest pre-seed and seed rounds and our verified deal flow picks, once a week.") +
+      mailBtn(link, "Confirm") + mailNote("Didn't ask for this? Ignore this email and you won't hear from us.", 0), ` ${MAIL_ADDRESS}.`, false));
+  return json({ ok: true });
+}
+
+async function newsletterConfirm(env, url) {
+  const t = String(url.searchParams.get("t") || "");
+  if (/^[A-Za-z0-9_-]{43}$/.test(t)) await env.DB.prepare("UPDATE newsletter SET confirmed_at = COALESCE(confirmed_at, ?), unsubscribed_at = NULL WHERE token = ?").bind(now(), t).run();
+  return Response.redirect(`${RP_ORIGIN}/picks/?subscribed=1`, 302);
+}
+
+async function newsletterUnsubscribe(env, url, method) {
+  const t = String(url.searchParams.get("t") || "");
+  if (/^[A-Za-z0-9_-]{43}$/.test(t)) await env.DB.prepare("UPDATE newsletter SET unsubscribed_at = COALESCE(unsubscribed_at, ?) WHERE token = ?").bind(now(), t).run();
+  if (method === "POST") return json({ ok: true });              // one-click unsubscribe from the mail app
+  return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsubscribed · Stag Hunt</title>
+<body style="font:17px/1.6 Georgia,serif;color:#1B2233;background:#FAF9F6;max-width:520px;margin:80px auto;padding:0 20px;text-align:center">
+<h1 style="font-weight:500">You're unsubscribed</h1><p>You won't get the Stag Hunt weekly email again.</p><p><a href="/picks/" style="color:#14244A">Back to Stag Hunt</a></p></body>`,
+    { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+}
+
+// An admin marks a paying subscriber by email: the full email, and full items on the site if they have an account.
+async function setDataAccess(request, env) {
+  const b = await readJson(request);
+  const email = normalizeEmail(b.email);
+  if (!email) bad("Add a valid email.");
+  const on = b.on === false ? 0 : 1;
+  await env.DB.batch([
+    env.DB.prepare("UPDATE users SET data_access = ? WHERE email = ?").bind(on, email),
+    // A payer has asked for the email, so they are confirmed; turning access off keeps them on the free email.
+    env.DB.prepare(`INSERT INTO newsletter (email, token, created_at, confirmed_at, paid) VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT(email) DO UPDATE SET paid = excluded.paid, confirmed_at = COALESCE(newsletter.confirmed_at, excluded.confirmed_at)`)
+      .bind(email, randomToken(), now(), on ? now() : null, on),
+  ]);
+  return json({ ok: true, email, on: !!on });
+}
+
+const MAIL_ADDRESS = "Stag Hunt, 125 Newport Drive, Naples, FL 34114";
+
+// Monday morning: the week's verified rounds and picks to every confirmed subscriber.
+async function sendNewsletter(env) {
+  const rows = await feedRows(env, NEWSLETTER_DAYS);
+  if (!rows.length) return;                                       // nothing verified this week, no email
+  const { results } = await env.DB.prepare(`SELECT n.email, n.token, n.paid OR COALESCE(u.data_access, 0) OR COALESCE(u.role = 'admin', 0) AS full
+    FROM newsletter n LEFT JOIN users u ON u.email = n.email AND u.status = 'active'
+    WHERE n.confirmed_at IS NOT NULL AND n.unsubscribed_at IS NULL AND (n.last_sent_at IS NULL OR n.last_sent_at < ?)`).bind(now() - 3 * 86400).all();
+  const editions = { 0: newsletterMail(env, splitFeed(rows, false)), 1: newsletterMail(env, splitFeed(rows, true)) };
+  for (const s of results) {
+    const [subject, text, html] = editions[s.full ? 1 : 0];
+    const unsub = `${RP_ORIGIN}/api/newsletter/unsubscribe?t=${s.token}`;
+    const ok = await sendMail(env, s.email, subject, text.replace("{UNSUB}", unsub), html.replace("{UNSUB}", unsub));
+    if (ok) await env.DB.prepare("UPDATE newsletter SET last_sent_at = ? WHERE email = ?").bind(now(), s.email).run();
+  }
+}
+
+function newsletterMail(env, { rounds, picks }) {
+  const week = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "America/New_York" });
+  const locked = [...rounds, ...picks].some((i) => i.locked);
+  const link = (href, t) => `<a href="${href}" style="color:${M_NAVY}">${t}</a>`;
+  const section = (label, inner) => `<tr><td align="center" style="padding:18px 0 6px;border-top:1px solid ${M_RULE};font:600 12px/1.4 ${M_SANS};letter-spacing:.24em;text-transform:uppercase;color:${M_GOLD}">${label}</td></tr>` + inner;
+  const meta = (i) => [i.stage, i.amount, i.lead && `led by ${i.lead}`, i.region].filter(Boolean).join(" · ");
+  const rowHtml = (i) => mailPara(`<b>${i.url ? link(escHtml(i.url), escHtml(i.company)) : escHtml(i.company)}</b><br>${escHtml(i.one_liner)}` +
+    (meta(i) ? `<br><span style="font-size:14px;color:${M_MUTED}">${escHtml(meta(i))}</span>` : "") +
+    (i.founders ? `<br><span style="font-size:14px">Founders: ${escHtml(i.founders)}</span>` : "") +
+    (i.why ? `<br><span style="font-size:14px">${escHtml(i.why)}</span>` : "") +
+    (i.sources && i.sources.length ? `<br><span style="font-size:13px;color:${M_MUTED}">${i.sources.map((s, n) => link(escHtml(s), `Source ${n + 1}`)).join(" · ")}</span>` : ""), 12);
+  const rowText = (i) => `- ${i.company}: ${i.one_liner}${meta(i) ? ` (${meta(i)})` : ""}${i.why ? `\n  ${i.why}` : ""}${i.sources && i.sources.length ? `\n  ${i.sources.join(" ")}` : ""}`;
+  const upsell = locked ? `The full version has the amount, lead, founders, why each one could be a moonshot, and every source.` : "";
+  const subject = `${rounds.length ? `${rounds.length} hot round${rounds.length === 1 ? "" : "s"}` : `${picks.length} pick${picks.length === 1 ? "" : "s"}`} this week · Stag Hunt`;
+  const text = [`Stag Hunt weekly · week of ${week}`, "Every item was checked against public sources before it went out.",
+    rounds.length ? `Hottest pre-seed and seed rounds:\n${rounds.map(rowText).join("\n")}` : "",
+    picks.length ? `Deal flow picks:\n${picks.map(rowText).join("\n")}` : "",
+    upsell ? `${upsell} ${payUrl(env)}` : "", `See them all: ${RP_ORIGIN}/picks/`,
+    `${MAIL_ADDRESS}\nUnsubscribe: {UNSUB}`].filter(Boolean).join("\n\n");
+  // The site's newer buttons (Dec 5, Jonathan: no navy buttons): white, rounded, a thin gold line, plain case
+  const goldBtn = (href, label) => `<tr><td align="center" style="padding:10px 0 4px"><a href="${href}" style="display:inline-block;background:#FFFFFF;color:${M_NAVY};text-decoration:none;font:500 18px/1 ${M_SERIF};border:1px solid #B08D3E;border-radius:10px;padding:14px 26px">${escHtml(label)}</a></td></tr>`;
+  const crest = `<tr><td align="center" style="padding:0 0 12px;font:500 12px/1 ${M_SERIF};letter-spacing:.32em;text-transform:uppercase;color:${M_GOLD}">Stag Hunt Weekly</td></tr>`;
+  const html = emailShell(env.APP_NAME,
+    crest + mailTitle("This week's hunt") + mailKicker(`Week of ${week}`) + mailNote("Every item was checked against public sources before it went out.") +
+    (rounds.length ? section("Hottest pre-seed and seed rounds", rounds.map(rowHtml).join("")) : "") +
+    (picks.length ? section("Deal flow picks", picks.map(rowHtml).join("")) : "") +
+    (upsell ? `<tr><td style="padding-top:8px"></td></tr>` + mailNote(escHtml(upsell), 6) + goldBtn(escHtml(payUrl(env)), "Get the full newsletter") : goldBtn(`${RP_ORIGIN}/picks/`, "See them all")) +
+    `<tr><td style="padding-top:28px"><div style="border-top:1px solid ${M_RULE};font-size:0;line-height:0">&nbsp;</div></td></tr>
+<tr><td align="center" style="padding-top:18px;font:italic 13px/1.6 Georgia,serif;color:${M_MUTED}">${escHtml(MAIL_ADDRESS)}<br>${link("{UNSUB}", "Unsubscribe")}</td></tr>`);
+  return [subject, text, html];
 }
 
 async function priceTestResults(env) {

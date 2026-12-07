@@ -18,6 +18,8 @@ Every feature must trace to a first principle in section 2 of the artifact. One 
 - I7 Only the person can share their own record or checks.
 - I8 Stag Hunt suggests, never decides. Every choice can be declined, or undone where undoing breaks no lock.
 - I9 No deal is ever shown publicly or advertised. Only signed-in members see deals.
+  (Dec 7, 2026) /picks and the Stag Hunt Weekly email show public startups found in public sources by the deal flow
+  agent and verified by data QA. They are not deals members shared, so I9 does not cover them; no member deal ever goes there.
 - I15 Anyone can make an account. Nobody approves, nominates or invites people onto the network; admins can only remove.
 - I16 A person sees deals only once cleared: a written statement that they're accredited and will keep deals confidential,
   and, for accounts made after sign-up opened, 30 days since that statement. Whoever brought a deal always sees it.
