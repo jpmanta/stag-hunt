@@ -177,6 +177,7 @@ function connect(attempt = 0) {
 
 // ------------------------------------------------------------ shell
 const ICONS = {
+  stag: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
   home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',
   deals: '<path d="M4 6h16M4 12h16M4 18h10"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -199,7 +200,7 @@ function renderNav() {
   const cur = currentPath();
   const items = [
     ["#/", "home", "Home"], ["#/deals", "deals", "Deals"], ["#/deals/new", "plus", "Share a deal"], ["#/inbound", "inbox", "Applications"],
-    "-", ["#/history", "chart", "Your record"], ["#/members", "members", "Members"], ["#/hunts", "hunts", "Hunts"],
+    "-", ["#/history", "chart", "Your record"], ["#/stags", "stag", "Stag List"], ["#/members", "members", "Members"], ["#/hunts", "hunts", "Hunts"],
   ];
   if (state.me.role === "admin") items.push(["#/admin", "admin", "Admin"]);
   $("#nav").innerHTML = items.map((it) => {
@@ -219,7 +220,7 @@ function renderTabbar() {
     t("#/deals", "deals", "Deals", onDeals(cur)) +
     `<a href="#/deals/new" class="share ${cur === "#/deals/new" ? "on" : ""}" aria-label="Share a deal"><span class="ic">${icon("plus")}</span><span>Share</span></a>` +
     t("#/members", "members", "Members", cur.startsWith("#/members")) +
-    `<button type="button" id="more" class="${/^#\/(inbound|admin|profile|history|hunts|help)/.test(cur) ? "on" : ""}">${icon("more")}<span>More</span></button>`;
+    `<button type="button" id="more" class="${/^#\/(inbound|admin|profile|history|hunts|help|stags)/.test(cur) ? "on" : ""}">${icon("more")}<span>More</span></button>`;
   bar.querySelector("#more").onclick = () => $("#app").classList.toggle("menu");
   bar.querySelectorAll("a.on").forEach((a) => a.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" })));
 }
@@ -248,6 +249,7 @@ const routes = [
   [/^#\/admin$/, viewAdmin],
   [/^#\/profile$/, viewProfile],
   [/^#\/history$/, viewHistory],
+  [/^#\/stags$/, viewStags],
   [/^#\/help$/, viewHelp],
 ];
 let renderSeq = 0;
@@ -1048,8 +1050,8 @@ function investStrip(d) {
   return `<div class="investstrip"><div><b>Ready to invest?</b> <span class="muted">You invest straight with ${esc(d.company)}. Stag Hunt never touches the money.</span></div>
     <a class="btn" href="${esc(d.invest_url)}" target="_blank" rel="noopener noreferrer">Invest${host ? ` on ${esc(host)}` : ""} ↗</a></div>`;
 }
-const OUTCOME = { breakout: "Breakout", on_track: "On track", struggling: "Struggling", dead: "Shut down" };
-const goodOutcome = (o) => o === "breakout" || o === "on_track";
+const OUTCOME = { unicorn: "Unicorn ($1B+)", breakout: "Breakout", on_track: "On track", struggling: "Struggling", dead: "Shut down" };
+const goodOutcome = (o) => o === "unicorn" || o === "breakout" || o === "on_track";
 
 function huntPanel(d, pl, myInv) {
   const closed = ["passed", "dead", "exited"].includes(d.status);
@@ -1150,6 +1152,63 @@ async function viewMembers(_, seq) {
       </div>`;
   $$("tr.rowlink").forEach((tr) => tr.addEventListener("click", (e) => { if (!e.target.closest("a")) location.hash = tr.dataset.go; }));
   live(async () => { await loadPhotos(); router(); }, (ev) => ev.what === "members" || ev.type === "deal_posted");
+}
+
+// ------------------------------------------------------------ the Stag List (Dec 8; src/game.js)
+// Members only, and only you and people in your hunts. Ranks judgment with the number of deals beside it.
+async function viewStags(_, seq) {
+  const g = await api("/api/game");
+  if (seq !== renderSeq) return;
+  const N = g.rank_at, me = g.me;
+  const pct = (a, n) => (n ? Math.round((a / n) * 100) + "%" : "–");
+  const who = (x) => `<a class="row" style="flex-wrap:nowrap;text-decoration:none;color:inherit" href="#/members/${esc(x.id)}">${avatar(x.name, x.id)}<div class="co">${esc(x.name)}${x.id === state.me.id ? ' <span class="faint small">you</span>' : ""}</div></a>`;
+  const feats = (x) => [x.stags && `<span class="pill hit" title="Shared a company first that became a unicorn">First to call${x.stags > 1 ? " ×" + x.stags : ""}</span>`,
+    x.contrarian && `<span class="pill" title="Said yes when most of the others said no, and it went well">Contrarian${x.contrarian > 1 ? " ×" + x.contrarian : ""}</span>`,
+    x.earliest && `<span class="pill" title="Shared it at the idea or pre-seed stage, and it became a unicorn">Earliest${x.earliest > 1 ? " ×" + x.earliest : ""}</span>`,
+    x.title && `<span class="pill prom">${esc(x.title)}</span>`].filter(Boolean).join(" ");
+  const anyOutcome = g.list.some((x) => x.shared || x.n);
+  let rank = 0;
+  const listRows = g.list.map((x) => `<tr><td class="num">${x.ranked ? ++rank : '<span class="faint">–</span>'}</td><td>${who(x)}${feats(x) ? `<div class="sub" style="margin-top:4px">${feats(x)}</div>` : ""}</td>
+    <td class="num">${x.shared}</td><td class="num">${x.ranked ? pct(x.shared_good, x.shared) : x.shared ? `<span class="faint small">${x.shared_good} of ${x.shared}</span>` : "–"}</td>
+    <td class="num">${x.stags || "–"}</td><td class="num">${x.rating == null ? "–" : x.rating}${x.rating != null && !x.rating_ranked ? ' <span class="faint small">new</span>' : ""}</td></tr>`).join("");
+  const firstCalls = me.first.length ? me.first.map((f) => `<div>${f.company ? `<a href="#/deals/${esc(f.id)}">${esc(f.company)}</a>` : "A company"} <span class="faint">· shared and sealed ${date(f.at)}</span></div>`).join("") : "";
+  const progress = (have, label) => have >= N ? "" : `<div class="small" style="margin-top:6px">${label}: <b>${have} of ${N}</b> known outcomes until you're ranked.</div>
+    <div style="height:6px;border-radius:3px;background:var(--line,#e5e0d5);margin-top:4px;overflow:hidden"><div style="height:100%;width:${Math.round((have / N) * 100)}%;background:var(--gold,#c9a877)"></div></div>`;
+  $("#view").innerHTML = `<style>@media(max-width:640px){.gtable th:not(:first-child),.gtable td:not(:first-child){display:table-cell}.gtable{font-size:14px}.gtable th,.gtable td{padding:8px 6px}.gtable .avatar{display:none}}</style>
+    <div class="pagehead"><div><h1>The Stag List</h1><div class="muted">Members who shared a great company first. Every deal is sealed with the date it was shared, so nobody can claim a call after the fact.</div></div></div>
+    ${anyOutcome ? "" : `<div class="notice" style="margin-bottom:16px">No outcomes are known yet. The list fills in as companies raise again, sell or shut down, which can take years.</div>`}
+    <div class="panel" style="margin-bottom:16px"><div class="ph"><h3>You</h3></div><div class="pb">
+      <div>${me.ranked ? `Ranked: <b>${pct(me.shared_good, me.shared)}</b> of the ${me.shared} deals you shared went well.` : `You've shared ${me.shared} deal${me.shared === 1 ? "" : "s"} with a known outcome.`}
+        ${me.rating != null ? ` Call rating <b>${me.rating}</b>${me.title ? `, <b>${esc(me.title)}</b>` : ""}.` : ""}</div>
+      ${feats(me) ? `<div style="margin-top:8px">${feats(me)}</div>` : ""}
+      ${progress(me.shared, "The Stag List")}${progress(me.n, "Your call rating")}
+      ${firstCalls ? `<div style="margin-top:14px"><b>Stags you called first</b></div>${firstCalls}` : ""}
+    </div></div>
+    <div class="panel" style="margin-bottom:16px"><div class="ph"><h3>The list</h3></div><div class="pb">
+      <div class="tablewrap"><table class="mtable gtable"><thead><tr><th class="num">#</th><th>Member</th><th class="num" title="Deals they shared with a known outcome">Shared</th><th class="num" title="Share of those that went well">Went well</th><th class="num" title="Shared first, became a unicorn">Stags</th><th class="num" title="Chess-style rating of their calls">Rating</th></tr></thead>
+      <tbody>${listRows || '<tr><td colspan="6" class="faint">Nobody yet.</td></tr>'}</tbody></table></div></div></div>
+    <div class="panel" style="margin-bottom:16px"><div class="ph"><h3>Hunting Season ${g.season}</h3></div><div class="pb">
+      ${g.seasonList.length ? `<div class="tablewrap"><table class="mtable gtable"><thead><tr><th class="num">#</th><th>Member</th><th class="num" title="Change in call rating from outcomes known this season">Points</th><th class="num" title="Calls with an outcome known this season">Calls</th></tr></thead><tbody>
+        ${g.seasonList.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${who(x)}</td><td class="num">${x.season > 0 ? "+" : ""}${x.season}</td><td class="num">${x.season_n}</td></tr>`).join("")}</tbody></table></div>`
+        : '<div class="faint">No outcomes known this season yet.</div>'}
+      <div class="small faint" style="margin-top:6px">Each year is one season. It starts fresh on January 1; the all-time list above keeps everything.</div></div></div>
+    <div class="panel" style="margin-bottom:16px"><div class="ph"><h3>Hunt against hunt</h3></div><div class="pb">
+      <div class="tablewrap"><table class="mtable gtable"><thead><tr><th class="num">#</th><th>Hunt</th><th class="num">Shared</th><th class="num">Went well</th><th class="num">Stags</th></tr></thead><tbody>
+      ${(() => { let r = 0; return g.hunts.map((h) => `<tr><td class="num">${h.ranked ? ++r : '<span class="faint">–</span>'}</td><td>${h.mine ? `<b>${esc(h.name)}</b> <span class="faint small">yours</span>` : '<span class="muted">Another hunt</span>'}</td><td class="num">${h.n}</td><td class="num">${h.ranked ? pct(h.good, h.n) : h.n ? `<span class="faint small">${h.good} of ${h.n}</span>` : "–"}</td><td class="num">${h.stags || "–"}</td></tr>`).join("") || '<tr><td colspan="5" class="faint">No hunts yet.</td></tr>'; })()}
+      </tbody></table></div>
+      <div class="small faint" style="margin-top:6px">A hunt is scored on the deals shared into it. Members of the same hunt win together.</div></div></div>
+    <div class="panel" style="margin-bottom:16px"><div class="ph"><h3>Head to head</h3></div><div class="pb">
+      ${g.h2h.length ? `<div class="tablewrap"><table class="mtable gtable"><thead><tr><th>Against</th><th class="num">You won</th><th class="num">They won</th></tr></thead><tbody>
+        ${g.h2h.map((r) => `<tr><td>${who({ id: r.member, name: r.name })}</td><td class="num">${r.won}</td><td class="num">${r.lost}</td></tr>`).join("")}</tbody></table></div>`
+        : '<div class="faint">When you and another member call a deal differently, and the outcome is known, it shows here.</div>'}</div></div>
+    <div class="repkey small">
+      <div><b>Ranked</b> once ${N} of the deals someone shared have a known outcome. Until then it shows their count, not a rank, so luck isn't mistaken for skill.</div>
+      <div><b>Went well</b>: became a unicorn, broke out, or is on track. Ranking is by this share, not by how many deals someone shares.</div>
+      <div><b>Stag</b>: a company worth $1 billion or more, reported with a public source by a member who didn't share it. The member who shared it first owns the call.</div>
+      <div><b>Rating</b>: the chess-style rating of yes and no calls. Titles: Expert from 1400, Master from 1600, Grandmaster from 1800, once ranked.</div>
+      <div>Only you and people in your hunts appear here. It never changes which deals anyone sees. No prizes and no money.</div>
+    </div>`;
+  live(() => router(), (ev) => ev.what === "members" || ev.what === "deal");
 }
 
 // ------------------------------------------------------------ one member's profile
@@ -1853,6 +1912,7 @@ document.addEventListener("toggle", fitAll, true);   // textareas inside <detail
 // Short answers for investors who forget a step and don't want the video. "Show me" opens the page
 // and points at the thing to click. Every answer restates what the app does; no promises (Nov 24 rule).
 const HELP = [
+  { q: "What is the Stag List?", a: "A ranking of members by the deals they shared first. Every deal is sealed with the date it was shared. When a company you shared becomes a unicorn, worth $1 billion or more, you own that call. People are ranked by the share of their deals that went well, once 10 have a known outcome. It also shows this season's standings, hunt against hunt, and your head-to-head record. Only you and people in your hunts see it.", go: "#/stags", at: "#view h1", btn: "Show me the Stag List" },
   { q: "Why can't I see any deals?", a: "Deals show to members who have made an investor statement saying they're accredited. New accounts see deals 30 days after the statement. You only see deals whose smallest check is at or below your check size, and only deals shared in a hunt you're in.", go: "#/profile", at: "[data-statement]", btn: "Show me my statement" },
   { q: "How do I make a call on a deal?", a: "Open a deal from Home or Deals. Under Want to meet the team, pick Yes or No, say whether you've met the founders, and write one line on why. Then submit.", go: "#/deals", at: "tr[data-id], .list a, .empty .btn", btn: "Show me the deals" },
   { q: "Can I change my call?", a: "No. A call locks once you submit it, so everyone's first read stays their own. You see the others' calls only after you make yours." },

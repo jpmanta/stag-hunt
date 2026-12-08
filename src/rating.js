@@ -10,7 +10,7 @@
 export const START = 1200;
 export const K = 32;
 export const NEW_UNDER = 10; // marked "new" until this many calls with an outcome (framework I11: show n)
-export const GOOD = ["breakout", "on_track"];
+export const GOOD = ["unicorn", "breakout", "on_track"];   // Dec 8: unicorn ($1B+) is the stag
 
 const expected = (a, b) => 1 / (1 + 10 ** ((b - a) / 400));
 

@@ -7,6 +7,7 @@ import { withCache } from "./asset-cache.js";
 import { movedTo } from "./moved.js";
 import { INVESTING, sealBody, sealedChanges, answerProblem, FIELD_LABELS } from "./trust.js";
 import { rate, NEW_UNDER } from "./rating.js";
+import { play, headToHead, stagOrder, RANK_AT, STAG } from "./game.js";
 import { fullFeed, splitFeed, FEED_DAYS, NEWSLETTER_DAYS } from "./feed.js";
 import { weeklyMail, studentCodeMail } from "./weekly-mail.js";
 import { paymentStats } from "./payments.js";
@@ -252,6 +253,7 @@ async function route(request, env, ctx, url) {
   if (m === "POST" && (mt = p.match(/^\/api\/passkeys\/([A-Za-z0-9_-]{8,512})\/delete$/))) return deletePasskey(env, me, mt[1]);
   if (m === "GET" && p === "/api/overview") return overview(env, me);
   if (m === "GET" && p === "/api/members") return listMembers(env, me);
+  if (m === "GET" && p === "/api/game") return gameBoard(env, me);
   if (m === "GET" && (mt = p.match(/^\/api\/members\/([0-9a-z-]{8,40})$/))) return getMember(env, mt[1], me);
   if (m === "GET" && (mt = p.match(/^\/api\/photo\/([0-9a-z-]{8,40})$/))) return getPhoto(env, mt[1], me);
   if (m === "POST" && p === "/api/me/photo") return updatePhoto(request, env, me);
@@ -831,7 +833,7 @@ const MEMBERS_SQL = `SELECT u.id, u.email, COALESCE(u.name, u.email) AS name, u.
           AND EXISTS (SELECT 1 FROM investments i WHERE i.deal_id = p.deal_id AND i.member_id = u.id)) AS pledges_kept,
        (SELECT COUNT(*) FROM scores s JOIN deals d ON d.id = s.deal_id WHERE s.member_id = u.id AND d.outcome IS NOT NULL) AS calls,
        (SELECT COUNT(*) FROM scores s JOIN deals d ON d.id = s.deal_id WHERE s.member_id = u.id AND d.outcome IS NOT NULL
-          AND s.yes = (d.outcome IN ('breakout','on_track'))) AS calls_right
+          AND s.yes = (d.outcome IN ('unicorn','breakout','on_track'))) AS calls_right
      FROM users u WHERE u.status = 'active'`;
 
 // Anyone can join, so members see each other's names, not email addresses (admins and the person themselves still do).
@@ -870,6 +872,43 @@ async function addRatings(env, me, members) {
     u.rating_n = r ? r.n : 0;
     u.rating_new = !r || r.n < NEW_UNDER;
   }
+}
+
+// The Stag List and the game around it (src/game.js; Stag Hunt project doc claude/stag-list.md). Dec 8, Jonathan.
+// Members only (I20): each person sees themselves and the people they share a hunt with, like the rating.
+// Company names show only for deals the viewer could open anyway (fitsSql); other hunts' names stay hidden.
+// It never changes which deals anyone sees, who hears about a deal, or what order deals come in.
+async function gameBoard(env, me) {
+  if (me.role === "observer" && !me.demo) throw new HttpError(404, "not_found", "Not found.");
+  const demo = me.demo ? 1 : 0;
+  const [calls, deals, mates, people, hunts] = await Promise.all([
+    env.DB.prepare(`SELECT s.deal_id AS deal, s.member_id AS member, s.yes, d.outcome, d.outcome_at AS at
+      FROM scores s JOIN deals d ON d.id = s.deal_id JOIN users u ON u.id = d.poster_id
+      WHERE d.outcome IS NOT NULL AND s.member_id != d.poster_id AND COALESCE(u.demo,0) = ?`).bind(demo).all(),
+    env.DB.prepare(`SELECT d.id, d.company, d.poster_id AS poster, d.home_hunt AS hunt, d.outcome, d.outcome_at AS at, d.stage, d.created_at AS shared_at,
+        CASE WHEN ${fitsSql(me)} THEN 1 ELSE 0 END AS can_see
+      FROM deals d JOIN users u ON u.id = d.poster_id WHERE d.outcome IS NOT NULL AND COALESCE(u.demo,0) = ?`).bind(demo).all(),
+    env.DB.prepare(`SELECT DISTINCT m2.person FROM memberships m1 JOIN memberships m2 ON m2.hunt = m1.hunt WHERE m1.person = ?`).bind(me.id).all(),
+    env.DB.prepare(`SELECT id, COALESCE(name, email) AS name FROM users WHERE status = 'active' AND role != 'observer' AND COALESCE(demo,0) = ?`).bind(demo).all(),
+    env.DB.prepare(`SELECT h.id, h.name, EXISTS (SELECT 1 FROM memberships m WHERE m.hunt = h.id AND m.person = ?) AS mine FROM hunts h`).bind(me.id).all(),
+  ]);
+  const g = play({ calls: calls.results, deals: deals.results, now: now() });
+  const sees = new Set([me.id, ...mates.results.map((r) => r.person)]);
+  const name = new Map(people.results.map((u) => [u.id, u.name]));
+  const byId = new Map(deals.results.map((d) => [d.id, d]));
+  const blank = { rating: null, n: 0, title: null, season: 0, season_n: 0, shared: 0, shared_good: 0, stags: 0, first: [], contrarian: 0, earliest: 0 };
+  const row = (id) => {
+    const x = g.members.get(id) || blank;
+    return { id, name: name.get(id), ...x, ranked: x.shared >= RANK_AT, rating_ranked: x.n >= RANK_AT,
+      first: x.first.map((d) => { const deal = byId.get(d); return { at: deal.shared_at, company: deal.can_see ? deal.company : null, id: deal.can_see ? deal.id : null }; }) };
+  };
+  const list = [...sees].filter((id) => name.has(id)).map(row);
+  const seasonList = list.filter((x) => x.season_n > 0).sort((a, b) => b.season - a.season).map((x) => ({ id: x.id, name: x.name, season: x.season, season_n: x.season_n }));
+  const huntRows = hunts.results.map((h) => ({ name: h.mine ? h.name : null, mine: !!h.mine, ...(g.hunts.get(h.id) || { n: 0, good: 0, stags: 0 }) }))
+    .filter((h) => h.mine || h.n > 0).map((h) => ({ ...h, ranked: h.n >= RANK_AT }));
+  huntRows.sort((a, b) => (b.ranked - a.ranked) || (b.ranked ? b.good / b.n - a.good / a.n : 0) || b.stags - a.stags || b.n - a.n);
+  const h2h = headToHead(g.h2h, me.id).filter((r) => sees.has(r.member) && name.has(r.member)).map((r) => ({ ...r, name: name.get(r.member) }));
+  return json({ season: g.year, rank_at: RANK_AT, me: row(me.id), list: list.sort(stagOrder), seasonList, hunts: huntRows, h2h });
 }
 
 // Anyone can make an account (Nov 19): the first sign-in creates it. Someone an admin removed stays out.
@@ -2378,7 +2417,7 @@ async function withdrawPledge(env, me, id) {
   return json({ ok: true });
 }
 
-const OUTCOMES = ["breakout", "on_track", "struggling", "dead"];
+const OUTCOMES = ["unicorn", "breakout", "on_track", "struggling", "dead"];
 // Nobody grades their own deal. Any member can report how a deal turned out; it counts
 // once a second member confirms it, or at once if it links a public source anyone can check.
 async function setOutcome(request, env, me, id) {
@@ -2404,6 +2443,9 @@ async function setOutcome(request, env, me, id) {
     if (!OUTCOMES.includes(b.outcome)) bad("Pick how it turned out.");
     const note = clean(b.note, 500), source = b.source ? cleanUrl(b.source) : null;
     if (b.source && !source) bad("That link doesn't look right.");
+    // Dec 8: a unicorn earns the sharer the "I called it" mark, so the sharer can't report it, and it needs a public source.
+    if (b.outcome === STAG && deal.poster_id === me.id) bad("Someone else has to report that a deal you shared became a unicorn.");
+    if (b.outcome === STAG && !source) bad("Add a link to a public source showing the $1B+ valuation.");
     if (source) await settle(b.outcome, note, me.id, null, source);
     else if (deal.pending_outcome === b.outcome && deal.pending_by && deal.pending_by !== me.id) await settle(b.outcome, deal.pending_note || note, deal.pending_by, me.id, null);
     else await env.DB.prepare("UPDATE deals SET pending_outcome = ?, pending_note = ?, pending_by = ?, pending_at = ? WHERE id = ?").bind(b.outcome, note, me.id, now(), id).run();
@@ -3279,9 +3321,9 @@ async function myHistory(env, me, format = "json") {
   const seen = `(d.status NOT IN ('reviewing','founder_call') OR EXISTS (SELECT 1 FROM scores c WHERE c.deal_id = d.id AND c.member_id = ?1))`;
   const [calls, sourced, backing] = await Promise.all([
     env.DB.prepare(`SELECT COUNT(*) AS n, AVG(s.yes) AS yes_rate, AVG((s.updated_at - d.created_at) / 86400.0) AS days,
-        SUM(d.outcome IS NOT NULL) AS known, AVG(CASE WHEN d.outcome IS NOT NULL THEN s.yes = (d.outcome IN ('breakout','on_track')) END) AS good_rate
+        SUM(d.outcome IS NOT NULL) AS known, AVG(CASE WHEN d.outcome IS NOT NULL THEN s.yes = (d.outcome IN ('unicorn','breakout','on_track')) END) AS good_rate
       FROM scores s JOIN deals d ON d.id = s.deal_id WHERE s.member_id != d.poster_id AND s.member_id != ?1 AND ${seen}`).bind(me.id).first(),
-    env.DB.prepare(`SELECT AVG(y) AS member_yes, (SELECT AVG(outcome IN ('breakout','on_track')) FROM deals WHERE outcome IS NOT NULL AND poster_id != ?1) AS went_well
+    env.DB.prepare(`SELECT AVG(y) AS member_yes, (SELECT AVG(outcome IN ('unicorn','breakout','on_track')) FROM deals WHERE outcome IS NOT NULL AND poster_id != ?1) AS went_well
       FROM (SELECT AVG(s.yes) AS y FROM deals d JOIN scores s ON s.deal_id = d.id AND s.member_id != d.poster_id
         WHERE d.poster_id != ?1 AND ${seen} GROUP BY d.id)`).bind(me.id).first(),
     env.DB.prepare(`SELECT SUM(amount_cents) AS invested, SUM(COALESCE(realized_cents,0) + COALESCE(paper_cents, amount_cents)) AS worth
@@ -3328,7 +3370,7 @@ async function keyUser(env, key) {
 function historyCsv(deals) {
   const day = (s) => (s ? new Date(s * 1000).toISOString().slice(0, 10) : "");
   const dollars = (c) => (c == null ? "" : Math.round(c / 100));
-  const good = (o) => o === "breakout" || o === "on_track";
+  const good = (o) => o === "unicorn" || o === "breakout" || o === "on_track";
   const head = ["Deal shared", "Company", "Sector", "Your part", "Your call", "Called on", "Days to call", "Other members' calls", "Their yeses",
     "Your check ($)", "Invested on", "Cash back ($)", "Worth today ($)", "Multiple", "Status", "Outcome", "Your call was right", "Your why", "Link"];
   const rows = deals.map((d) => {
@@ -3354,7 +3396,7 @@ async function digestFacts(env, m) {
       WHERE d.poster_id = ? AND s.member_id != d.poster_id AND s.updated_at > ? GROUP BY d.id ORDER BY n DESC`).bind(m.id, weekAgo).all(),
     env.DB.prepare("SELECT COUNT(*) AS n FROM scores WHERE member_id = ? AND updated_at > ?").bind(m.id, weekAgo).first(),
     env.DB.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(d.outcome IS NOT NULL),0) AS known,
-        COALESCE(SUM(d.outcome IS NOT NULL AND s.yes = (d.outcome IN ('breakout','on_track'))),0) AS right
+        COALESCE(SUM(d.outcome IS NOT NULL AND s.yes = (d.outcome IN ('unicorn','breakout','on_track'))),0) AS right
       FROM scores s JOIN deals d ON d.id = s.deal_id WHERE s.member_id = ? AND d.poster_id != ?`).bind(m.id, m.id).first(),
     env.DB.prepare(`SELECT d.company, i.amount_cents AS amount, COALESCE(i.realized_cents,0) AS back, COALESCE(i.paper_cents, i.amount_cents) AS paper
       FROM investments i JOIN deals d ON d.id = i.deal_id WHERE i.member_id = ? AND i.amount_cents > 0`).bind(m.id).all(),
