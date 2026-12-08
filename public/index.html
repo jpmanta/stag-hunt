@@ -298,6 +298,10 @@ body.landing{display:block}
 .landing .vp-data .vt{text-wrap:balance;min-width:0}
 .landing .vp-data .vbars,.landing .vp-data svg{flex:none}
 @media (max-width:600px){.landing .vp-data .vk{white-space:normal}}
+/* Dec 7: Data + Weekly pills same width, centered as a pair; stacked cards under 880px */
+.landing .vp-data{display:grid!important;grid-template-columns:minmax(0,max-content);justify-content:center;gap:12px}
+.landing .vp-data a{width:100%;justify-content:center;margin:0!important}
+@media (max-width:880px){.landing .vp-data{grid-template-columns:minmax(0,440px)}.landing .vp-data a{display:block!important;text-align:center;border-radius:14px;padding:16px 22px!important;text-wrap:balance}.landing .vp-data .vbars,.landing .vp-data .vmail{display:block;margin:0 auto 10px}.landing .vp-data .vk{display:block;margin-bottom:8px;white-space:normal}}
 </style>
 <script>if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rvjs");</script>
 </head>
