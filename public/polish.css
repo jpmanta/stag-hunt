@@ -1,5 +1,11 @@
-/* Polish (Nov 26): quieter ornaments, cleaner labels, slow motion. Loaded last on the public pages, the pitch and track pages included.
-   Undo: remove the polish.css / polish.js lines from each page (copies in backups/before-polish-nov26). */
+/* polish.css (Nov 26): quieter ornaments, cleaner labels, slow motion. Loaded last on the public pages, the pitch and track pages included.
+   Undo: remove the polish.css / polish.js lines from each page (copies in backups/before-polish-nov26).
+
+   CONTENTS, in file order (the sections are numbered below)
+     1. Pages cross-fade into each other     5. More air between sections
+     2. Small gold labels                    6. Header hairline on scroll
+     3. One ornament per title               7. Reading help's round button
+     4. The two doors                        then: Motion, and the three-step row on For Founders */
 
 /* 1. Pages cross-fade into each other (browsers that support it; others just load as before) */
 @view-transition{navigation:auto}

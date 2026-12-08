@@ -1,5 +1,14 @@
-/* Reading help: listen, text, color and focus, chosen by each reader and saved on their device.
-   Every choice is a data attribute on <html>, set before the page paints (a11y.js). */
+/* a11y.css: Reading help. Listen, text, color and focus, chosen by each reader and saved on their device.
+   Every choice is a data attribute on <html>, set before the page paints (a11y.js). Loaded right after style.css on every page and in the app.
+
+   CONTENTS, in file order. Search for the words in quotes to jump to a section.
+     The two reading fonts ............... "@font-face" (just below)
+     The button and the panel ............ "The button and the panel", "The panel keeps its own look"
+     The bar while reading aloud ......... "The bar while reading aloud"
+     What each choice does ............... "What each choice does": size, fonts, spacing, italics, link marks,
+                                           then the dark theme and the high-contrast theme (each sets the whole palette of style.css)
+     Links in high contrast .............. "Links turn blue and underlined"
+     Language: note, offer, picker ....... "Dec 7: Language", "the language button" */
 @font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(/fonts/atkinson-400.woff2) format("woff2")}
 @font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(/fonts/atkinson-700.woff2) format("woff2")}
 @font-face{font-family:"OpenDyslexic";font-weight:400;font-display:swap;src:url(/fonts/opendyslexic-400.woff2) format("woff2")}

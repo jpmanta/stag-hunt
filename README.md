@@ -30,6 +30,22 @@ The full design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 It runs as one Cloudflare Worker with a D1 (SQLite) database.
 
+## Where things live
+
+| What | Where |
+| --- | --- |
+| Public pages | `public/index.html`, `public/login.html` and one folder per page (`apply`, `contact`, `terms`, `privacy`, `data`, `picks`, `pitch`, `call`, `track`, `learn` and its chapters) |
+| Members' app | `public/app.html` and `public/app.js` |
+| Styles | `style.css` (the palette in one `:root` block at the top, then the app and shared parts), `home.css` (public pages), `polish.css` (motion), `a11y.css` (Reading help themes). Each file starts with a contents list. The homepage keeps its own styles in two labeled blocks in its head |
+| Icons | Drawn inline in the pages. Decorative ones carry `aria-hidden="true" focusable="false"`; ones that mean something carry `role="img"` and a label. The mark is one fixed drawing, the same on every page; `src/pages.test.js` fails if it drifts |
+| Scripts | Each file in `public/` starts with a comment saying what it does. `a11y.js` (Reading help) is on every page and loads `i18n.js` on public pages |
+| Translation | `public/i18n.js` and the globe picker in `a11y.js`; the server side is `/api/translate` in `src/index.js`. Anything marked `translate="no"` stays in English |
+| Read aloud | `a11y.js` reads only real text in the page. Keep words out of SVGs and out of text built by scripts |
+| Voices | `/api/voices` and `/api/voice` in `src/index.js` |
+| Scheduled jobs | `wrangler.jsonc` (`triggers.crons`) and `scheduled` in `src/index.js`: Monday digest and newsletter, monthly backup, nightly ledger seal and follow-ups |
+| Secrets | Set with `wrangler secret put`, never in files: `AUTH_SECRET`, `ELEVENLABS_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_WEBHOOK_SECRET`, `MASTRA_SERVER_TOKEN`, `NOTICE_KEY` and the voice ids |
+| Versions | Every page loads a file with the same `?v=` number. Change a file, raise its number on every page; the test checks this |
+
 ## What is not here
 
 Members' data, deals, recordings and backups live only in the private database. No keys or passwords are in this repository or its history.

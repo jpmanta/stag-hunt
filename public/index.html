@@ -13,8 +13,9 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 <meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="Stag Hunt"><meta property="og:description" content="Investors share startup deals with investors they choose. Founders pitch once to investors who fit."><meta property="og:url" content="https://staghunts.com/"><meta property="og:image" content="https://staghunts.com/og.png?v=5"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Investors share startup deals with investors they choose. Founders pitch once to investors who fit.">
 <link rel="stylesheet" href="/fonts/web.css?v=1">
-<link rel="stylesheet" href="/style.css?v=1798200019"><link rel="stylesheet" href="/a11y.css?v=1798200004"><script src="/a11y.js?v=1797800010"></script>
+<link rel="stylesheet" href="/style.css?v=1798200020"><link rel="stylesheet" href="/a11y.css?v=1798200005"><script src="/a11y.js?v=1797800010"></script>
 <style>
+/* ===== Homepage styles, part 1 of 2. Loaded BEFORE home.css and polish.css on purpose: those two files may override the rules here. ===== */
 .landing main.land{zoom:var(--landz,1)}
 /* Dec 5 (Jonathan approved): a sample deal under the cards, so visitors see what members see. Made up, labeled as such. */
 .landing .sdeal{max-width:460px;padding:26px 28px 22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;text-align:left}
@@ -193,8 +194,10 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 @keyframes scprog{to{width:100%}}
 @media(prefers-reduced-motion:reduce){.landing .scene{transition:none;transform:none}}
 </style>
-<link rel="stylesheet" href="/home.css?v=1798300007"><link rel="stylesheet" href="/polish.css?v=6"><script src="/polish.js?v=1" defer></script>
-<style>body.landing{display:block}
+<link rel="stylesheet" href="/home.css?v=1798300008"><link rel="stylesheet" href="/polish.css?v=7"><script src="/polish.js?v=1" defer></script>
+<style>
+/* ===== Homepage styles, part 2 of 2. Loaded AFTER home.css and polish.css: the rules here override those files. Order matters; add new rules at the end. ===== */
+body.landing{display:block}
 #home{display:flex;flex-direction:column}
 /* the cave drawing and its caption; --sh is the screen height in page pixels (the page is zoomed on wide screens) */
 .season{--sh:calc(100svh / var(--z,1) / var(--a11y-size,1));color:var(--accent);text-align:center;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}
@@ -231,11 +234,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 .landing .lsub{color:var(--accent);margin:14px auto 0!important}
 .landing .lwhat{font:400 clamp(19px,1.7vw,22px)/1.45 var(--serif);color:var(--accent);margin:14px auto 40px!important;text-align:center}
 .landing .door .go{font-style:normal}
-/* Dec 3 (later): investors first. One main card;
-.landing .door{width:auto!important}
-</style>
-<script>if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rvjs");</script>
-<style>/* Dec 5 (Flint McGlaughlin, "Discovering Your Value Proposition"): the "what" comes first and speaks to the visitor; the stag line supports it; one line names what is different. Own block because the block above has an unclosed comment ("investors first. One main card;"). Backup: backups/index.before-value-prop-2026-12-05.html */
+/* Dec 5 (Flint McGlaughlin, "Discovering Your Value Proposition"): the "what" comes first and speaks to the visitor; the stag line supports it; one line names what is different. */
 .landing .vp-what{font:400 clamp(23px,2.3vw,29px)/1.35 var(--serif)!important;color:var(--accent);max-width:660px;margin:18px auto 0!important;text-align:center;text-wrap:balance}
 .landing .vp-sub{font:italic 400 clamp(18px,1.6vw,20px)/1.4 var(--serif)!important;margin:10px auto 0!important}
 .landing .lhead{margin-left:auto!important;margin-right:auto!important} /* the title box (max 760px) sat on the left of its column */
@@ -289,8 +288,6 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 @media (max-width:600px){.landing .vp-end{flex-direction:column;align-items:center}.landing .vp-join{width:min(300px,100%)}}
 @media (prefers-reduced-motion:reduce){.landing .vp-join:hover{transform:none}}
 .landing .vp-why{font:400 clamp(16px,1.4vw,18px)/1.45 var(--serif);color:var(--gold-ink);text-align:center;margin:10px auto 40px!important;text-wrap:balance}
-</style>
-<style>
 /* Dec 7 (Jonathan: "what else can you do to be classy… do all").
    Card links: one even gold line under the words only (it used to sit at 55% width under part of them), darker on hover. */
 .landing .door .go::before{right:1.35em!important;transform:none!important;background:var(--gold-line)!important}
@@ -302,11 +299,12 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 .landing .vp-data .vbars,.landing .vp-data svg{flex:none}
 @media (max-width:600px){.landing .vp-data .vk{white-space:normal}}
 </style>
+<script>if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rvjs");</script>
 </head>
 <body class="home landing">
 <div id="home">
 <header><div class="in">
-  <a class="brand" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width=".9"/><rect x="4" y="4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.4" y="12.4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.7" y="4.3" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/><rect x="4.3" y="12.7" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/></svg><span class="wm">Stag <em>Hunt</em></span></a>
+  <a class="brand" href="/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width=".9"/><rect x="4" y="4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.4" y="12.4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.7" y="4.3" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/><rect x="4.3" y="12.7" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/></svg><span class="wm">Stag <em>Hunt</em></span></a>
   <nav class="toc"><a href="/learn/the-game/">The Game</a><a href="/learn/the-group/">The Group</a><a href="/learn/how-it-works/">The Hunt</a><a href="/picks/">The Weekly</a><a href="/apply/">For Founders</a></nav>
   <div class="hbtns"><a class="btn ghost sm" data-signin href="/login">Member sign in</a></div>
 </div></header>
@@ -321,10 +319,10 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
         <a class="door" href="/login"><span class="k">For investors</span><span class="t"><span class="ln">See the deals</span> <span class="ln">other investors are backing.</span></span><span class="go">Join free</span></a>
         <a class="door" href="/apply/"><span class="k">For founders</span><span class="t"><span class="ln">Pitch once</span> <span class="ln">to investors who fit.</span></span><span class="go">Apply free</span></a>
       </div>
-      <p class="vp-data"><a href="/data/"><svg class="vbars" viewBox="0 0 22 16" aria-hidden="true"><rect x="1" y="9" width="3.4" height="7"/><rect x="6.5" y="5" width="3.4" height="11"/><rect x="12" y="7" width="3.4" height="9"/><rect x="17.5" y="2" width="3.4" height="14"/></svg><span class="vk">Stag Hunt Data</span><span class="vt">See where investors put their own money.</span></a><a class="vp-weekly" href="/picks/"><svg class="vmail" viewBox="0 0 22 16" aria-hidden="true"><rect x="1" y="1.5" width="20" height="13" rx="1.5"/><path d="M1.8 2.6 11 9.4l9.2-6.8"/></svg><span class="vk">Stag Hunt Weekly</span><span class="vt">The hottest pre-seed and seed rounds, every Monday. Students $1 a month.</span></a></p>
+      <p class="vp-data"><a href="/data/"><svg class="vbars" viewBox="0 0 22 16" aria-hidden="true" focusable="false"><rect x="1" y="9" width="3.4" height="7"/><rect x="6.5" y="5" width="3.4" height="11"/><rect x="12" y="7" width="3.4" height="9"/><rect x="17.5" y="2" width="3.4" height="14"/></svg><span class="vk">Stag Hunt Data</span><span class="vt">See where investors put their own money.</span></a><a class="vp-weekly" href="/picks/"><svg class="vmail" viewBox="0 0 22 16" aria-hidden="true" focusable="false"><rect x="1" y="1.5" width="20" height="13" rx="1.5"/><path d="M1.8 2.6 11 9.4l9.2-6.8"/></svg><span class="vk">Stag Hunt Weekly</span><span class="vt">The hottest pre-seed and seed rounds, every Monday. Students $1 a month.</span></a></p>
       
       <div class="hwork">
-        <ol class="hpath" aria-label="How it works"><svg class="hcurve" viewBox="0 0 120 452" aria-hidden="true"><defs><mask id="hcm" maskUnits="userSpaceOnUse"><path class="mk" d="M18 18 C18 75.2, 64 64.8, 64 122 C64 179.2, 32 168.8, 32 226 C32 283.2, 76 272.8, 76 330 C76 387.2, 42 376.8, 42 434"/></mask></defs><path class="ln" d="M18 18 C18 75.2, 64 64.8, 64 122 C64 179.2, 32 168.8, 32 226 C32 283.2, 76 272.8, 76 330 C76 387.2, 42 376.8, 42 434" mask="url(#hcm)"/></svg><li style="--o:0px"><a href="/learn/how-it-works/#i-join" data-s="1"><span class="n">1</span><span class="tx"><b>Join</b><span>Free. No invite.</span></span></a></li><li style="--o:46px"><a href="/learn/how-it-works/#i-share" data-s="2"><span class="n">2</span><span class="tx"><b>Share</b><span>Bring deals you invest in.</span></span></a></li><li style="--o:14px"><a href="/data/" data-s="3"><span class="n">3</span><span class="tx"><b>Check the data</b><span>See which spaces investors are backing.</span></span></a></li><li style="--o:58px"><a href="/learn/how-it-works/#i-decide" data-s="4"><span class="n">4</span><span class="tx"><b>Decide</b><span>Yes or no, on your own.</span></span></a></li><li style="--o:24px"><a href="/learn/how-it-works/#i-invest" data-s="5"><span class="n">5</span><span class="tx"><b>Invest</b><span>Directly with the company.</span></span></a></li></ol>
+        <ol class="hpath" aria-label="How it works"><svg class="hcurve" viewBox="0 0 120 452" aria-hidden="true" focusable="false"><defs><mask id="hcm" maskUnits="userSpaceOnUse"><path class="mk" d="M18 18 C18 75.2, 64 64.8, 64 122 C64 179.2, 32 168.8, 32 226 C32 283.2, 76 272.8, 76 330 C76 387.2, 42 376.8, 42 434"/></mask></defs><path class="ln" d="M18 18 C18 75.2, 64 64.8, 64 122 C64 179.2, 32 168.8, 32 226 C32 283.2, 76 272.8, 76 330 C76 387.2, 42 376.8, 42 434" mask="url(#hcm)"/></svg><li style="--o:0px"><a href="/learn/how-it-works/#i-join" data-s="1"><span class="n">1</span><span class="tx"><b>Join</b><span>Free. No invite.</span></span></a></li><li style="--o:46px"><a href="/learn/how-it-works/#i-share" data-s="2"><span class="n">2</span><span class="tx"><b>Share</b><span>Bring deals you invest in.</span></span></a></li><li style="--o:14px"><a href="/data/" data-s="3"><span class="n">3</span><span class="tx"><b>Check the data</b><span>See which spaces investors are backing.</span></span></a></li><li style="--o:58px"><a href="/learn/how-it-works/#i-decide" data-s="4"><span class="n">4</span><span class="tx"><b>Decide</b><span>Yes or no, on your own.</span></span></a></li><li style="--o:24px"><a href="/learn/how-it-works/#i-invest" data-s="5"><span class="n">5</span><span class="tx"><b>Invest</b><span>Directly with the company.</span></span></a></li></ol>
         <div class="sdwrap"><div class="scene" data-s="1"><figure class="sdeal sc-card" aria-label="Step 1, join">
         <div class="sd-top"><span class="sd-tag">Step 1 &middot; Join</span><span class="sd-sec">Free</span></div>
         <h2 class="sd-co">Sign up with your email</h2>

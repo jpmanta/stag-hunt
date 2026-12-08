@@ -1,4 +1,21 @@
-/* Home page: board animation + long-form explainer */
+/* home.css: the public pages (home, the chapters, The Group, Apply, Contact, Terms, Privacy, pitch, track).
+   Loaded after style.css and a11y.css, before polish.css. The members' app and the sign-in page do not load it.
+   This file grew in dated passes, and later passes override earlier ones on purpose. Add new rules at the end. Do not reorder.
+
+   CONTENTS, in file order. Search for the words in quotes to jump to a section.
+     Warm tints the public pages share .. ":root" (just below; dark and high-contrast swaps follow it)
+     Header, page width, the board ....... "board", "wooden board", "flat board"
+     Reading pages: text, tables, charts . "article", "tables", "charts", "theorem / lemma / proof", "Readability pass"
+     Landing page ........................ "landing (single screen)", "Front page: two doors"
+     Chapters and the Read page .......... "chapters", "Chapter pages, Oct 21", "One heading system", "Chapter takeaways"
+     The Group ........................... "The group page, centered", "Every member: spec sheet", "Labeled rows", "How it's different", "Why"
+     Apply and Contact forms ............. "Founder applications (/apply)", "Forms (Apply, Contact)", "The spoken interview card"
+     Terms, Privacy, fine print, footer .. "legal pages + fine print", "footer: a quiet note"
+     Header button, menu centering ....... "Header: Member sign in", "the menu isn't centered"
+     The Game's sliders and outcomes ..... "The Game: each of the four outcomes", "The Game: two sliders"
+     Pitch and track pages ............... "The founder's pitch page (/pitch)", "shared track record"
+     Margin quotes ....................... "Margin quotes (quotes.js)"
+     Phones .............................. "Phones, Oct 21", "Phone polish (Nov 2, 2026)", "Phones (Nov 9)", "Phones (Nov 15)" */
 
 /* warm tints the public pages share; Reading help's dark and high-contrast themes give their own instead */
 :root{--h-warm:#FDFAF2;--h-cream:#FAF6EC;--h-chip:#FBF6EA;--h-track:#efe9dc;--h-prog:#efe6d2;--h-pip:#e3d8bf;--h-edge:#d9c9a3;--h-hint:#9b9488}
@@ -20,8 +37,6 @@ html[data-a11y-theme=dark],html[data-a11y-theme=contrast]{--h-warm:var(--sunk);-
 .board .cap .k{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .board .cap .t{font:500 26px/1.15 var(--serif);margin-top:6px}
 .board .cap .d{font-size:14.5px;color:var(--muted);margin-top:4px;max-width:560px}
-.mini span{align-items:center;justify-content:center}
-.mini span:nth-child(4),.mini span:nth-child(7){justify-content:flex-end}
 .controls{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;justify-content:center}
 .controls button{background:none;border:1px solid var(--line);padding:7px 12px;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:pointer;border-radius:var(--r)}
 .controls button:hover{color:var(--fg)}
@@ -41,7 +56,6 @@ var,.v{font-style:italic;font-family:var(--serif)}
 blockquote{border-left:2px solid var(--fg);font:italic 400 21px/1.55 var(--serif)}
 blockquote cite{display:block;font-style:normal}
 .box .k{font:500 11px/1 var(--mono);text-transform:uppercase}
-.box.proof{border-color:var(--line)}
 
 /* payoff matrix as a board */
 .legend{display:flex;gap:18px;justify-content:center;font:13px var(--sans);color:var(--muted);flex-wrap:wrap}
@@ -134,19 +148,6 @@ blockquote cite{display:block;font-style:normal}
 blockquote{border-left-color:var(--oak)}
 .group{border-top-color:var(--forest)}
 
-/* ---------- cleaner mini payoff table ---------- */
-.mini{display:grid;column-gap:0;width:max-content;justify-content:start;font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
-.mini span{display:block;color:var(--muted);white-space:nowrap}
-.mini .c{display:flex;align-items:center;justify-content:center;gap:1px;margin:-1px 0 0 -1px;border:1px solid var(--line);background:var(--panel);font:500 22px/1 var(--serif);letter-spacing:0;text-transform:none;color:var(--fg);transition:background .35s,color .35s,border-color .35s}
-.mini .c i{font-style:normal;color:var(--faint);margin-right:4px}
-.mini .c.on{background:var(--forest);border-color:var(--forest);color:var(--panel)}
-.mini .c.on i{color:rgba(250,247,239,.6)}
-/* mini table v2: axis labels instead of crowded prefixes */
-.mini{grid-template-columns:auto auto 66px 66px;grid-template-rows:auto auto 46px 46px auto}
-.mini .h1{grid-column:3}.mini .h2{grid-column:4}
-.mini .r1{grid-row:3}
-.mini .c[data-k="ss"]{grid-column:3;grid-row:3}.mini .c[data-k="sh"]{grid-column:4;grid-row:3}
-.mini .c[data-k="hs"]{grid-column:3;grid-row:4}.mini .c[data-k="hh"]{grid-column:4;grid-row:4}
 
 /* compact slider panel: three equal slider columns, warning + reset on their own row */
 .learnpage .tool.compact{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px 22px!important}
@@ -165,23 +166,11 @@ blockquote{border-left-color:var(--oak)}
 .box p+p{margin-top:10px}
 .box ol{margin:4px 0 0;padding-left:20px}
 .box li+li{margin-top:10px}
-.box.proof{border-left-color:var(--line)!important;background:transparent;padding-top:6px;padding-bottom:6px}
-.box.proof .k{color:var(--muted)}
 /* end-of-proof mark: a small square at the end of the last line */
 .box ol+p{margin-top:14px}
-/* scene progress under the board */
-.bprog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-.bprog i{display:block;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
-.bprog b{display:block;height:100%;width:0;background:var(--forest);border-radius:2px}
 /* "Your turn" controls */
 .controls .yt{border-color:var(--forest);color:var(--forest)}
 .controls .yt:hover{background:var(--forest);color:var(--panel)}
-.playbar .pick{background:var(--forest);border-color:var(--forest);color:var(--panel)}
-.playbar .pick[data-choice="H"]{background:var(--panel);color:var(--fg);border-color:var(--fg)}
-.playbar .pick:disabled{opacity:.45;cursor:default}
-.controls.playbar button.pick{background:var(--forest)!important;border-color:var(--forest)!important;color:#FAF9F6!important}
-.controls.playbar button.pick[data-choice="H"]{background:transparent!important;color:var(--fg)!important;border-color:var(--fg)!important}
-.controls.playbar button.pick:hover:not(:disabled){filter:brightness(1.12)}
 @media(max-width:920px){
   .landing header .btn{display:inline-flex!important;white-space:nowrap}
   .landing header .in{justify-content:space-between}
@@ -216,7 +205,6 @@ blockquote cite{margin-top:16px!important;font-size:10.5px!important}
 .board .controls button{letter-spacing:.07em!important;font-size:10px!important;white-space:nowrap;padding:8px 10px!important}
 .learnpage .sec:has(h1),.learnpage .sec:first-child{background-image:none!important}
 .learnpage .sec.solo{background-image:none!important}
-#cap-tag{display:none}
 /* no shouty mini-labels */
 blockquote cite{text-transform:none!important;letter-spacing:0!important;font:italic 400 15px/1.3 var(--serif)!important;color:var(--muted)!important}
 .home .founder .by{text-transform:none!important;letter-spacing:0!important;font:italic 400 17px var(--serif)!important;color:var(--muted)}

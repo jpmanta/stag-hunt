@@ -1,4 +1,4 @@
-/* Dec 6: Stag Hunt Data, the playable example on /data. Replaces dash.js on this page (dash.js is kept).
+/* Dec 6: Stag Hunt Data, the playable example on /data. Loaded by /data/ only. It replaced dash.js, which is no longer in the site.
    Everything here is SIMULATED. No real deal, member or company is in it, and nothing is sent or saved.
 
    One simulated world drives every chart, so the numbers agree with each other:
@@ -98,7 +98,7 @@ root.className="hd";
 root.innerHTML=`
 <div class="hd-find" id="hdHead"></div>
 <div class="hd-ctl">
-  <button type="button" class="hd-play" id="hdPlay" aria-label="Play through the seasons"><svg width="16" height="16" viewBox="0 0 16 16" id="hdPi"></svg></button>
+  <button type="button" class="hd-play" id="hdPlay" aria-label="Play through the seasons"><svg width="16" height="16" viewBox="0 0 16 16" id="hdPi" aria-hidden="true" focusable="false"></svg></button>
   <div class="hd-scrub"><label for="hdSeason" id="hdSlab"></label><input type="range" class="hd-range" id="hdSeason" min="0" max="11" step="1" value="11">
   <div class="hd-ticks" aria-hidden="true"><span>Year 1</span><span>Year 2</span><span>Year 3</span></div></div>
   <nav class="hd-jump" aria-label="Sections"><a href="#hd-market">Market</a><a href="#hd-spaces">Spaces</a><a href="#hd-calls">Member calls</a></nav>
@@ -122,7 +122,7 @@ ${card("hdHeatC","Which spaces are gaining ground","Each square is a space in a 
 ${card("hdScrC","Space screener","Every space this season. Click a column to sort, a row to follow that space.",'<div class="hd-scroll"><table class="hd-tab" id="hdScr"></table></div><div class="hd-foot">Momentum: how unusual this season\'s change is for that space. Steadiness: average change divided by how much it swings. Breadth: share of hunts that shared a deal in that space.</div>')}
 <div class="hd-sec" id="hd-calls"><div class="hd-st">Member calls</div><div class="hd-ss">Every member rates each deal on their own, before seeing anyone else's call. Then we watch what happens.</div></div>
 <div class="hd-g hd-55">
-  ${card("hdRateC",'How members rated <span id="hdRsp"></span>',"",'<div class="hd-rate"><div class="hd-waf" id="hdWaf" aria-hidden="true"></div><div><b class="hd-big" id="hdYes">0</b><div class="hd-say">of every 100 votes were yes this season, against <b id="hdAll">0</b> across all spaces.</div><svg class="hd-spark" id="hdSpark" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"></svg><div class="hd-leg"><span><i class="hd-ln" id="hdSkl"></i><span id="hdSkn"></span></span><span><i class="hd-ln"></i>All spaces</span><span>Year 1 to now</span></div></div></div>')}
+  ${card("hdRateC",'How members rated <span id="hdRsp"></span>',"",'<div class="hd-rate"><div class="hd-waf" id="hdWaf" aria-hidden="true"></div><div><b class="hd-big" id="hdYes">0</b><div class="hd-say">of every 100 votes were yes this season, against <b id="hdAll">0</b> across all spaces.</div><svg class="hd-spark" id="hdSpark" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg><div class="hd-leg"><span><i class="hd-ln" id="hdSkl"></i><span id="hdSkn"></span></span><span><i class="hd-ln"></i>All spaces</span><span>Year 1 to now</span></div></div></div>')}
   ${card("hdNextC","What happened next",'<span id="hdNsp"></span> deals shared at least 18 months before this season. Every deal starts with the member who shared it investing. Slide to keep only deals more members liked.','<label class="hd-sl" for="hdThr">Members who said yes: at least <output id="hdThro"></output></label><input type="range" class="hd-range" id="hdThr" min="0" max="80" step="10" value="40"><div id="hdNext"></div>')}
 </div>
 <div class="hd-g hd-55">
@@ -139,7 +139,7 @@ root.addEventListener("pointerdown",e=>{const t=e.target.closest("[data-tip]");i
 root.addEventListener("pointerleave",()=>tip.hidden=true);addEventListener("scroll",()=>tip.hidden=true,{passive:true});
 
 function tween(el,to,f){f=f||fmt;const from=+(el.dataset.v||0);el.dataset.v=to;if(reduce){el.textContent=f(to);return}const t0=performance.now(),step=t=>{const k=Math.min(1,(t-t0)/600),e=1-Math.pow(1-k,3);el.textContent=f(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
-const sp=(vals,hi,col)=>{const mn=Math.min(...vals),mx=Math.max(...vals),n=Q-1;return`<svg viewBox="0 0 120 26" preserveAspectRatio="none" aria-hidden="true"><path class="hd-skp"${col?` style="stroke:${col}"`:""} d="${vals.map((v,k)=>(k?"L":"M")+(k*118/n+1).toFixed(1)+" "+(24-(v-mn)/(mx-mn||1)*22).toFixed(1)).join("")}"/>${hi!=null?`<circle class="hd-skd" cx="${(hi*118/n+1).toFixed(1)}" cy="${(24-(vals[hi]-mn)/(mx-mn||1)*22).toFixed(1)}" r="2.5"/>`:""}</svg>`};
+const sp=(vals,hi,col)=>{const mn=Math.min(...vals),mx=Math.max(...vals),n=Q-1;return`<svg viewBox="0 0 120 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="hd-skp"${col?` style="stroke:${col}"`:""} d="${vals.map((v,k)=>(k?"L":"M")+(k*118/n+1).toFixed(1)+" "+(24-(v-mn)/(mx-mn||1)*22).toFixed(1)).join("")}"/>${hi!=null?`<circle class="hd-skd" cx="${(hi*118/n+1).toFixed(1)}" cy="${(24-(vals[hi]-mn)/(mx-mn||1)*22).toFixed(1)}" r="2.5"/>`:""}</svg>`};
 const div=z=>{const t=Math.max(-1,Math.min(1,z/2.5));return t===0?"var(--sunk)":`color-mix(in srgb,${t>0?"var(--gold)":"var(--cool)"} ${Math.round(Math.abs(t)*100)}%,var(--sunk))`};
 const svg=(W,H,lab,body)=>`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${lab}">${body}</svg>`;
 

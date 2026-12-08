@@ -1,7 +1,44 @@
+/* style.css: the shared stylesheet. Every page and the members' app load it first.
+   Loaded after it: a11y.css (Reading help), then on the public pages home.css and polish.css.
+   Later rules override earlier ones on purpose. Add a new rule at the end of its section, or at the end of the file. Do not reorder.
+
+   CONTENTS, in file order. Search for the words in quotes to jump to a section.
+   Every page
+     The palette, type and base ........ ":root" (just below), then the plain tag rules
+     Public and sign-in pages ........... "public / auth pages", "sign-in page: centered card"
+     Forms, fields and dropdowns ........ "forms", "form fields: flat", "custom dropdowns"
+     Gold lines, crests, buttons ........ "Regal system", "every filled button", "every dropdown on the site"
+     Motion ............................. "motion" (its two easing curves sit there in their own :root)
+     Typesetting ........................ "typeset lines" (end of file)
+   Members' app only
+     Shell: side menu, top bar, tabs ..... "app shell", "the phone app behaves like an app"
+     Panels, tables, the deal page ...... "content blocks", "tracker table", "deal page", "deal materials"
+     Calls: yes or no, ten questions ..... "Yes or no on each deal", "Ten-question scorecard", "Yes / No bar on a phone"
+     Members, records, hunts ............ "A member's face", "your record", "the hunt: conditional pledges", "admin: a clean"
+     Recording a founder call ........... "Record a founder call", "voice dictation"
+     Getting started and Help ........... "Getting started", "Help page and Show me pointer"
+     Applications and founder calls ..... "Applications by sector folder", "Founder calls (Dec 6)", "the time picker in the call box"
+     Share a deal form .................. "one continuous sheet", "hunt picker on the deal form"
+     Phone layout ....................... "phone" (one block of small-screen rules), "Phones (Nov 15)" */
 :root{
-  /* Oak & forest: parchment paper, forest-green ink, oak-brown accents */
-  --bg:#f3eee2;--err:#9a3324;
-  --hit:#3b6a44;--hit-soft:#dde8d6;--prom:#8a6418;--prom-soft:#f1e5c9;--pass:#77705f;--pass-soft:#e8e1d2;--serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  /* The palette, in one place. Regal (Oct 2026): ivory paper, deep navy ink, gold accents.
+     Reading help's dark and high-contrast themes swap these in a11y.css; the public pages add their warm tints at the top of home.css. */
+  --bg:#F9F7F2;--panel:#FFFFFF;--sunk:#F3EFE7;--fg:#1B2233;--muted:#57596A;--faint:#6B6E79;--line:#DDD6C9;
+  --accent:#14244A;--accent-soft:#F3EDE1;--accent-fg:#FAF9F6;
+  --forest:#14244A;--moss:#5A6A8A;--oak:#B39556;--oak-dark:#7D6838;
+  --sq:#D9D2C1;--sq2:#ECE8DF;--gilt:#B39556;
+  --gold:#9a7b3f;--gold-line:#b89a5e;--gold-ink:#7f6430;   /* gold-ink: gold dark enough for small labels on ivory */
+  --err:#9a3324;
+  /* status colours: backed, promising, passed */
+  --hit:#3b6a44;--hit-soft:#dde8d6;--prom:#8a6418;--prom-soft:#f1e5c9;--pass:#77705f;--pass-soft:#e8e1d2;
+  /* Fields, and the small marks that can't take a colour from the page. Kept here once, so each Reading help theme can swap them (a11y.css). */
+  --field:#FDFBF6;--line-strong:#C9BDA2;
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2314244A' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --chev-up:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 6.5l5-5 5 5' fill='none' stroke='%2314244A' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='.6' y='.6' width='10.8' height='10.8' fill='%23F9F7F2' stroke='%2314244A' stroke-width='.7'/%3E%3Crect x='2' y='2' width='4' height='4' fill='%2314244A'/%3E%3Crect x='6' y='6' width='4' height='4' fill='%2314244A'/%3E%3C/svg%3E");
+  /* type */
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --mono:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
   --r:4px;
   color-scheme:light}
 *{box-sizing:border-box;margin:0}
@@ -364,7 +401,6 @@ input[type=range]{border:0!important;box-shadow:none!important;background:none}
 .repkey b{color:var(--fg);font-weight:600}
 
 /* ===== Classic refinement: banker's caps instead of typewriter, finer edges, paper grain ===== */
-:root{--mono:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
 .mono,td.num,.score,.num-big{font-variant-numeric:lining-nums tabular-nums!important}
 body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .25 0 0 0 0 .13 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .btn{border-radius:2px!important;letter-spacing:.16em!important;font-weight:500!important;font-size:11.5px!important;padding:13px 22px}
@@ -472,17 +508,6 @@ body.observer [href="#/deals/new"],body.observer #score,body.observer #hunt .hun
 .macts2 .danger-link{margin-left:0!important}
 @media(max-width:900px){.mhead{display:none}.mrow{grid-template-columns:1fr 1fr;gap:10px}.mwho{grid-column:1/-1}.macts2{grid-column:1/-1;justify-content:flex-start}.mlist{max-height:none}}
 
-/* Regal palette (Oct 2026): ivory paper, deep navy ink, gold accents. Delete this block to restore oak & forest. */
-:root{
-  --bg:#F9F7F2;--panel:#FFFFFF;--sunk:#F3EFE7;--fg:#1B2233;--muted:#57596A;--faint:#6B6E79;--line:#DDD6C9;
-  --accent:#14244A;--accent-soft:#F3EDE1;--accent-fg:#FAF9F6;
-  --forest:#14244A;--moss:#5A6A8A;--oak:#B39556;--oak-dark:#7D6838;
-  --sq:#D9D2C1;--sq2:#ECE8DF;--gilt:#B39556;
-  /* Fields, and the small marks that can't take a colour from the page. Kept here once, so each Reading help theme can swap them (a11y.css). */
-  --field:#FDFBF6;--line-strong:#C9BDA2;
-  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2314244A' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  --chev-up:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 6.5l5-5 5 5' fill='none' stroke='%2314244A' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  --mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='.6' y='.6' width='10.8' height='10.8' fill='%23F9F7F2' stroke='%2314244A' stroke-width='.7'/%3E%3Crect x='2' y='2' width='4' height='4' fill='%2314244A'/%3E%3Crect x='6' y='6' width='4' height='4' fill='%2314244A'/%3E%3C/svg%3E")}
 
 /* ---------- Record a founder call ---------- */
 /* The other way to share a deal: a quiet card under the title, never louder than the page */
@@ -529,7 +554,6 @@ ol:not([class])>li::marker{font-family:var(--serif);font-style:normal;font-weigh
 ol:not([class])>li{padding-left:.35em}
 
 /* ===== Regal system: gold hairlines, crests, gilded buttons (site-wide) ===== */
-:root{--gold:#9a7b3f;--gold-line:#b89a5e;--gold-ink:#7f6430}   /* gold-ink: gold dark enough for small labels on ivory */
 .crest{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 6px;font:500 12px/1 var(--serif)!important;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-ink)!important}
 .crest::before,.crest::after{content:"";height:1px;width:36px;background:var(--gold-line)}
 /* gold rule under page titles */
@@ -847,7 +871,7 @@ ol:not([class])>li{padding-left:.35em}
 .ib-tog[aria-pressed=true]{background:#fff;color:#14244A;border-color:#B08D3E;box-shadow:0 0 0 1px #B08D3E inset}
 /* Same look for the other navy-filled controls: chosen filters, the app's round Share button, the yes button,
    the game's pick buttons and the accessibility panel. */
-html body .filters button.on,html body .callbar button[data-pick="yes"],html body .controls.playbar button.pick,html body #a11y-panel button.b.go,html body #a11y-panel .seg button[aria-pressed=true]{background:#fff!important;color:#14244A!important;border-color:#B08D3E!important;box-shadow:0 0 0 1px #B08D3E inset!important}
+html body .filters button.on,html body .callbar button[data-pick="yes"],html body #a11y-panel button.b.go,html body #a11y-panel .seg button[aria-pressed=true]{background:#fff!important;color:#14244A!important;border-color:#B08D3E!important;box-shadow:0 0 0 1px #B08D3E inset!important}
 .tabbar .share .ic{background:#fff!important;color:#14244A!important;border:1px solid #B08D3E;box-shadow:0 8px 18px -8px rgba(20,36,74,.25)!important}
 
 /* Dec 5 (Jonathan: "make it continuous, regal looking"): Share a deal / edit deal is one continuous sheet instead of
