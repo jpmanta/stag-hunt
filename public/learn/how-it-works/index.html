@@ -627,18 +627,10 @@ fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStora
       try { v.focus({ preventScroll: true }); } catch (e) {}
     });
     v.addEventListener("play", started);
-    // If the browser cannot play the file straight from the site, fetch all of it once and play that copy.
-    var again = false;
-    v.addEventListener("error", function () {
-      var s = v.querySelector("source");
-      if (again || !s || !window.fetch || !window.URL || !URL.createObjectURL) return;
-      again = true;
-      fetch(s.src).then(function (r) { if (!r.ok) throw new Error("no file"); return r.blob(); }).then(function (file) {
-        v.src = URL.createObjectURL(file.type === "video/mp4" ? file : new Blob([file], { type: "video/mp4" }));
-        if (!b.hidden) return;
-        var p = v.play(); if (p && p.catch) p.catch(function () { v.controls = false; b.hidden = false; });
-      }).catch(function () {});
-    }, true);
+    // Dec 7: the old fallback (download the whole file and play that copy) is gone: iPhones cannot play such a copy,
+    // and a captions hiccup was triggering it. The site now sends video in parts, which every browser plays.
+    // If playback fails, bring back the browser's own controls so the viewer sees what happened.
+    v.addEventListener("error", function () { v.controls = true; b.hidden = true; });
   });
 })();
 </script>
