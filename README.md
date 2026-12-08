@@ -46,6 +46,28 @@ It runs as one Cloudflare Worker with a D1 (SQLite) database.
 | Secrets | Set with `wrangler secret put`, never in files: `AUTH_SECRET`, `ELEVENLABS_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_WEBHOOK_SECRET`, `MASTRA_SERVER_TOKEN`, `NOTICE_KEY` and the voice ids |
 | Versions | Every page loads a file with the same `?v=` number. Change a file, raise its number on every page; the test checks this |
 
+### Which page loads which script
+
+| Script | Loaded by |
+| --- | --- |
+| `public/a11y.js` | 21 of 23 pages |
+| `public/app.js` | `/app` |
+| `public/call/call.js` | `/call/` |
+| `public/data/hunt.js` | `/data/` |
+| `public/group-hunt.js` | `/learn/the-group/` |
+| `public/home.js` | `/learn/the-game/`, `/learn/the-proof/`, `/learn/why-groups-settle/` |
+| `public/passkey.js` | `/app`, `/login` |
+| `public/pitch/pitch.js` | `/pitch/` |
+| `public/polish.js` | 19 of 23 pages |
+| `public/quotes.js` | 14 of 23 pages |
+| `public/recorder.js` | `/app`, `/pitch/` |
+| `public/season-earth.js` | `/apply/`, `/learn/how-it-works/`, `/learn/the-game/`, `/learn/the-group/`, `/learn/the-group/rules/`, `/learn/the-proof/`, `/learn/why-groups-settle/` |
+| `public/season-mini.js` | `/apply/`, `/learn/how-it-works/`, `/learn/the-game/`, `/learn/the-group/`, `/learn/the-group/rules/`, `/learn/the-proof/`, `/learn/why-groups-settle/` |
+| `public/track/track.js` | `/track/` |
+| `public/webauthn.js` | `/app`, `/login` |
+| `public/i18n.js` | loaded by `a11y.js` on the public pages |
+| `public/rec-worklet.js` | loaded by `recorder.js` |
+
 ## What is not here
 
 Members' data, deals, recordings and backups live only in the private database. No keys or passwords are in this repository or its history.
