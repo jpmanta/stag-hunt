@@ -200,7 +200,7 @@ function renderNav() {
   const cur = currentPath();
   const items = [
     ["#/", "home", "Home"], ["#/deals", "deals", "Deals"], ["#/deals/new", "plus", "Share a deal"], ["#/inbound", "inbox", "Applications"],
-    "-", ["#/history", "chart", "Your record"], ["#/stags", "stag", "Stag List"], ["#/members", "members", "Members"], ["#/hunts", "hunts", "Hunts"],
+    "-", ["#/history", "chart", "Your record"], ["#/stags", "stag", "Midas List"], ["#/members", "members", "Members"], ["#/hunts", "hunts", "Hunts"],
   ];
   if (state.me.role === "admin") items.push(["#/admin", "admin", "Admin"]);
   $("#nav").innerHTML = items.map((it) => {
@@ -1202,7 +1202,7 @@ async function viewStags(_, seq) {
     .slsub{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:6px 0 4px}
     @media(max-width:640px){.sltop{flex-direction:column;text-align:center}.sltop .slstats{justify-content:center}.slrank{width:30px;font-size:26px}.slrow .avatar{display:none}.slright{min-width:0;max-width:38%}.slname.big{font-size:28px}}
     @media(max-width:640px){.gtable th:not(:first-child),.gtable td:not(:first-child){display:table-cell}.gtable{font-size:14px}.gtable th,.gtable td{padding:8px 6px}.gtable .avatar{display:none}}</style>
-    <div class="slmast"><div class="slkick">Hunting Season ${g.season}</div><h1>The Stag List</h1>
+    <div class="slmast"><div class="slkick">Hunting Season ${g.season}</div><h1>The Midas List</h1>
       <div class="sldek">The members who found great companies first. Every deal is sealed with the date it was shared, so nobody can claim a call after the fact.</div>
       <div class="slmeta">${ranked.length} ranked · ${unranked.length} on the way · ranked by the share of their deals that went well</div></div>
     ${top ? `<div class="sltop"><div class="slno">No. 1</div>${avatar(top.name, top.id, "xl")}<div class="grow">
@@ -1225,7 +1225,7 @@ async function viewStags(_, seq) {
       ${(() => { const k = me.streak || { current: 0, best: 0, this_month: false };
         return `<div style="margin-top:10px">${k.current ? `Sharing streak: <b>${k.current} ${k.current === 1 ? "month" : "months"}</b>.${k.this_month ? " This month counts." : ` Share a deal this month to make it ${k.current + 1}.`}`
           : `Share a deal this month to start a sharing streak.${k.best >= 2 ? ` Your best so far: ${k.best} months.` : ""}`} <a href="#/deals/new">Share a deal</a></div>`; })()}
-      ${progress(me.shared, "The Stag List")}${progress(me.n, "Your call rating")}
+      ${progress(me.shared, "The Midas List")}${progress(me.n, "Your call rating")}
       ${firstCalls ? `<div style="margin-top:14px"><b>Stags you called first</b></div>${firstCalls}` : ""}
     </div></div>
     <div class="panel" style="margin-bottom:16px"><div class="ph"><h3>Hunting Season ${g.season}</h3></div><div class="pb">
@@ -1954,7 +1954,7 @@ document.addEventListener("toggle", fitAll, true);   // textareas inside <detail
 // Short answers for investors who forget a step and don't want the video. "Show me" opens the page
 // and points at the thing to click. Every answer restates what the app does; no promises (Nov 24 rule).
 const HELP = [
-  { q: "What is the Stag List?", a: "A ranking of members by the deals they shared first. Every deal is sealed with the date it was shared. When a company you shared becomes a unicorn, worth $1 billion or more, you own that call. People are ranked by the share of their deals that went well, once 10 have a known outcome. It also shows this season's standings, hunt against hunt, and your head-to-head record. Only you and people in your hunts see it.", go: "#/stags", at: "#view h1", btn: "Show me the Stag List" },
+  { q: "What is the Midas List?", a: "A ranking of members by the deals they shared first. Every deal is sealed with the date it was shared. When a company you shared becomes a unicorn, worth $1 billion or more, you own that call. People are ranked by the share of their deals that went well, once 10 have a known outcome. It also shows this season's standings, hunt against hunt, and your head-to-head record. Only you and people in your hunts see it.", go: "#/stags", at: "#view h1", btn: "Show me the Midas List" },
   { q: "Why can't I see any deals?", a: "Deals show to members who have made an investor statement saying they're accredited. New accounts see deals 30 days after the statement. You only see deals whose smallest check is at or below your check size, and only deals shared in a hunt you're in.", go: "#/profile", at: "[data-statement]", btn: "Show me my statement" },
   { q: "How do I make a call on a deal?", a: "Open a deal from Home or Deals. Under Want to meet the team, pick Yes or No, say whether you've met the founders, and write one line on why. Then submit.", go: "#/deals", at: "tr[data-id], .list a, .empty .btn", btn: "Show me the deals" },
   { q: "Can I change my call?", a: "No. A call locks once you submit it, so everyone's first read stays their own. You see the others' calls only after you make yours." },
