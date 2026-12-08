@@ -234,6 +234,23 @@ html[data-a11y-theme=contrast] .hd{--c0:#1A33C9;--c1:#9C4A00;--c2:#006246;--c3:#
 @media(max-width:600px){.hd-card{padding:16px}.hd-ctl{padding:10px 12px;gap:10px}.hd-jump{width:100%}.hd-row{grid-template-columns:7em 1fr 5.2em}.hd-fr{grid-template-columns:7.5em 1fr 3em}.hd-pf{gap:8px}}
 @media(prefers-reduced-motion:reduce){.hd *{transition:none!important}}
 </style>
+<style>
+/* Dec 7 (Jonathan): calmer sample. Navy and gold shades only; the rainbow palette above is kept but overridden here. Contrast theme unchanged. */
+.hd{--c0:#14244A;--c1:#3E5079;--c2:#7D89A6;--c3:#9a7b3f;--c4:#C8B07E;--cool:#2E3F66;
+  --s0:#14244A;--s1:#45567D;--s2:#7D89A6;--s3:#B3BBCC;
+  --k0:#14244A;--k1:#14244A;--k2:#14244A;--k3:#14244A;--k4:#14244A;--k5:#14244A}
+html[data-a11y-theme=dark] .hd{--c0:#C3CDE4;--c1:#8E9DC0;--c2:#5E6C8E;--c3:#C4943A;--c4:#E0CB98;--cool:#8E9DC0;
+  --s0:#C3CDE4;--s1:#8E9DC0;--s2:#5E6C8E;--s3:#3E4A66;
+  --k0:#C3CDE4;--k1:#C3CDE4;--k2:#C3CDE4;--k3:#C3CDE4;--k4:#C3CDE4;--k5:#C3CDE4}
+.hd-ctl{background-image:none}
+.hd-st::after{background:var(--gold)}
+.hd-kpi{background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--gold)}
+.hd-kpi:hover{box-shadow:0 8px 20px -14px rgba(20,36,74,.35)}
+.hd-up{color:var(--accent)}.hd-dn{color:var(--gold-ink)}
+.hd-l.moss{stroke:var(--c2)}.hd-ln.moss{background:var(--c2)}
+.hd-ring{stroke:var(--gold-ink)}.hd-ln.ring{border-color:var(--gold-ink)}
+</style>
+
 <div class="dhead">
 <p class="crest"><span>Stag Hunt Data</span></p><h1 class="learn-h1">See where investors are putting their own money.</h1>
 <p class="dlead">Every deal is one a member is already investing in. You see it now, not after it's funded.</p>

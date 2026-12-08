@@ -47,8 +47,8 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 #hw .pc::after{content:"";position:absolute;inset:2.5px;border-radius:50%;border:.9px solid var(--forest);pointer-events:none}
 #hw .pc.f{background:var(--forest);color:var(--bg)}
 #hw .pc.f::after{border-color:var(--bg)}
-#hw .pc.co{background:#5b3c22;border-color:#5b3c22;color:#fff}
-#hw .pc.co::after{border-color:#c9a877}
+#hw .pc.co{background:#9a7b3f;border-color:#9a7b3f;color:#fff}
+#hw .pc.co::after{border-color:#F3EDE1}
 #hw .pc.off{border:1.2px dashed var(--faint);background:transparent;box-shadow:none}
 #hw .pc.off::after{display:none}
 
@@ -288,7 +288,6 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 
 /* Dec 5 (Jonathan: "make the hunt page simpler"): each step shows its title and first line. Everything else (details, pictures, Why)
    folds under "More". The Try it game on Make your call stays open. Without JavaScript every step shows in full. */
-.hwjs #hw .hw-step .b>*:not(:first-child):not(.hw-try):not(.hw-more){display:none}
 #hw .hw-more{margin-top:10px}
 #hw .hw-more>summary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font:500 14px/1 var(--sans);color:var(--gold-ink);padding:8px 14px;border:1px solid var(--h-edge);border-radius:999px;background:var(--panel);transition:border-color .25s,background .25s}
 #hw .hw-more>summary::-webkit-details-marker{display:none}
@@ -311,6 +310,8 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 /* Dec 7: small gold labels and the badge use the palette's small-label gold, readable at their size. */
 #hw .hw-door .k,#hw .hw-door[aria-pressed=true] .k{color:var(--gold-ink)!important}
 #hw .hw-badge{background:var(--gold-ink)!important}
+#hw .hw-step .b>p.hw-fine{font:400 15px/1.5 var(--serif)!important;color:var(--muted)!important;margin:10px 0 0!important}
+#hw .hw-step .b>.hw-try{margin-top:18px}
 </style>
 <script>document.documentElement.classList.add("hwjs")</script>
 </head>
@@ -324,7 +325,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
   <p class="crest"><span>Chapter III</span></p><h1 class="learn-h1">The Hunt</h1>
   <div id="hw">
     <p class="hw-sub">Investors share deals. Founders raise their round.</p>
-    <p class="hw-lead">It's free for both. Pick your side to see your steps.</p>
+    <p class="hw-lead">Free for both. Pick your side.</p>
     <div class="hw-doors" id="hw-doors" role="group" aria-label="Show the steps for" hidden>
       <button type="button" class="hw-door" data-for="investors" aria-pressed="true"><span class="k">For investors</span><span class="t">I share deals</span></button>
       <button type="button" class="hw-door" data-for="founders" aria-pressed="false"><span class="k">For founders</span><span class="t">I'm raising money</span></button>
@@ -336,21 +337,21 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
       <h2>For investors</h2>
       <figure class="hw-video">
         <div class="vf">
-          <video controls playsinline preload="none" poster="/learn/how-it-works/investors.jpg" width="1920" height="1080" aria-label="Video: how Stag Hunt works for investors">
-            <source src="/learn/how-it-works/investors.mp4" type="video/mp4">
-            <track kind="captions" srclang="en" label="English" src="/learn/how-it-works/investors.vtt">
-            <a href="/learn/how-it-works/investors.mp4">Open the video for investors</a>
+          <video controls playsinline preload="none" poster="/learn/how-it-works/investors.jpg?v=dec7" width="1920" height="1080" aria-label="Video: how Stag Hunt works for investors">
+            <source src="/learn/how-it-works/investors.mp4?v=dec7" type="video/mp4">
+            <track kind="captions" srclang="en" label="English" src="/learn/how-it-works/investors.vtt?v=dec7">
+            <a href="/learn/how-it-works/investors.mp4?v=dec7">Open the video for investors</a>
           </video>
-          <button class="hw-play" type="button" hidden><span class="vh">Play the video for investors</span><svg viewBox="-22.65 -22.65 45.3 45.3" aria-hidden="true" focusable="false"><defs><radialGradient id="hw-gloss" cx=".32" cy=".28" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".10"/></radialGradient></defs><circle r="22" fill="#fff" stroke="#8a5a33" stroke-width="1.3"/><circle r="22" fill="url(#hw-gloss)"/><circle r="18.7" fill="none" stroke="#c9a877" stroke-width=".6"/><g transform="scale(0.3564) translate(-51.5 -50)"><path d="M33.2 41.2 C36 31.4 42 22.4 50.2 16 C52.2 14.8 53.8 16.6 52.6 18.8 C46.8 25 41.8 33 38.8 43.2 Z" fill="#8a5a33"/><path d="M15.5 47.5 C16.4 43 20.6 39.6 26 38.8 C28.4 38.5 30.6 38.6 32.4 39.2 C37.2 40.6 40.4 43.6 42.6 47.6 C46.6 52.2 52.6 54.4 60.4 54.4 C72.6 54.4 82.4 61.4 85.4 71.2 C87.4 78.2 84.2 84.4 77.4 86.4 C76 86.8 74.6 87 73 87 L40.6 87 C36.6 87 34.4 85 35.2 82 C36 77.4 35.2 72.4 32.4 67.6 C29.8 63 27.4 59.2 25 57 C21 55.6 17.4 53 16 50.2 Z" fill="#5b3c22"/><path d="M28.6 40.2 C28.4 30 31.6 20.2 37.8 12 C39.6 10.2 41.8 11.2 41 13.8 C37.2 21.8 35.2 30.8 35.4 41.2 Z" fill="#5b3c22"/><circle cx="85.6" cy="68" r="4.6" fill="#5b3c22"/><path d="M61 86.4 C58.4 77.6 64.4 68.2 75.8 68.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/><circle cx="23.4" cy="45.2" r="1.7" fill="#fff"/></g></svg></button>
-          <span class="hw-badge" aria-hidden="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.6 5.8v12.4L19 12z" fill="currentColor"/></svg>Watch · 0:59</span>
+          <button class="hw-play" type="button" hidden><span class="vh">Play the video for investors</span><svg viewBox="-22.65 -22.65 45.3 45.3" aria-hidden="true" focusable="false"><defs><radialGradient id="hw-gloss" cx=".32" cy=".28" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".10"/></radialGradient></defs><circle r="22" fill="#fff" stroke="#3E5079" stroke-width="1.3"/><circle r="22" fill="url(#hw-gloss)"/><circle r="18.7" fill="none" stroke="#b89a5e" stroke-width=".6"/><g transform="scale(0.3564) translate(-51.5 -50)"><path d="M33.2 41.2 C36 31.4 42 22.4 50.2 16 C52.2 14.8 53.8 16.6 52.6 18.8 C46.8 25 41.8 33 38.8 43.2 Z" fill="#3E5079"/><path d="M15.5 47.5 C16.4 43 20.6 39.6 26 38.8 C28.4 38.5 30.6 38.6 32.4 39.2 C37.2 40.6 40.4 43.6 42.6 47.6 C46.6 52.2 52.6 54.4 60.4 54.4 C72.6 54.4 82.4 61.4 85.4 71.2 C87.4 78.2 84.2 84.4 77.4 86.4 C76 86.8 74.6 87 73 87 L40.6 87 C36.6 87 34.4 85 35.2 82 C36 77.4 35.2 72.4 32.4 67.6 C29.8 63 27.4 59.2 25 57 C21 55.6 17.4 53 16 50.2 Z" fill="#14244A"/><path d="M28.6 40.2 C28.4 30 31.6 20.2 37.8 12 C39.6 10.2 41.8 11.2 41 13.8 C37.2 21.8 35.2 30.8 35.4 41.2 Z" fill="#14244A"/><circle cx="85.6" cy="68" r="4.6" fill="#14244A"/><path d="M61 86.4 C58.4 77.6 64.4 68.2 75.8 68.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/><circle cx="23.4" cy="45.2" r="1.7" fill="#fff"/></g></svg></button>
+          <span class="hw-badge" aria-hidden="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.6 5.8v12.4L19 12z" fill="currentColor"/></svg>Watch · 1:18</span>
         </div>
-        <figcaption>A one-minute video. Press play to watch, or read the steps below.</figcaption>
+        <figcaption>A video just over a minute. Press play to watch, or read the steps below.</figcaption>
       </figure>
       <div class="hw-strip" role="list" aria-label="The four stages for investors">
         <div class="hw-stop" role="listitem"><a class="hw-go" href="#i-join"><span class="mk"><span class="pc f" aria-hidden="true"></span></span><span class="n">Join</span><span class="d">Free. No invite.</span></a></div>
         <div class="hw-stop" role="listitem"><a class="hw-go" href="#i-share"><span class="mk"><span class="pc" aria-hidden="true"></span></span><span class="n">Share</span><span class="d">Bring deals you invest in.</span></a></div>
         <div class="hw-stop" role="listitem"><a class="hw-go" href="#i-decide"><span class="mk"><span class="pc f" aria-hidden="true"></span></span><span class="n">Decide</span><span class="d">Yes or no, on your own.</span></a></div>
-        <div class="hw-stop" role="listitem"><a class="hw-go" href="#i-invest"><span class="mk"><svg class="stag" viewBox="-37 -37 74 74" aria-hidden="true" focusable="false"><defs><clipPath id="hw-sc1"><circle r="30"/></clipPath></defs><circle r="34" fill="#5b3c22"/><circle r="29.9" fill="none" stroke="#c9a877"/><g clip-path="url(#hw-sc1)" transform="scale(.952)"><g transform="translate(-33.93 -26.43) scale(.5786)" stroke-linecap="round" stroke-linejoin="round"><path d="M57.4 47.8 C60.2 40.8 63.6 34 68.8 27.8 C72.8 23 78 20 84.2 19 M61.4 39.6 C62.2 34.4 61.6 29.6 59.6 24.8 M66.2 31 C66.8 25.6 69 21 72.6 17.2 M75.2 22.4 C77 18 80 15 84.2 12.8" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><path d="M54.8 40.6 C49.6 37.8 45.6 33.6 43.2 27.4 M56.9 31.2 C52.6 27.4 50.6 22 50.8 15.6 M61.6 19.8 C60.8 14.8 61.6 10.2 64 5.6 M67.8 13.2 C70.4 9.4 73.4 6.8 77.6 5.2 M59.8 22.6 C62.8 16.4 67.6 11.8 74.2 9.4" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M53.8 46.4 C54.6 38.4 56.2 30.4 59.8 22.6" fill="none" stroke="#fff" stroke-width="3.6"/><path d="M66 114 C64.8 96 63 78 59.5 66 C58.5 62 57.6 58.5 57 55.5 C60 53.5 63.5 50.5 67.5 47.5 C64.2 46.8 60.3 47.6 57 49.4 C56.2 47.9 55.2 46.8 53.8 46.2 C50.3 47 47.2 49.4 44.2 52.6 C40.3 56.7 36 60.4 31.4 63.6 C28.2 65.8 27.2 68.7 29.2 70.8 C32 72.9 36.2 72.3 40.2 71.1 C44.2 70.4 47.1 72.6 48.9 76.4 C51.2 83 50.6 98 49.4 114 Z" fill="#fff"/><circle cx="41.6" cy="58.4" r="1.6" fill="#5b3c22"/></g></g></svg></span><span class="n">Invest</span><span class="d">Directly with the company.</span></a></div>
+        <div class="hw-stop" role="listitem"><a class="hw-go" href="#i-invest"><span class="mk"><svg class="stag" viewBox="-37 -37 74 74" aria-hidden="true" focusable="false"><defs><clipPath id="hw-sc1"><circle r="30"/></clipPath></defs><circle r="34" fill="#9a7b3f"/><circle r="29.9" fill="none" stroke="#F3EDE1"/><g clip-path="url(#hw-sc1)" transform="scale(.952)"><g transform="translate(-33.93 -26.43) scale(.5786)" stroke-linecap="round" stroke-linejoin="round"><path d="M57.4 47.8 C60.2 40.8 63.6 34 68.8 27.8 C72.8 23 78 20 84.2 19 M61.4 39.6 C62.2 34.4 61.6 29.6 59.6 24.8 M66.2 31 C66.8 25.6 69 21 72.6 17.2 M75.2 22.4 C77 18 80 15 84.2 12.8" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><path d="M54.8 40.6 C49.6 37.8 45.6 33.6 43.2 27.4 M56.9 31.2 C52.6 27.4 50.6 22 50.8 15.6 M61.6 19.8 C60.8 14.8 61.6 10.2 64 5.6 M67.8 13.2 C70.4 9.4 73.4 6.8 77.6 5.2 M59.8 22.6 C62.8 16.4 67.6 11.8 74.2 9.4" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M53.8 46.4 C54.6 38.4 56.2 30.4 59.8 22.6" fill="none" stroke="#fff" stroke-width="3.6"/><path d="M66 114 C64.8 96 63 78 59.5 66 C58.5 62 57.6 58.5 57 55.5 C60 53.5 63.5 50.5 67.5 47.5 C64.2 46.8 60.3 47.6 57 49.4 C56.2 47.9 55.2 46.8 53.8 46.2 C50.3 47 47.2 49.4 44.2 52.6 C40.3 56.7 36 60.4 31.4 63.6 C28.2 65.8 27.2 68.7 29.2 70.8 C32 72.9 36.2 72.3 40.2 71.1 C44.2 70.4 47.1 72.6 48.9 76.4 C51.2 83 50.6 98 49.4 114 Z" fill="#fff"/><circle cx="41.6" cy="58.4" r="1.6" fill="#9a7b3f"/></g></g></svg></span><span class="n">Invest</span><span class="d">Directly with the company.</span></a></div>
       </div>
 
       <div class="hw-phase" id="i-join">
@@ -359,33 +360,11 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <div class="hw-step" role="listitem">
 <span aria-hidden="true" class="pc f">1</span>
 <h4><span class="vh">Step 1. </span>Sign up</h4>
-<div class="b"><p class="hw-short"><a href="/login">Enter your email</a>, set your check, and make your statement.</p><p class="hw-sub"><b>Enter your email</b></p>
-
-<p><a href="/login">Enter your email</a> and we send you a sign-in link. Your first sign-in makes your account. No invite, no call, no fee.</p>
-<details class="why"><summary>Why</summary><p>Each investor who plays can make the game better for the rest, so the door is open.</p></details>
-<p class="hw-sub"><b>Set your check size</b></p>
-<p>Give your name and the largest check you'd write. A check is the amount you put into one company. You'll see deals that take a check that size or smaller. Leave it empty to see every deal.</p>
-<details class="why"><summary>Why</summary><p>Matching. A deal you can't afford is noise, and a yes from someone who can't invest says little. Showing each member the deals that fit cuts search costs and helps keep signals credible.</p></details>
-<p class="hw-sub"><b>Make your statement</b></p>
-<p>Before you see any deal, you say in writing whether you're an accredited investor, and you promise to keep deals confidential.</p>
-<p>Accredited generally means $200,000 in yearly income ($300,000 with a spouse or partner), $1 million in net worth not counting your home, or a Series 7, 65 or 82 license.</p>
-<div class="hw-two">
-<div><p><b>If you're accredited,</b> other members' deals open for you 30 days after your statement.</p></div>
-<div><p><b>If you're not,</b> you can still bring deals, start hunts and build your record. You won't see other members' deals.</p></div>
-</div>
-<figure class="hw-fig">
-<div aria-hidden="true" class="hw-wait">
-<div class="end"><span class="pc f"></span><span class="l">Your statement</span></div>
-<div class="gap"><span>30 days</span></div>
-<div class="end"><span class="pc"></span><span class="l">Deals open for you</span></div>
-</div>
-<figcaption>While you wait, you can bring deals, start hunts and fill in your profile.</figcaption>
-</figure>
-<details class="why"><summary>Why</summary><p>Most private rounds are open only to accredited investors. The 30-day wait means every round reaches only people Stag Hunt already knows.</p></details>
+<div class="b">
+<p class="hw-short"><a href="/login">Enter your email</a>, set the largest check you'd write, and state in writing whether you're accredited. If you are, other members' deals open 30 days later. If you're not, you can still bring deals, start hunts and build your record.</p>
+<p class="hw-fine">Accredited generally means $200,000 in yearly income ($300,000 with a spouse or partner), $1 million in net worth not counting your home, or a Series 7, 65 or 82 license.</p>
 </div>
 </div>
-
-
 </div>
 </div>
 <div class="hw-phase" id="i-share">
@@ -393,40 +372,9 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <div role="list">
 <div class="hw-step" role="listitem">
 <span aria-hidden="true" class="pc f">2</span>
-<h4><span class="vh">Step 2. </span>Join a hunt</h4>
+<h4><span class="vh">Step 2. </span>Share a deal</h4>
 <div class="b">
-<p class="hw-short">Join a group that shares deals, or start your own.</p>
-<p>A hunt is a group that shares deals. Every new member starts in the same first hunt. You can start your own with the people you already trade deals with, and invite them by email. Joining is their choice.</p>
-<figure class="hw-fig">
-<div aria-hidden="true" class="hw-hunts">
-<div class="hunt">
-<div class="hn">The first hunt</div>
-<div class="board"><span class="who"><span class="pc f"></span><span class="l">You</span></span><span class="pc"></span><span class="pc"></span><span class="pc"></span><span class="pc"></span><span class="pc"></span></div>
-<div class="hs">Every new member starts here</div>
-</div>
-<div class="hunt">
-<div class="hn">A hunt you start</div>
-<div class="board"><span class="who"><span class="pc f"></span><span class="l">You</span></span><span class="pc"></span><span class="pc"></span><span class="who"><span class="pc co"></span><span class="l">A deal</span></span></div>
-<div class="hs">A deal shared here goes to this hunt</div>
-</div>
-</div>
-<figcaption>You can be in more than one hunt. Each deal goes to one hunt, and members outside it don't see it.</figcaption>
-</figure>
-</div>
-</div>
-<div class="hw-step" role="listitem">
-<span aria-hidden="true" class="pc f">3</span>
-<h4><span class="vh">Step 3. </span>Share a deal</h4>
-<div class="b">
-<p class="hw-short">Share founders you back, and say how you know them.</p>
-<p>When you meet a founder worth backing, share the deal with one of your hunts. You say how you know the founders, and you stay their point of contact.</p>
-<div class="hw-two">
-<div><p><b>Type it in.</b> The company, where it is today, where it's going, and the round. Add the deck or other links if the founder is fine with the group seeing them.</p></div>
-<div><p><b>Or let the founder pitch it.</b> Send them a link. They pitch out loud on their own phone, AI drafts the deal from what they say, and you check every answer before you post.</p></div>
-</div>
-<p>There are no quotas: share a deal when you're investing in it yourself, and say so when you share. The deal is sealed with its date, so any later fix shows on it. Share only companies we'd be proud to back. That means no gambling, no adult content, and nothing built on cheating or deceiving people.</p>
-<p>Founders also apply to Stag Hunt directly. Once deals are open for you, you can take the call on an application that fits your check, then share it as your own deal.</p>
-<details class="why"><summary>Why</summary><p>This is the stag hunt itself. Sharing your best deal costs you little. When members can see who shares, cooperating tends to become the stable choice. A vouch from someone who knows the team does the work that weeks of meetings usually do, and their name on the record keeps the vouch honest.</p></details>
+<p class="hw-short">Share founders you back with one of your hunts, and say how you know them. Type it in, or send the founder a link to pitch out loud. No quotas.</p>
 </div>
 </div>
 </div>
@@ -435,18 +383,10 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <h3>Decide</h3>
 <div role="list">
 <div class="hw-step" role="listitem">
-<span aria-hidden="true" class="pc f">4</span>
-<h4><span class="vh">Step 4. </span>Check the data</h4>
+<span aria-hidden="true" class="pc f">3</span>
+<h4><span class="vh">Step 3. </span>Make your call</h4>
 <div class="b">
-<p class="hw-short">See which spaces investors are backing, each season.</p>
-<p>Stag Hunt Data shows deals shared by space, how members rated them, and what happened next. <a href="/data/">See Stag Hunt Data</a>.</p>
-</div>
-</div><div class="hw-step" role="listitem">
-<span aria-hidden="true" class="pc f">5</span>
-<h4><span class="vh">Step 5. </span>Make your call</h4>
-<div class="b">
-<p class="hw-short">Say yes or no before you see anyone else’s call.</p>
-<p>On other members' deals, you answer one question: want to meet the team? Yes or no, with a line on why. You answer before you see anyone else's call, and your call locks once you submit it.</p>
+<p class="hw-short">On other members' deals, answer one question: want to meet the team? You answer before you see anyone else's call, and your call locks. Every call goes on your record.</p>
 <div class="hw-try" data-state="ask" hidden="">
 <div class="tr-head"><span class="tr-t">Try it</span><span class="tr-s">A made-up deal with made-up answers. Nothing is saved.</span></div>
 <div class="tr-grid">
@@ -482,12 +422,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <ul data-lines="said"><li data-k="yes1">You said yes. Now you can see everyone's calls: 1 of 5 said yes.</li><li data-k="yes2">You said yes. Now you can see everyone's calls: 2 of 5 said yes.</li><li data-k="yes3">You said yes. Now you can see everyone's calls: 3 of 5 said yes.</li><li data-k="yes4">You said yes. Now you can see everyone's calls: 4 of 5 said yes.</li><li data-k="yes5">You said yes. Now you can see everyone's calls: 5 of 5 said yes.</li><li data-k="no0">You said no. Now you can see everyone's calls: 0 of 5 said yes.</li><li data-k="no1">You said no. Now you can see everyone's calls: 1 of 5 said yes.</li><li data-k="no2">You said no. Now you can see everyone's calls: 2 of 5 said yes.</li><li data-k="no3">You said no. Now you can see everyone's calls: 3 of 5 said yes.</li><li data-k="no4">You said no. Now you can see everyone's calls: 4 of 5 said yes.</li></ul>
 </div>
 </div>
-<p>A yes means you want to meet the founders. It is not a promise to invest. You don't make a call on a deal you brought.</p>
-<details class="why"><summary>Why</summary><p>Information cascades. Once people see others' answers they tend to copy them, and the group learns little. A crowd tends to be wise when each judgment is independent.</p></details>
-<p class="hw-sub"><b>Build your record</b></p>
-<p>Every call you make is kept. When a company's outcome is known, your record shows which calls you got right: a yes on a company that did well, or a no on one that didn't. Your record is what other members look at.</p>
-<p>Nobody can change it without it showing, Stag Hunt included, and you can download it any time.</p>
-<details class="why"><summary>Why</summary><p>This is a repeated game. When calls are on the record, good judgment and honest sharing can build a reputation over time.</p></details>
+<p class="hw-fine">A yes means you want to meet the founders. It is not a promise to invest.</p>
 </div>
 </div>
 </div>
@@ -496,30 +431,12 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <h3>Invest</h3>
 <div role="list">
 <div class="hw-step" role="listitem">
-<span aria-hidden="true" class="pc f">6</span>
-<h4><span class="vh">Step 6. </span>Invest directly</h4>
+<span aria-hidden="true" class="pc f">4</span>
+<h4><span class="vh">Step 4. </span>Invest directly</h4>
 <div class="b">
-<p class="hw-short">Ask for an intro, then invest straight with the company.</p>
-<p>Want to meet the founders? Ask the member who brought the deal for an introduction. They see your name and note, not your email address, and only if they accept do you each get the other's. If you decide to invest, you do it directly with the company, in your own name, on its terms and documents. Stag Hunt never holds or moves money.</p>
-<figure class="hw-fig">
-<div aria-hidden="true" class="hw-flow">
-<div class="lane">
-<div class="ln">The introduction</div>
-<div class="chain"><span class="node"><span class="pc f"></span><span class="l">You</span></span><span class="arr ask"></span><span class="node"><span class="pc"></span><span class="l">The member who brought it</span></span><span class="arr ask"></span><span class="node"><span class="pc co"></span><span class="l">The founders</span></span></div>
-</div>
-<div class="lane">
-<div class="ln">The money</div>
-<div class="chain"><span class="node"><span class="pc f"></span><span class="l">You</span></span><span class="arr gold"></span><span class="node"><span class="pc co"></span><span class="l">The company</span></span></div>
-<div class="aside"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width=".9"/><rect x="4" y="4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.4" y="12.4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.7" y="4.3" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/><rect x="4.3" y="12.7" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/></svg><span>Stag Hunt never holds or moves it</span></div>
+<p class="hw-short">Ask the member who brought it for an intro. If you invest, you do it directly with the company, on its terms. Stag Hunt never holds or moves money.</p>
 </div>
 </div>
-<figcaption>The member who brought the deal may introduce you. Your money goes straight to the company.</figcaption>
-</figure>
-<p>If the round is full, the founder picks who gets in. After you invest, log it on the deal's page.</p>
-<details class="why"><summary>Why</summary><p>No one invests on your behalf, so no one else's incentives come between you and your money.</p></details>
-</div>
-</div>
-
 </div>
 </div>
 
@@ -534,21 +451,20 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
       <h2>For founders</h2>
       <figure class="hw-video">
         <div class="vf">
-          <video controls playsinline preload="none" poster="/learn/how-it-works/founders.jpg" width="1920" height="1080" aria-label="Video: how Stag Hunt works for founders">
-            <source src="/learn/how-it-works/founders.mp4" type="video/mp4">
-            <track kind="captions" srclang="en" label="English" src="/learn/how-it-works/founders.vtt">
-            <a href="/learn/how-it-works/founders.mp4">Open the video for founders</a>
+          <video controls playsinline preload="none" poster="/learn/how-it-works/founders.jpg?v=dec7" width="1920" height="1080" aria-label="Video: how Stag Hunt works for founders">
+            <source src="/learn/how-it-works/founders.mp4?v=dec7" type="video/mp4">
+            <track kind="captions" srclang="en" label="English" src="/learn/how-it-works/founders.vtt?v=dec7">
+            <a href="/learn/how-it-works/founders.mp4?v=dec7">Open the video for founders</a>
           </video>
-          <button class="hw-play" type="button" hidden><span class="vh">Play the video for founders</span><svg viewBox="-22.65 -22.65 45.3 45.3" aria-hidden="true" focusable="false"><defs><radialGradient id="hw-gloss-f" cx=".32" cy=".28" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".10"/></radialGradient></defs><circle r="22" fill="#fff" stroke="#8a5a33" stroke-width="1.3"/><circle r="22" fill="url(#hw-gloss-f)"/><circle r="18.7" fill="none" stroke="#c9a877" stroke-width=".6"/><g transform="scale(0.3564) translate(-51.5 -50)"><path d="M33.2 41.2 C36 31.4 42 22.4 50.2 16 C52.2 14.8 53.8 16.6 52.6 18.8 C46.8 25 41.8 33 38.8 43.2 Z" fill="#8a5a33"/><path d="M15.5 47.5 C16.4 43 20.6 39.6 26 38.8 C28.4 38.5 30.6 38.6 32.4 39.2 C37.2 40.6 40.4 43.6 42.6 47.6 C46.6 52.2 52.6 54.4 60.4 54.4 C72.6 54.4 82.4 61.4 85.4 71.2 C87.4 78.2 84.2 84.4 77.4 86.4 C76 86.8 74.6 87 73 87 L40.6 87 C36.6 87 34.4 85 35.2 82 C36 77.4 35.2 72.4 32.4 67.6 C29.8 63 27.4 59.2 25 57 C21 55.6 17.4 53 16 50.2 Z" fill="#5b3c22"/><path d="M28.6 40.2 C28.4 30 31.6 20.2 37.8 12 C39.6 10.2 41.8 11.2 41 13.8 C37.2 21.8 35.2 30.8 35.4 41.2 Z" fill="#5b3c22"/><circle cx="85.6" cy="68" r="4.6" fill="#5b3c22"/><path d="M61 86.4 C58.4 77.6 64.4 68.2 75.8 68.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/><circle cx="23.4" cy="45.2" r="1.7" fill="#fff"/></g></svg></button>
-          <span class="hw-badge" aria-hidden="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.6 5.8v12.4L19 12z" fill="currentColor"/></svg>Watch · 0:58</span>
+          <button class="hw-play" type="button" hidden><span class="vh">Play the video for founders</span><svg viewBox="-22.65 -22.65 45.3 45.3" aria-hidden="true" focusable="false"><defs><radialGradient id="hw-gloss-f" cx=".32" cy=".28" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".10"/></radialGradient></defs><circle r="22" fill="#fff" stroke="#3E5079" stroke-width="1.3"/><circle r="22" fill="url(#hw-gloss-f)"/><circle r="18.7" fill="none" stroke="#b89a5e" stroke-width=".6"/><g transform="scale(0.3564) translate(-51.5 -50)"><path d="M33.2 41.2 C36 31.4 42 22.4 50.2 16 C52.2 14.8 53.8 16.6 52.6 18.8 C46.8 25 41.8 33 38.8 43.2 Z" fill="#3E5079"/><path d="M15.5 47.5 C16.4 43 20.6 39.6 26 38.8 C28.4 38.5 30.6 38.6 32.4 39.2 C37.2 40.6 40.4 43.6 42.6 47.6 C46.6 52.2 52.6 54.4 60.4 54.4 C72.6 54.4 82.4 61.4 85.4 71.2 C87.4 78.2 84.2 84.4 77.4 86.4 C76 86.8 74.6 87 73 87 L40.6 87 C36.6 87 34.4 85 35.2 82 C36 77.4 35.2 72.4 32.4 67.6 C29.8 63 27.4 59.2 25 57 C21 55.6 17.4 53 16 50.2 Z" fill="#14244A"/><path d="M28.6 40.2 C28.4 30 31.6 20.2 37.8 12 C39.6 10.2 41.8 11.2 41 13.8 C37.2 21.8 35.2 30.8 35.4 41.2 Z" fill="#14244A"/><circle cx="85.6" cy="68" r="4.6" fill="#14244A"/><path d="M61 86.4 C58.4 77.6 64.4 68.2 75.8 68.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/><circle cx="23.4" cy="45.2" r="1.7" fill="#fff"/></g></svg></button>
+          <span class="hw-badge" aria-hidden="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.6 5.8v12.4L19 12z" fill="currentColor"/></svg>Watch · 1:01</span>
         </div>
         <figcaption>A one-minute video. Press play to watch, or read the steps below.</figcaption>
       </figure>
-      <div class="hw-strip" role="list" aria-label="The four stages for founders">
+      <div class="hw-strip" role="list" aria-label="The three stages for founders">
         <div class="hw-stop" role="listitem"><a class="hw-go" href="#f-apply"><span class="mk"><span class="pc f" aria-hidden="true"></span></span><span class="n">Apply</span><span class="d">About 15 minutes.</span></a></div>
         <div class="hw-stop" role="listitem"><a class="hw-go" href="#f-talk"><span class="mk"><span class="pc" aria-hidden="true"></span></span><span class="n">Talk</span><span class="d">If a member wants to hear more.</span></a></div>
-        <div class="hw-stop" role="listitem"><a class="hw-go" href="#f-decide"><span class="mk"><span class="pc f" aria-hidden="true"></span></span><span class="n">Members decide</span><span class="d">Yes or no, each alone.</span></a></div>
-        <div class="hw-stop" role="listitem"><a class="hw-go" href="#f-raise"><span class="mk"><svg class="stag" viewBox="-37 -37 74 74" aria-hidden="true" focusable="false"><defs><clipPath id="hw-sc2"><circle r="30"/></clipPath></defs><circle r="34" fill="#5b3c22"/><circle r="29.9" fill="none" stroke="#c9a877"/><g clip-path="url(#hw-sc2)" transform="scale(.952)"><g transform="translate(-33.93 -26.43) scale(.5786)" stroke-linecap="round" stroke-linejoin="round"><path d="M57.4 47.8 C60.2 40.8 63.6 34 68.8 27.8 C72.8 23 78 20 84.2 19 M61.4 39.6 C62.2 34.4 61.6 29.6 59.6 24.8 M66.2 31 C66.8 25.6 69 21 72.6 17.2 M75.2 22.4 C77 18 80 15 84.2 12.8" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><path d="M54.8 40.6 C49.6 37.8 45.6 33.6 43.2 27.4 M56.9 31.2 C52.6 27.4 50.6 22 50.8 15.6 M61.6 19.8 C60.8 14.8 61.6 10.2 64 5.6 M67.8 13.2 C70.4 9.4 73.4 6.8 77.6 5.2 M59.8 22.6 C62.8 16.4 67.6 11.8 74.2 9.4" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M53.8 46.4 C54.6 38.4 56.2 30.4 59.8 22.6" fill="none" stroke="#fff" stroke-width="3.6"/><path d="M66 114 C64.8 96 63 78 59.5 66 C58.5 62 57.6 58.5 57 55.5 C60 53.5 63.5 50.5 67.5 47.5 C64.2 46.8 60.3 47.6 57 49.4 C56.2 47.9 55.2 46.8 53.8 46.2 C50.3 47 47.2 49.4 44.2 52.6 C40.3 56.7 36 60.4 31.4 63.6 C28.2 65.8 27.2 68.7 29.2 70.8 C32 72.9 36.2 72.3 40.2 71.1 C44.2 70.4 47.1 72.6 48.9 76.4 C51.2 83 50.6 98 49.4 114 Z" fill="#fff"/><circle cx="41.6" cy="58.4" r="1.6" fill="#5b3c22"/></g></g></svg></span><span class="n">Raise</span><span class="d">Anyone who invests does it directly.</span></a></div>
+        <div class="hw-stop" role="listitem"><a class="hw-go" href="#f-raise"><span class="mk"><svg class="stag" viewBox="-37 -37 74 74" aria-hidden="true" focusable="false"><defs><clipPath id="hw-sc2"><circle r="30"/></clipPath></defs><circle r="34" fill="#9a7b3f"/><circle r="29.9" fill="none" stroke="#F3EDE1"/><g clip-path="url(#hw-sc2)" transform="scale(.952)"><g transform="translate(-33.93 -26.43) scale(.5786)" stroke-linecap="round" stroke-linejoin="round"><path d="M57.4 47.8 C60.2 40.8 63.6 34 68.8 27.8 C72.8 23 78 20 84.2 19 M61.4 39.6 C62.2 34.4 61.6 29.6 59.6 24.8 M66.2 31 C66.8 25.6 69 21 72.6 17.2 M75.2 22.4 C77 18 80 15 84.2 12.8" fill="none" stroke="#fff" stroke-width="2.2" opacity=".45"/><path d="M54.8 40.6 C49.6 37.8 45.6 33.6 43.2 27.4 M56.9 31.2 C52.6 27.4 50.6 22 50.8 15.6 M61.6 19.8 C60.8 14.8 61.6 10.2 64 5.6 M67.8 13.2 C70.4 9.4 73.4 6.8 77.6 5.2 M59.8 22.6 C62.8 16.4 67.6 11.8 74.2 9.4" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M53.8 46.4 C54.6 38.4 56.2 30.4 59.8 22.6" fill="none" stroke="#fff" stroke-width="3.6"/><path d="M66 114 C64.8 96 63 78 59.5 66 C58.5 62 57.6 58.5 57 55.5 C60 53.5 63.5 50.5 67.5 47.5 C64.2 46.8 60.3 47.6 57 49.4 C56.2 47.9 55.2 46.8 53.8 46.2 C50.3 47 47.2 49.4 44.2 52.6 C40.3 56.7 36 60.4 31.4 63.6 C28.2 65.8 27.2 68.7 29.2 70.8 C32 72.9 36.2 72.3 40.2 71.1 C44.2 70.4 47.1 72.6 48.9 76.4 C51.2 83 50.6 98 49.4 114 Z" fill="#fff"/><circle cx="41.6" cy="58.4" r="1.6" fill="#9a7b3f"/></g></g></svg></span><span class="n">Raise</span><span class="d">Anyone who invests does it directly.</span></a></div>
       </div>
 
       <div class="hw-phase" id="f-apply">
@@ -558,33 +474,14 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
             <span class="pc f" aria-hidden="true">1</span>
             <h4><span class="vh">Step 1. </span>Apply</h4>
             <div class="b">
-              <p class="hw-short"><a href="/apply/">Apply</a> in about 15 minutes, typed or out loud.</p>
-              <p><a href="/apply/">Fill in the application</a>. It takes about 15 minutes. If the page offers it, you can pitch out loud to an AI interviewer instead: it fills in the form from what you say, and you check every answer before you send. If you don't send it, no member sees it.</p>
-              <p>Have these ready:</p>
-              <ul class="hw-list">
-                <li>A one-minute video, shared as a link</li>
-                <li>Your numbers: customers, revenue, growth, what you charge</li>
-                <li>Your round: amount, terms, smallest check, closing date</li>
-                <li>Your pitch deck, if you have one</li>
-              </ul>
-              <p>Members look for companies they'd be proud to back: no gambling, no adult content, and nothing built on cheating or deceiving people.</p>
+              <p class="hw-short"><a href="/apply/">Apply</a> in about 15 minutes, typed or out loud to an AI interviewer. Have ready: a one-minute video, your numbers, your round and your deck if you have one.</p>
             </div>
           </div>
           <div class="hw-step" role="listitem">
             <span class="pc f" aria-hidden="true">2</span>
             <h4><span class="vh">Step 2. </span>Stay private</h4>
             <div class="b">
-              <p class="hw-short">Only members whose check size fits can read it.</p>
-              <p>Your application is not public. It goes to members who have stated in writing that they're accredited and will keep it confidential, have shared a deal of their own, and whose check size fits your round. Stag Hunt's admins can open any application.</p>
-              <figure class="hw-fig">
-                <div class="hw-filter" aria-hidden="true">
-                  <div class="fr"><div class="fl">Members</div><div class="fd"><span class="pc"></span><span class="pc"></span><span class="pc"></span><span class="pc"></span><span class="pc"></span><span class="pc"></span><span class="pc"></span><span class="pc"></span></div></div>
-                  <div class="fr"><div class="fl">Stated in writing that they're accredited and will keep it confidential</div><div class="fd"><span class="pc"></span><span class="pc"></span><span class="pc"></span><span class="pc"></span><span class="pc"></span><span class="pc off"></span><span class="pc off"></span><span class="pc off"></span></div></div>
-                  <div class="fr on"><div class="fl">And their check size fits your round</div><div class="fd"><span class="pc f"></span><span class="pc f"></span><span class="pc f"></span><span class="pc off"></span><span class="pc off"></span><span class="pc off"></span><span class="pc off"></span><span class="pc off"></span></div></div>
-                </div>
-                <figcaption>The members left at the end can read your application.</figcaption>
-              </figure>
-              <p>Only the member who takes your call, and Stag Hunt's admins, see your email address. If you pitched out loud, only the member who takes your call, and Stag Hunt's admins, can read the transcript and listen to the recording. The <a href="/privacy/">Privacy Policy</a> has the details.</p>
+              <p class="hw-short">Your application is not public. Members can read it only if they've stated in writing that they're accredited and will keep it confidential, have shared a deal of their own, and their check size fits. Only the member who takes your call, and Stag Hunt's admins, see your email. The <a href="/privacy/">Privacy Policy</a> has the details.</p>
             </div>
           </div>
         </div>
@@ -593,46 +490,11 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
       <div class="hw-phase" id="f-talk">
         <h3>Talk</h3>
         <div role="list">
-          <div class="hw-step" role="listitem">
+          <div class="hw-step" role="listitem" id="f-decide">
             <span class="pc f" aria-hidden="true">3</span>
             <h4><span class="vh">Step 3. </span>Take a call</h4>
             <div class="b">
-              <p class="hw-short">A member who wants to hear more reaches out.</p>
-              <p>Members whose check size fits can read your application. If one wants to hear more, that member takes the call and reaches out to you. No one is required to.</p>
-              <details class="why"><summary>Why</summary><p>A real conversation can find what a form misses, in both directions.</p></details>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="hw-phase" id="f-decide">
-        <h3>Members decide</h3>
-        <div role="list">
-          <div class="hw-step" role="listitem">
-            <span class="pc f" aria-hidden="true">4</span>
-            <h4><span class="vh">Step 4. </span>Get shared</h4>
-            <div class="b">
-              <p class="hw-short">If they&rsquo;d back you, they share you with their hunt.</p>
-              <p>If that member would back you, they share your company with their hunt: the group of investors they share deals with. The deal shows that you applied, and the member who took your call stays your point of contact.</p>
-            </div>
-          </div>
-          <div class="hw-step" role="listitem">
-            <span class="pc f" aria-hidden="true">5</span>
-            <h4><span class="vh">Step 5. </span>Get answers</h4>
-            <div class="b">
-              <p class="hw-short">Each member says yes or no on their own.</p>
-              <p>Each member of that hunt whose check size fits can answer one question: want to meet the team? Each one answers before seeing anyone else's answer.</p>
-              <figure class="hw-fig">
-                <div class="hw-alone" aria-hidden="true">
-                  <span class="tk"><span class="pc f"></span><span class="a">Yes</span></span>
-                  <span class="tk"><span class="pc"></span><span class="a">No</span></span>
-                  <span class="tk"><span class="pc f"></span><span class="a">Yes</span></span>
-                  <span class="tk"><span class="pc f"></span><span class="a">Yes</span></span>
-                  <span class="tk"><span class="pc"></span><span class="a">No</span></span>
-                </div>
-                <figcaption>Five members, five separate answers. Nobody sees the others' first.</figcaption>
-              </figure>
-              <details class="why"><summary>Why</summary><p>Answering alone helps keep each view independent.</p></details>
+              <p class="hw-short">If a member wants to hear more, they reach out. If they'd back you, they share you with their hunt, and each member says yes or no on their own.</p>
             </div>
           </div>
         </div>
@@ -642,24 +504,11 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
         <h3>Raise</h3>
         <div role="list">
           <div class="hw-step" role="listitem">
-            <span class="pc f" aria-hidden="true">6</span>
-            <h4><span class="vh">Step 6. </span>Raise directly</h4>
+            <span class="pc f" aria-hidden="true">4</span>
+            <h4><span class="vh">Step 4. </span>Raise directly</h4>
             <div class="b">
-              <p class="hw-short">Investors put money straight into your company.</p>
-              <p>Members who want to meet you ask for an introduction. Anyone who invests does it directly with your company, in their own name, on your terms and documents. If the round is full, you pick who gets in.</p>
-              <figure class="hw-fig">
-                <div class="hw-flow" aria-hidden="true">
-                  <div class="lane">
-                    <div class="ln">The money</div>
-                    <div class="chain"><span class="node"><span class="pc f"></span><span class="l">A member who invests</span></span><span class="arr gold"></span><span class="node"><span class="pc co"></span><span class="l">Your company</span></span></div>
-                    <div class="aside"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width=".9"/><rect x="4" y="4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.4" y="12.4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.7" y="4.3" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/><rect x="4.3" y="12.7" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/></svg><span>Stag Hunt never holds it and takes nothing</span></div>
-                  </div>
-                </div>
-                <figcaption>Each check goes straight from the member to your company.</figcaption>
-              </figure>
-              <p>It costs nothing. Stag Hunt is not a fund and takes no fees from deals or companies. Applying is not a promise of a call or of investment.</p>
-              <p>Deal terms are not published, so your round stays yours to announce.</p>
-              <details class="why"><summary>Why</summary><p>Stag Hunt takes nothing from founders, and members may not accept anything from a company for bringing its deal.</p></details>
+              <p class="hw-short">Anyone who invests does it directly with your company, on your terms. If the round is full, you pick who gets in. Stag Hunt takes nothing.</p>
+              <p class="hw-fine">Applying is not a promise of a call or of investment.</p>
             </div>
           </div>
         </div>
@@ -793,9 +642,5 @@ fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStora
 </script>
 <script src="/season-earth.js?v=5" defer></script>
 <script src="/season-mini.js?v=6" defer></script>
-<script>/* Dec 5: fold each step's details under "More". */
-(function(){document.querySelectorAll("#hw .hw-step .b").forEach(function(b){var kids=[].slice.call(b.children).slice(1).filter(function(e){return !e.classList.contains("hw-try")});if(!kids.length)return;
-var d=document.createElement("details");d.className="hw-more";d.innerHTML="<summary>More</summary>";var w=document.createElement("div");w.className="in";d.appendChild(w);
-var t=b.querySelector(".hw-try");kids.forEach(function(k){w.appendChild(k)});if(t&&t.nextSibling)b.insertBefore(d,t.nextSibling);else b.appendChild(d);});})();</script>
 </body>
 </html>

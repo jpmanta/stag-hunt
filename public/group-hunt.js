@@ -5,7 +5,7 @@
   var STAG = {"head": "M66 114 C64.8 96 63 78 59.5 66 C58.5 62 57.6 58.5 57 55.5 C60 53.5 63.5 50.5 67.5 47.5 C64.2 46.8 60.3 47.6 57 49.4 C56.2 47.9 55.2 46.8 53.8 46.2 C50.3 47 47.2 49.4 44.2 52.6 C40.3 56.7 36 60.4 31.4 63.6 C28.2 65.8 27.2 68.7 29.2 70.8 C32 72.9 36.2 72.3 40.2 71.1 C44.2 70.4 47.1 72.6 48.9 76.4 C51.2 83 50.6 98 49.4 114 Z", "beam": "M53.8 46.4 C54.6 38.4 56.2 30.4 59.8 22.6", "near": "M54.8 40.6 C49.6 37.8 45.6 33.6 43.2 27.4 M56.9 31.2 C52.6 27.4 50.6 22 50.8 15.6 M61.6 19.8 C60.8 14.8 61.6 10.2 64 5.6 M67.8 13.2 C70.4 9.4 73.4 6.8 77.6 5.2 M59.8 22.6 C62.8 16.4 67.6 11.8 74.2 9.4", "far": "M57.4 47.8 C60.2 40.8 63.6 34 68.8 27.8 C72.8 23 78 20 84.2 19 M61.4 39.6 C62.2 34.4 61.6 29.6 59.6 24.8 M66.2 31 C66.8 25.6 69 21 72.6 17.2 M75.2 22.4 C77 18 80 15 84.2 12.8"}, HARE = {"body": "M15.5 47.5 C16.4 43 20.6 39.6 26 38.8 C28.4 38.5 30.6 38.6 32.4 39.2 C37.2 40.6 40.4 43.6 42.6 47.6 C46.6 52.2 52.6 54.4 60.4 54.4 C72.6 54.4 82.4 61.4 85.4 71.2 C87.4 78.2 84.2 84.4 77.4 86.4 C76 86.8 74.6 87 73 87 L40.6 87 C36.6 87 34.4 85 35.2 82 C36 77.4 35.2 72.4 32.4 67.6 C29.8 63 27.4 59.2 25 57 C21 55.6 17.4 53 16 50.2 Z", "earF": "M28.6 40.2 C28.4 30 31.6 20.2 37.8 12 C39.6 10.2 41.8 11.2 41 13.8 C37.2 21.8 35.2 30.8 35.4 41.2 Z", "earB": "M33.2 41.2 C36 31.4 42 22.4 50.2 16 C52.2 14.8 53.8 16.6 52.6 18.8 C46.8 25 41.8 33 38.8 43.2 Z", "haunch": "M61 86.4 C58.4 77.6 64.4 68.2 75.8 68.6"};
   // The hare and the stag keep their own colours. The hunters, the words and the rule take theirs from the page
   // (INK below), so the scene reads on Reading help's dark and high-contrast pages too.
-  var C = { oak: "#8a5a33", oakDark: "#5b3c22", cream: "#FFFFFF", gold: "#c9a877" };
+  var C = { oak: "#3E5079", oakDark: "#14244A", stag: "#9a7b3f", stagRing: "#F3EDE1", cream: "#FFFFFF", gold: "#b89a5e" };   // Dec 7: ivory, navy and gold (was brown)
   var INK = { fg: "var(--fg)", forest: "var(--forest)", paper: "var(--panel)", line: "var(--line)" };
   function el(t, a, kids) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); (kids || []).forEach(function (c) { e.appendChild(c); }); return e; }
   var svg = el("svg", { viewBox: "0 0 640 168", role: "img", "aria-label": "Alone, a hunter catches a hare. Together, four hunters catch the stag." });
@@ -48,16 +48,16 @@
     var R = 34, k = (R * 1.62) / 100, g = el("g");
     g.appendChild(el("ellipse", { cx: 0, cy: R + 2, rx: R * 0.85, ry: 5, fill: "#000", opacity: ".12" }));
     var halo = el("circle", { r: R + 7, fill: "none", stroke: C.gold, "stroke-width": 1.4, opacity: 0, "class": "hs-halo" }); g.appendChild(halo);
-    g.appendChild(el("circle", { r: R, fill: C.oakDark }));
+    g.appendChild(el("circle", { r: R, fill: C.stag }));
     g.appendChild(el("circle", { r: R, fill: "url(#hs-gloss)", opacity: ".6" }));
-    g.appendChild(el("circle", { r: R * 0.88, fill: "none", stroke: C.gold, "stroke-width": 1 }));
+    g.appendChild(el("circle", { r: R * 0.88, fill: "none", stroke: C.stagRing, "stroke-width": 1 }));
     var inner = el("g", { "clip-path": "url(#hs-stagclip)", transform: "scale(" + (R * 0.84 / 30) + ")" });
     var art = el("g", { transform: "translate(" + (-R * 0.95 / (R * 0.84 / 30)) + " " + (-R * 0.74 / (R * 0.84 / 30)) + ") scale(" + (k / (R * 0.84 / 30)) + ")", "stroke-linecap": "round", "stroke-linejoin": "round" });
     art.appendChild(el("path", { d: STAG.far, fill: "none", stroke: C.cream, "stroke-width": 2.2, opacity: ".45" }));
     art.appendChild(el("path", { d: STAG.near, fill: "none", stroke: C.cream, "stroke-width": 2.4 }));
     art.appendChild(el("path", { d: STAG.beam, fill: "none", stroke: C.cream, "stroke-width": 3.6 }));
     art.appendChild(el("path", { d: STAG.head, fill: C.cream }));
-    art.appendChild(el("circle", { cx: 41.6, cy: 58.4, r: 1.6, fill: C.oakDark }));
+    art.appendChild(el("circle", { cx: 41.6, cy: 58.4, r: 1.6, fill: C.stag }));
     inner.appendChild(art); g.appendChild(inner);
     return { g: g, halo: halo };
   }
