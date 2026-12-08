@@ -123,7 +123,7 @@ blockquote cite{display:block;font-style:normal}
 /* ===================== oak & forest theme ===================== */
 .home{background:var(--bg)}
 .home header{background:color-mix(in srgb,var(--bg) 90%,transparent)}
-.brand svg{color:var(--forest)}
+.brand svg{color:var(--gold)}
 /* wooden board */
 .board .frame{border:10px solid var(--oak-dark)}
 .controls button.on{border-color:var(--forest);color:var(--forest)}
@@ -721,3 +721,21 @@ html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){--board-sq:#F1E
 
 /* Dec 8: six menu links (The Data added). Keep each link on one line between 821 and 900 wide. */
 @media (min-width:821px) and (max-width:900px){.home nav.toc{gap:16px!important}.home nav.toc a{white-space:nowrap}}
+
+/* Header sign-in button: "Back to the hunt" / "Enter the hunt" (Dec 8, 2026, v2)
+   Load: the gold line draws across. Idle: a light glint runs along the line every few seconds
+   and the arrow takes a small step. Hover: gold rises behind the words like a highlight. */
+.home header .btn.ghost.sm[data-signin]{position:relative!important;display:inline-flex!important;align-items:center;gap:.35em;overflow:hidden;border-bottom:0!important;padding:6px 8px 7px!important;transition:color .3s ease!important;
+  background-image:linear-gradient(color-mix(in srgb,var(--gold-line) 22%,transparent),color-mix(in srgb,var(--gold-line) 22%,transparent)),linear-gradient(var(--gold-line),var(--gold-line))!important;
+  background-repeat:no-repeat!important;background-position:0 100%,0 100%!important;background-size:100% 0,100% 1.5px!important;
+  animation:hunt-line .9s cubic-bezier(.2,.7,.2,1) .3s both!important}
+.home header .btn.ghost.sm[data-signin]::after{content:"";position:absolute;left:0;bottom:0;height:1.5px;width:40%;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#fff7e0,var(--gold),#fff7e0,transparent);transform:translateX(-120%);animation:hunt-glint 1.1s ease-in-out 1.2s 1 both}
+.home header .btn.ghost.sm[data-signin]:hover,.home header .btn.ghost.sm[data-signin]:focus-visible{color:var(--gold-ink)!important;background-size:100% 100%,100% 2px!important;transition:background-size .35s cubic-bezier(.2,.7,.2,1),color .3s ease!important}
+.home header .btn.ghost.sm[data-signin] .harr{display:inline-block;color:var(--gold);transition:transform .25s ease;animation:hunt-step 1.6s ease-in-out 1.2s 1}
+.home header .btn.ghost.sm[data-signin]:hover .harr,.home header .btn.ghost.sm[data-signin]:focus-visible .harr{animation:none;transform:translateX(6px)}
+.home header .btn.ghost.sm[data-signin]:active{transform:translateY(1px)}
+@keyframes hunt-line{from{background-size:100% 0,0% 1.5px}to{background-size:100% 0,100% 1.5px}}
+@keyframes hunt-glint{from{transform:translateX(-120%)}to{transform:translateX(300%)}}
+@keyframes hunt-step{0%,8%,30%,100%{transform:translateX(0)}15%{transform:translateX(5px)}22%{transform:translateX(1px)}}
+@media (prefers-reduced-motion:reduce){.home header .btn.ghost.sm[data-signin]{animation:none!important}.home header .btn.ghost.sm[data-signin]::after,.home header .btn.ghost.sm[data-signin] .harr{animation:none;display:none}.home header .btn.ghost.sm[data-signin] .harr{display:inline-block}}
