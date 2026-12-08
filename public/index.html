@@ -336,6 +336,25 @@ body.landing{display:block}
 .landing .vp-data a:hover .vmail .fl,.landing .vp-data a:focus-visible .vmail .fl{transform:scaleY(-1);fill:transparent;transition:transform .45s cubic-bezier(.4,0,.2,1),fill 0s .2s}
 .landing .vp-data a:hover .vmail .lt,.landing .vp-data a:focus-visible .vmail .lt{transform:translateY(-6px);transition-delay:.3s}
 @media (prefers-reduced-motion:reduce){.landing .vp-data .vbars rect,.landing .vp-data .vmail *{animation:none!important;transition:none!important}}
+/* Dec 8 (Jonathan approved): "Join free" and "Apply free" are buttons, not underlined links, so they read as the thing to click. No navy (Jonathan): cream with the gold line like the sign-in buttons, navy text, 48px tall for phones; fills gold on hover. Wording unchanged. */
+.landing .door .go{display:inline-flex;align-items:center;justify-content:center;align-self:center;min-height:48px;padding:0 28px;margin-top:6px;border:1px solid #B08D3E!important;border-radius:10px;background:var(--h-cream);color:var(--accent)!important;font:500 19px/1 var(--serif);font-style:normal;letter-spacing:.01em;box-shadow:0 1px 2px rgba(20,36,74,.06);transition:background-color .3s,color .3s,border-color .3s}
+.landing .door .go::before{display:none}
+.landing .door:hover .go,.landing .door:focus-visible .go{background:var(--gold-ink);border-color:var(--gold-ink)!important;color:#fff!important}
+/* Dec 8, motion (Jonathan: "more animations when you click", "like how the Weekly is radiating"): a gold ring pulses from each button now and then, the same ring as the Data and Weekly arrows; on click the button presses in, a light ripple spreads from the finger, a wider ring bursts out and the arrow slides away before the next page opens. */
+.landing .door .go{position:relative;isolation:isolate;overflow:visible;transition:background-color .3s,color .3s,border-color .3s,transform .18s cubic-bezier(.34,1.4,.64,1)}
+.landing .door .go{animation:go-ring 3.6s ease-out 2.9s infinite}
+.landing .door + .door .go{animation-delay:4.7s}
+.landing .door:hover .go,.landing .door.went .go{animation:none}
+@keyframes go-ring{0%{box-shadow:0 0 0 0 rgba(184,154,94,.45)}60%,100%{box-shadow:0 0 0 10px rgba(184,154,94,0)}}
+.landing .door:active .go{transform:scale(.95)}
+.landing .door.went .go{background:var(--gold-ink);border-color:var(--gold-ink)!important;color:#fff!important;animation:go-burst .5s ease-out forwards}
+@keyframes go-burst{0%{box-shadow:0 0 0 0 rgba(184,154,94,.6)}100%{box-shadow:0 0 0 22px rgba(184,154,94,0)}}
+.landing .door .go .rip{position:absolute;z-index:-1;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);pointer-events:none;animation:go-rip .5s ease-out forwards}
+.landing .door .go .clip{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:-1;pointer-events:none}
+@keyframes go-rip{to{transform:scale(2.6);opacity:0}}
+.landing .door.went .go::after{animation:go-arrow .35s ease-in .05s forwards}
+@keyframes go-arrow{to{transform:translateX(14px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.landing .door .go,.landing .door.went .go,.landing .door.went .go::after{animation:none!important}.landing .door:active .go{transform:none}}
 </style>
 <script>if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rvjs");</script>
 </head>
@@ -568,5 +587,8 @@ var iv=L.querySelector(".sc-inv");if(iv){var amt="$5,000",ch=iv.querySelectorAll
 ch.forEach(function(b){b.addEventListener("click",function(){ch.forEach(function(o){o.setAttribute("aria-pressed",o===b?"true":"false")});amt=b.textContent;dn.textContent="";});});
 g.addEventListener("click",function(){dn.classList.remove("on");void dn.offsetWidth;dn.textContent="In Stag Hunt this opens the founder’s own page, where you invest "+amt+" directly.";dn.classList.add("on");});}
 })();</script>
+<script>/* Dec 8: click motion on Join free / Apply free; the next page opens after it plays (0.33s). New-tab clicks and reduced motion go straight through. */
+(function(){var rm=matchMedia("(prefers-reduced-motion: reduce)");document.querySelectorAll(".landing .door").forEach(function(a){a.addEventListener("click",function(e){if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button||rm.matches)return;var g=a.querySelector(".go");if(!g)return;e.preventDefault();var r=g.getBoundingClientRect(),d=Math.max(r.width,r.height),x=(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)?e.clientX-r.left:r.width/2,y=(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)?e.clientY-r.top:r.height/2,c=document.createElement("span"),s=document.createElement("span");c.className="clip";s.className="rip";s.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(x-d/2)+"px;top:"+(y-d/2)+"px";c.appendChild(s);g.appendChild(c);a.classList.add("went");setTimeout(function(){location.href=a.href},330);});});
+addEventListener("pageshow",function(){document.querySelectorAll(".landing .door.went").forEach(function(a){a.classList.remove("went");a.querySelectorAll(".go .clip").forEach(function(c){c.remove()})})});})();</script>
 </body>
 </html>
