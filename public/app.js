@@ -349,7 +349,7 @@ async function viewHome(_, seq) {
   $("#view").innerHTML = `
     <div class="pagehead"><div><h1>${(() => { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; })()}, ${esc(firstName(state.me.name))}</h1>
       ${observer || o.to_score.length ? "" : `<p class="muted" style="margin:4px 0 0">${starting ? "Welcome to Stag Hunt." : "You're all caught up."}</p>`}</div>
-      ${observer ? "" : `<a class="btn" href="#/deals/new">${icon("plus")} Share a deal</a>`}</div>
+      ${observer ? "" : `<a class="btn" href="#/deals/new">Share a deal</a>`}</div>
     ${observer ? '<div class="notice">You\'re an observer. You can read everything, members see you listed as an observer, and you can\'t post or make calls.</div>' : `${pkBanner}${nudges}`}
     <div class="stack-lg">
       ${startCard}
@@ -388,7 +388,7 @@ async function viewDeals(_, seq) {
     const th = (k, label, cls = "") => `<th class="sort ${cls}" data-k="${k}">${label}${sort.k === k ? (sort.dir > 0 ? " ↑" : " ↓") : ""}</th>`;
     v.innerHTML = `
       <div class="pagehead"><div><h1>Deals</h1>${inHunt ? `<div class="small muted">${esc(huntTitle || "This hunt")} · <a href="#/deals">All hunts</a></div>` : ""}</div>
-        <div class="row">${dealsOpen() ? '<a class="btn ghost hide-sm" href="/api/export.csv">Export to spreadsheet</a>' : ""}<a class="btn" href="#/deals/new">${icon("plus")} Share a deal</a></div></div>
+        <div class="row">${dealsOpen() ? '<a class="btn ghost hide-sm" href="/api/export.csv">Export to spreadsheet</a>' : ""}<a class="btn" href="#/deals/new">Share a deal</a></div></div>
       ${dealGate()}
       <div class="filters">${[["all", "All", deals.length], ...(state.me.role === "observer" ? [] : [["unscored", "Needs my call", deals.filter(needsMyCall).length]]), ...Object.keys(STATUS).filter((s) => counts[s]).map((s) => [s, STATUS[s], counts[s]])]
         .map(([k, l, n]) => `<button data-f="${k}" class="${filter === k ? "on" : ""}">${l} · ${n}</button>`).join("")}</div>
