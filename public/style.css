@@ -1011,3 +1011,10 @@ h1,h2,h3{text-wrap:balance}
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.28s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+
+/* Dec 7 (Jonathan: the blue buttons become the new gold): a chosen Yes/No and a ticked statement line are gold, like the hunt picker */
+.yesno input:checked+span:not(#_){background:color-mix(in srgb,var(--gold) 12%,var(--panel));color:var(--fg);border-color:var(--gold);font-weight:600}
+.stopt:has(input:checked){border-color:var(--gold);background:color-mix(in srgb,var(--gold) 6%,transparent)}
+.stopt:has(input:checked) .stmark{border-color:var(--gold)}
+.stopt:has(input:checked) .stmark::after{background:var(--gold)}
+.stopt:has(input:checked) .stmark.sq{background:var(--gold)}
