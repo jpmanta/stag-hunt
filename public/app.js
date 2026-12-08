@@ -1919,7 +1919,7 @@ document.addEventListener("click", async (e) => { if (e.target.closest("[data-st
 // Two ways in: send the founder a link and they pitch on their own phone, or put
 // your phone on the table while you talk. Either way the audio is never saved
 // (public/recorder.js) and the deal drafts itself from what was said.
-const REC_QUESTIONS = ["Who pays, and how much", "Their numbers so far", "How they get customers", "Who else solves this", "What they'd own if they win", "The flywheel", "Their next goal", "What's blocking it"];
+const REC_QUESTIONS = ["Who pays, and how much", "Their numbers so far", "How they get customers", "Who else solves this", "What they'd own if they win", "What makes them stronger as they grow", "Their next goal", "What's blocking it"];
 const pitchMessage = (url) => `Could you pitch me out loud? Open this on your phone and talk for ten minutes or so, whenever suits you: ${url}`;
 
 function viewRecord() {
@@ -2033,10 +2033,10 @@ async function startRecorder() {
   const ov = document.createElement("div");
   ov.className = "rec-live";
   ov.innerHTML = `
-    <div class="rec-top"><span class="rec-dot"></span><span>Recording · the founder agreed</span></div>
+    <div class="rec-top"><span class="rec-dot" aria-hidden="true"></span><span>Recording · the founder agreed</span></div>
     <div class="rec-time">0:00</div>
     <div class="rec-note" hidden></div>
-    <div class="rec-ask"><div>Remember to ask about</div>${REC_QUESTIONS.map((q) => `<div>${q}</div>`).join("")}</div>
+    <div class="rec-ask"><div class="rec-ask-h">Remember to ask about</div>${REC_QUESTIONS.map((q) => `<button type="button" class="rec-q" aria-pressed="false">${q}</button>`).join("")}</div>
     <div class="rec-actions"><button class="btn rec-stop" type="button">Stop and draft</button>
       <button class="link small rec-cancel" type="button">Cancel and delete</button></div>`;
   document.body.appendChild(ov);
@@ -2044,6 +2044,7 @@ async function startRecorder() {
   const started = Date.now();
   const timeEl = $(".rec-time", ov), dot = $(".rec-dot", ov), note = $(".rec-note", ov);
   const say = (t) => { note.textContent = t; note.hidden = !t; };
+  ov.querySelectorAll(".rec-q").forEach((b) => b.onclick = () => b.setAttribute("aria-pressed", b.classList.toggle("on")));   // on screen only, nothing saved
   const tick = setInterval(() => {
     const s = Math.floor((Date.now() - started) / 1000);
     timeEl.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
