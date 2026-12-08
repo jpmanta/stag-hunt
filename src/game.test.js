@@ -63,3 +63,28 @@ test("the list ranks hit rate, not volume, and unranked come last", () => {
   const spammer = m(40, 8, 1), sharp = m(10, 6, 0), newbie = m(2, 2, 1);
   assert.deepEqual([newbie, spammer, sharp].sort(stagOrder), [sharp, spammer, newbie]);
 });
+
+import { streaks, monthOf, goalFor } from "./game.js";
+const DAY = 86400, DEC15_2026 = JAN1_2027 - 17 * DAY;
+
+test("months are counted in Eastern time", () => {
+  assert.equal(monthOf(JAN1_2027 - 60), "2026-12");
+  assert.equal(monthOf(JAN1_2027 + 60), "2027-01");
+});
+
+test("streak counts months in a row, best keeps the longest", () => {
+  const oct = DEC15_2026 - 61 * DAY, nov = DEC15_2026 - 30 * DAY, aug = DEC15_2026 - 122 * DAY;
+  assert.deepEqual(streaks([aug, oct, nov, DEC15_2026, DEC15_2026], DEC15_2026), { current: 3, best: 3, this_month: true });
+});
+
+test("a streak still stands until a whole month passes with no deal", () => {
+  const nov = DEC15_2026 - 30 * DAY, oct = DEC15_2026 - 61 * DAY;
+  assert.deepEqual(streaks([oct, nov], DEC15_2026), { current: 2, best: 2, this_month: false });
+  assert.deepEqual(streaks([oct], DEC15_2026), { current: 0, best: 1, this_month: false });
+  assert.deepEqual(streaks([], DEC15_2026), { current: 0, best: 0, this_month: false });
+});
+
+test("goal is one deal a month each", () => {
+  assert.equal(goalFor(3), 36);
+  assert.equal(goalFor(0), 12);
+});

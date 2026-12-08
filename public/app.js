@@ -1165,7 +1165,9 @@ async function viewStags(_, seq) {
   const feats = (x) => [x.stags && `<span class="pill hit" title="Shared a company first that became a unicorn">First to call${x.stags > 1 ? " ×" + x.stags : ""}</span>`,
     x.contrarian && `<span class="pill" title="Said yes when most of the others said no, and it went well">Contrarian${x.contrarian > 1 ? " ×" + x.contrarian : ""}</span>`,
     x.earliest && `<span class="pill" title="Shared it at the idea or pre-seed stage, and it became a unicorn">Earliest${x.earliest > 1 ? " ×" + x.earliest : ""}</span>`,
-    x.title && `<span class="pill prom">${esc(x.title)}</span>`].filter(Boolean).join(" ");
+    x.title && `<span class="pill prom">${esc(x.title)}</span>`,
+    x.streak && x.streak.current >= 1 && `<span class="pill prom" title="Months in a row with at least one deal shared">${x.streak.current}-month streak</span>`,
+    x.streak && x.streak.current < 1 && x.streak.best >= 2 && `<span class="pill" title="Most months in a row with at least one deal shared">Best streak: ${x.streak.best} months</span>`].filter(Boolean).join(" ");
   const anyOutcome = g.list.some((x) => x.shared || x.n);
   let rank = 0;
   const listRows = g.list.map((x) => `<tr><td class="num">${x.ranked ? ++rank : '<span class="faint">–</span>'}</td><td>${who(x)}${feats(x) ? `<div class="sub" style="margin-top:4px">${feats(x)}</div>` : ""}</td>
@@ -1176,11 +1178,19 @@ async function viewStags(_, seq) {
     <div style="height:6px;border-radius:3px;background:var(--line,#e5e0d5);margin-top:4px;overflow:hidden"><div style="height:100%;width:${Math.round((have / N) * 100)}%;background:var(--gold,#c9a877)"></div></div>`;
   $("#view").innerHTML = `<style>@media(max-width:640px){.gtable th:not(:first-child),.gtable td:not(:first-child){display:table-cell}.gtable{font-size:14px}.gtable th,.gtable td{padding:8px 6px}.gtable .avatar{display:none}}</style>
     <div class="pagehead"><div><h1>The Stag List</h1><div class="muted">Members who shared a great company first. Every deal is sealed with the date it was shared, so nobody can claim a call after the fact.</div></div></div>
+    ${(() => { const T = g.together; if (!T) return ""; const done = T.shared >= T.goal;
+      return `<div class="panel" style="margin-bottom:16px"><div class="ph"><h3>Hunting Season ${g.season}: together</h3></div><div class="pb">
+      <div style="font-size:1.15em"><b>${T.shared}</b> ${T.shared === 1 ? "deal" : "deals"} shared together this season${done ? ". Goal reached; every deal past it is a bonus." : `, of a goal of <b>${T.goal}</b>.`}</div>
+      <div style="height:10px;border-radius:5px;background:var(--line,#e5e0d5);margin-top:8px;overflow:hidden"><div style="height:100%;width:${Math.min(100, Math.round((T.shared / T.goal) * 100))}%;background:var(--gold,#c9a877)"></div></div>
+      <div class="small faint" style="margin-top:6px">The goal is one deal a month each, for the ${T.members} ${T.members === 1 ? "member" : "members"} of your hunts. Every deal anyone shares moves it.</div></div></div>`; })()}
     ${anyOutcome ? "" : `<div class="notice" style="margin-bottom:16px">No outcomes are known yet. The list fills in as companies raise again, sell or shut down, which can take years.</div>`}
     <div class="panel" style="margin-bottom:16px"><div class="ph"><h3>You</h3></div><div class="pb">
       <div>${me.ranked ? `Ranked: <b>${pct(me.shared_good, me.shared)}</b> of the ${me.shared} deals you shared went well.` : `You've shared ${me.shared} deal${me.shared === 1 ? "" : "s"} with a known outcome.`}
         ${me.rating != null ? ` Call rating <b>${me.rating}</b>${me.title ? `, <b>${esc(me.title)}</b>` : ""}.` : ""}</div>
       ${feats(me) ? `<div style="margin-top:8px">${feats(me)}</div>` : ""}
+      ${(() => { const k = me.streak || { current: 0, best: 0, this_month: false };
+        return `<div style="margin-top:10px">${k.current ? `Sharing streak: <b>${k.current} ${k.current === 1 ? "month" : "months"}</b>.${k.this_month ? " This month counts." : ` Share a deal this month to make it ${k.current + 1}.`}`
+          : `Share a deal this month to start a sharing streak.${k.best >= 2 ? ` Your best so far: ${k.best} months.` : ""}`} <a href="#/deals/new">Share a deal</a></div>`; })()}
       ${progress(me.shared, "The Stag List")}${progress(me.n, "Your call rating")}
       ${firstCalls ? `<div style="margin-top:14px"><b>Stags you called first</b></div>${firstCalls}` : ""}
     </div></div>
@@ -1205,6 +1215,7 @@ async function viewStags(_, seq) {
       <div><b>Ranked</b> once ${N} of the deals someone shared have a known outcome. Until then it shows their count, not a rank, so luck isn't mistaken for skill.</div>
       <div><b>Went well</b>: became a unicorn, broke out, or is on track. Ranking is by this share, not by how many deals someone shares.</div>
       <div><b>Stag</b>: a company worth $1 billion or more, reported with a public source by a member who didn't share it. The member who shared it first owns the call.</div>
+      <div><b>Streak</b>: months in a row with at least one deal shared. It counts what you've done, never what you missed.</div>
       <div><b>Rating</b>: the chess-style rating of yes and no calls. Titles: Expert from 1400, Master from 1600, Grandmaster from 1800, once ranked.</div>
       <div>Only you and people in your hunts appear here. It never changes which deals anyone sees. No prizes and no money.</div>
     </div>`;

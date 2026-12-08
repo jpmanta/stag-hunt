@@ -86,3 +86,28 @@ export function stagOrder(a, b) {
   const ha = a.shared ? a.shared_good / a.shared : 0, hb = b.shared ? b.shared_good / b.shared : 0;
   return ra ? hb - ha || b.stags - a.stags || b.shared - a.shared : b.stags - a.stags || b.shared - a.shared;
 }
+
+// Sharing streaks (Dec 8). Positive only: no broken streaks or losses are ever shown.
+// monthOf: "YYYY-MM" in Eastern time for unix seconds `t`.
+export function monthOf(t) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { year: "numeric", month: "2-digit", timeZone: "America/New_York" })
+    .formatToParts(new Date(t * 1000)).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}`;
+}
+const monthIndex = (ym) => { const [y, m] = ym.split("-").map(Number); return y * 12 + m - 1; };
+
+// times: unix seconds of each deal a member shared. Returns months in a row with at least one deal.
+// The current streak still stands while this month has no deal yet but last month did.
+export function streaks(times, now) {
+  const have = new Set(times.map((t) => monthIndex(monthOf(t))));
+  let best = 0, run = 0, prev = null;
+  for (const i of [...have].sort((a, b) => a - b)) { run = prev === i - 1 ? run + 1 : 1; best = Math.max(best, run); prev = i; }
+  const cur = monthIndex(monthOf(now));
+  const from = have.has(cur) ? cur : have.has(cur - 1) ? cur - 1 : null;
+  let current = 0;
+  if (from != null) for (let i = from; have.has(i); i--) current++;
+  return { current, best, this_month: have.has(cur) };
+}
+
+// The season goal: one deal a month each, for everyone in your hunts. Counts only, no names.
+export const goalFor = (members) => 12 * Math.max(1, members);
