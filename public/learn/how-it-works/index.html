@@ -78,6 +78,8 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 
 /* the whole path in one row; the last stop is the stag */
 #hw .hw-strip{display:grid;grid-template-columns:repeat(4,1fr);margin:0 auto;max-width:640px;padding:6px 0 0}
+/* Dec 7: any number of stops, each 160px wide, centered as a group (founders have three) */
+#hw .hw-strip{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:160px;justify-content:center}
 #hw .hw-stop{position:relative}
 #hw .hw-go{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 6px 4px;color:inherit;text-decoration:none}
 #hw .hw-stop .mk{height:52px;display:flex;align-items:center;justify-content:center}
@@ -238,7 +240,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
   #hw .hw-door .k{letter-spacing:.18em}
   #hw .hw-door .t{font-size:18px}
   #hw .hw-side{margin-top:40px}
-  #hw .hw-strip{grid-template-columns:1fr;max-width:300px;gap:0}
+  #hw .hw-strip{grid-template-columns:1fr;grid-auto-flow:row;grid-auto-columns:auto;justify-content:stretch;max-width:300px;gap:0}
   #hw .hw-go{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:10px;align-items:center;text-align:left;padding:7px 0}
   #hw .hw-stop .mk{grid-row:1/3;height:auto;min-height:52px}
   #hw .hw-stop .n{margin-top:0;align-self:end;font-size:21px}
