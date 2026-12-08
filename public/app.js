@@ -1466,9 +1466,106 @@ async function viewHunt(id, seq) {
 }
 
 // ------------------------------------------------------------ admin
+// Dec 8: Payments from Stripe (GET /api/admin/payments). Read only; refunds and cancelling stay in Stripe.
+const PAY_CSS = `<style>
+.pay .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:900px){.pay .tiles{grid-template-columns:repeat(2,1fr)}}
+.pay .tile{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.pay .tile .k{font:600 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink)}
+.pay .tile .v{font:500 26px/1.15 var(--serif,Georgia,serif);color:var(--fg);margin-top:6px}
+.pay .tile .s{font-size:13px;color:var(--muted);margin-top:2px}
+.pay h4{font:600 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink);margin:26px 0 10px}
+.pay .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pay table{width:100%;border-collapse:collapse;font-size:14px}
+.pay th{font:600 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.pay td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.pay th:first-child,.pay td:first-child,.pay .l{text-align:left}
+.pay tr:last-child td{border-bottom:0}
+.pay .bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding:0 2px;border-bottom:1px solid var(--line)}
+.pay .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+.pay .bar i{display:block;width:100%;max-width:34px;background:var(--gold-line);border-radius:3px 3px 0 0;min-height:1px}
+.pay .bar.now i{background:var(--accent)}
+.pay .bar b{font:500 11px/1 var(--mono);color:var(--muted);margin-bottom:4px;white-space:nowrap}
+.pay .bx{display:flex;gap:6px;padding:4px 2px 0}.pay .bx span{flex:1;text-align:center;font:11px/1.2 var(--mono);color:var(--faint);min-width:0;overflow:hidden}
+.pay .st{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:99px;background:var(--sunk);color:var(--muted)}
+.pay .st.ok{background:var(--hit-soft);color:var(--hit)} .pay .st.bad{background:var(--pass-soft);color:var(--pass)} .pay .st.warn{background:var(--prom-soft);color:var(--prom)}
+.pay .pwho{max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.pay .sub2{display:block;font-size:13px;color:var(--faint)}
+@media (max-width:600px){.pay .bx span:nth-child(odd){visibility:hidden}.pay .bar b{display:none}}
+</style>`;
+const cents = (c) => { c = c || 0; const neg = c < 0; c = Math.abs(c); const s = "$" + (c % 100 ? (c / 100).toFixed(2) : String(c / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); return neg ? "−" + s : s; };
+const dshort = (t) => (t ? new Date(t * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "–");
+const wkLabel = (iso) => new Date(iso + "T12:00:00Z").toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
+const per = (i) => ({ month: "/mo", year: "/yr", week: "/wk", day: "/day" }[i] || "");
+const SUB_STATUS = { active: ["Active", "ok"], trialing: ["Trial", "ok"], past_due: ["Past due", "warn"], unpaid: ["Unpaid", "bad"], canceled: ["Ended", ""], incomplete: ["Incomplete", "warn"], incomplete_expired: ["Never paid", ""], paused: ["Paused", ""] };
+function payStatus(p) {
+  if (p.status === "failed") return ['Failed', "bad"];
+  if (p.status === "pending") return ["Pending", "warn"];
+  if (p.refunded && p.refunded >= p.amount) return ["Refunded", ""];
+  if (p.refunded) return ["Part refunded", "warn"];
+  return ["Paid", "ok"];
+}
+function paymentsPanel(pay) {
+  const head = (extra = "") => `<div class="ph"><h3>Payments</h3><div class="row" style="gap:12px">${extra}<a class="small" href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener">Open Stripe ↗</a></div></div>`;
+  if (!pay || !pay.connected) {
+    const why = !pay ? "Couldn't load payments. Reload to try again."
+      : pay.reason === "bad_key" ? "Stripe turned down the saved key. Make a new read-only key and save it again."
+      : pay.reason === "missing_permission" ? "The Stripe key is missing a permission. Give it Read on Charges, Customers, Invoices, Products, Prices, Subscriptions and Balance."
+      : pay.reason === "stripe_error" ? "Stripe didn't answer just now. Reload to try again."
+      : "Connect Stripe to see payments here.";
+    return `<div class="panel pay">${head()}<div class="pb"><p>${esc(why)}</p>
+      ${!pay || pay.reason === "stripe_error" ? "" : `<p class="small muted" style="margin-top:8px">In Stripe: Developers → API keys → Create restricted key. Set Read on Charges, Customers, Invoices, Products, Prices, Subscriptions and Balance, nothing else. Then save it in Cloudflare as the secret <b>STRIPE_SECRET_KEY</b> on the stag-hunt Worker.</p>`}
+    </div></div>`;
+  }
+  const t = pay.totals, s = pay.subscriptions;
+  const tile = (k, v, sub) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div>${sub ? `<div class="s">${sub}</div>` : ""}</div>`;
+  const detail = (x) => `${x.count} payment${x.count === 1 ? "" : "s"}${x.refunds ? ` · ${cents(x.refunds)} refunded` : ""}`;
+  const max = Math.max(1, ...pay.weeks.map((w) => w.gross - w.refunds));
+  const bars = `<div class="bars">${pay.weeks.map((w) => { const v = w.gross - w.refunds;
+      return `<div class="bar ${w.week === pay.this_week ? "now" : ""}" title="Week of ${wkLabel(w.week)}: ${cents(v)} from ${w.count} payment${w.count === 1 ? "" : "s"}"><b>${v ? cents(v) : ""}</b><i style="height:${Math.round((v / max) * 92)}%"></i></div>`; }).join("")}</div>
+    <div class="bx">${pay.weeks.map((w) => `<span>${wkLabel(w.week)}</span>`).join("")}</div>`;
+  const weekRows = pay.weeks.slice().reverse().map((w) => `<tr><td>${w.week === pay.this_week ? "This week" : "Week of " + wkLabel(w.week)}</td><td>${w.count}</td><td>${cents(w.gross)}</td><td>${w.refunds ? cents(w.refunds) : "–"}</td><td>${w.fees ? cents(w.fees) : "–"}</td><td><b>${cents(w.net)}</b></td><td>${w.new_subs || "–"}</td><td>${w.ended_subs || "–"}</td></tr>`).join("");
+  const prodRows = pay.products.map((p) => `<tr><td class="l">${esc(p.product)}</td><td>${p.active}</td><td>${p.mrr ? cents(p.mrr) : "–"}</td><td>${p.ending || "–"}</td><td>${p.ended || "–"}</td><td>${cents(p.revenue)}</td></tr>`).join("");
+  const subRows = s.list.map((x) => { const [lab, cls] = SUB_STATUS[x.status] || [x.status, ""];
+    const when = x.status === "canceled" ? `Ended ${dshort(x.ends)}` : x.cancel_at_period_end ? `Ends ${dshort(x.ends)}` : x.renews ? `Renews ${dshort(x.renews)}` : "–";
+    return `<tr data-q="${esc(((x.email || "") + " " + (x.name || "") + " " + x.product).toLowerCase())}"><td class="l pwho">${esc(x.name || x.email || "No email")}${x.name && x.email ? `<span class="sub2">${esc(x.email)}</span>` : ""}</td>
+      <td class="l">${esc(x.product)}</td><td>${cents(x.amount)}${per(x.interval)}</td><td><span class="st ${x.cancel_at_period_end && x.status === "active" ? "warn" : cls}">${x.cancel_at_period_end && x.status === "active" ? "Cancelling" : lab}</span></td>
+      <td>${dshort(x.started)}</td><td>${when}</td><td><a class="small" href="https://dashboard.stripe.com/${pay.test_mode ? "test/" : ""}subscriptions/${encodeURIComponent(x.id)}" target="_blank" rel="noopener">Stripe ↗</a></td></tr>`; }).join("");
+  const payRows = pay.payments.map((p) => { const [lab, cls] = payStatus(p);
+    return `<tr data-q="${esc(((p.email || "") + " " + (p.name || "") + " " + p.product).toLowerCase())}"><td class="l">${dshort(p.t)}</td><td class="l pwho">${esc(p.name || p.email || "No email")}${p.name && p.email ? `<span class="sub2">${esc(p.email)}</span>` : ""}</td>
+      <td class="l">${esc(p.product)}${p.failure ? `<span class="sub2">${esc(p.failure)}</span>` : ""}</td><td>${cents(p.amount)}</td><td>${p.refunded ? cents(p.refunded) : "–"}</td><td>${p.fee ? cents(p.fee) : "–"}</td>
+      <td><span class="st ${cls}">${lab}</span></td><td><a class="small" href="https://dashboard.stripe.com/${pay.test_mode ? "test/" : ""}payments/${encodeURIComponent(p.id)}" target="_blank" rel="noopener">Stripe ↗</a></td></tr>`; }).join("");
+  return `${PAY_CSS}<div class="panel pay">${head(pay.test_mode ? '<span class="pill">Test mode</span>' : "")}<div class="pb">
+    <div class="tiles">
+      ${tile("This week", cents(t.this_week.gross - t.this_week.refunds), detail(t.this_week))}
+      ${tile("Last week", cents(t.last_week.gross - t.last_week.refunds), detail(t.last_week))}
+      ${tile("This month", cents(t.this_month.gross - t.this_month.refunds), detail(t.this_month))}
+      ${tile("All time", cents(t.all_time.gross - t.all_time.refunds), `${cents(t.all_time.net)} after fees · ${pay.customers} paying ${pay.customers === 1 ? "person" : "people"}`)}
+      ${tile("Monthly recurring", cents(s.mrr), `${cents(s.arr)} a year`)}
+      ${tile("Subscribers", s.active, `${s.new_this_week} new, ${s.ended_this_week} ended this week${s.ending ? ` · ${s.ending} cancelling` : ""}`)}
+      ${pay.balance ? tile("Stripe balance", cents(pay.balance.available), `${cents(pay.balance.pending)} on the way`) : ""}
+      ${tile("Failed payments", pay.failed.count, `${pay.failed.this_week} this week${s.past_due ? ` · ${s.past_due} past due` : ""}`)}
+    </div>
+    <h4>Each week, after refunds</h4>${bars}
+    <div class="tw" style="margin-top:14px"><table><thead><tr><th>Week</th><th>Payments</th><th>Gross</th><th>Refunds</th><th>Stripe fees</th><th>Net</th><th>New subs</th><th>Ended</th></tr></thead><tbody>${weekRows}</tbody></table></div>
+    <h4>By plan</h4>
+    ${prodRows ? `<div class="tw"><table><thead><tr><th>Plan</th><th>Active</th><th>A month</th><th>Cancelling</th><th>Ended</th><th>Earned, all time</th></tr></thead><tbody>${prodRows}</tbody></table></div>` : '<div class="small muted">No plans sold yet.</div>'}
+    <div class="row between" style="margin:26px 0 10px"><h4 style="margin:0">Subscriptions <span class="faint">${s.list.length}</span></h4><input id="paysearch" type="search" placeholder="Search name, email or plan" class="msearch" style="max-width:260px"></div>
+    ${subRows ? `<div class="tw"><table id="paysubs"><thead><tr><th>Who</th><th class="l">Plan</th><th>Price</th><th>Status</th><th>Started</th><th>Next</th><th></th></tr></thead><tbody>${subRows}</tbody></table></div>` : '<div class="small muted">No subscriptions yet.</div>'}
+    <h4>Recent payments <span class="faint">${pay.payments.length}</span></h4>
+    ${payRows ? `<div class="tw"><table id="paylist"><thead><tr><th>Date</th><th class="l">Who</th><th class="l">For</th><th>Amount</th><th>Refunded</th><th>Fee</th><th>Status</th><th></th></tr></thead><tbody>${payRows}</tbody></table></div>` : '<div class="small muted">No payments yet.</div>'}
+    <p class="small faint" style="margin-top:14px">Straight from Stripe each time this page opens. Weeks run Monday to Sunday, Eastern time. Monthly recurring counts a yearly plan as a twelfth of its price. Refund or cancel in Stripe.${pay.truncated ? " Showing the newest 1,000 payments." : ""}</p>
+  </div></div>`;
+}
+function wirePayments() {
+  const box = $("#paysearch"); if (!box) return;
+  box.oninput = () => { const q = box.value.trim().toLowerCase();
+    $$("#paysubs tbody tr, #paylist tbody tr").forEach((r) => { r.hidden = !!q && !r.dataset.q.includes(q); }); };
+}
+
 async function viewAdmin(_, seq) {
   if (state.me.role !== "admin") throw new Error("Admins only.");
-  const [{ members }, pt] = await Promise.all([api("/api/members"), api("/api/admin/price-test").catch(() => ({ prices: [] }))]);
+  const [{ members }, pt, pay] = await Promise.all([api("/api/members"), api("/api/admin/price-test").catch(() => ({ prices: [] })), api("/api/admin/payments").catch(() => null)]);
   if (seq !== renderSeq) return;
   // Dec 3: Stag Hunt Data price test. Each /data visitor sees one price at random; reservations are free and take no money.
   const pct = (x) => (x == null ? "–" : (100 * x).toFixed(1) + "%"), usd = (x) => (x == null ? "–" : "$" + x.toFixed(2));
@@ -1480,6 +1577,7 @@ async function viewAdmin(_, seq) {
     </div></div>`;
   $("#view").innerHTML = `
     <div class="pagehead"><div><h1>Manage members</h1></div></div>
+    ${paymentsPanel(pay)}
     ${pricing}
     <div class="panel cohortpanel"><div class="pb">
       <div class="ctitle">Open to everyone</div>
@@ -1499,6 +1597,7 @@ async function viewAdmin(_, seq) {
       </div>`).join("")}
       <div class="empty" id="mnone" hidden>No one matches that search.</div>
     </div>`;
+  wirePayments();
   $("#msearch").oninput = (e) => { const q = e.target.value.trim().toLowerCase(); let n = 0;
     $$(".mrow").forEach((r) => { const hit = !q || r.dataset.q.includes(q); r.hidden = !hit; n += hit; }); $("#mnone").hidden = n > 0; };
   $$("[data-remove]").forEach((b) => (b.onclick = async () => { if (await ask(`Remove ${b.dataset.name} from Stag Hunt? They'll be signed out immediately.`)) await api("/api/admin/members/" + b.dataset.remove, { status: "removed" }); }));

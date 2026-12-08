@@ -9,6 +9,7 @@ import { INVESTING, sealBody, sealedChanges, answerProblem, FIELD_LABELS } from 
 import { rate, NEW_UNDER } from "./rating.js";
 import { fullFeed, splitFeed, FEED_DAYS, NEWSLETTER_DAYS } from "./feed.js";
 import { weeklyMail, studentCodeMail } from "./weekly-mail.js";
+import { paymentStats } from "./payments.js";
 import { CALL_MINUTES, GCAL_SCOPE, CALENDAR_NAME, checkSlots, checkPick, openSlots, when, validZone, eventBody, meetLink, seal, unseal } from "./calls.js";
 
 const RP_ID = "staghunts.com";
@@ -309,6 +310,7 @@ async function route(request, env, ctx, url) {
     if (m === "GET" && p === "/api/admin/growth") return growth(env);
     if (m === "GET" && p === "/api/admin/calendar/connect") return calendarStart(env);
     if (m === "GET" && p === "/api/admin/price-test") return priceTestResults(env);
+    if (m === "GET" && p === "/api/admin/payments") return paymentStats(env, json);
     if (m === "GET" && p === "/api/admin/visits") return visitStats(env);
     if (m === "POST" && p === "/api/admin/data-access") return setDataAccess(request, env);
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/checkins\/([0-9a-f-]{32,36})$/))) { await env.DB.prepare("INSERT OR IGNORE INTO checkins (member_id, done_at) VALUES (?, ?)").bind(mt[1], now()).run(); return json({ ok: true }); }
