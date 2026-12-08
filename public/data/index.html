@@ -24,8 +24,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 </div></header>
 <main class="wrap legal datapage">
 <style>
-/* Dec 3: three plans, the usual SaaS layout. Solo angel runs the $50 / $100 price test (each visitor sees one at random, 50/50). Dec 5: volume pricing, each visitor sees one whole set: Solo $50/$100, Family fund $40/$80 a person (2-9 people), Venture firm $25/$50 a person (10+, no cap; Dec 5, Jonathan; was $500/$1,000 flat up to 25), no call link (Jonathan, Dec 5). Every button goes straight to Stripe.
-   Dec 3 polish: cards centred and equal, every button on one line at the bottom, a quieter example table. */
+/* Dec 8: three plans. Nothing is charged until real data exists: Solo angel reserves (the $50 / $100 test counts reservations), Family fund and Venture firm book a call. */
 main.datapage{max-width:1040px}
 .datapage .dhead{max-width:640px;margin:0 auto;text-align:center}
 .datapage .dhead p{text-align:left}
@@ -301,7 +300,6 @@ html[data-a11y-theme=dark] .hd{--c0:#C3CDE4;--c1:#8E9DC0;--c2:#5E6C8E;--c3:#C494
   if(!v){try{v=localStorage.getItem("sh_dp2");seen=localStorage.getItem("sh_dp2_seen")==="1";}catch(e){}}
   if(v!=="50"&&v!=="100"){v=Math.random()<0.5?"50":"100";try{localStorage.setItem("sh_dp2",v);}catch(e){}}
   document.querySelectorAll("[data-p]").forEach(function(el){el.textContent=v;});
-  // Dec 5, evening: Family fund $199 and Venture firm $999 a month, flat per account, the same for every visitor; only Solo angel runs the $50 / $100 test. Earlier: volume pricing. Family fund is 80% of the solo price per person; Venture firm is half the solo price per person, 10 people or more, no cap (Stripe links: quantity 10 to 10,000).
   function send(body){return fetch("/api/data-interest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});}
   if(!q&&!seen){send({variant:v,event:"view"}).then(function(){try{localStorage.setItem("sh_dp2_seen","1");}catch(e){}}).catch(function(){});}
   // Dec 8: nothing is charged until real data exists. Solo angel reserves at this visitor's test price; reservations are counted per price.

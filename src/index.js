@@ -1053,22 +1053,9 @@ async function dataInterest(request, env) {
   const b = await readJson(request);
   if (b.website) return json({ ok: true });                       // honeypot
   const variant = b.variant === "50" || b.variant === "100" ? b.variant : null;
-  const event = b.event === "view" || b.event === "reserve" || b.event === "team" ? b.event : null;
+  const event = b.event === "view" || b.event === "reserve" ? b.event : null;
   if (!variant || !event) bad("Something went wrong. Please reload the page.");
   const ip = clientIp(request);
-  // Dec 3: Family fund reservations are emailed only and not counted, so the $25 / $50 Angel test stays clean.
-  if (event === "team") {
-    if (!(await allow(env, `datares:${ip}`, 5, 3600))) return json({ error: "rate_limited", message: "Too many tries from here. Please try again later." }, 429);
-    const email = normalizeEmail(b.email);
-    const size = Math.floor(Number(b.size));
-    if (!email) bad("Add a valid email.");
-    if (!(size >= 2 && size <= 500)) bad("Add how many people, 2 or more.");
-    await emailAdmins(env, `Stag Hunt Data: a family fund of ${size} reserved at $${variant} a person a month`,
-      `${email} reserved Stag Hunt Data (Family fund) for ${size} people at $${variant} a person a month.\n\nNo money was taken. Reply to them at ${email}.`,
-      mailKicker(`Stag Hunt Data · Family fund · $${variant} a person`) + mailTitle(`A family fund of ${size} reserved`) + mailNote(escHtml(email)) +
-      mailBtn(`mailto:${encodeURIComponent(email)}`, "Reply"));
-    return json({ ok: true });
-  }
   if (event === "view") {
     if (!(await allow(env, `dataview:${ip}`, 20, 3600))) return json({ ok: true });
   } else {
