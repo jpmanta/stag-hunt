@@ -1169,21 +1169,55 @@ async function viewStags(_, seq) {
     x.streak && x.streak.current >= 1 && `<span class="pill prom" title="Months in a row with at least one deal shared">${x.streak.current}-month streak</span>`,
     x.streak && x.streak.current < 1 && x.streak.best >= 2 && `<span class="pill" title="Most months in a row with at least one deal shared">Best streak: ${x.streak.best} months</span>`].filter(Boolean).join(" ");
   const anyOutcome = g.list.some((x) => x.shared || x.n);
-  let rank = 0;
-  const listRows = g.list.map((x) => `<tr><td class="num">${x.ranked ? ++rank : '<span class="faint">–</span>'}</td><td>${who(x)}${feats(x) ? `<div class="sub" style="margin-top:4px">${feats(x)}</div>` : ""}</td>
-    <td class="num">${x.shared}</td><td class="num">${x.ranked ? pct(x.shared_good, x.shared) : x.shared ? `<span class="faint small">${x.shared_good} of ${x.shared}</span>` : "–"}</td>
-    <td class="num">${x.stags || "–"}</td><td class="num">${x.rating == null ? "–" : x.rating}${x.rating != null && !x.rating_ranked ? ' <span class="faint small">new</span>' : ""}</td></tr>`).join("");
+  // Laid out like a magazine ranking (Dec 8, Jonathan: "like the Midas List"). Same order and rules as before.
+  const ranked = g.list.filter((x) => x.ranked), unranked = g.list.filter((x) => !x.ranked);
+  const top = ranked[0] || null;
+  const best = (x) => { const f = (x.first || [])[0]; if (!f) return "";
+    return `${f.company ? `<a href="#/deals/${esc(f.id)}">${esc(f.company)}</a>` : "a company in another hunt"}, sealed ${date(f.at)}${x.first.length > 1 ? ` <span class="faint">and ${x.first.length - 1} more</span>` : ""}`; };
+  const entry = (x, n) => `<div class="slrow"><div class="slrank">${n == null ? "–" : n}</div>${avatar(x.name, x.id)}<div class="grow">
+      <a class="slname" href="#/members/${esc(x.id)}">${esc(x.name)}</a>${x.id === state.me.id ? ' <span class="faint small">you</span>' : ""}
+      ${best(x) ? `<div class="slline">First to call ${best(x)}</div>` : ""}
+      ${feats(x) ? `<div style="margin-top:6px">${feats(x)}</div>` : ""}</div>
+    <div class="slright">${x.ranked ? `<div class="slpct">${pct(x.shared_good, x.shared)}</div><div class="small faint">${x.shared_good} of ${x.shared} went well</div>`
+      : `<div class="small faint">${x.shared} of ${N} known outcomes</div>`}
+      <div class="small faint">${x.stags ? `${x.stags} ${x.stags === 1 ? "stag" : "stags"}` : ""}${x.stags && x.rating != null ? " · " : ""}${x.rating != null ? `rating ${x.rating}${x.rating_ranked ? "" : " (new)"}` : ""}</div></div></div>`;
   const firstCalls = me.first.length ? me.first.map((f) => `<div>${f.company ? `<a href="#/deals/${esc(f.id)}">${esc(f.company)}</a>` : "A company"} <span class="faint">· shared and sealed ${date(f.at)}</span></div>`).join("") : "";
   const progress = (have, label) => have >= N ? "" : `<div class="small" style="margin-top:6px">${label}: <b>${have} of ${N}</b> known outcomes until you're ranked.</div>
     <div style="height:6px;border-radius:3px;background:var(--line,#e5e0d5);margin-top:4px;overflow:hidden"><div style="height:100%;width:${Math.round((have / N) * 100)}%;background:var(--gold,#c9a877)"></div></div>`;
-  $("#view").innerHTML = `<style>@media(max-width:640px){.gtable th:not(:first-child),.gtable td:not(:first-child){display:table-cell}.gtable{font-size:14px}.gtable th,.gtable td{padding:8px 6px}.gtable .avatar{display:none}}</style>
-    <div class="pagehead"><div><h1>The Stag List</h1><div class="muted">Members who shared a great company first. Every deal is sealed with the date it was shared, so nobody can claim a call after the fact.</div></div></div>
+  $("#view").innerHTML = `<style>.slmast{text-align:center;padding:8px 0 22px;border-bottom:2px solid var(--fg);margin-bottom:22px}
+    .slkick{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink)}
+    .slmast h1{font-size:clamp(44px,7vw,68px);margin:10px 0 8px}
+    .sldek{font:19px/1.45 var(--serif);color:var(--muted);max-width:560px;margin:0 auto}
+    .slmeta{font-size:12px;color:var(--faint);margin-top:12px}
+    .sltop{display:flex;gap:22px;align-items:center;padding:22px;border:1px solid var(--gold-line);border-radius:var(--r);background:var(--panel);margin-bottom:18px;position:relative}
+    .slno{position:absolute;top:-11px;left:22px;background:var(--bg);padding:0 8px;font:600 11px/22px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink)}
+    .slname{font:500 23px/1.2 var(--serif);color:var(--fg);text-decoration:none}.slname.big{font-size:34px}.slname:hover{text-decoration:underline}
+    .slline{font:17px/1.4 var(--serif);color:var(--muted);margin-top:3px}
+    .slstats{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:14px;color:var(--muted)}.slstats b{color:var(--fg);font:500 20px var(--serif)}
+    .sllist{margin-bottom:22px}
+    .slrow{display:flex;gap:14px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line)}
+    .slrank{font:500 34px/1 var(--serif);color:var(--gold);width:48px;text-align:right;flex:none}
+    .slright{text-align:right;flex:none;min-width:110px}.slpct{font:500 26px/1 var(--serif)}
+    .sllist.quiet .slrank{color:var(--faint);font-size:24px}.sllist.quiet .slname{font-size:20px}
+    .slsub{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:6px 0 4px}
+    @media(max-width:640px){.sltop{flex-direction:column;text-align:center}.sltop .slstats{justify-content:center}.slrank{width:30px;font-size:26px}.slrow .avatar{display:none}.slright{min-width:0;max-width:38%}.slname.big{font-size:28px}}
+    @media(max-width:640px){.gtable th:not(:first-child),.gtable td:not(:first-child){display:table-cell}.gtable{font-size:14px}.gtable th,.gtable td{padding:8px 6px}.gtable .avatar{display:none}}</style>
+    <div class="slmast"><div class="slkick">Hunting Season ${g.season}</div><h1>The Stag List</h1>
+      <div class="sldek">The members who found great companies first. Every deal is sealed with the date it was shared, so nobody can claim a call after the fact.</div>
+      <div class="slmeta">${ranked.length} ranked · ${unranked.length} on the way · ranked by the share of their deals that went well</div></div>
+    ${top ? `<div class="sltop"><div class="slno">No. 1</div>${avatar(top.name, top.id, "xl")}<div class="grow">
+      <a class="slname big" href="#/members/${esc(top.id)}">${esc(top.name)}</a>${top.id === state.me.id ? ' <span class="faint small">you</span>' : ""}
+      <div class="slline">${best(top) ? `First to call ${best(top)}` : ""}</div>
+      <div class="slstats"><span><b>${pct(top.shared_good, top.shared)}</b> went well</span><span><b>${top.shared}</b> shared</span><span><b>${top.stags || 0}</b> ${top.stags === 1 ? "stag" : "stags"}</span>${top.rating != null ? `<span>rating <b>${top.rating}</b></span>` : ""}</div>
+      ${feats(top) ? `<div style="margin-top:10px">${feats(top)}</div>` : ""}</div></div>` : ""}
+    ${anyOutcome ? "" : `<div class="notice" style="margin-bottom:16px">No outcomes are known yet. The list fills in as companies raise again, sell or shut down, which can take years.</div>`}
+    <div class="sllist">${ranked.slice(top ? 1 : 0).map((x, i) => entry(x, i + (top ? 2 : 1))).join("")}</div>
+    ${unranked.length ? `<div class="slsub">Not enough results yet</div><div class="sllist quiet">${unranked.map((x) => entry(x, null)).join("")}</div>` : ""}
     ${(() => { const T = g.together; if (!T) return ""; const done = T.shared >= T.goal;
       return `<div class="panel" style="margin-bottom:16px"><div class="ph"><h3>Hunting Season ${g.season}: together</h3></div><div class="pb">
       <div style="font-size:1.15em"><b>${T.shared}</b> ${T.shared === 1 ? "deal" : "deals"} shared together this season${done ? ". Goal reached; every deal past it is a bonus." : `, of a goal of <b>${T.goal}</b>.`}</div>
       <div style="height:10px;border-radius:5px;background:var(--line,#e5e0d5);margin-top:8px;overflow:hidden"><div style="height:100%;width:${Math.min(100, Math.round((T.shared / T.goal) * 100))}%;background:var(--gold,#c9a877)"></div></div>
       <div class="small faint" style="margin-top:6px">The goal is one deal a month each, for the ${T.members} ${T.members === 1 ? "member" : "members"} of your hunts. Every deal anyone shares moves it.</div></div></div>`; })()}
-    ${anyOutcome ? "" : `<div class="notice" style="margin-bottom:16px">No outcomes are known yet. The list fills in as companies raise again, sell or shut down, which can take years.</div>`}
     <div class="panel" style="margin-bottom:16px"><div class="ph"><h3>You</h3></div><div class="pb">
       <div>${me.ranked ? `Ranked: <b>${pct(me.shared_good, me.shared)}</b> of the ${me.shared} deals you shared went well.` : `You've shared ${me.shared} deal${me.shared === 1 ? "" : "s"} with a known outcome.`}
         ${me.rating != null ? ` Call rating <b>${me.rating}</b>${me.title ? `, <b>${esc(me.title)}</b>` : ""}.` : ""}</div>
@@ -1194,9 +1228,6 @@ async function viewStags(_, seq) {
       ${progress(me.shared, "The Stag List")}${progress(me.n, "Your call rating")}
       ${firstCalls ? `<div style="margin-top:14px"><b>Stags you called first</b></div>${firstCalls}` : ""}
     </div></div>
-    <div class="panel" style="margin-bottom:16px"><div class="ph"><h3>The list</h3></div><div class="pb">
-      <div class="tablewrap"><table class="mtable gtable"><thead><tr><th class="num">#</th><th>Member</th><th class="num" title="Deals they shared with a known outcome">Shared</th><th class="num" title="Share of those that went well">Went well</th><th class="num" title="Shared first, became a unicorn">Stags</th><th class="num" title="Chess-style rating of their calls">Rating</th></tr></thead>
-      <tbody>${listRows || '<tr><td colspan="6" class="faint">Nobody yet.</td></tr>'}</tbody></table></div></div></div>
     <div class="panel" style="margin-bottom:16px"><div class="ph"><h3>Hunting Season ${g.season}</h3></div><div class="pb">
       ${g.seasonList.length ? `<div class="tablewrap"><table class="mtable gtable"><thead><tr><th class="num">#</th><th>Member</th><th class="num" title="Change in call rating from outcomes known this season">Points</th><th class="num" title="Calls with an outcome known this season">Calls</th></tr></thead><tbody>
         ${g.seasonList.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${who(x)}</td><td class="num">${x.season > 0 ? "+" : ""}${x.season}</td><td class="num">${x.season_n}</td></tr>`).join("")}</tbody></table></div>`
