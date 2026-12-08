@@ -718,3 +718,6 @@ html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){--board-sq:#F1E
   .home header .in>nav.toc{justify-self:center}
   .home header .in>:last-child:not(nav){justify-self:end}
 }
+
+/* Dec 8: six menu links (The Data added). Keep each link on one line between 821 and 900 wide. */
+@media (min-width:821px) and (max-width:900px){.home nav.toc{gap:16px!important}.home nav.toc a{white-space:nowrap}}

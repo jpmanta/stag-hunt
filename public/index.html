@@ -194,7 +194,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 @keyframes scprog{to{width:100%}}
 @media(prefers-reduced-motion:reduce){.landing .scene{transition:none;transform:none}}
 </style>
-<link rel="stylesheet" href="/home.css?v=1798300008"><link rel="stylesheet" href="/polish.css?v=7"><script src="/polish.js?v=1" defer></script>
+<link rel="stylesheet" href="/home.css?v=1798300009"><link rel="stylesheet" href="/polish.css?v=7"><script src="/polish.js?v=1" defer></script>
 <style>
 /* ===== Homepage styles, part 2 of 2. Loaded AFTER home.css and polish.css: the rules here override those files. Order matters; add new rules at the end. ===== */
 body.landing{display:block}
@@ -322,6 +322,20 @@ body.landing{display:block}
 @keyframes vp-ring{0%{box-shadow:0 0 0 0 rgba(184,154,94,.45)}60%,100%{box-shadow:0 0 0 10px rgba(184,154,94,0)}}
 }
 @media (prefers-reduced-motion:reduce){.landing .vp-data a::after{animation:none!important}.landing .vp-data a:hover svg{transform:none!important}}
+/* Dec 8: icon motion. Data bars rise left to right like a growing trend (shorter to taller) and regrow on hover. The envelope opens like mail: flap flips up, a letter slides out. Replaces the bar wiggle, the flap nudge and the icon tilt. */
+.landing .vp-data a:hover svg,.landing .vp-data a:focus-visible svg{transform:none!important;background:color-mix(in srgb,var(--gold) 10%,var(--panel))!important}
+.landing .vp-data a:hover .vbars rect:nth-child(n),.rvjs .landing .doors.in + .vp-data a:hover .vbars rect:nth-child(n),.landing .vp-data a:focus-visible .vbars rect:nth-child(n){transform:scaleY(1);animation:vb-grow .55s cubic-bezier(.22,.61,.36,1) both}
+.landing .vp-data a:hover .vbars rect:nth-child(2),.landing .vp-data a:focus-visible .vbars rect:nth-child(2){animation-delay:.09s}
+.landing .vp-data a:hover .vbars rect:nth-child(3),.landing .vp-data a:focus-visible .vbars rect:nth-child(3){animation-delay:.18s}
+.landing .vp-data a:hover .vbars rect:nth-child(4),.landing .vp-data a:focus-visible .vbars rect:nth-child(4){animation-delay:.27s}
+@keyframes vb-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.landing .vp-data .vmail .bd,.landing .vp-data .vmail .fl{fill:color-mix(in srgb,var(--gold) 10%,var(--panel))}
+.landing .vp-data .vmail .lt{fill:var(--panel);transition:transform .45s cubic-bezier(.22,.61,.36,1)}
+.landing .vp-data .vmail .pk{transform:none!important}
+.landing .vp-data .vmail .fl{transform-box:view-box;transform-origin:11px 1.5px;transition:transform .45s cubic-bezier(.4,0,.2,1) .2s,fill 0s .35s}
+.landing .vp-data a:hover .vmail .fl,.landing .vp-data a:focus-visible .vmail .fl{transform:scaleY(-1);fill:transparent;transition:transform .45s cubic-bezier(.4,0,.2,1),fill 0s .2s}
+.landing .vp-data a:hover .vmail .lt,.landing .vp-data a:focus-visible .vmail .lt{transform:translateY(-6px);transition-delay:.3s}
+@media (prefers-reduced-motion:reduce){.landing .vp-data .vbars rect,.landing .vp-data .vmail *{animation:none!important;transition:none!important}}
 </style>
 <script>if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rvjs");</script>
 </head>
@@ -329,7 +343,7 @@ body.landing{display:block}
 <div id="home">
 <header><div class="in">
   <a class="brand" href="/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width=".9"/><rect x="4" y="4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.4" y="12.4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.7" y="4.3" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/><rect x="4.3" y="12.7" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/></svg><span class="wm">Stag <em>Hunt</em></span></a>
-  <nav class="toc"><a href="/learn/the-game/">The Game</a><a href="/learn/the-group/">The Group</a><a href="/learn/how-it-works/">The Hunt</a><a href="/picks/">The Weekly</a><a href="/apply/">For Founders</a></nav>
+  <nav class="toc"><a href="/learn/the-game/">The Game</a><a href="/learn/the-group/">The Group</a><a href="/learn/how-it-works/">The Hunt</a><a href="/picks/">The Weekly</a><a href="/data/">The Data</a><a href="/apply/">For Founders</a></nav>
   <div class="hbtns"><a class="btn ghost sm" data-signin href="/login">Member sign in</a></div>
 </div></header>
 <main class="land">
@@ -343,7 +357,7 @@ body.landing{display:block}
         <a class="door" href="/login"><span class="k">For investors</span><span class="t"><span class="ln">See the deals</span> <span class="ln">other investors are backing.</span></span><span class="go">Join free</span></a>
         <a class="door" href="/apply/"><span class="k">For founders</span><span class="t"><span class="ln">Pitch once</span> <span class="ln">to investors who fit.</span></span><span class="go">Apply free</span></a>
       </div>
-      <p class="vp-data"><a href="/data/"><svg class="vbars" viewBox="0 0 22 16" aria-hidden="true" focusable="false"><rect x="1" y="9" width="3.4" height="7"/><rect x="6.5" y="5" width="3.4" height="11"/><rect x="12" y="7" width="3.4" height="9"/><rect x="17.5" y="2" width="3.4" height="14"/></svg><span class="vk">Stag Hunt Data</span><span class="vt">See where investors put their own money.</span></a><a class="vp-weekly" href="/picks/"><svg class="vmail" viewBox="0 0 22 16" aria-hidden="true" focusable="false"><rect x="1" y="1.5" width="20" height="13" rx="1.5"/><path d="M1.8 2.6 11 9.4l9.2-6.8"/></svg><span class="vk">Stag Hunt Weekly</span><span class="vt">The hottest pre-seed and seed rounds, every Monday. Students $1 a month.</span></a></p>
+      <p class="vp-data"><a href="/data/"><svg class="vbars" viewBox="0 0 22 16" aria-hidden="true" focusable="false"><rect x="1" y="12" width="3.4" height="4"/><rect x="6.5" y="9" width="3.4" height="7"/><rect x="12" y="6" width="3.4" height="10"/><rect x="17.5" y="2" width="3.4" height="14"/></svg><span class="vk">Stag Hunt Data</span><span class="vt">See where investors put their own money.</span></a><a class="vp-weekly" href="/picks/"><svg class="vmail" viewBox="0 0 22 16" aria-hidden="true" focusable="false"><rect class="lt" x="5" y="4" width="12" height="9" rx=".6"/><rect class="bd" x="1" y="1.5" width="20" height="13" rx="1.5"/><path class="pk" d="M1.6 14 8.6 8.4M20.4 14l-7-5.6"/><path class="fl" d="M1.4 1.9 11 9.2l9.6-7.3Z"/></svg><span class="vk">Stag Hunt Weekly</span><span class="vt">The hottest pre-seed and seed rounds, every Monday. Students $1 a month.</span></a></p>
       
       <div class="hwork">
         <ol class="hpath" aria-label="How it works"><svg class="hcurve" viewBox="0 0 120 452" aria-hidden="true" focusable="false"><defs><mask id="hcm" maskUnits="userSpaceOnUse"><path class="mk" d="M18 18 C18 75.2, 64 64.8, 64 122 C64 179.2, 32 168.8, 32 226 C32 283.2, 76 272.8, 76 330 C76 387.2, 42 376.8, 42 434"/></mask></defs><path class="ln" d="M18 18 C18 75.2, 64 64.8, 64 122 C64 179.2, 32 168.8, 32 226 C32 283.2, 76 272.8, 76 330 C76 387.2, 42 376.8, 42 434" mask="url(#hcm)"/></svg><li style="--o:0px"><a href="/learn/how-it-works/#i-join" data-s="1"><span class="n">1</span><span class="tx"><b>Join</b><span>Free. No invite.</span></span></a></li><li style="--o:46px"><a href="/learn/how-it-works/#i-share" data-s="2"><span class="n">2</span><span class="tx"><b>Share</b><span>Bring deals you invest in.</span></span></a></li><li style="--o:14px"><a href="/data/" data-s="3"><span class="n">3</span><span class="tx"><b>Check the data</b><span>See which spaces investors are backing.</span></span></a></li><li style="--o:58px"><a href="/learn/how-it-works/#i-decide" data-s="4"><span class="n">4</span><span class="tx"><b>Decide</b><span>Yes or no, on your own.</span></span></a></li><li style="--o:24px"><a href="/learn/how-it-works/#i-invest" data-s="5"><span class="n">5</span><span class="tx"><b>Invest</b><span>Directly with the company.</span></span></a></li></ol>
