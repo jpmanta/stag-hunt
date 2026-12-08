@@ -1169,7 +1169,7 @@ async function viewStags(_, seq) {
     x.streak && x.streak.current >= 1 && `<span class="pill prom" title="Months in a row with at least one deal shared">${x.streak.current}-month streak</span>`,
     x.streak && x.streak.current < 1 && x.streak.best >= 2 && `<span class="pill" title="Most months in a row with at least one deal shared">Best streak: ${x.streak.best} months</span>`].filter(Boolean).join(" ");
   const anyOutcome = g.list.some((x) => x.shared || x.n);
-  // Laid out like a magazine ranking (Dec 8, Jonathan: "like the Midas List"). Same order and rules as before.
+  // Laid out like a magazine ranking (Dec 8). Same order and rules as before.
   const ranked = g.list.filter((x) => x.ranked), unranked = g.list.filter((x) => !x.ranked);
   const top = ranked[0] || null;
   const best = (x) => { const f = (x.first || [])[0]; if (!f) return "";
