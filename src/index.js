@@ -704,22 +704,22 @@ async function overview(env, me) {
 }
 
 
-// Where the group stands, in plain numbers. Day 1 = the day the first deal is posted.
+// Where the group stands, in plain numbers. Dec 8: demo-account deals and the demo account are left out. Day 1 = the day the first deal is posted.
 async function groupScorecard(env) {
-  const first = await env.DB.prepare("SELECT MIN(created_at) AS t FROM deals").first();
+  const first = await env.DB.prepare("SELECT MIN(d.created_at) AS t FROM deals d JOIN users u ON u.id = d.poster_id WHERE COALESCE(u.demo,0) = 0").first();
   const day1 = first && first.t ? first.t : null;
   const from = day1 || 0;
   const r = await env.DB.prepare(
     `SELECT
-       (SELECT COUNT(*) FROM users WHERE status = 'active' AND role != 'observer') AS members,
-       (SELECT COUNT(*) FROM deals WHERE created_at >= ?1) AS deals,
+       (SELECT COUNT(*) FROM users WHERE status = 'active' AND role != 'observer' AND COALESCE(demo,0) = 0) AS members,
+       (SELECT COUNT(*) FROM (SELECT d.* FROM deals d JOIN users du ON du.id = d.poster_id WHERE COALESCE(du.demo,0) = 0) WHERE created_at >= ?1) AS deals,
        (SELECT COUNT(DISTINCT d.poster_id) FROM deals d JOIN users u ON u.id = d.poster_id
-          WHERE u.status = 'active' AND u.role != 'observer' AND d.created_at >= ?1) AS posters,
-       (SELECT COUNT(*) FROM deals d WHERE d.created_at >= ?1 AND
+          WHERE u.status = 'active' AND u.role != 'observer' AND COALESCE(u.demo,0) = 0 AND d.created_at >= ?1) AS posters,
+       (SELECT COUNT(*) FROM (SELECT d.* FROM deals d JOIN users du ON du.id = d.poster_id WHERE COALESCE(du.demo,0) = 0) d WHERE d.created_at >= ?1 AND
           (SELECT COUNT(*) FROM scores s WHERE s.deal_id = d.id AND s.member_id != d.poster_id) >=
-          (SELECT COUNT(*) FROM users u WHERE u.status = 'active' AND u.role != 'observer' AND u.id != d.poster_id
+          (SELECT COUNT(*) FROM users u WHERE u.status = 'active' AND u.role != 'observer' AND COALESCE(u.demo,0) = 0 AND u.id != d.poster_id
              AND (u.role != 'member' OR u.tier IS NULL OR d.min_tier IS NULL OR d.min_tier <= u.tier))) AS rated_all,
-       (SELECT COUNT(*) FROM deals d WHERE d.created_at >= ?1 AND (
+       (SELECT COUNT(*) FROM (SELECT d.* FROM deals d JOIN users du ON du.id = d.poster_id WHERE COALESCE(du.demo,0) = 0) d WHERE d.created_at >= ?1 AND (
           EXISTS (SELECT 1 FROM pledges p WHERE p.deal_id = d.id AND p.member_id != d.poster_id) OR
           EXISTS (SELECT 1 FROM investments i WHERE i.deal_id = d.id AND i.member_id != d.poster_id))) AS live,
        (SELECT COUNT(*) FROM applications WHERE created_at >= ?1) AS applications`
