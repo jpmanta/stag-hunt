@@ -1181,6 +1181,33 @@ async function viewStags(_, seq) {
     <div class="slright">${x.ranked ? `<div class="slpct">${pct(x.shared_good, x.shared)}</div><div class="small faint">${x.shared_good} of ${x.shared} went well</div>`
       : `<div class="small faint">${x.shared} of ${N} known outcomes</div>`}
       <div class="small faint">${x.stags ? `${x.stags} ${x.stags === 1 ? "stag" : "stags"}` : ""}${x.stags && x.rating != null ? " · " : ""}${x.rating != null ? `rating ${x.rating}${x.rating_ranked ? "" : " (new)"}` : ""}</div></div></div>`;
+  // Season awards and the hunt league (Dec 8, src/league.js). Honors only: no prizes, no money.
+  const LG = g.league || { hunts: [], matches: [], awards: [] };
+  const huntLabel = (h) => h ? `${h.mine ? "<b>" : ""}${esc(h.name)}${h.mine ? '</b> <span class="faint small">yours</span>' : ""}` : "";
+  const dealLabel = (d) => `${d.company ? `<a href="#/deals/${esc(d.id)}">${esc(d.company)}</a>` : '<span class="muted">A deal in that hunt</span>'} <span class="pill${goodOutcome(d.outcome) ? " hit" : ""}">${OUTCOME[d.outcome] || esc(d.outcome)}</span>`;
+  const seasonsWithAwards = [...new Set(LG.awards.map((a) => a.season))];
+  const awardsHtml = `<div class="slsub" style="margin-top:8px">Season awards</div><div class="slawards">${seasonsWithAwards.length ? seasonsWithAwards.map((y) => {
+      const list = LG.awards.filter((a) => a.season === y), fin = list[0].final;
+      return `<div class="slaward-season"><div class="slaward-y">Hunting Season ${y}${fin ? "" : ' <span class="faint small">so far</span>'}</div>${list.map((a) => `<div class="slaward"><span class="sltrophy" aria-hidden="true">${fin ? "★" : "☆"}</span><div><div class="slaward-name">${esc(a.award)}</div><div>${
+        a.award === "Hunt of the Season" ? huntLabel(a.hunt)
+        : a.award === "Caller of the Season" ? `${a.member && a.member.name ? `<a href="#/members/${esc(a.member.id)}">${esc(a.member.name)}</a>` : '<span class="muted">A member outside your hunts</span>'} <span class="faint small">+${a.gain} rating</span>`
+        : `${a.member && a.member.name ? `<a href="#/members/${esc(a.member.id)}">${esc(a.member.name)}</a>` : '<span class="muted">A member</span>'}${a.hunt ? ` of ${huntLabel(a.hunt)}` : ""}, first to call ${a.deal && a.deal.company ? `<a href="#/deals/${esc(a.deal.id)}">${esc(a.deal.company)}</a>` : "a stag"}`}</div></div></div>`).join("")}</div>`; }).join("")
+    : '<div class="faint">Awards are given each season once outcomes are known: Hunt of the Season, Caller of the Season, and Stag of the Season for every member who shared a future unicorn first.</div>'}</div>`;
+  let hr = 0;
+  const leagueHtml = `<div class="slsub" style="margin-top:22px">Hunt league</div>
+    <div class="small faint" style="margin-bottom:6px">Hunts play like chess teams. Each season, every deal one hunt shared is set against every deal the other shared, and the better outcome wins the board. Tap a hunt to see its matches.</div>
+    <div class="sllist">${LG.hunts.length ? LG.hunts.map((h) => {
+      const ms = LG.matches.filter((m) => m.a.id === h.id || m.b.id === h.id);
+      return `<details class="lgrow"><summary class="slrow"><div class="slrank">${h.ranked ? ++hr : "–"}</div><div class="grow"><span class="slname">${huntLabel(h)}</span>
+        ${h.wins.length ? `<div style="margin-top:4px">${h.wins.map((y) => `<span class="pill prom">Season ${y} winner</span>`).join(" ")}</div>` : ""}</div>
+        <div class="slright"><div class="slpct">${h.rating}</div><div class="small faint">${h.season ? `${h.season > 0 ? "+" : ""}${h.season} this season · ` : ""}${h.w} won · ${h.d} drawn · ${h.l} lost</div><div class="small faint">${h.n} known outcomes${h.ranked ? "" : ` · ranked at ${N}`}</div></div></summary>
+        <div class="lgmatches">${ms.length ? ms.map((m) => { const us = m.a.id === h.id ? m.a : m.b, them = m.a.id === h.id ? m.b : m.a;
+          const w = m.a.id === h.id ? m.w : m.l, l = m.a.id === h.id ? m.l : m.w, res = !m.winner ? "Drew with" : m.winner === h.id ? "Beat" : "Lost to";
+          return `<details class="lgmatch"><summary><b>${res}</b> ${huntLabel(them)} <span class="faint small">Season ${m.season} · boards ${w}–${m.d}–${l}</span></summary>
+            <div class="lgboards"><div><div class="slaward-name">${esc(us.name)}</div>${us.deals.map((d) => `<div>${dealLabel(d)}</div>`).join("")}</div>
+            <div><div class="slaward-name">${esc(them.name)}</div>${them.deals.map((d) => `<div>${dealLabel(d)}</div>`).join("")}</div></div></details>`; }).join("")
+          : '<div class="faint small">No matches yet. A hunt plays once it and another hunt both have outcomes in the same season.</div>'}</div></details>`; }).join("")
+      : '<div class="faint" style="padding:10px 0">No hunt has a known outcome yet.</div>'}</div>`;
   const firstCalls = me.first.length ? me.first.map((f) => `<div>${f.company ? `<a href="#/deals/${esc(f.id)}">${esc(f.company)}</a>` : "A company"} <span class="faint">· shared and sealed ${date(f.at)}</span></div>`).join("") : "";
   const progress = (have, label) => have >= N ? "" : `<div class="small" style="margin-top:6px">${label}: <b>${have} of ${N}</b> known outcomes until you're ranked.</div>
     <div style="height:6px;border-radius:3px;background:var(--line,#e5e0d5);margin-top:4px;overflow:hidden"><div style="height:100%;width:${Math.round((have / N) * 100)}%;background:var(--gold,#c9a877)"></div></div>`;
@@ -1200,6 +1227,13 @@ async function viewStags(_, seq) {
     .slright{text-align:right;flex:none;min-width:110px}.slpct{font:500 26px/1 var(--serif)}
     .sllist.quiet .slrank{color:var(--faint);font-size:24px}.sllist.quiet .slname{font-size:20px}
     .slsub{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:6px 0 4px}
+    .slawards{display:grid;gap:12px;margin:8px 0 4px}.slaward-season{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:14px 16px}
+    .slaward-y{font:500 20px var(--serif);margin-bottom:6px}.slaward{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}
+    .sltrophy{color:var(--gold);font-size:20px;line-height:1.2;width:20px;text-align:center}.slaward-name{font:600 11px/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink)}
+    .lgrow>summary{list-style:none;cursor:pointer}.lgrow>summary::-webkit-details-marker{display:none}.lgrow[open]>summary{border-bottom-color:transparent}
+    .lgmatches{padding:4px 0 14px 62px;border-bottom:1px solid var(--line)}.lgmatch{padding:6px 0}.lgmatch>summary{cursor:pointer}
+    .lgboards{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:8px 0 4px 18px;font-size:14px}.lgboards>div>div{padding:2px 0}
+    @media(max-width:640px){.lgmatches{padding-left:0}.lgboards{grid-template-columns:1fr;padding-left:0}}
     @media(max-width:640px){.sltop{flex-direction:column;text-align:center}.sltop .slstats{justify-content:center}.slrank{width:30px;font-size:26px}.slrow .avatar{display:none}.slright{min-width:0;max-width:38%}.slname.big{font-size:28px}}
     @media(max-width:640px){.gtable th:not(:first-child),.gtable td:not(:first-child){display:table-cell}.gtable{font-size:14px}.gtable th,.gtable td{padding:8px 6px}.gtable .avatar{display:none}}</style>
     <div class="slmast"><div class="slkick">Hunting Season ${g.season}</div><h1>The Midas List</h1>
@@ -1213,6 +1247,8 @@ async function viewStags(_, seq) {
     ${anyOutcome ? "" : `<div class="notice" style="margin-bottom:16px">No outcomes are known yet. The list fills in as companies raise again, sell or shut down, which can take years.</div>`}
     <div class="sllist">${ranked.slice(top ? 1 : 0).map((x, i) => entry(x, i + (top ? 2 : 1))).join("")}</div>
     ${unranked.length ? `<div class="slsub">Not enough results yet</div><div class="sllist quiet">${unranked.map((x) => entry(x, null)).join("")}</div>` : ""}
+    ${awardsHtml}
+    ${leagueHtml}
     ${(() => { const T = g.together; if (!T) return ""; const done = T.shared >= T.goal;
       return `<div class="panel" style="margin-bottom:16px"><div class="ph"><h3>Hunting Season ${g.season}: together</h3></div><div class="pb">
       <div style="font-size:1.15em"><b>${T.shared}</b> ${T.shared === 1 ? "deal" : "deals"} shared together this season${done ? ". Goal reached; every deal past it is a bonus." : `, of a goal of <b>${T.goal}</b>.`}</div>
@@ -1233,11 +1269,6 @@ async function viewStags(_, seq) {
         ${g.seasonList.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${who(x)}</td><td class="num">${x.season > 0 ? "+" : ""}${x.season}</td><td class="num">${x.season_n}</td></tr>`).join("")}</tbody></table></div>`
         : '<div class="faint">No outcomes known this season yet.</div>'}
       <div class="small faint" style="margin-top:6px">Each year is one season. It starts fresh on January 1; the all-time list above keeps everything.</div></div></div>
-    <div class="panel" style="margin-bottom:16px"><div class="ph"><h3>Hunt against hunt</h3></div><div class="pb">
-      <div class="tablewrap"><table class="mtable gtable"><thead><tr><th class="num">#</th><th>Hunt</th><th class="num">Shared</th><th class="num">Went well</th><th class="num">Stags</th></tr></thead><tbody>
-      ${(() => { let r = 0; return g.hunts.map((h) => `<tr><td class="num">${h.ranked ? ++r : '<span class="faint">–</span>'}</td><td>${h.mine ? `<b>${esc(h.name)}</b> <span class="faint small">yours</span>` : '<span class="muted">Another hunt</span>'}</td><td class="num">${h.n}</td><td class="num">${h.ranked ? pct(h.good, h.n) : h.n ? `<span class="faint small">${h.good} of ${h.n}</span>` : "–"}</td><td class="num">${h.stags || "–"}</td></tr>`).join("") || '<tr><td colspan="5" class="faint">No hunts yet.</td></tr>'; })()}
-      </tbody></table></div>
-      <div class="small faint" style="margin-top:6px">A hunt is scored on the deals shared into it. Members of the same hunt win together.</div></div></div>
     <div class="panel" style="margin-bottom:16px"><div class="ph"><h3>Head to head</h3></div><div class="pb">
       ${g.h2h.length ? `<div class="tablewrap"><table class="mtable gtable"><thead><tr><th>Against</th><th class="num">You won</th><th class="num">They won</th></tr></thead><tbody>
         ${g.h2h.map((r) => `<tr><td>${who({ id: r.member, name: r.name })}</td><td class="num">${r.won}</td><td class="num">${r.lost}</td></tr>`).join("")}</tbody></table></div>`
@@ -1248,7 +1279,9 @@ async function viewStags(_, seq) {
       <div><b>Stag</b>: a company worth $1 billion or more, reported with a public source by a member who didn't share it. The member who shared it first owns the call.</div>
       <div><b>Streak</b>: months in a row with at least one deal shared. It counts what you've done, never what you missed.</div>
       <div><b>Rating</b>: the chess-style rating of yes and no calls. Titles: Expert from 1400, Master from 1600, Grandmaster from 1800, once ranked.</div>
-      <div>Only you and people in your hunts appear here. It never changes which deals anyone sees. No prizes and no money.</div>
+      <div><b>Hunt rating</b>: a chess-style rating for each hunt, moved once a season by its matches against other hunts. Everyone starts at 1200.</div>
+      <div><b>Awards</b>: given when a season ends on December 31. Until then they show who leads. Honors only.</div>
+      <div>Members appear here only to you and people in your hunts; hunt names show to every member. It never changes which deals anyone sees. No prizes and no money.</div>
     </div>`;
   live(() => router(), (ev) => ev.what === "members" || ev.what === "deal");
 }

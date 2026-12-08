@@ -8,6 +8,7 @@ import { movedTo } from "./moved.js";
 import { INVESTING, sealBody, sealedChanges, answerProblem, FIELD_LABELS } from "./trust.js";
 import { rate, NEW_UNDER } from "./rating.js";
 import { play, headToHead, stagOrder, RANK_AT, STAG, streaks, goalFor, seasonStart } from "./game.js";
+import { league } from "./league.js";
 import { fullFeed, splitFeed, FEED_DAYS, NEWSLETTER_DAYS } from "./feed.js";
 import { weeklyMail, studentCodeMail } from "./weekly-mail.js";
 import { paymentStats } from "./payments.js";
@@ -909,7 +910,7 @@ async function gameBoard(env, me) {
   };
   const list = [...sees].filter((id) => name.has(id)).map(row);
   const seasonList = list.filter((x) => x.season_n > 0).sort((a, b) => b.season - a.season).map((x) => ({ id: x.id, name: x.name, season: x.season, season_n: x.season_n }));
-  const huntRows = hunts.results.map((h) => ({ name: h.mine ? h.name : null, mine: !!h.mine, ...(g.hunts.get(h.id) || { n: 0, good: 0, stags: 0 }) }))
+  const huntRows = hunts.results.map((h) => ({ name: h.name, mine: !!h.mine, ...(g.hunts.get(h.id) || { n: 0, good: 0, stags: 0 }) }))
     .filter((h) => h.mine || h.n > 0).map((h) => ({ ...h, ranked: h.n >= RANK_AT }));
   huntRows.sort((a, b) => (b.ranked - a.ranked) || (b.ranked ? b.good / b.n - a.good / a.n : 0) || b.stags - a.stags || b.n - a.n);
   const h2h = headToHead(g.h2h, me.id).filter((r) => sees.has(r.member) && name.has(r.member)).map((r) => ({ ...r, name: name.get(r.member) }));
@@ -917,7 +918,23 @@ async function gameBoard(env, me) {
   const myHunts = new Set(hunts.results.filter((h) => h.mine).map((h) => h.id));
   const { start } = seasonStart(t);
   const together = { shared: shares.results.filter((d) => myHunts.has(d.hunt) && d.at >= start).length, members: list.length, goal: goalFor(list.length) };
-  return json({ season: g.year, rank_at: RANK_AT, me: row(me.id), list: list.sort(stagOrder), seasonList, hunts: huntRows, h2h, together });
+  // Hunt league and season awards (Dec 8, src/league.js). Hunt names show to every signed-in member (Jonathan, Dec 8);
+  // a deal's company shows only to someone who could open it, and a member's name only to people who share a hunt with them.
+  const L = league({ deals: deals.results, calls: calls.results, now: t });
+  const huntName = new Map(hunts.results.map((h) => [h.id, h.name]));
+  const mineH = new Set(hunts.results.filter((h) => h.mine).map((h) => h.id));
+  const dealView = (id) => { const d = byId.get(id); return { outcome: d.outcome, company: d.can_see ? d.company : null, id: d.can_see ? d.id : null }; };
+  const leagueHunts = [...L.hunts].filter(([id]) => huntName.has(id)).map(([id, x]) => ({ id, name: huntName.get(id), mine: mineH.has(id), ...x }))
+    .sort((a, b) => (b.ranked - a.ranked) || b.rating - a.rating || b.n - a.n);
+  const matches = L.matches.filter((m) => huntName.has(m.a) && huntName.has(m.b)).slice(0, 60).map((m) => ({ season: m.season, w: m.w, d: m.d, l: m.l,
+    a: { id: m.a, name: huntName.get(m.a), mine: mineH.has(m.a), deals: m.a_deals.map(dealView) },
+    b: { id: m.b, name: huntName.get(m.b), mine: mineH.has(m.b), deals: m.b_deals.map(dealView) }, winner: m.winner }));
+  const awards = L.awards.map((a) => ({ season: a.season, final: a.final, award: a.award, gain: a.gain ?? null,
+    hunt: a.hunt && huntName.has(a.hunt) ? { id: a.hunt, name: huntName.get(a.hunt), mine: mineH.has(a.hunt) } : null,
+    member: a.member ? (sees.has(a.member) && name.has(a.member) ? { id: a.member, name: name.get(a.member) } : { id: null, name: null }) : null,
+    deal: a.deal ? dealView(a.deal) : null }));
+  return json({ season: g.year, rank_at: RANK_AT, me: row(me.id), list: list.sort(stagOrder), seasonList, hunts: huntRows, h2h, together,
+    league: { hunts: leagueHunts, matches, awards } });
 }
 
 // Anyone can make an account (Nov 19): the first sign-in creates it. Someone an admin removed stays out.
