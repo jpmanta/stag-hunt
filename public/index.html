@@ -405,6 +405,23 @@ body.landing{display:block}
 .landing .vp-join.vp-main:hover,.landing .vp-join.vp-main:focus-visible{background:var(--accent);border-color:var(--accent)}
 .landing .vp-apply{text-align:center;font:400 18px/1.4 var(--serif);color:var(--muted);margin:-18px auto clamp(36px,5vh,56px)!important}
 .landing .vp-apply a{color:var(--accent);text-decoration-color:var(--gold-line);text-underline-offset:4px}
+/* Dec 9 (Jonathan: "this page is too loud now"): quieter, same words. Smaller headline; no solid gold buttons (cream with a thin gold line,
+   the darker one only on hover); no pulsing rings; softer card and pill borders; the hero sits closer together. */
+.landing .lhead{font-size:clamp(30px,3vw,42px)!important;line-height:1.18!important;max-width:680px!important;letter-spacing:-.005em}
+.landing .vp-what{font-size:clamp(19px,1.7vw,22px)!important;color:var(--fg)!important;margin-top:16px!important}
+.landing .vp-sub{font-size:clamp(16px,1.4vw,18px)!important;color:var(--muted)!important;margin-bottom:34px!important}
+.landing .door{border-color:color-mix(in srgb,var(--gold-line) 55%,transparent)!important;box-shadow:none!important;min-height:0!important;padding:24px 22px!important}
+.landing .door .t{font-size:19px!important}
+.landing .door .go,.landing .door-main .go,.landing .vp-join,.landing .vp-join.vp-main{animation:none!important;background:var(--panel)!important;color:var(--accent)!important;border:1px solid color-mix(in srgb,var(--gold-line) 80%,transparent)!important;box-shadow:none!important;font-size:17px!important;min-height:44px}
+.landing .door-main .go,.landing .vp-join.vp-main{background:var(--h-cream,#F6F1E6)!important}
+.landing .door:hover .go,.landing .door:focus-visible .go,.landing .vp-join:hover,.landing .vp-join:focus-visible{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+.landing .door:hover,.landing .door:focus-visible{transform:translateY(-2px)!important;box-shadow:0 10px 24px -18px rgba(20,36,74,.25)!important;background-color:var(--panel)!important}
+.landing .doors:hover .door:not(:hover){opacity:1!important}
+.landing .vp-data a{border-color:color-mix(in srgb,var(--gold-line) 50%,transparent)!important;box-shadow:none!important;height:64px!important}
+.landing .vp-data a::after{animation:none!important;width:34px!important;height:34px!important}
+.landing .vp-data a svg{padding:10px!important}
+.landing .vp-join{min-width:230px!important;padding:11px 26px!important}
+
 </style>
 <script>if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rvjs");</script>
 </head>
