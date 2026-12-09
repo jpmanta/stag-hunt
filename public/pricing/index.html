@@ -127,38 +127,276 @@ main.datapage.pricepage p.pnote{max-width:660px;margin:0 auto 6px;font-size:17px
   </form>
 </section>
 
+<style>
+/* Dec 8: three plans. Nothing is charged until real data exists: Solo angel reserves (the $50 / $100 test counts reservations), Family fund and Venture firm book a call. */
+
+.datapage .dhead{max-width:640px;margin:0 auto;text-align:center}
+.datapage .dhead p{text-align:left}
+/* Dec 3: example dashboard (simulated data, see /data/hunt.js) */
+.datapage .dashwrap{margin:72px auto 0;max-width:1000px}
+.datapage .dkick{font:600 12px/1.3 var(--sans)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--oak-dark);text-align:center!important;margin:0 0 6px!important}
+.datapage h2.dash-h{font:500 38px/1.15 var(--serif)!important;text-align:center;margin:0 0 10px!important;padding:0!important;border:0!important}
+.datapage p.dnote2{max-width:640px;margin:0 auto 22px;font-size:16px!important;color:var(--muted);text-align:center!important}
+/* the sample dashboard's own colours; set here so the charts follow Reading help's dark theme */
+.dash{--d-blue:#2E5AAC;--d-gold:#B3832B;--d-green:#0F8F6E;--d-mid:#F1EEE8;--d-self:#E9E4DA;--d-grid:#E7E1D6;--d-grid2:#F0ECE4;--d-paper:#FBFAF7;--d-cell:var(--fg);--d-on:var(--panel)}
+html[data-a11y-theme=dark] .dash{--d-blue:#6A97E6;--d-gold:#C4943A;--d-green:#2AAE8A;--d-mid:#2A3244;--d-self:#353E52;--d-grid:var(--line);--d-grid2:var(--sunk);--d-paper:var(--bg);--d-cell:#12161F;--d-on:#12161F}
+.dash{border:1px solid var(--line);background:var(--d-paper);padding:18px;font-family:var(--sans)}
+.dash .dbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font:500 13px/1.4 var(--sans);margin:0 0 14px}
+.dash .dbar b{font-weight:600;color:var(--fg)}.dash .faint{color:var(--faint)}
+.dash .dlive{font:600 10.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;background:var(--accent);color:var(--accent-fg);padding:5px 8px;border-radius:3px}
+.dash .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.dash .kpi{background:var(--panel);border:1px solid var(--d-grid);padding:12px 12px 8px;min-width:0}
+.dash .kl{font:500 11.5px/1.3 var(--sans);color:var(--muted)}
+.dash .kv{font:600 24px/1.2 var(--sans);color:var(--fg);margin:4px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.dash .kd{font:400 11px/1.35 var(--sans);color:var(--faint);min-height:2.7em}
+.dash .kpi svg{display:block;width:100%;height:26px;margin-top:4px}
+.dash .dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dash .dp{background:var(--panel);border:1px solid var(--d-grid);padding:16px 16px 12px;min-width:0}
+.dash .dp.wide{grid-column:1/-1}
+.dash .dp h3{font:600 14px/1.3 var(--sans);color:var(--fg);margin:0}
+.dash .dh{margin:0 0 10px}
+.dash .dsub{font:400 12.5px/1.45 var(--sans)!important;color:var(--muted);margin:3px 0 10px!important;text-align:left!important}
+.dash .dfoot{font:400 12px/1.45 var(--sans)!important;color:var(--muted);margin:8px 0 0!important;text-align:left!important}
+.dash .dsvg{display:block;width:100%;height:auto;overflow:visible}
+.dash .ax{font:400 10.5px var(--sans);fill:var(--faint);font-variant-numeric:tabular-nums}
+.dash .ax.ink{fill:var(--muted)}
+.dash .lbl{font:500 11px var(--sans);fill:var(--fg)}
+.dash .q{font:600 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;fill:var(--faint)}
+.dash .cell{font:500 10px var(--sans);fill:var(--d-cell)}.dash .cell.on{fill:var(--d-on)}
+.dash .dleg{display:flex;flex-wrap:wrap;gap:6px 16px;font:400 12px/1.3 var(--sans);color:var(--muted);margin-top:8px;align-items:center}
+.dash .dleg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.dash .dleg i.band{height:10px;background:var(--d-blue);opacity:.12}
+.dash .dleg i.ring{width:9px;height:9px;border:2px solid var(--d-blue);border-radius:50%;background:var(--panel);box-sizing:border-box}
+.dash .dleg.grad i{width:120px;height:8px;margin:0}
+.dash .dtable{overflow-x:auto}
+.dash table{width:100%;border-collapse:collapse;font:400 12.5px/1.3 var(--sans);font-variant-numeric:tabular-nums}
+.dash th{font:500 11px/1.3 var(--sans);color:var(--faint);text-align:left;padding:6px 8px;border-bottom:1px solid var(--d-grid);white-space:nowrap}
+.dash td{padding:6px 8px;border-bottom:1px solid var(--d-grid2);color:var(--fg);white-space:nowrap}
+.dash .n{text-align:right}
+.dash td svg{display:block}
+.dash .zchip{display:inline-block;min-width:40px;padding:2px 6px;border-radius:3px;text-align:center}
+.dtip{position:fixed;z-index:50;pointer-events:none;background:var(--accent);color:var(--accent-fg);font:400 12px/1.45 Inter,system-ui,sans-serif;padding:8px 10px;border-radius:4px;box-shadow:0 4px 14px rgba(20,36,74,.18);max-width:240px}
+.dtip b{font-weight:600}
+@media(max-width:900px){.dash{padding:10px}.dash .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash .dgrid{grid-template-columns:1fr}.datapage h2.dash-h{font-size:30px!important}}
+@media (prefers-reduced-motion:no-preference){.learnpage .datapage section.dashwrap>*{animation:none}}
+.datapage .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:36px auto 0;max-width:1000px}
+.datapage .plan{border:1px solid #B08D3E;border-radius:10px;box-shadow:0 1px 2px rgba(20,36,74,.06);background:var(--panel);padding:30px 26px 26px;display:flex;flex-direction:column;text-align:left}
+.datapage .plan h2{font:600 12px/1.3 var(--sans)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--oak-dark);margin:0 0 14px!important;padding:0!important;border:0!important}
+.datapage .pprice{font:500 46px/1 var(--serif);color:var(--fg)}
+.datapage .pprice small{font:400 17px/1 var(--serif);color:var(--muted);margin-left:4px}
+main.datapage .plan .pfor{text-align:left!important;margin:12px 0 0;color:var(--muted);font-size:16px!important;line-height:1.45!important;min-height:3em}
+.datapage .plan ul{list-style:none;margin:20px 0 0;padding:18px 0 0;border-top:1px solid var(--line);flex:1}
+.datapage .plan li{margin:0 0 10px;padding-left:18px;position:relative;font-size:17px!important}
+.datapage .plan li:before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;background:var(--accent)}
+.datapage .pact{margin-top:22px}
+.datapage .pact label{display:block;font:500 13px/1.3 var(--sans);color:var(--muted);margin:0 0 6px}
+.datapage .pact input{width:100%;box-sizing:border-box;height:44px;margin:0}
+.datapage .pact .two{display:grid;grid-template-columns:1fr 84px;gap:8px}
+.datapage .plan .btn{display:flex;width:100%;height:48px;font-size:11px!important;letter-spacing:.1em!important;white-space:normal;padding:0 10px;margin:10px 0 0!important;box-sizing:border-box;text-align:center}
+/* Dec 5: Subscribe buttons match the sign-in page (Jonathan: no navy buttons): white, rounded, thin gold line, plain case. */
+main.datapage .plan .btn,main.datapage .plan .btn:not(.ghost):not(.sm):not(.danger){border-radius:10px!important;outline:none!important;font:500 19px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;background:var(--panel)!important;color:var(--accent)!important;border:1px solid #B08D3E!important;box-shadow:0 1px 2px rgba(20,36,74,.06)!important;transition:transform .25s,box-shadow .25s;align-items:center;justify-content:center;height:52px}
+main.datapage .plan .btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,36,74,.10)!important}
+main.datapage .plan .btn:after,main.datapage .plan .btn:before{display:none!important}
+.datapage .plan .pcall{font:400 14px/1.4 var(--serif);color:var(--muted);margin:0;height:63px;display:flex;align-items:flex-end}
+.datapage h1.learn-h1{font-size:44px!important;line-height:1.15!important}
+main.datapage .dhead p.dlead{font:500 22px/1.45 var(--serif)!important;font-size:22px!important;margin:0 0 18px!important;color:var(--fg);text-align:center!important}
+@media(max-width:900px){.datapage h1.learn-h1{font-size:32px!important}}
+.datapage .dsmall{text-align:center!important;font-size:15px!important;color:var(--muted);margin:10px 0 0}
+.datapage .hp{position:absolute;left:-9999px}
+@media(max-width:900px){.datapage .plans{grid-template-columns:1fr;max-width:440px}.datapage .plan .pfor{min-height:0}.datapage .plan .pcall{height:auto}}
+/* Dec 5 (Jonathan): a help call link under Family fund and Venture firm. */
+.datapage .plan .pcall.phelp{height:auto!important;display:flex;justify-content:center;align-items:center;width:100%;margin-top:16px;text-align:center;font-size:16px!important}.datapage .plan .phelp a{display:inline-block;color:var(--muted);text-decoration:none!important;border:0!important;background:none!important;box-shadow:inset 0 -1px 0 var(--line-strong)!important;padding:0 0 3px;line-height:1.3}.datapage .plan .phelp span{display:inline-block;padding:0 0 3px;line-height:1.3}.datapage .plan .phelp a:hover{color:var(--accent);box-shadow:inset 0 -1px 0 #B08D3E!important}
+</style>
+<style>
+/* Dec 6: Stag Hunt Data, the playable example (hunt.js). Site colours only, so Reading help's themes apply. Divs, not p/h3, so the reading-page rules in home.css don't reach in. */
+.hd{font:400 14px/1.5 var(--sans);color:var(--fg);display:grid;gap:16px;text-align:left;
+  --c0:#3D5AFE;--c1:#E07A1F;--c2:#12946F;--c3:#C2457A;--c4:#1C8DB8;--cool:#2E5AAC;
+  --s0:#3F6FC4;--s1:#3A9A62;--s2:#E0A12C;--s3:#C4562D;
+  --k0:#2E5AAC;--k1:#12946F;--k2:#C9962E;--k3:#C2457A;--k4:#3D5AFE;--k5:#E07A1F}
+html[data-a11y-theme=dark] .hd{--c0:#8C9EFF;--c1:#F2A35C;--c2:#3CC79C;--c3:#E68AB1;--c4:#5EC3E8;--cool:#6A97E6;--s0:#6E97E0;--s1:#5EC08A;--s2:#F0C060;--s3:#E07D55;--k0:#6A97E6;--k1:#3CC79C;--k2:#E0B45A;--k3:#E68AB1;--k4:#8C9EFF;--k5:#F2A35C}
+html[data-a11y-theme=contrast] .hd{--c0:#1A33C9;--c1:#9C4A00;--c2:#006246;--c3:#8E1B4C;--c4:#005E80;--cool:#1A3E8A}
+.hd *{box-sizing:border-box;min-width:0}
+.hd-find{font:500 clamp(26px,3.4vw,34px)/1.15 var(--serif);color:var(--accent);text-align:center;text-wrap:balance}
+.hd-ctl{background-image:linear-gradient(90deg,color-mix(in srgb,var(--s0) 6%,transparent),color-mix(in srgb,var(--s2) 6%,transparent));display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--gold-line);border-radius:10px;padding:12px 16px;position:sticky;top:8px;z-index:4;box-shadow:0 6px 18px -14px rgba(20,36,74,.4)}
+.hd-play{appearance:none;width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--gold-line);background:var(--panel);color:var(--accent);cursor:pointer;display:grid;place-items:center;padding:0;transition:background-color .2s,transform .15s}
+.hd-play:hover{background:var(--sunk)}.hd-play:active{transform:scale(.94)}.hd-play:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.hd-scrub{flex:1 1 280px;display:grid}
+.hd .hd-scrub label{font:500 19px/1.2 var(--serif)!important;color:var(--accent)!important;letter-spacing:0!important;text-transform:none!important;margin:0!important}
+.hd-ticks{display:flex;justify-content:space-between;font:400 11px var(--sans);color:var(--faint)}
+.hd-jump{display:flex;gap:6px;flex-wrap:wrap}
+.hd-jump a{font:500 13px/1 var(--sans);color:var(--fg);text-decoration:none;border:1px solid var(--line);border-radius:20px;padding:8px 12px;transition:border-color .2s,background-color .2s}
+.hd-jump a:hover{border-color:var(--gold-line);background:var(--sunk)}
+.hd-range{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer;margin:0;padding:0;border:0}
+.hd-range::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gold) var(--p,100%),var(--line) var(--p,100%))}
+.hd-range::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+.hd-range::-moz-range-progress{height:4px;background:var(--gold)}
+.hd-range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--panel);border:2px solid var(--gold);margin-top:-9px;box-shadow:0 1px 3px rgba(20,36,74,.25)}
+.hd-range::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--panel);border:2px solid var(--gold)}
+.hd-range:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hd-sec{margin-top:18px;text-align:center;scroll-margin-top:110px}
+.hd-st{font:500 clamp(28px,3.4vw,34px)/1.1 var(--serif);color:var(--fg)}
+.hd-st::after{content:"";display:block;width:120px;height:3px;border-radius:2px;margin:12px auto 0;background:linear-gradient(90deg,var(--c0),var(--c4),var(--c2),var(--gold),var(--c1),var(--c3))}
+.hd-ss{font:400 14px/1.45 var(--sans);color:var(--muted);margin-top:10px}
+.hd-g{display:grid;gap:16px}
+@media(min-width:860px){.hd-57{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.hd-75{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.hd-55{grid-template-columns:1fr 1fr}}
+.hd-card{background:var(--panel);border:1px solid #B08D3E;border-radius:10px;box-shadow:0 1px 2px rgba(20,36,74,.06);padding:20px}
+.hd-h{font:500 24px/1.15 var(--serif);color:var(--fg);display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.hd-tag{font:500 11px/1 var(--sans);color:var(--gold-ink);border:1px solid var(--gold-line);border-radius:20px;padding:4px 9px;white-space:nowrap}
+.hd-note{font:400 13px/1.45 var(--sans);color:var(--muted);margin:0 0 14px}
+.hd-foot{font:400 12.5px/1.45 var(--sans);color:var(--muted);margin-top:10px}
+.hd-fig{width:100%}.hd-fig svg{display:block;max-width:100%;height:auto;overflow:visible}
+.hd-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+@media(max-width:980px){.hd-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.hd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hd-kpi{background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 9%,var(--panel)),var(--panel) 70%);border:1px solid color-mix(in srgb,var(--kc) 30%,var(--line));border-top:3px solid var(--kc);border-radius:8px;padding:12px 12px 8px;transition:transform .2s,box-shadow .2s}
+.hd-kpi:hover{transform:translateY(-2px);box-shadow:0 8px 20px -14px var(--kc)}
+.hd-kl{font:500 12px/1.3 var(--sans);color:var(--muted)}
+.hd-kpi b{display:block;font:500 clamp(26px,2.8vw,32px)/1.15 var(--serif);color:var(--accent);font-variant-numeric:lining-nums tabular-nums;margin:2px 0}
+.hd-kd{font:400 11.5px/1.35 var(--sans);color:var(--faint);min-height:2.7em}
+.hd-ks svg{display:block;width:100%;height:26px;margin-top:4px}
+.hd-skp{fill:none;stroke:var(--accent);stroke-width:1.8;vector-effect:non-scaling-stroke}.hd-skd{fill:var(--fg)}
+.hd-up{color:var(--c2);font-weight:600}.hd-dn{color:var(--c3);font-weight:600}.hd-mute{color:var(--faint)}
+.hd-wheel{display:flex;flex-direction:column}
+.hd-wheel svg{display:block;width:100%;max-width:440px;height:auto;margin:auto}
+.hd-seg{stroke:var(--panel);stroke-width:1.5;cursor:pointer;transition:fill-opacity .6s cubic-bezier(.22,.61,.36,1)}
+.hd-seg:hover{stroke:var(--gold);stroke-width:2}.hd-seg.on{stroke:var(--gold);stroke-width:3}
+.hd-hand{fill:var(--gold)}#hdHand{transform-origin:200px 200px;transition:transform .7s cubic-bezier(.22,.61,.36,1)}
+.hd-wl{font:400 13px var(--sans);fill:var(--muted)}
+.hd-wc1{font:500 32px var(--serif);fill:var(--accent)}.hd-wc2{font:400 12px var(--sans);fill:var(--muted)}.hd-wc3{font:500 24px var(--serif);fill:var(--gold-ink)}
+.hd-ax{font:400 11px var(--sans);fill:var(--faint);font-variant-numeric:tabular-nums}.hd-ax.ink{fill:var(--muted)}.hd-ax.sel,.hd-lbl.sel{fill:var(--gold-ink);font-weight:600}
+.hd-lbl{font:500 11.5px var(--sans);fill:var(--fg)}
+.hd-q{font:600 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;fill:var(--faint)}
+.hd-ax,.hd-lbl,.hd-q{paint-order:stroke;stroke:var(--panel);stroke-width:3px;stroke-linejoin:round}
+.hd-gl{stroke:var(--line);stroke-width:1}
+.hd-band{fill:var(--cool);fill-opacity:.1}
+.hd-l{fill:none;stroke-width:2;stroke-linejoin:round}.hd-l.nv{stroke:var(--accent);stroke-width:1.5}.hd-l.gold{stroke:var(--gold)}.hd-l.moss{stroke:var(--c2)}.hd-l.nv{stroke:var(--cool)!important}
+.hd-ring{fill:var(--panel);stroke:var(--c3);stroke-width:2}
+.hd-avg{stroke:var(--gold);stroke-width:1.5;stroke-dasharray:4 4}
+.hd-cb{fill:var(--accent)}.hd-cb.top{fill:var(--gold)}.hd-wh{stroke:var(--fg);stroke-width:1.2}
+.hd-hc{cursor:pointer;transition:opacity .4s}.hd-hc.fut{opacity:.15}.hd-hc:hover{stroke:var(--gold);stroke-width:2}
+.hd-cur{fill:none;stroke:var(--fg);stroke-width:2;pointer-events:none}
+.hd-cell{font:600 10px var(--sans);fill:var(--fg);pointer-events:none}.hd-cell.on{fill:#fff}
+.hd-cc.hl{stroke:var(--gold);stroke-width:1}
+.hd-qg{fill:var(--gold);fill-opacity:.09}.hd-qb{fill:var(--cool);fill-opacity:.07}
+.hd-tail{fill:none;stroke-width:1.6;stroke-opacity:.75}.hd-tail.mute{stroke-opacity:.22}.hd-tail.sel{stroke-width:3;stroke-opacity:1}
+.hd-dot{stroke:var(--panel);stroke-width:2;cursor:pointer;transition:r .2s}.hd-dot.mute{fill-opacity:.45}.hd-dot.sel{stroke:var(--fg);stroke-width:2.5}
+.hd-leg{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:12px;color:var(--muted);margin-top:8px}
+.hd-ln{display:inline-block;width:18px;height:3px;border-radius:2px;background:var(--faint);vertical-align:middle;margin-right:6px}
+.hd-ln.gold{background:var(--gold)}.hd-ln.nv{background:var(--cool)}.hd-ln.moss{background:var(--c2)}.hd-ln.cool{background:var(--cool)}
+.hd-ln.band{height:10px;background:var(--cool);opacity:.18}.hd-ln.ring{width:10px;height:10px;border:2px solid var(--c3);border-radius:50%;background:var(--panel)}
+.hd-grad{display:inline-block;width:120px;height:8px;border-radius:2px;background:linear-gradient(90deg,var(--cool),var(--sunk),var(--gold))}
+.hd-rows{position:relative}
+.hd-row{position:absolute;left:0;right:0;height:30px;display:grid;grid-template-columns:minmax(7.5em,9.5em) 1fr 6.5em;gap:10px;align-items:center;cursor:pointer;border-radius:5px;padding:0 6px;transition:top .7s cubic-bezier(.22,.61,.36,1),background-color .2s}
+.hd-row:hover{background:var(--sunk)}.hd-row:focus-visible{outline:2px solid var(--gold)}
+.hd-nm{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd-tr{display:block;position:relative;height:14px;background:var(--sunk);border-radius:3px}
+.hd-fl{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .7s cubic-bezier(.22,.61,.36,1),background-color .3s}
+.hd-vl{font:500 13px var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.hd-vl span{font-size:11px}
+.hd-row.sel .hd-fl{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--gold)}
+.hd-row:not(.sel) .hd-fl{opacity:.8}
+.hd-groups{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin:-6px 0 12px}.hd-groups i,.hd-gd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:baseline}.hd-row.sel .hd-nm{color:var(--gold-ink);font-weight:600}
+.hd-pf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 16px}
+.hd-pf span{display:block;font-size:12.5px;color:var(--muted)}
+.hd-pf .hd-big{font-size:clamp(28px,3vw,36px)}
+.hd-cols{display:flex;align-items:flex-end;gap:4px;height:90px;border-bottom:1px solid var(--line)}
+.hd-cols span{flex:1;opacity:.75;border-radius:2px 2px 0 0;transition:height .6s,opacity .3s}
+.hd-cols span.on{background:var(--gold);opacity:1}.hd-cols span.fut{opacity:.12}
+.hd-mw{display:grid;gap:10px;margin-top:16px}
+.hd-mw span{display:block;font:500 12px var(--sans);color:var(--muted);margin-bottom:4px}
+.hd-mw button{appearance:none;font:500 13px var(--sans);color:var(--fg);background:var(--panel);border:1px solid var(--gold-line);border-radius:20px;padding:7px 12px;margin:0 6px 6px 0;cursor:pointer}
+.hd-mw button:hover{background:var(--sunk)}.hd-mw i{font-style:normal;color:var(--gold-ink);margin-left:4px}
+.hd-scroll{overflow-x:auto}
+.hd-tab{width:100%;border-collapse:collapse;font:400 13px/1.3 var(--sans)!important;font-variant-numeric:tabular-nums}
+.hd-tab th,body.learnpage main .hd-tab th{font:500 11.5px/1.3 var(--sans)!important;color:var(--faint);text-align:left;text-transform:none!important;letter-spacing:0!important;padding:0 6px 6px!important;border-bottom:1px solid var(--line);white-space:nowrap}
+.hd-tab th button{appearance:none;background:none;border:0;padding:4px 2px;font:inherit;color:inherit;cursor:pointer}
+.hd-tab th.on button,.hd-tab th button:hover{color:var(--fg)}
+.hd-tab td,body.learnpage main .hd-tab td{font:400 13px/1.3 var(--sans)!important;padding:7px 6px!important;border-bottom:1px solid var(--sunk);color:var(--fg);white-space:nowrap}
+.hd-tab .n{text-align:right}
+.hd-tab tbody tr{cursor:pointer;transition:background-color .2s}.hd-tab tbody tr:hover{background:var(--sunk)}
+.hd-tab tr.sel td{background:color-mix(in srgb,var(--gold) 12%,transparent)}.hd-tab tr.sel td:first-child{color:var(--gold-ink);font-weight:600}
+.hd-tsp svg{display:block;width:90px;height:22px}
+.hd-chip{display:inline-block;min-width:44px;padding:2px 6px;border-radius:3px;text-align:center}.hd-chip.on{color:var(--panel)}
+.hd-rate{display:grid;gap:18px;align-items:center}
+@media(min-width:520px){.hd-rate{grid-template-columns:minmax(0,220px) 1fr}}
+.hd-waf{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:220px}
+.hd-waf i{aspect-ratio:1;border-radius:2px;background:var(--sunk);transition:background-color .35s}.hd-waf i.on{background:var(--wc,var(--accent))}
+.hd-big{display:block;font:500 clamp(40px,5vw,54px)/1 var(--serif);color:var(--accent);font-variant-numeric:lining-nums tabular-nums}
+.hd-say{font-size:13.5px;color:var(--muted)}
+.hd-spark{display:block;width:100%;height:70px;margin-top:10px}
+.hd-sk{fill:none;stroke:var(--faint);stroke-width:1.5;vector-effect:non-scaling-stroke}.hd-sk.gold{stroke:var(--gold);stroke-width:2.5}
+.hd label.hd-sl{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:500 13px/1.4 var(--sans)!important;color:var(--fg)!important;letter-spacing:0!important;text-transform:none!important;margin:0!important}
+.hd-sl output{color:var(--gold-ink);font-weight:600}
+.hd-fun{display:grid;gap:10px;margin:12px 0 14px}
+.hd-fr{display:grid;grid-template-columns:minmax(8em,12em) 1fr 3em;gap:10px;align-items:center;font-size:13px}
+.hd-fr .hd-tr{height:18px}
+.hd-bs{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--gold);transition:left .6s}
+.hd-call{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end}
+.hd-call span{display:block;font-size:12.5px;color:var(--muted)}
+.hd-call .hd-big{font-size:42px}.hd-base .hd-big{color:var(--faint)}
+.hd-empty{padding:26px;text-align:center;color:var(--muted);background:var(--sunk);border-radius:6px;margin-top:12px}
+@media(max-width:600px){.hd-card{padding:16px}.hd-ctl{padding:10px 12px;gap:10px}.hd-jump{width:100%}.hd-row{grid-template-columns:7em 1fr 5.2em}.hd-fr{grid-template-columns:7.5em 1fr 3em}.hd-pf{gap:8px}}
+@media(prefers-reduced-motion:reduce){.hd *{transition:none!important}}
+</style>
+<style>
+/* Dec 7 (Jonathan): calmer sample. Navy and gold shades only; the rainbow palette above is kept but overridden here. Contrast theme unchanged. */
+.hd{--c0:#14244A;--c1:#3E5079;--c2:#7D89A6;--c3:#9a7b3f;--c4:#C8B07E;--cool:#2E3F66;
+  --s0:#14244A;--s1:#45567D;--s2:#7D89A6;--s3:#B3BBCC;
+  --k0:#14244A;--k1:#14244A;--k2:#14244A;--k3:#14244A;--k4:#14244A;--k5:#14244A}
+html[data-a11y-theme=dark] .hd{--c0:#C3CDE4;--c1:#8E9DC0;--c2:#5E6C8E;--c3:#C4943A;--c4:#E0CB98;--cool:#8E9DC0;
+  --s0:#C3CDE4;--s1:#8E9DC0;--s2:#5E6C8E;--s3:#3E4A66;
+  --k0:#C3CDE4;--k1:#C3CDE4;--k2:#C3CDE4;--k3:#C3CDE4;--k4:#C3CDE4;--k5:#C3CDE4}
+.hd-ctl{background-image:none}
+.hd-st::after{background:var(--gold)}
+.hd-kpi{background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--gold)}
+.hd-kpi:hover{box-shadow:0 8px 20px -14px rgba(20,36,74,.35)}
+.hd-up{color:var(--accent)}.hd-dn{color:var(--gold-ink)}
+.hd-l.moss{stroke:var(--c2)}.hd-ln.moss{background:var(--c2)}
+.hd-ring{stroke:var(--gold-ink)}.hd-ln.ring{border-color:var(--gold-ink)}
+.datapage .dnow{max-width:640px;margin:14px auto 0;padding:10px 16px;border:1px solid #B08D3E;border-radius:10px;font:500 17px/1.45 var(--serif);color:var(--accent);text-align:center!important}
+.datapage .pres input[type=email]{width:100%;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid var(--line-strong);border-radius:10px;font:400 17px var(--serif);background:var(--field,#fff);color:var(--fg);margin-top:10px}
+.datapage .pres .pmsg{font:400 14px/1.4 var(--serif);color:var(--muted);margin:10px 0 0;text-align:center!important}
+.datapage .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
 <section class="psec" id="data" aria-labelledby="data-h">
   <p class="dkick">Stag Hunt Data</p>
   <h2 class="ph" id="data-h">See where investors are putting their own money.</h2>
   <p class="pnote">Not open yet. Stag Hunt has no real deal data yet, so nothing is charged. Reserve a spot to keep the price below.</p>
   <div class="plans">
-    <section class="plan">
-      <h3>Solo angel</h3>
-      <div class="pprice">$<span data-p>50</span> <small>a month</small></div>
-      <div class="pfor">See which spaces investors are backing, each season.</div>
-      <a class="btn" href="/data/">Reserve a spot</a>
-    </section>
-    <section class="plan">
-      <h3>Family fund</h3>
-      <div class="pprice">$199 <small>a month</small></div>
-      <div class="pfor">Your whole team on one account. 2 to 9 people.</div>
-      <a class="btn" href="/data/">Reserve a spot</a>
-    </section>
-    <section class="plan">
-      <h3>Venture firm</h3>
-      <div class="pprice">$999 <small>a month</small></div>
-      <div class="pfor">The full anonymous data set. 10 people or more.</div>
-      <a class="btn" href="/data/">Reserve a spot</a>
-    </section>
-  </div>
-  <p class="dsmall"><a href="/terms/#data">Billing terms</a></p>
+  <section class="plan">
+    <h3>Solo angel</h3>
+    <div class="pprice">$<span data-p>50</span> <small>a month</small></div>
+    <div class="pfor">See which spaces investors are backing, each season.</div>
+    <ul><li>Deals shared, by space</li><li>How members rated them</li><li>What happened next</li></ul>
+    <div class="pact"><form class="pres" novalidate><input type="text" name="website" tabindex="-1" autocomplete="off" hidden><label class="sr" for="pres-email">Email</label><input id="pres-email" type="email" name="email" placeholder="Your email" autocomplete="email" required><button class="btn" type="submit">Reserve a founding spot</button><p class="pmsg" role="status" aria-live="polite">Free. No card needed.</p></form></div>
+  </section>
+  <section class="plan">
+    <h3>Family fund</h3>
+    <div class="pprice">$199 <small>a month</small></div>
+    <div class="pfor">Your whole team on one account.</div>
+    <ul><li>Everything in Solo angel</li><li>One account, one bill</li><li>2 to 9 people</li></ul>
+    <div class="pact"><a class="btn" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1LEFMRf_52CZJ6KeAeeOQ6eecb26lgelAwjGnLB2vS_q1c4qsqHuUs5vYH3CQHX7-itkzXTW-z" target="_blank" rel="noopener">Book a 15-minute call</a><div class="pcall phelp"><span>Talk it through before anything is set up.</span></div></div>
+  </section>
+  <section class="plan">
+    <h3>Venture firm</h3>
+    <div class="pprice">$999 <small>a month</small></div>
+    <div class="pfor">The full data set for your whole firm.</div>
+    <ul><li>Everything in Family fund</li><li>The full anonymous data set</li><li>10 people or more, no limit</li></ul>
+    <div class="pact"><a class="btn" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1LEFMRf_52CZJ6KeAeeOQ6eecb26lgelAwjGnLB2vS_q1c4qsqHuUs5vYH3CQHX7-itkzXTW-z" target="_blank" rel="noopener">Book a 15-minute call</a><div class="pcall phelp"><span>Talk it through before anything is set up.</span></div></div>
+  </section>
+</div>
+<p class="dsmall" style="margin-top:24px">Prices are per month, per account. Reserve by January 31, 2027 and you keep that price as long as you stay subscribed. Counts only: no names, companies or dollar amounts. The dashboard below is simulated.</p>
+<p class="dsmall">Stag Hunt Data is optional and paid. Joining and sharing deals stay free. <a href="/terms/#data">Billing terms</a></p>
+<section class="dashwrap" aria-labelledby="dash-h">
+  <p class="dkick">What members would see</p>
+  <h2 id="dash-h" class="dash-h">The whole market, in numbers</h2>
+  <p class="dnote2"><b>Every number below is simulated.</b> It's a model of Stag Hunt at scale, made to show what the data can do. Stag Hunt has no real deal data yet. None of this is investment advice.</p>
+  <div id="dash" class="hd"></div>
+  <noscript><p class="dnote2">Turn on JavaScript to play with the example.</p></noscript>
+</section>
 </section>
 </main>
 <script>
 (function(){
-  // Solo angel Data price: show the same test price this visitor sees on /data (it is set there). Nothing is counted from this page.
-  var v=null;try{v=localStorage.getItem("sh_dp2");}catch(e){}
-  if(v==="50"||v==="100")document.querySelectorAll("[data-p]").forEach(function(el){el.textContent=v;});
   // "Get set up" picks the plan in the form.
   var f=document.getElementById("setup-form"),m=f.querySelector(".pmsg");
   // The form stays hidden until someone picks a plan.
@@ -175,6 +413,28 @@ main.datapage.pricepage p.pnote{max-width:660px;margin:0 auto 6px;font-size:17px
         m.textContent=d.error?(d.message||"Something went wrong."):"Sent. You'll get the payment link by email.";if(!d.error)f.reset();
       }).catch(function(){m.textContent="Something went wrong. Please try again.";});
   });
+})();
+</script>
+<script src="/data/hunt.js?v=4" defer></script>
+<script>
+(function(){
+  // Each visitor sees the $50 or $100 price set at random (50/50) and keeps the same price. ?price=50 or ?price=100 previews one.
+  var q=(location.search.match(/[?&]price=(50|100)\b/)||[])[1], v=q, seen=false;
+  if(!v){try{v=localStorage.getItem("sh_dp2");seen=localStorage.getItem("sh_dp2_seen")==="1";}catch(e){}}
+  if(v!=="50"&&v!=="100"){v=Math.random()<0.5?"50":"100";try{localStorage.setItem("sh_dp2",v);}catch(e){}}
+  document.querySelectorAll("[data-p]").forEach(function(el){el.textContent=v;});
+  function send(body){return fetch("/api/data-interest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});}
+  // Dec 9: Data moved onto Pricing. A view counts once the Data section is on screen, not on every Pricing visit.
+  if(!q&&!seen){var sec=document.getElementById("data"),go=function(){send({variant:v,event:"view"}).then(function(){try{localStorage.setItem("sh_dp2_seen","1");}catch(e){}}).catch(function(){});};
+    if(sec&&"IntersectionObserver" in window){var io=new IntersectionObserver(function(es){if(es.some(function(x){return x.isIntersecting;})){io.disconnect();go();}});io.observe(sec);}else go();}
+  // Dec 8: nothing is charged until real data exists. Solo angel reserves at this visitor's test price; reservations are counted per price.
+  var f=document.querySelector(".pres"),m=f&&f.querySelector(".pmsg");
+  if(f)f.addEventListener("submit",function(e){e.preventDefault();var em=f.email.value.trim();
+    if(!/^\S+@\S+\.\S+$/.test(em)){m.textContent="Add a valid email.";return;}
+    m.textContent="Saving…";
+    send({variant:v,event:"reserve",email:em,website:f.website.value}).then(function(r){return r.json();}).then(function(d){
+      m.textContent=d.error?(d.message||"Something went wrong."):"Reserved at $"+v+" a month. Jonathan will email you when it opens.";if(!d.error)f.reset();
+    }).catch(function(){m.textContent="Something went wrong. Please try again.";});});
 })();
 </script>
 <footer class="forestfoot"><div class="fbar"><div class="wrap">Stag Hunt is a new way to invest: investors share the good early-stage deals they find, and each decides alone. It is not a fund, broker-dealer, funding portal or investment adviser, and it does not offer, sell or recommend securities. It never pools, holds or moves money. Neither Stag Hunt nor its organizer or members take fees or compensation from any company discussed. Members' calls and comments are opinions, not investment advice. Every investment is made directly between a member and a company, on that company's own terms and documents. Startup investing is illiquid and high-risk; most startups fail. Invest only what you can afford to&nbsp;lose&nbsp;entirely.<span class="flinks"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a></span><span class="builtby">Built by <a href="https://jonathanmanta.com" rel="author">Jonathan Manta</a></span></div></div></footer>
