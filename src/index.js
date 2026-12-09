@@ -9,8 +9,6 @@ import { INVESTING, sealBody, sealedChanges, answerProblem, FIELD_LABELS } from 
 import { rate, NEW_UNDER } from "./rating.js";
 import { play, headToHead, stagOrder, RANK_AT, STAG, streaks, goalFor, seasonStart } from "./game.js";
 import { league } from "./league.js";
-import { fullFeed, splitFeed, FEED_DAYS, NEWSLETTER_DAYS } from "./feed.js";
-import { weeklyMail, studentCodeMail } from "./weekly-mail.js";
 import { paymentStats } from "./payments.js";
 import { CALL_MINUTES, GCAL_SCOPE, CALENDAR_NAME, checkSlots, checkPick, openSlots, when, validZone, eventBody, meetLink, seal, unseal } from "./calls.js";
 
@@ -84,7 +82,7 @@ export default {
   // Scheduled jobs: weekly digest (Mondays) and monthly backup (1st of the month)
   async scheduled(event, env, ctx) {
     ctx.waitUntil(cleanup(env));
-    if (event.cron === "7 13 * * 1") { ctx.waitUntil(sendWeeklyDigest(env)); } // Dec 9: Stag Hunt Weekly retired; sendNewsletter no longer runs
+    if (event.cron === "7 13 * * 1") ctx.waitUntil(sendWeeklyDigest(env));
     if (event.cron === "17 14 1 * *") ctx.waitUntil(sendMonthlyBackup(env));
     if (event.cron === "23 4 * * *") { ctx.waitUntil(sealLedger(env)); ctx.waitUntil(letInWaiting(env)); ctx.waitUntil(askOutcomes(env)); ctx.waitUntil(askAfterCalls(env)); }
   },
@@ -175,13 +173,9 @@ async function route(request, env, ctx, url) {
   if (m === "POST" && p === "/api/auth/logout") return logout(request, env);
   if (m === "POST" && p === "/api/contact") return contactUs(request, env);
   if (m === "POST" && p === "/api/data-interest") return dataInterest(request, env);
-  // The live feed and its weekly email (Dec 7). Anyone sees the teaser; Data subscribers and admins see it all.
-  if (m === "GET" && p === "/api/feed") return getFeed(env, await currentUser(request, env));
   if (m === "POST" && p === "/api/stripe/webhook") return stripeWebhook(request, env);
-  if (m === "POST" && p === "/api/students/code") return studentCode(request, env);
-  if (m === "POST" && p === "/api/students/verify") return studentVerify(request, env);
-  if (m === "POST" && p === "/api/newsletter") return newsletterSignup(request, env);
-  if (m === "GET" && p === "/api/newsletter/confirm") return newsletterConfirm(env, url);
+  // Stag Hunt Weekly ended Dec 9, 2026. The links in emails already sent still get an answer.
+  if (m === "GET" && p === "/api/newsletter/confirm") return Response.redirect(`${RP_ORIGIN}/pricing/#data`, 302);
   if ((m === "GET" || m === "POST") && p === "/api/newsletter/unsubscribe") return newsletterUnsubscribe(env, url, m);
   if (m === "POST" && p === "/api/apply") return applyFounder(request, env);
   if (m === "GET" && p === "/api/ledger/fingerprints") return ledgerFingerprints(env);
@@ -315,7 +309,6 @@ async function route(request, env, ctx, url) {
     if (m === "GET" && p === "/api/admin/price-test") return priceTestResults(env);
     if (m === "GET" && p === "/api/admin/payments") return paymentStats(env, json);
     if (m === "GET" && p === "/api/admin/visits") return visitStats(env);
-    if (m === "POST" && p === "/api/admin/data-access") return setDataAccess(request, env);
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/checkins\/([0-9a-f-]{32,36})$/))) { await env.DB.prepare("INSERT OR IGNORE INTO checkins (member_id, done_at) VALUES (?, ?)").bind(mt[1], now()).run(); return json({ ok: true }); }
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/inbound\/([0-9a-f-]{36})\/delete$/))) { await env.DB.prepare("DELETE FROM applications WHERE id = ? AND status != 'posted'").bind(mt[1]).run(); return json({ ok: true }); }
   }
@@ -1138,51 +1131,9 @@ async function dataInterest(request, env) {
   return json({ ok: true });
 }
 
-// ---------------------------------------------------------------- live feed and weekly newsletter (Dec 7, 2026)
-// The data QA agent writes each verified pick or round to feed_items. Anyone sees the teaser at /picks and in the
-// free weekly email; paid subscribers (newsletter.paid or users.data_access) and admins see everything.
-// NEWSLETTER_PAY_URL in wrangler.jsonc is where "Get the full newsletter" goes (a Stripe link, or /data/).
-const payUrl = (env) => env.NEWSLETTER_PAY_URL || `${RP_ORIGIN}/pricing/#data`;
-
-async function feedRows(env, days) {
-  try {
-    const { results } = await env.DB.prepare(
-      "SELECT * FROM feed_items WHERE removed_at IS NULL AND verified_at > ? ORDER BY verified_at DESC LIMIT 60").bind(now() - days * 86400).all();
-    return results;
-  } catch (e) { console.error("feed not ready", e && e.message); return []; }   // before migration 0042 runs, the page shows an empty feed
-}
-
-async function getFeed(env, me) {
-  const full = fullFeed(me);
-  return json({ full, signed_in: !!me, pay_url: payUrl(env), ...splitFeed(await feedRows(env, FEED_DAYS), full) });
-}
-
-async function newsletterSignup(request, env) {
-  const b = await readJson(request);
-  if (b.website) return json({ ok: true });                       // honeypot
-  if (!(await allow(env, `news:${clientIp(request)}`, 5, 3600))) return json({ error: "rate_limited", message: "Too many tries from here. Please try again later." }, 429);
-  const email = normalizeEmail(b.email);
-  if (!email) bad("Add a valid email.");
-  const row = await env.DB.prepare("SELECT token, confirmed_at, unsubscribed_at FROM newsletter WHERE email = ?").bind(email).first()
-    .catch(() => { throw new HttpError(503, "not_ready", "Sign-up opens shortly. Please try again later."); });
-  if (row && row.confirmed_at && !row.unsubscribed_at) return json({ ok: true, already: true });
-  const token = row ? row.token : randomToken();
-  if (row) await env.DB.prepare("UPDATE newsletter SET unsubscribed_at = NULL, confirmed_at = NULL WHERE email = ?").bind(email).run();
-  else await env.DB.prepare("INSERT INTO newsletter (email, token, created_at) VALUES (?, ?, ?)").bind(email, token, now()).run();
-  const link = `${RP_ORIGIN}/api/newsletter/confirm?t=${token}`;
-  await sendMail(env, email, "Confirm your Stag Hunt weekly email",
-    `Confirm you want the Stag Hunt weekly email: ${link}\n\nDidn't ask for this? Ignore this email and you won't hear from us.\n\n${MAIL_ADDRESS}`,
-    mailLayout(env.APP_NAME, mailTitle("Confirm your weekly email") +
-      mailPara("The hottest pre-seed and seed rounds and our verified deal flow picks, once a week.") +
-      mailBtn(link, "Confirm") + mailNote("Didn't ask for this? Ignore this email and you won't hear from us.", 0), ` ${MAIL_ADDRESS}.`, false));
-  return json({ ok: true });
-}
-
-async function newsletterConfirm(env, url) {
-  const t = String(url.searchParams.get("t") || "");
-  if (/^[A-Za-z0-9_-]{43}$/.test(t)) await env.DB.prepare("UPDATE newsletter SET confirmed_at = COALESCE(confirmed_at, ?), unsubscribed_at = NULL WHERE token = ?").bind(now(), t).run();
-  return Response.redirect(`${RP_ORIGIN}/picks/?subscribed=1`, 302);
-}
+// ---------------------------------------------------------------- what is left of Stag Hunt Weekly (Dec 7 to Dec 9, 2026)
+// The Weekly email and its /picks page are retired. Two things stay so nothing already sent breaks:
+// the unsubscribe link in the emails, and the address Stripe calls.
 
 async function newsletterUnsubscribe(env, url, method) {
   const t = String(url.searchParams.get("t") || "");
@@ -1194,26 +1145,9 @@ async function newsletterUnsubscribe(env, url, method) {
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 
-// An admin marks a paying subscriber by email: the full email, and full items on the site if they have an account.
-async function setDataAccess(request, env) {
-  const b = await readJson(request);
-  const email = normalizeEmail(b.email);
-  if (!email) bad("Add a valid email.");
-  const on = b.on === false ? 0 : 1;
-  await env.DB.batch([
-    env.DB.prepare("UPDATE users SET data_access = ? WHERE email = ?").bind(on, email),
-    // A payer has asked for the email, so they are confirmed; turning access off keeps them on the free email.
-    env.DB.prepare(`INSERT INTO newsletter (email, token, created_at, confirmed_at, paid) VALUES (?, ?, ?, ?, ?)
-      ON CONFLICT(email) DO UPDATE SET paid = excluded.paid, confirmed_at = COALESCE(newsletter.confirmed_at, excluded.confirmed_at)`)
-      .bind(email, randomToken(), now(), on ? now() : null, on),
-  ]);
-  return json({ ok: true, email, on: !!on });
-}
-
-// Stripe webhook (Dec 7): paying for Stag Hunt Weekly turns on the full newsletter; cancelling turns it off.
-// Needs the secret STRIPE_WEBHOOK_SECRET (the endpoint's signing secret, whsec_...). Only the two Weekly
-// payment links count, so Stag Hunt Data purchases are left to the admin as before.
-const WEEKLY_LINKS = new Set(["plink_1Uk4KH32WjW5lZoUnzN1BtGX", "plink_1Uk4Kc32WjW5lZoUvgksD3xA"]);
+// Stripe calls this address after a payment. No payment turns anything on today, so a real call
+// (one carrying Stripe's signature) is acknowledged and nothing else happens.
+// Needs the secret STRIPE_WEBHOOK_SECRET (the endpoint's signing secret, whsec_...).
 async function stripeVerify(body, header, secret) {
   if (!header || !secret) return false;
   const parts = Object.fromEntries(header.split(",").map((kv) => kv.split("=")).filter((a) => a.length === 2).map(([k, v]) => [k.trim(), v.trim()]));
@@ -1225,125 +1159,12 @@ async function stripeVerify(body, header, secret) {
   const hex = [...mac].map((x) => x.toString(16).padStart(2, "0")).join("");
   return sigs.some((s) => s.length === hex.length && [...s].reduce((d, c, i) => d | (c.charCodeAt(0) ^ hex.charCodeAt(i)), 0) === 0);
 }
-// Students (Dec 7): the Weekly for $12 a year ($1 a month) with a school email. Set STUDENT_PAY_URL (the $12/year Stripe payment
-// link) and STUDENT_WEEKLY_LINK (its plink_ id) once the link exists; until then the button says it opens soon.
-// The school address is the proof: the Weekly is sent to that inbox, so only someone who can read it benefits.
-function isSchoolEmail(e) { const d = String(e || "").split("@")[1] || ""; return /(^|\.)edu$|\.edu\.[a-z]{2}$|\.ac\.[a-z]{2}$/.test(d); }
-// Students (Dec 7): a 6-digit code to the school inbox proves the address is theirs; then checkout.
-const STUDENT_TRIES = 5;
-async function studentCode(request, env) {
-  const b = await readJson(request);
-  const email = normalizeEmail(b.email);
-  if (!email) return json({ error: "bad_email", message: "Please enter a valid email." }, 400);
-  if (!isSchoolEmail(email)) return json({ error: "not_school", message: "Use your school email, the one ending in .edu." }, 400);
-  if (!(await allow(env, `stu:${email}`, 5, 3600)))
-    return json({ error: "rate_limited", message: "Too many codes for this address. Use the newest one, or try again in an hour." }, 429);
-  const code = sixDigits(), t = now();
-  try {
-    await env.EMAIL.send({
-      to: email, from: { email: env.MAIL_FROM, name: env.APP_NAME },
-      subject: "Your Stag Hunt student code",
-      text: `Your code is ${code}. It works for 15 minutes.\n\nDidn't ask for this? You can ignore this email.`,
-      html: studentCodeMail(code, email),
-    });
-  } catch (err) {
-    console.error("student code send failed", err && err.message);
-    return json({ error: "email_unavailable", message: "We couldn't send the email right now. Please try again shortly." }, 503);
-  }
-  await env.DB.prepare(`INSERT INTO student_verify (email, code_hash, expires_at, attempts) VALUES (?, ?, ?, 0)
-    ON CONFLICT(email) DO UPDATE SET code_hash = excluded.code_hash, expires_at = excluded.expires_at, attempts = 0`)
-    .bind(email, await sha256(`${env.AUTH_SECRET}:stu:${email}:${code}`), t + 15 * 60).run();
-  return json({ ok: true });
-}
-async function studentVerify(request, env) {
-  const b = await readJson(request);
-  const email = normalizeEmail(b.email), code = String(b.code || "").replace(/\D/g, "");
-  const bad = (m) => json({ error: "bad_code", message: m }, 400);
-  if (!email || code.length !== 6) return bad("That code didn't match. Try again.");
-  const row = await env.DB.prepare("SELECT * FROM student_verify WHERE email = ?").bind(email).first();
-  if (!row || row.expires_at < now()) return bad("That code has expired. Send a new one.");
-  if (row.attempts >= STUDENT_TRIES) return bad("Too many tries. Send a new code.");
-  if (row.code_hash !== (await sha256(`${env.AUTH_SECRET}:stu:${email}:${code}`))) {
-    await env.DB.prepare("UPDATE student_verify SET attempts = attempts + 1 WHERE email = ?").bind(email).run();
-    return bad("That code didn't match. Try again.");
-  }
-  const token = randomToken();
-  await env.DB.prepare("UPDATE student_verify SET verified_at = ?, token = ?, attempts = ?, expires_at = 0 WHERE email = ?")
-    .bind(now(), token, STUDENT_TRIES, email).run();
-  if (!env.STUDENT_PAY_URL) return json({ error: "not_open", message: "The student plan opens soon." }, 503);
-  const u = new URL(env.STUDENT_PAY_URL);
-  u.searchParams.set("prefilled_email", email);
-  u.searchParams.set("client_reference_id", token);
-  return json({ ok: true, email, url: u.toString() });
-}
 async function stripeWebhook(request, env) {
   const body = await request.text();
-  const whsec = String(env.STRIPE_WEBHOOK_SECRET || "").trim();
-  if (!(await stripeVerify(body, request.headers.get("stripe-signature"), whsec))) {
-    // Dec 7 debugging: the shape of the saved secret (never its value), so a bad paste shows up in Stripe's log.
-    const shape = { set: !!whsec, length: whsec.length, starts_whsec: whsec.startsWith("whsec_"), plain: /^whsec_[A-Za-z0-9]+$/.test(whsec), has_header: !!request.headers.get("stripe-signature") };
-    return json({ error: "bad_signature", secret: shape }, 400);
-  }
+  const signed = await stripeVerify(body, request.headers.get("stripe-signature"), String(env.STRIPE_WEBHOOK_SECRET || "").trim());
+  if (!signed) return json({ error: "bad_signature" }, 400);
   let ev; try { ev = JSON.parse(body); } catch { return json({ error: "bad_json" }, 400); }
-  const o = (ev.data && ev.data.object) || {};
-  const student = !!env.STUDENT_WEEKLY_LINK && o.payment_link === env.STUDENT_WEEKLY_LINK;
-  if (ev.type === "checkout.session.completed" && (WEEKLY_LINKS.has(o.payment_link) || student)) {
-    let email = normalizeEmail((o.customer_details && o.customer_details.email) || o.customer_email);
-    if (!email && !student) return json({ ok: true, skipped: "no_email" });
-    if (student) {                                      // the Weekly goes to the school address they verified
-      const v = o.client_reference_id && await env.DB.prepare("SELECT email FROM student_verify WHERE token = ? AND verified_at IS NOT NULL").bind(o.client_reference_id).first();
-      if (v) email = v.email;
-      else if (!(email && await env.DB.prepare("SELECT 1 FROM student_verify WHERE email = ? AND verified_at IS NOT NULL").bind(email).first())) email = null;
-    }
-    if (student && !email) {             // paid $1 without a school address: tell the admin to refund
-      const { results } = await env.DB.prepare("SELECT email FROM users WHERE status = 'active' AND role = 'admin'").all();
-      const t = `Someone paid for the $12/year student Weekly without verifying a school email (${o.customer_details && o.customer_details.email || "no email"}). The Weekly was not turned on. Refund it in Stripe.`;
-      for (const a of results || []) await sendMail(env, a.email, "Student Weekly: refund needed", t, `<p>${escHtml(t)}</p>`);
-      return json({ ok: true, skipped: "not_school", email });
-    }
-    const stmts = [env.DB.prepare(`INSERT INTO newsletter (email, token, created_at, confirmed_at, paid) VALUES (?, ?, ?, ?, 1)
-      ON CONFLICT(email) DO UPDATE SET paid = 1, unsubscribed_at = NULL, confirmed_at = COALESCE(newsletter.confirmed_at, excluded.confirmed_at)`)
-      .bind(email, randomToken(), now(), now())];
-    if (o.subscription) stmts.push(env.DB.prepare("INSERT OR REPLACE INTO stripe_subs (subscription_id, email, created_at) VALUES (?, ?, ?)").bind(o.subscription, email, now()));
-    await env.DB.batch(stmts);
-    return json({ ok: true, email });
-  }
-  if (ev.type === "customer.subscription.deleted" && o.id) {
-    const row = await env.DB.prepare("SELECT email FROM stripe_subs WHERE subscription_id = ? AND ended_at IS NULL").bind(o.id).first();
-    if (!row) return json({ ok: true, skipped: "not_weekly" });
-    await env.DB.batch([
-      env.DB.prepare("UPDATE stripe_subs SET ended_at = ? WHERE subscription_id = ?").bind(now(), o.id),
-      // Back to the free email unless another live Weekly subscription has the same address.
-      env.DB.prepare(`UPDATE newsletter SET paid = 0 WHERE email = ? AND NOT EXISTS
-        (SELECT 1 FROM stripe_subs WHERE email = ? AND ended_at IS NULL)`).bind(row.email, row.email),
-    ]);
-    return json({ ok: true, email: row.email, ended: true });
-  }
   return json({ ok: true, ignored: ev.type });
-}
-
-const MAIL_ADDRESS = "Stag Hunt, 125 Newport Drive, Naples, FL 34114";
-
-// Monday morning: the week's verified rounds and picks to every confirmed subscriber.
-async function sendNewsletter(env) {
-  const rows = await feedRows(env, NEWSLETTER_DAYS);
-  if (!rows.length) return;                                       // nothing verified this week, no email
-  const { results } = await env.DB.prepare(`SELECT n.email, n.token, n.paid OR COALESCE(u.data_access, 0) OR COALESCE(u.role = 'admin', 0) AS full
-    FROM newsletter n LEFT JOIN users u ON u.email = n.email AND u.status = 'active'
-    WHERE n.confirmed_at IS NOT NULL AND n.unsubscribed_at IS NULL AND (n.last_sent_at IS NULL OR n.last_sent_at < ?)`).bind(now() - 3 * 86400).all();
-  const editions = { 0: newsletterMail(env, splitFeed(rows, false)), 1: newsletterMail(env, splitFeed(rows, true)) };
-  for (const s of results) {
-    const [subject, text, html] = editions[s.full ? 1 : 0];
-    const unsub = `${RP_ORIGIN}/api/newsletter/unsubscribe?t=${s.token}`;
-    const ok = await sendMail(env, s.email, subject, text.replace("{UNSUB}", unsub), html.replace("{UNSUB}", unsub));
-    if (ok) await env.DB.prepare("UPDATE newsletter SET last_sent_at = ? WHERE email = ?").bind(now(), s.email).run();
-  }
-}
-
-// Dec 7 redesign: the email itself lives in src/weekly-mail.js (cards, an at-a-glance list, a facts grid per company).
-function newsletterMail(env, feed) {
-  const week = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "America/New_York" });
-  return weeklyMail(feed, { week, payUrl: payUrl(env), siteUrl: RP_ORIGIN, address: MAIL_ADDRESS, unsub: "{UNSUB}" });
 }
 
 async function priceTestResults(env) {
