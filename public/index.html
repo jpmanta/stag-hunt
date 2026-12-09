@@ -386,16 +386,6 @@ body.landing{display:block}
 .landing .htp{font:400 19px/1.6 var(--serif);color:var(--fg);max-width:640px;margin:0 auto!important;text-wrap:pretty}
 .landing .htp a{color:var(--accent);text-decoration-color:var(--gold-line);text-underline-offset:4px}
 .landing .htq{margin-top:18px!important;color:var(--muted)}
-/* Dec 9 (Jonathan: "keep it simple"): the homepage is the headline, one line, two buttons and the build-not-extract line. Nothing else. */
-.landing main.land.kiss{min-height:calc(100svh / var(--z,1) - 160px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 24px!important;gap:0!important}
-.landing .kiss .lhead{margin:0 auto!important}
-.landing .kiss .vp-what{margin:22px auto 0!important}
-.landing .hcta{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:40px auto 0}
-.landing .hcta .vp-join{min-width:250px}
-.landing .hcta .hmain{background:var(--gold-ink);border-color:var(--gold-ink);color:#fff}
-.landing .hcta .hmain:hover,.landing .hcta .hmain:focus-visible{background:var(--accent);border-color:var(--accent)}
-.landing .kiss-why{margin:36px auto 0!important;font:italic 400 18px/1.4 var(--serif);color:var(--gold-ink)}
-@media (max-width:600px){.landing .hcta{flex-direction:column;align-items:center;width:100%}.landing .hcta .vp-join{width:min(320px,100%);min-width:0}}
 </style>
 <script>if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rvjs");</script>
 </head>
@@ -406,15 +396,156 @@ body.landing{display:block}
   <nav class="toc"><a href="/learn/how-it-works/">How it works</a><a href="/learn/the-group/">Why Stag Hunt</a><a href="/apply/">For founders</a><a href="/pricing/">Pricing</a></nav>
   <div class="hbtns"><a class="btn ghost sm" data-signin href="/login">Sign in</a></div>
 </div></header>
-<main class="land kiss">
-  <h1 class="lhead">Every deal here is backed by the person who shared it.</h1>
-  <p class="lwhat vp-what">No fees. No carry. <a class="vp-price" href="/pricing/">Every price on one page.</a></p>
-  <div class="hcta"><a class="vp-join hmain" href="/pricing/#setup">Get your deal flow set up</a><a class="vp-join" href="/login">Join free</a></div>
-  <p class="kiss-why">We back companies that build, not extract.</p>
+<main class="land">
+  <div class="lgrid">
+    <div class="ltext">
+      <h1 class="lhead">Every deal here is backed by the person who shared it.</h1>
+      <p class="lwhat vp-what">No fees. No carry. <a class="vp-price" href="/pricing/">Every price on one page.</a></p>
+      <p class="lsub vp-sub">We back companies that build, not extract.</p>
+      <p class="vp-why">Alone, we catch hares. Together, we catch the stag.</p>
+      <div class="doors">
+        <a class="door door-main" href="/pricing/#setup"><span class="k">Deal flow setup</span><span class="t"><span class="ln">We organize your deal flow</span> <span class="ln">so the best deals don't get lost.</span></span><span class="go">Get your deal flow set up</span></a>
+        <a class="door" href="/login"><span class="k">Members</span><span class="t"><span class="ln">See the deals</span> <span class="ln">other investors are backing.</span></span><span class="go">Join free</span></a>
+      </div>
+      <p class="vp-data"><a href="/pricing/#data"><svg class="vbars" viewBox="0 0 22 16" aria-hidden="true" focusable="false"><rect x="1" y="12" width="3.4" height="4"/><rect x="6.5" y="9" width="3.4" height="7"/><rect x="12" y="6" width="3.4" height="10"/><rect x="17.5" y="2" width="3.4" height="14"/></svg><span class="vk">Stag Hunt Data</span><span class="vt">Coming soon: where investors put their own money.</span></a></p>
+      
+      <div class="hwork">
+        <ol class="hpath" aria-label="How it works"><svg class="hcurve" viewBox="0 0 120 348" style="height:348px" aria-hidden="true" focusable="false"><defs><mask id="hcm" maskUnits="userSpaceOnUse"><path class="mk" d="M18 18 C18 75.2, 64 64.8, 64 122 C64 179.2, 32 168.8, 32 226 C32 283.2, 76 272.8, 76 330"/></mask></defs><path class="ln" d="M18 18 C18 75.2, 64 64.8, 64 122 C64 179.2, 32 168.8, 32 226 C32 283.2, 76 272.8, 76 330" mask="url(#hcm)"/></svg><li style="--o:0px"><a href="/learn/how-it-works/#i-join" data-s="1"><span class="n">1</span><span class="tx"><b>Join</b><span>Free. No invite.</span></span></a></li><li style="--o:46px"><a href="/learn/how-it-works/#i-share" data-s="2"><span class="n">2</span><span class="tx"><b>Share</b><span>Bring deals you invest in.</span></span></a></li><li style="--o:14px"><a href="/learn/how-it-works/#i-decide" data-s="3"><span class="n">3</span><span class="tx"><b>Decide</b><span>Yes or no, on your own.</span></span></a></li><li style="--o:58px"><a href="/learn/how-it-works/#i-invest" data-s="4"><span class="n">4</span><span class="tx"><b>Invest</b><span>Directly with the company.</span></span></a></li></ol>
+        <div class="sdwrap"><div class="scene" data-s="1"><figure class="sdeal sc-card" aria-label="Step 1, join">
+        <div class="sd-top"><span class="sd-tag">Step 1 &middot; Join</span><span class="sd-sec">Free</span></div>
+        <h2 class="sd-co">Sign up with your email</h2>
+        <p class="sd-one">Enter your email and we send you a sign-in link. Your first sign-in makes your account. No invite, no call, no fee.</p>
+        <label class="sc-field sc-in"><span>Email</span><input type="email" placeholder="you@yourfund.com" autocomplete="off" aria-label="Email (sample, nothing is sent)"></label>
+        <a class="sc-btn" href="/login">Join free <span aria-hidden="true">&rarr;</span></a>
+      </figure></div><div class="scene" data-s="2"><figure class="sdeal sc-card sc-share" aria-label="Step 2, share">
+        <div class="sd-top"><span class="sd-tag">Step 2 &middot; Share</span><span class="sd-sec">Sample deal &middot; made up</span></div>
+        <h2 class="sd-co">Share a deal</h2>
+        <p class="sd-one">When you meet a founder worth backing, share the deal with one of your hunts.</p>
+        <label class="sc-field sc-in"><span>Company name</span><input type="text" value="Fieldline Robotics" maxlength="40" autocomplete="off"></label>
+        <label class="sc-field sc-in"><span>Which hunt sees it?</span><select><option>The first hunt</option><option>A hunt you start</option></select></label>
+        <label class="sc-check"><input type="checkbox" checked><i aria-hidden="true">&#10003;</i>I am investing my own money in this round, or I have already.</label>
+        <button type="button" class="sc-btn sc-go">Share with the hunt <span aria-hidden="true">&rarr;</span></button>
+        <p class="sc-done" aria-live="polite"></p>
+      </figure></div><div class="scene on" data-s="3"><div class="sdcar"><div class="sdtrack" aria-label="Sample deal"><figure class="sdeal" data-y="4" data-n="1" aria-label="Sample deal, made up">
+        <div class="sd-top"><span class="sd-tag">Sample deal &middot; made up</span><span class="sd-sec">Agriculture &middot; SAFE</span></div>
+        <h2 class="sd-co">Fieldline Robotics</h2>
+        <p class="sd-one">Small solar robots that pull weeds on vegetable farms, so growers spray less.</p>
+        <dl class="sd-terms"><div><dt>Raising</dt><dd>$1.5M</dd></div><div><dt>Valuation cap</dt><dd>$12M</dd></div><div><dt>Smallest check</dt><dd>$5,000</dd></div></dl>
+        <div class="sd-calls"><div class="sd-ch"><span>Members' calls</span><span class="sd-tally"><b>4</b> yes &middot; <b>1</b> no</span></div>
+          <div class="sd-dots" aria-hidden="true"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="n"></i></div>
+          <p class="sd-wait">Make your call to see theirs.</p>
+          <div class="sd-you"><span>Your call</span><span class="sd-yn"><button type="button" class="sd-b" data-v="y" aria-pressed="false">Yes</button><button type="button" class="sd-b" data-v="n" aria-pressed="false">No</button></span></div></div>
+        <p class="sd-foot">Shared by a member who is investing their own money in this round.</p>
+      </figure></div></div></div><div class="scene" data-s="4"><figure class="sdeal sc-card sc-inv" aria-label="Step 4, invest">
+        <div class="sd-top"><span class="sd-tag">Step 4 &middot; Invest</span><span class="sd-sec">Sample deal &middot; made up</span></div>
+        <h2 class="sd-co">Invest in Fieldline Robotics</h2>
+        <p class="sd-one">Members invest straight with the company; Stag Hunt never touches the money.</p>
+        <div class="sc-field"><span>Where members invest</span><b>The founder&rsquo;s own link</b></div>
+        <div class="sc-lab">Your check</div>
+        <div class="sc-chips" role="group" aria-label="Your check"><button type="button" aria-pressed="true">$5,000</button><button type="button" aria-pressed="false">$10,000</button><button type="button" aria-pressed="false">$25,000</button></div>
+        <button type="button" class="sc-btn sc-go">Open the company&rsquo;s link <span aria-hidden="true">&rarr;</span></button>
+        <p class="sc-done" aria-live="polite"></p>
+      </figure></div></div>
+      </div>
+      <section class="htruth" aria-labelledby="htruth-h">
+        <h2 id="htruth-h">How it's different</h2>
+        <div class="htwrap"><table class="htcmp"><thead><tr><th></th><th>Who decides</th><th>Fees</th><th>Smallest amount</th><th>Where deals come from</th></tr></thead><tbody>
+          <tr class="us"><th>Stag Hunt</th><td>You</td><td>None</td><td>Any amount</td><td>Every member</td></tr>
+          <tr><th>On your own</th><td>You</td><td>None</td><td>Any amount</td><td>People you know</td></tr>
+          <tr><th>Angel club</th><td>Each member</td><td>Yearly dues</td><td>About $25K</td><td>Founders who pitch the club</td></tr>
+          <tr><th>Syndicate</th><td>One lead investor; you follow or not</td><td>A cut of the profits</td><td>A few thousand</td><td>The lead investor</td></tr>
+          <tr><th>Crowdfunding</th><td>You</td><td>Website fees</td><td>About $100</td><td>Anyone who lists</td></tr>
+          <tr><th>Venture fund</th><td>The fund's partners</td><td>2% a year and 20% of the profits</td><td>$250K or more, locked up for 10 years</td><td>The partners</td></tr>
+        </tbody></table></div>
+        <p class="htnote">Typical terms. Each fund, club and website is different.</p>
+        <h2 class="htmoney">How Stag Hunt makes money</h2>
+        <p class="htp">Stag Hunt takes no fees from deals or companies. It makes money from two optional services for investors: <a href="/pricing/#setup">deal flow setup</a>, paid once, and <a href="/pricing/#data">Stag Hunt Data</a>, a paid plan that is not open yet. <a href="/privacy/">How the data stays anonymous &rarr;</a></p>
+        <p class="htp htq">Questions? Email <a href="mailto:jonathan@staghunts.com">jonathan@staghunts.com</a>.</p>
+      </section>
+    </div>
+  </div>
 </main>
 </div>
 
+<section class="season" id="season" aria-label="Cave drawing">
+  <figure class="xv" style="--xvw:560px"><style>.xv{margin:56px auto 36px;max-width:var(--xvw,640px)}.xv .vf{position:relative;border:1px solid var(--line);background:#F9F7F2;border-radius:10px;overflow:hidden}.xv video{display:block;width:100%;height:auto;aspect-ratio:16/9}.xv figcaption{font:400 16.5px/1.5 var(--serif);color:var(--muted);text-align:center;margin-top:12px;text-wrap:balance}.xv .xv-play{position:absolute;left:50%;top:35.56%;width:16%;min-width:58px;aspect-ratio:1;transform:translate(-50%,-50%);border:0;padding:0;border-radius:50%;background:transparent;color:#14244A;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 5px -3px rgba(20,36,74,.3);cursor:pointer}.xv .xv-play[hidden],.xv .xv-badge[hidden]{display:none}.xv .xv-play::after,.xv .xv-play::before{content:none}.xv .xv-play svg{width:100%;height:100%}.xv .xv-badge{position:absolute;right:3%;top:4.5%;display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:var(--bg);font:500 13px/1 Inter,system-ui,sans-serif;padding:7px 12px 7px 10px;border-radius:999px;pointer-events:none}.xv .xv-badge svg{width:11px;height:11px}.xv .vf.ready video{cursor:pointer}.xv .xv-play:focus-visible{outline:2px solid #14244A;outline-offset:4px}.xv .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(prefers-reduced-motion:no-preference){.xv .xv-play{transition:transform .2s ease-out}.xv .xv-play:hover{transform:translate(-50%,-50%) scale(1.06)}}</style><div class="vf"><video controls playsinline preload="none" poster="/video/why.jpg?v=dec9b" width="1920" height="1080" aria-label="Video: why each member decides alone"><source src="/video/why.mp4?v=dec9" type="video/mp4"><track kind="captions" srclang="en" label="English" src="/video/why.vtt?v=dec9"><a href="/video/why.mp4?v=dec9">Open the video: why each member decides alone</a></video><button class="xv-play" type="button" hidden><span class="vh">Play the video: why each member decides alone</span><svg viewBox="-22.65 -22.65 45.3 45.3" aria-hidden="true" focusable="false"><defs><radialGradient id="xv-gloss" cx=".32" cy=".28" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".10"/></radialGradient></defs><circle r="22" fill="#fff" stroke="#3E5079" stroke-width="1.3"/><circle r="22" fill="url(#xv-gloss)"/><circle r="18.7" fill="none" stroke="#b89a5e" stroke-width=".6"/><g transform="scale(0.3564) translate(-51.5 -50)"><path d="M33.2 41.2 C36 31.4 42 22.4 50.2 16 C52.2 14.8 53.8 16.6 52.6 18.8 C46.8 25 41.8 33 38.8 43.2 Z" fill="#3E5079"/><path d="M15.5 47.5 C16.4 43 20.6 39.6 26 38.8 C28.4 38.5 30.6 38.6 32.4 39.2 C37.2 40.6 40.4 43.6 42.6 47.6 C46.6 52.2 52.6 54.4 60.4 54.4 C72.6 54.4 82.4 61.4 85.4 71.2 C87.4 78.2 84.2 84.4 77.4 86.4 C76 86.8 74.6 87 73 87 L40.6 87 C36.6 87 34.4 85 35.2 82 C36 77.4 35.2 72.4 32.4 67.6 C29.8 63 27.4 59.2 25 57 C21 55.6 17.4 53 16 50.2 Z" fill="#14244A"/><path d="M28.6 40.2 C28.4 30 31.6 20.2 37.8 12 C39.6 10.2 41.8 11.2 41 13.8 C37.2 21.8 35.2 30.8 35.4 41.2 Z" fill="#14244A"/><circle cx="85.6" cy="68" r="4.6" fill="#14244A"/><path d="M61 86.4 C58.4 77.6 64.4 68.2 75.8 68.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/><circle cx="23.4" cy="45.2" r="1.7" fill="#fff"/></g></svg></button><span class="xv-badge" aria-hidden="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.6 5.8v12.4L19 12z" fill="currentColor"/></svg>Watch · 0:27</span></div><script>(function(){[].forEach.call(document.querySelectorAll(".xv"),function(f){var v=f.querySelector("video"),b=f.querySelector(".xv-play"),g=f.querySelector(".xv-badge"),vf=f.querySelector(".vf");if(!v||!b||!v.play)return;function started(){b.hidden=true;if(g)g.hidden=true;vf.classList.remove("ready");v.controls=true;}v.controls=false;b.hidden=false;if(g)g.hidden=false;vf.classList.add("ready");v.addEventListener("click",function(){if(!v.controls)b.click();});b.addEventListener("click",function(){started();var p=v.play();if(p&&p.catch)p.catch(function(){});});v.addEventListener("play",started);v.addEventListener("error",function(){started();});});})();</script></figure>
+  <div class="vp-end"><a class="vp-join" href="/login">Join as an investor</a><a class="vp-join" href="/apply/">Apply as a founder</a></div>
+  <div class="cave-line">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 108 1440 292" role="img" aria-label="Cave drawing in one line: a hunter alone catches a hare, two archers hunt a stag together, and another hunter alone catches a hare" style="display: block">
+<style>@keyframes chflick{0%{opacity:.75}14%{opacity:.95}28%{opacity:.7}42%{opacity:1}57%{opacity:.8}71%{opacity:.92}85%{opacity:.72}100%{opacity:.75}}</style>
+<defs>
+<filter id="ch-paint" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="14" result="t"></feTurbulence>
+<feDisplacementMap in="SourceGraphic" in2="t" scale="10" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap>
+<feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="5" result="g"></feTurbulence>
+<feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.65" result="worn"></feColorMatrix>
+<feComposite in="d" in2="worn" operator="in"></feComposite>
+</filter>
+<g id="ch-ar">
+<circle cx="250" cy="300" r="11" stroke="none"></circle>
+<path stroke="none" d="M234,316 L268,316 L255,372 L247,372 Z"></path>
+<path stroke="none" d="M252,290 L243,271 L257,286 Z"></path>
+<g fill="none">
+<path stroke-width="6" d="M251,368 L224,418 L204,450"></path>
+<path stroke-width="6" d="M251,368 L284,410 L302,448"></path>
+<path stroke-width="5" d="M262,321 L308,313"></path>
+<path stroke-width="5" d="M238,321 L268,316"></path>
+<path stroke-width="4" d="M306,268 Q340,312 306,356"></path>
+<path stroke-width="1.5" d="M306,268 L268,315 L306,356"></path>
+<path stroke-width="3" d="M268,315 L382,306"></path>
+</g>
+<path stroke="none" d="M386,306 L371,299 L373,313 Z"></path>
+</g>
+<g id="ch-lone">
+<circle cx="0" cy="-58" r="7" stroke="none"></circle>
+<path stroke="none" d="M-9,-49 L9,-49 L3,-15 L-3,-15 Z"></path>
+<g fill="none"><path stroke-width="4.5" d="M0,-17 L-11,4 L-18,24"></path><path stroke-width="4.5" d="M0,-17 L9,4 L17,24"></path><path stroke-width="4" d="M6,-45 L22,-36"></path><path stroke-width="4" d="M-6,-45 L-14,-30"></path><path stroke-width="2.5" d="M10,-62 L44,10"></path></g>
+<path stroke="none" d="M48,19 L39.5,12 L48.5,8 Z"></path>
+</g>
+<g id="ch-hare">
+<path fill="#D8BE86" stroke="currentColor" stroke-width="3" d="M-26,4 C-24,-12 4,-16 18,-8 C26,-4 30,2 28,8 C20,14 -14,16 -26,4 Z"></path>
+<path fill="#D8BE86" stroke="currentColor" stroke-width="3" d="M16,-6 C22,-16 34,-17 39,-10 C41,-5 35,-1 26,-1 Z"></path>
+<g fill="none" stroke="currentColor" stroke-linecap="round"><path stroke-width="4" d="M27,-13 C24,-24 21,-30 17,-38"></path><path stroke-width="4" d="M32,-14 C33,-24 35,-30 34,-38"></path><path stroke-width="3.5" d="M20,8 L34,15"></path><path stroke-width="4" d="M-18,9 L-30,17 L-42,15"></path></g>
+<circle cx="-28" cy="-1" r="4.5" fill="currentColor" stroke="none"></circle>
+</g>
+</defs>
+<g filter="url(#ch-paint)" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" opacity="1">
+<g transform="translate(155,-75)">
+<path stroke="none" fill="#D8BE86" d="M520,360 C540,330 640,325 680,345 C700,355 705,385 690,398 C660,415 570,415 540,405 C522,398 515,378 520,360 Z"></path>
+<path stroke="none" fill="#D8BE86" d="M532,372 C520,340 506,314 494,296 L472,288 L452,296 L458,305 L478,308 C490,326 503,352 512,380 Z"></path>
+<g fill="none" stroke="currentColor" stroke-width="5"><path d="M520,360 C540,330 640,325 680,345 C700,355 705,385 690,398 C660,415 570,415 540,405 C522,398 515,378 520,360 Z"></path><path d="M532,372 C520,340 506,314 494,296 L472,288 L452,296 L458,305 L478,308 C490,326 503,352 512,380 Z"></path></g>
+<g stroke="none"><circle cx="585" cy="298" r="6.5"></circle><circle cx="608" cy="293" r="5.5"></circle><circle cx="631" cy="298" r="4.5"></circle><circle cx="654" cy="293" r="6.5"></circle><circle cx="677" cy="298" r="5.5"></circle><circle cx="700" cy="293" r="4.5"></circle></g>
+<g fill="none" stroke-width="7">
+<path d="M538,396 L506,428 L486,440"></path>
+<path d="M552,402 L526,446"></path>
+<path d="M682,390 L718,420 L738,428"></path>
+<path d="M668,398 L698,442"></path>
+<path d="M690,352 L706,340"></path>
+</g>
+<g fill="none" stroke-width="4.5">
+<path d="M486,292 C478,262 484,238 504,216"></path>
+<path d="M482,266 L464,252"></path>
+<path d="M486,246 L472,230"></path>
+<path d="M504,216 L498,200"></path>
+<path d="M504,216 L522,208"></path>
+<path d="M494,292 C506,266 522,250 544,240"></path>
+<path d="M512,260 L518,240"></path>
+<path d="M530,248 L540,230"></path>
+</g>
+</g>
+<use href="#ch-lone" transform="translate(95,350) scale(1.2,1.2)"></use>
+<use href="#ch-hare" transform="translate(195,362) scale(1.05,1.05)"></use>
+<use href="#ch-lone" transform="translate(1405,350) scale(-1.2,1.2)"></use>
+<use href="#ch-hare" transform="translate(1305,362) scale(-1.05,1.05)"></use>
+<g fill="none" stroke-width="2.6"><path d="M323,377 Q321,369 317,364"></path><path d="M330,377 Q330,367 331,360"></path><path d="M336,377 Q339,369 344,366"></path><path d="M467,377 Q465,369 461,364"></path><path d="M474,377 Q474,367 475,360"></path><path d="M480,377 Q483,369 488,366"></path><path d="M1019,377 Q1017,369 1013,364"></path><path d="M1026,377 Q1026,367 1027,360"></path><path d="M1032,377 Q1035,369 1040,366"></path><path d="M1163,377 Q1161,369 1157,364"></path><path d="M1170,377 Q1170,367 1171,360"></path><path d="M1176,377 Q1179,369 1184,366"></path><path d="M35,380 Q33,372 29,367"></path><path d="M42,380 Q42,370 43,363"></path><path d="M48,380 Q51,372 56,369"></path><path d="M245,378 Q243,370 239,365"></path><path d="M252,378 Q252,368 253,361"></path><path d="M258,378 Q261,370 266,367"></path><path d="M1241,378 Q1239,370 1235,365"></path><path d="M1248,378 Q1248,368 1249,361"></path><path d="M1254,378 Q1257,370 1262,367"></path><path d="M1451,380 Q1449,372 1445,367"></path><path d="M1458,380 Q1458,370 1459,363"></path><path d="M1464,380 Q1467,372 1472,369"></path></g>
+<use href="#ch-ar" transform="translate(150,-75)"></use>
+<use href="#ch-ar" transform="translate(1350,-75) scale(-1,1)"></use>
+</g>
+<line x1="40" y1="392" x2="1460" y2="392" stroke="#B08D3E" stroke-width="2"></line>
+</svg>
+</div>
 
+</section>
 <div class="landing-end">
   <p class="landfine">Not a fund, a broker or investment advice · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/contact/">Contact</a> · <br>Built by <a href="https://jonathanmanta.com" rel="author">Jonathan Manta</a></p>
 </div>
