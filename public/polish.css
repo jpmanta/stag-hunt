@@ -66,3 +66,7 @@ html:not(.scrolled) body.home header{border-bottom-color:transparent!important}
 .ready{font:18px/1.55 var(--serif);background:var(--sunk);border-radius:4px;padding:16px 20px;margin:0 0 36px}
 .ready b{color:var(--accent)}
 @media (max-width:600px){.steps3{grid-template-columns:1fr;gap:22px}}
+
+/* Dec 9 (Jonathan: "when you go over the button it should have the gold, not the blue... keep the themes consistent throughout the site").
+   Every button on the public pages fills gold on hover, with white text. */
+html body.home .btn:not(.ghost):not(:disabled):not(#_):hover,html body.home .btn:not(.ghost):not(:disabled):not(#_):focus-visible{background:var(--gold-ink)!important;border-color:var(--gold-ink)!important;color:#fff!important}
