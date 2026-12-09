@@ -1287,9 +1287,7 @@ async function viewStags(_, seq) {
     <div class="slmast"><div class="slkick">Hunting Season ${g.season}</div><h1>The Midas List</h1>
       <div class="sldek">The members who found great companies first. Every deal is sealed with the date it was shared, so nobody can claim a call after the fact.</div>
       <div class="slmeta">${ranked.length} ranked · ${unranked.length} on the way · ranked by the share of their deals that went well</div></div>
-    <details class="slhow" id="slhow"><summary>How the game works: watch, then try a round</summary>
-      <video controls playsinline preload="none" poster="/learn/midas-list/midas.jpg?v=dec8" width="1920" height="1080" aria-label="Video: how the Midas List works">
-        <source src="/learn/midas-list/midas.mp4?v=dec8" type="video/mp4"><track kind="captions" srclang="en" label="English" src="/learn/midas-list/midas.vtt?v=dec8"></video>
+    <details class="slhow" id="slhow"><summary>How the game works: try a round</summary>
       <div id="tryit"></div></details>
     ${top ? `<div class="sltop"><div class="slno">No. 1</div>${avatar(top.name, top.id, "xl")}<div class="grow">
       <a class="slname big" href="#/members/${esc(top.id)}">${esc(top.name)}</a>${top.id === state.me.id ? ' <span class="faint small">you</span>' : ""}
