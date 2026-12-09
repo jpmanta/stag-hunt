@@ -84,7 +84,7 @@ export default {
   // Scheduled jobs: weekly digest (Mondays) and monthly backup (1st of the month)
   async scheduled(event, env, ctx) {
     ctx.waitUntil(cleanup(env));
-    if (event.cron === "7 13 * * 1") { ctx.waitUntil(sendWeeklyDigest(env)); ctx.waitUntil(sendNewsletter(env)); }
+    if (event.cron === "7 13 * * 1") { ctx.waitUntil(sendWeeklyDigest(env)); } // Dec 9: Stag Hunt Weekly retired; sendNewsletter no longer runs
     if (event.cron === "17 14 1 * *") ctx.waitUntil(sendMonthlyBackup(env));
     if (event.cron === "23 4 * * *") { ctx.waitUntil(sealLedger(env)); ctx.waitUntil(letInWaiting(env)); ctx.waitUntil(askOutcomes(env)); ctx.waitUntil(askAfterCalls(env)); }
   },
@@ -100,6 +100,8 @@ async function handle(request, env, ctx) {
   if (url.pathname === "/.well-known/assetlinks.json") return androidSiteFile(env);
   if (!url.pathname.startsWith("/api/")) {
     // An old address that moved goes straight to its new page (see moved.js).
+    // Dec 9: Stag Hunt Weekly retired; /picks and its pages go to Stag Hunt Data. Code kept on branch keep-the-weekly-2026-12-09.
+    if (/^\/picks(\/|$)/.test(url.pathname)) return Response.redirect(new URL("/data/", url.origin).toString(), 301);
     const moved = movedTo(url.pathname);
     if (moved) return Response.redirect(new URL(moved, url.origin).toString(), 301);
     // A video asked for in parts (Safari and every iPhone do) needs a "206" answer the file store does not give.
@@ -1190,7 +1192,7 @@ async function newsletterUnsubscribe(env, url, method) {
   if (method === "POST") return json({ ok: true });              // one-click unsubscribe from the mail app
   return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsubscribed · Stag Hunt</title>
 <body style="font:17px/1.6 Georgia,serif;color:#1B2233;background:#FAF9F6;max-width:520px;margin:80px auto;padding:0 20px;text-align:center">
-<h1 style="font-weight:500">You're unsubscribed</h1><p>You won't get the Stag Hunt weekly email again.</p><p><a href="/picks/" style="color:#14244A">Back to Stag Hunt</a></p></body>`,
+<h1 style="font-weight:500">You're unsubscribed</h1><p>You won't get the Stag Hunt weekly email again.</p><p><a href="/" style="color:#14244A">Back to Stag Hunt</a></p></body>`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 
