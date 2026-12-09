@@ -1154,6 +1154,52 @@ async function viewMembers(_, seq) {
   live(async () => { await loadPhotos(); router(); }, (ev) => ev.what === "members" || ev.type === "deal_posted");
 }
 
+// ------------------------------------------------------------ try a round (Dec 8): a practice round with made-up deals.
+// It saves nothing and calls no API. It follows the real rules: a call locks; when two members called a deal differently,
+// the one who was right takes points (equal ratings, K 32: 16 each); hunts play board by board.
+const TRY_COS = [["Tidewell", "Batteries that store solar power for apartment buildings"], ["Ledgerly", "Bookkeeping that runs itself for small shops"],
+  ["Northpaw", "Vet visits by video for farms"], ["Quillo", "Tutoring in any language, matched in a minute"], ["Brightseed", "Seeds bred to grow with less water"],
+  ["Harbor Health", "Home checkups for people over 70"], ["Kilnworks", "Low-heat cement for builders"], ["Openroute", "Delivery routes planned for small fleets"]];
+const TRY_OUT = ["unicorn", "breakout", "on_track", "struggling", "dead"];
+function tryRound(root) {
+  if (!root) return;
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const outcome = () => { const r = Math.random(); return r < .08 ? "unicorn" : r < .3 ? "breakout" : r < .52 ? "on_track" : r < .75 ? "struggling" : "dead"; };
+  const deals = [...TRY_COS].sort(() => Math.random() - .5).slice(0, 3).map(([name, line]) => ({ name, line, out: outcome(), others: [Math.random() < .5, Math.random() < .5], call: null }));
+  let rating = 1200;
+  const rank = (o) => TRY_OUT.length - 1 - TRY_OUT.indexOf(o);
+  const draw = () => {
+    const done = deals.filter((d) => d.call !== null).length;
+    const cur = deals.find((d) => d.call === null);
+    const card = (d) => { const right = d.call === goodOutcome(d.out);
+      const diff = d.others.filter((o) => o !== d.call).length;
+      return `<div class="trycard"><div><b>${esc(d.name)}</b> <span class="muted small">${esc(d.line)}</span></div>
+        <div class="small" style="margin-top:4px">You said <b>${d.call ? "yes" : "no"}</b> · locked. It turned out: <span class="pill${goodOutcome(d.out) ? " hit" : ""}">${OUTCOME[d.out]}</span>
+        ${right ? "Your call was right." : "Your call was wrong."} ${diff ? `${diff} of the 2 others called it differently: ${right ? "+" : "−"}${16 * diff}.` : "The 2 others called it the same way: no change."}</div></div>`; };
+    let html = `<div class="small faint" style="margin:10px 0">A practice round with made-up companies. Nothing is saved. Your practice rating: <b>${rating}</b></div>`;
+    html += deals.filter((d) => d.call !== null).map(card).join("");
+    if (cur) html += `<div class="trycard now"><div class="small faint">Deal ${done + 1} of 3, shared by another member</div><div style="margin-top:4px"><b>${esc(cur.name)}</b> <span class="muted small">${esc(cur.line)}</span></div>
+      <div style="margin:10px 0 4px">Want to meet the team?</div><div class="row" style="gap:8px"><button class="btn sm" data-c="1">Yes</button><button class="btn ghost sm" data-c="0">No</button></div></div>`;
+    else {
+      const mine = deals.map((d) => d.out), theirs = [outcome(), outcome()];
+      let w = 0, dr = 0, l = 0; for (const a of mine) for (const b of theirs) { const x = rank(a) - rank(b); if (x > 0) w++; else if (x < 0) l++; else dr++; }
+      const score = (w + dr / 2) / (w + dr + l), gain = Math.round(32 * (score - .5));
+      html += `<div class="trycard"><div><b>Season match</b> <span class="muted small">your hunt's three deals against another hunt's two</span></div>
+        <div class="small" style="margin-top:4px">Their deals: ${theirs.map((o) => `<span class="pill${goodOutcome(o) ? " hit" : ""}">${OUTCOME[o]}</span>`).join(" ")}</div>
+        <div style="margin-top:6px">${score > .5 ? "Your hunt won" : score < .5 ? "Your hunt lost" : "A draw"}: boards ${w} won, ${dr} drawn, ${l} lost. Hunt rating 1200 → <b>${1200 + gain}</b>.</div>
+        <div class="small muted" style="margin-top:6px">${score > .5 ? "Win the most at the end of the season, on December 31, and your hunt could be Hunt of the Season." : "Every new season starts fresh on January 1."}
+        ${mine.includes("unicorn") ? " One of your deals became a unicorn: whoever shared it first could be Stag of the Season." : ""} Awards are honors, never money.</div>
+        <button class="btn ghost sm" style="margin-top:10px" id="tryagain">Play again</button></div>`;
+    }
+    root.innerHTML = html;
+    root.querySelectorAll("[data-c]").forEach((b) => b.addEventListener("click", () => {
+      const d = deals.find((x) => x.call === null); d.call = b.dataset.c === "1";
+      const right = d.call === goodOutcome(d.out); rating += (right ? 16 : -16) * d.others.filter((o) => o !== d.call).length; draw(); }));
+    const again = root.querySelector("#tryagain"); if (again) again.addEventListener("click", () => tryRound(root));
+  };
+  draw();
+}
+
 // ------------------------------------------------------------ the Stag List (Dec 8; src/game.js)
 // Members only, and only you and people in your hunts. Ranks judgment with the number of deals beside it.
 async function viewStags(_, seq) {
@@ -1227,6 +1273,8 @@ async function viewStags(_, seq) {
     .slright{text-align:right;flex:none;min-width:110px}.slpct{font:500 26px/1 var(--serif)}
     .sllist.quiet .slrank{color:var(--faint);font-size:24px}.sllist.quiet .slname{font-size:20px}
     .slsub{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:6px 0 4px}
+    .slhow{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:12px 16px;margin-bottom:22px}.slhow>summary{cursor:pointer;font:500 19px var(--serif)}
+    .slhow video{width:100%;height:auto;margin-top:12px;border-radius:6px;background:#000}.trycard{border-top:1px solid var(--line);padding:12px 0}.trycard.now{border:1px solid var(--gold-line);border-radius:8px;padding:12px 14px;margin-top:8px}
     .slawards{display:grid;gap:12px;margin:8px 0 4px}.slaward-season{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:14px 16px}
     .slaward-y{font:500 20px var(--serif);margin-bottom:6px}.slaward{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}
     .sltrophy{color:var(--gold);font-size:20px;line-height:1.2;width:20px;text-align:center}.slaward-name{font:600 11px/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink)}
@@ -1239,6 +1287,10 @@ async function viewStags(_, seq) {
     <div class="slmast"><div class="slkick">Hunting Season ${g.season}</div><h1>The Midas List</h1>
       <div class="sldek">The members who found great companies first. Every deal is sealed with the date it was shared, so nobody can claim a call after the fact.</div>
       <div class="slmeta">${ranked.length} ranked · ${unranked.length} on the way · ranked by the share of their deals that went well</div></div>
+    <details class="slhow" id="slhow"><summary>How the game works: watch, then try a round</summary>
+      <video controls playsinline preload="none" poster="/learn/midas-list/midas.jpg?v=dec8" width="1920" height="1080" aria-label="Video: how the Midas List works">
+        <source src="/learn/midas-list/midas.mp4?v=dec8" type="video/mp4"><track kind="captions" srclang="en" label="English" src="/learn/midas-list/midas.vtt?v=dec8"></video>
+      <div id="tryit"></div></details>
     ${top ? `<div class="sltop"><div class="slno">No. 1</div>${avatar(top.name, top.id, "xl")}<div class="grow">
       <a class="slname big" href="#/members/${esc(top.id)}">${esc(top.name)}</a>${top.id === state.me.id ? ' <span class="faint small">you</span>' : ""}
       <div class="slline">${best(top) ? `First to call ${best(top)}` : ""}</div>
@@ -1283,6 +1335,7 @@ async function viewStags(_, seq) {
       <div><b>Awards</b>: given when a season ends on December 31. Until then they show who leads. Honors only.</div>
       <div>Members appear here only to you and people in your hunts; hunt names show to every member. It never changes which deals anyone sees. No prizes and no money.</div>
     </div>`;
+  tryRound($("#tryit"));
   live(() => router(), (ev) => ev.what === "members" || ev.what === "deal");
 }
 
