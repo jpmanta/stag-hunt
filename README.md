@@ -1,6 +1,6 @@
 # Stag Hunt
 
-The code behind [staghunts.com](https://staghunts.com): investors share the startup deals they find, each decides alone, and each invests directly. It is free, it never handles money, and every call is locked before the outcome is known.
+The code behind [staghunts.com](https://staghunts.com): investors share the startup deals they find, each decides alone, and each invests directly. Joining and sharing deals are free, it never handles money, and every call is locked before the outcome is known.
 
 The code is open so anyone can read the rules and check that the site follows them.
 
@@ -10,7 +10,7 @@ The code is open so anyone can read the rules and check that the site follows th
 2. A call cannot be changed once made.
 3. Every deal has one person who vouches for the founders and handles introductions.
 4. Stag Hunt never holds, pools or moves money. Investors invest directly.
-5. No fees from anyone.
+5. No fees on deals, and none from companies.
 6. A deal is visible only to the hunts it was shared with.
 7. Only you can share your own record or checks.
 8. Stag Hunt suggests and never decides.
@@ -34,7 +34,7 @@ It runs as one Cloudflare Worker with a D1 (SQLite) database.
 
 | What | Where |
 | --- | --- |
-| Public pages | `public/index.html`, `public/login.html` and one folder per page (`apply`, `contact`, `terms`, `privacy`, `data`, `picks`, `pitch`, `call`, `track`, `learn` and its chapters) |
+| Public pages | `public/index.html`, `public/login.html` and one folder per page (`apply`, `contact`, `pricing`, `terms`, `privacy`, `pitch`, `call`, `track`, `growth`, `learn` and its chapters) |
 | Members' app | `public/app.html` and `public/app.js` |
 | Styles | `style.css` (the palette in one `:root` block at the top, then the app and shared parts), `home.css` (public pages), `polish.css` (motion), `a11y.css` (Reading help themes). Each file starts with a contents list. The homepage keeps its own styles in two labeled blocks in its head |
 | Icons | Drawn inline in the pages. Decorative ones carry `aria-hidden="true" focusable="false"`; ones that mean something carry `role="img"` and a label. The mark is one fixed drawing, the same on every page; `src/pages.test.js` fails if it drifts |
@@ -42,7 +42,7 @@ It runs as one Cloudflare Worker with a D1 (SQLite) database.
 | Translation | `public/i18n.js` and the globe picker in `a11y.js`; the server side is `/api/translate` in `src/index.js`. Anything marked `translate="no"` stays in English |
 | Read aloud | `a11y.js` reads only real text in the page. Keep words out of SVGs and out of text built by scripts |
 | Voices | `/api/voices` and `/api/voice` in `src/index.js` |
-| Scheduled jobs | `wrangler.jsonc` (`triggers.crons`) and `scheduled` in `src/index.js`: Monday digest and newsletter, monthly backup, nightly ledger seal and follow-ups |
+| Scheduled jobs | `wrangler.jsonc` (`triggers.crons`) and `scheduled` in `src/index.js`: Monday digest, monthly backup, nightly ledger seal and follow-ups |
 | Secrets | Set with `wrangler secret put`, never in files: `AUTH_SECRET`, `ELEVENLABS_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_WEBHOOK_SECRET`, `MASTRA_SERVER_TOKEN`, `NOTICE_KEY` and the voice ids |
 | Versions | Every page loads a file with the same `?v=` number. Change a file, raise its number on every page; the test checks this |
 
@@ -50,16 +50,16 @@ It runs as one Cloudflare Worker with a D1 (SQLite) database.
 
 | Script | Loaded by |
 | --- | --- |
-| `public/a11y.js` | 21 of 23 pages |
+| `public/a11y.js` | 19 of 20 pages |
 | `public/app.js` | `/app` |
 | `public/call/call.js` | `/call/` |
-| `public/data/hunt.js` | `/data/` |
 | `public/group-hunt.js` | `/learn/the-group/` |
 | `public/home.js` | `/learn/the-game/`, `/learn/the-proof/`, `/learn/why-groups-settle/` |
 | `public/passkey.js` | `/app`, `/login` |
 | `public/pitch/pitch.js` | `/pitch/` |
-| `public/polish.js` | 19 of 23 pages |
-| `public/quotes.js` | 14 of 23 pages |
+| `public/polish.js` | 17 of 20 pages |
+| `public/pricing/hunt.js` | `/pricing/` |
+| `public/quotes.js` | 11 of 20 pages |
 | `public/recorder.js` | `/app`, `/pitch/` |
 | `public/season-earth.js` | `/apply/`, `/learn/how-it-works/`, `/learn/the-game/`, `/learn/the-group/`, `/learn/the-group/rules/`, `/learn/the-proof/`, `/learn/why-groups-settle/` |
 | `public/season-mini.js` | `/apply/`, `/learn/how-it-works/`, `/learn/the-game/`, `/learn/the-group/`, `/learn/the-group/rules/`, `/learn/the-proof/`, `/learn/why-groups-settle/` |
@@ -90,6 +90,6 @@ Please report it privately through the [contact form](https://staghunts.com/cont
 
 MIT. Use it, copy it, change it. See [LICENSE](LICENSE).
 
-One exception: the videos in `public/learn/how-it-works/` (`*.mp4`: the two How it works videos and the investor walkthrough) are narrated in Jonathan Manta's voice. They are not under the MIT license. All rights reserved.
+One exception: the videos in `public/learn/how-it-works/` and `public/video/` (`*.mp4`: the How it works videos, the investor walkthrough and the two explainers) are narrated in Jonathan Manta's voice. They are not under the MIT license. All rights reserved.
 
 Stag Hunt is not a fund, a broker or investment advice.

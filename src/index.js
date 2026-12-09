@@ -100,10 +100,6 @@ async function handle(request, env, ctx) {
   if (url.pathname === "/.well-known/assetlinks.json") return androidSiteFile(env);
   if (!url.pathname.startsWith("/api/")) {
     // An old address that moved goes straight to its new page (see moved.js).
-    // Dec 9: Stag Hunt Weekly retired; /picks and its pages go to Stag Hunt Data. Code kept on branch keep-the-weekly-2026-12-09.
-    if (/^\/picks(\/|$)/.test(url.pathname)) return Response.redirect(new URL("/pricing/#data", url.origin).toString(), 301);
-    // Dec 9: Stag Hunt Data lives on Pricing now; the old page address goes there (its script, /data/hunt.js, is still served).
-    if (/^\/data\/?$/.test(url.pathname) || url.pathname === "/data/index.html") return Response.redirect(new URL("/pricing/#data", url.origin).toString(), 301);
     const moved = movedTo(url.pathname);
     if (moved) return Response.redirect(new URL(moved, url.origin).toString(), 301);
     // A video asked for in parts (Safari and every iPhone do) needs a "206" answer the file store does not give.

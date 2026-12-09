@@ -323,9 +323,6 @@ input[type=range]{border:0!important;box-shadow:none!important;background:none}
 .tabbar{display:none}
 .dealcards{display:none}
 .nav-profile{margin-top:auto}
-.home .founder{display:flex;margin-top:18px}
-.home .founder .by{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.home .founder .sig{font:400 40px/1 "Pinyon Script",cursive;color:var(--forest);letter-spacing:.01em}
 @media(max-width:860px){
   /* app shell */
   #menu{display:none}
@@ -376,11 +373,6 @@ input[type=range]{border:0!important;box-shadow:none!important;background:none}
 }
 /* section kickers share the .num class with table number columns: keep them left-aligned */
 .group .num{text-align:left!important;font-family:var(--mono)}
-.home .founder{flex-wrap:wrap;gap:4px 14px;align-items:center}
-.home .founder .by{white-space:nowrap}
-/* signature: smaller */
-.home .founder .sig{font-size:28px!important}
-@media(max-width:600px){.home .founder .sig{font-size:25px!important}}
 
 /* Google button (follows Google's light button style) */
 .gbtn{background:#fff!important;color:#1f1f1f!important;border:1px solid #dadce0!important;margin-top:10px!important;gap:12px;font:500 14.5px/1 var(--sans)!important;letter-spacing:.01em!important;text-transform:none!important}

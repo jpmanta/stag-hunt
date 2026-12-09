@@ -1,4 +1,4 @@
-/* Dec 6: Stag Hunt Data, the playable example on /data. Loaded by /data/ only. It replaced dash.js, which is no longer in the site.
+/* Dec 6: Stag Hunt Data, the playable example on Pricing. Loaded by /pricing/ only.
    Everything here is SIMULATED. No real deal, member or company is in it, and nothing is sent or saved.
 
    One simulated world drives every chart, so the numbers agree with each other:
