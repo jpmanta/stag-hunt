@@ -379,6 +379,7 @@ html[data-a11y-theme=dark] .hd{--c0:#C3CDE4;--c1:#8E9DC0;--c2:#5E6C8E;--c3:#C494
 (function(){
   // Dec 9 (Jonathan approved): the $50 vs $100 test is paused until there is real traffic. Everyone sees $50, as printed above.
   // Views and reservations are still counted (all at $50). ?price=100 still previews the other price without counting.
+  // A reservation sent from a ?price= link is still recorded, and emailed to the admins, at that link's price.
   var q=(location.search.match(/[?&]price=(50|100)\b/)||[])[1], v=q||"50", seen=false;
   if(!q){try{seen=localStorage.getItem("sh_dp2_seen")==="1";}catch(e){}}
   document.querySelectorAll("[data-p]").forEach(function(el){el.textContent=v;});

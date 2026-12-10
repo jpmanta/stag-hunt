@@ -23,9 +23,9 @@
     "bindings": [{ "name": "HUB", "class_name": "Hub" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }],
-  // Cloudflare Email Service (sender must be on the onboarded domain)
   // Workers AI: turns recordings (member calls and pitch links) into text with Whisper. Drafts and translation use Claude.
   "ai": { "binding": "AI" },
+  // Cloudflare Email Service (sender must be on the onboarded domain)
   "send_email": [
     { "name": "EMAIL", "allowed_sender_addresses": ["login@staghunts.com"] }
   ],

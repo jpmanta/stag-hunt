@@ -3479,7 +3479,6 @@ async function modelTranslate(env, lang, strings) {
     `checkboxes): keep every tag exactly once, with the same number, around the words that match, reordering them only if the grammar needs it. ` +
     `Plain, warm, everyday wording.`;
   try {
-    // The model allows a set number of calls a minute per account (error 3021). When it's busy, wait and ask again.
     // When Claude is busy (429 or 529), wait and ask again.
     let r;
     for (let wait = 1500; ; wait *= 2) {
