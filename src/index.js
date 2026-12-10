@@ -2936,7 +2936,7 @@ const FILTER_FIELDS = {
   years_in_field: [3, "How many years the founder has worked in this field, as a whole number."],
   school: [120, "The university the founder went to, only if they named one."],
 };
-const FILTER_SYSTEM = `You read the transcript of an interview with a startup founder. Fill in each field using only what the founder clearly said.
+const FILTER_SYSTEM = `You read the transcript of an interview with someone raising private capital, often a startup founder. Fill in each field using only what they clearly said.
 Use exactly the allowed values. If something was not clearly said, return an empty string. Never guess.
 Fields:
 ${Object.entries(FILTER_FIELDS).map(([k, [, d]]) => `- ${k}: ${d}`).join("\n")}`;
