@@ -1261,13 +1261,17 @@ async function applyFounder(request, env, ctx) {
     school: clean(b.school, 120),
   };
   if (!a.founder_name || !a.founder_email) bad("Add your name and a valid email.");
-  if (!a.why_you) bad("Say why you're the one to build this.");
-  if (!a.company || !a.one_liner) bad("Add the company name and what it does.");
-  if (!a.customers || !a.traction || !a.acquisition || !a.competition) bad("Answer the four questions under Where it is today. \"None yet\" is a fine answer.");
-  if (!a.end_state || !a.flywheel || !a.next_goal || !a.blocker) bad("Answer the four questions under Where it's going.");
+  // Dec 10: anyone raising private capital can apply. Startup questions are required only for startup rounds.
   if (!a.round_type) bad("Pick how you're raising.");
+  const startupRaise = STARTUP_ROUNDS.includes(a.round_type);
+  if (!a.why_you) bad(startupRaise ? "Say why you're the one to build this." : "Say why you're the right person for this.");
+  if (!a.company || !a.one_liner) bad("Add the name and what it is.");
+  if (startupRaise && (!a.customers || !a.traction || !a.acquisition || !a.competition)) bad("Answer the four questions under Where it is today. \"None yet\" is a fine answer.");
+  if (startupRaise && (!a.end_state || !a.flywheel)) bad("Answer the questions under Where it's going.");
+  if (!a.next_goal || !a.blocker) bad("Answer what your next goal is and what's blocking it.");
   if (!a.why_now) bad("Add a line on why now.");
-  if (!a.stage || !a.region || !a.revenue || a.technical == null || a.repeat_founder == null || a.years_in_field == null) bad("Answer the questions about your team, stage, location and revenue.");
+  if (!a.region) bad("Say where it's based.");
+  if (startupRaise && (!a.stage || !a.revenue || a.technical == null || a.repeat_founder == null || a.years_in_field == null)) bad("Answer the questions about your team, stage and revenue.");
   // A founder who did the spoken interview doesn't need a video: members hear the recording
   const iv = /^[0-9a-f-]{36}$/.test(b.interview_id || "") ? await env.DB.prepare(
     "SELECT id FROM interviews i WHERE id = ? AND transcript IS NOT NULL AND NOT EXISTS (SELECT 1 FROM applications WHERE interview_id = i.id)").bind(b.interview_id).first() : null;
