@@ -26,7 +26,7 @@ The full design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 | `src/hub.js` | Live updates (a Cloudflare Durable Object) |
 | `public/` | The site and the members' app, plain HTML, CSS and JavaScript with no build step |
 | `migrations/` | The database, one numbered file per change |
-| `scripts/` | Sets up the AI pitch interviewer |
+| `scripts/` | Tools run by hand: the AI interviewer setup, a record checker anyone can run (`verify-record.mjs`), made-up members for local tests, a live-updates load test |
 
 It runs as one Cloudflare Worker with a D1 (SQLite) database.
 
@@ -43,7 +43,7 @@ It runs as one Cloudflare Worker with a D1 (SQLite) database.
 | Read aloud | `a11y.js` reads only real text in the page. Keep words out of SVGs and out of text built by scripts |
 | Voices | `/api/voices` and `/api/voice` in `src/index.js` |
 | Scheduled jobs | `wrangler.jsonc` (`triggers.crons`) and `scheduled` in `src/index.js`: Monday digest, monthly backup, nightly ledger seal and follow-ups |
-| Secrets | Set with `wrangler secret put`, never in files: `AUTH_SECRET`, `ELEVENLABS_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_WEBHOOK_SECRET`, `MASTRA_SERVER_TOKEN`, `NOTICE_KEY` and the voice ids |
+| Secrets | Set with `wrangler secret put`, never in files: `ANTHROPIC_API_KEY`, `AUTH_SECRET`, `ELEVENLABS_API_KEY` (interviewer), `ELEVENLABS_KEY` (read aloud), `GOOGLE_CLIENT_SECRET`, `JONATHAN_VOICE_ID`, `NOTICE_KEY`, `REVIEW_CODE`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `TURNSTILE_SECRET`. Plain settings are in `wrangler.jsonc` |
 | Versions | Every page loads a file with the same `?v=` number. Change a file, raise its number on every page; the test checks this |
 
 ### Which page loads which script
@@ -67,6 +67,8 @@ It runs as one Cloudflare Worker with a D1 (SQLite) database.
 | `public/webauthn.js` | `/app`, `/login` |
 | `public/i18n.js` | loaded by `a11y.js` on the public pages |
 | `public/rec-worklet.js` | loaded by `recorder.js` |
+
+`public/webauthn.js` is a copy of the library `@simplewebauthn/browser` 13.3.0, for passkey sign-in.
 
 ## What is not here
 
