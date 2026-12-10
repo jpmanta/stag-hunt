@@ -25,8 +25,8 @@
      Reading help's dark and high-contrast themes swap these in a11y.css; the public pages add their warm tints at the top of home.css. */
   --bg:#F9F7F2;--panel:#FFFFFF;--sunk:#F3EFE7;--fg:#1B2233;--muted:#57596A;--faint:#6B6E79;--line:#DDD6C9;
   --accent:#14244A;--accent-soft:#F3EDE1;--accent-fg:#FAF9F6;
-  --forest:#14244A;--moss:#5A6A8A;--oak:#B39556;--oak-dark:#7D6838;
-  --sq:#D9D2C1;--sq2:#ECE8DF;--gilt:#B39556;
+  --forest:#14244A;--oak:#B39556;--oak-dark:#7D6838;
+  --sq:#D9D2C1;--gilt:#B39556;
   --gold:#9a7b3f;--gold-line:#b89a5e;--gold-ink:#7f6430;   /* gold-ink: gold dark enough for small labels on ivory */
   --err:#9a3324;
   /* status colours: backed, promising, passed */
