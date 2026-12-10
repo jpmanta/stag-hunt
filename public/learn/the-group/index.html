@@ -16,6 +16,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <link rel="stylesheet" href="/style.css?v=1798200025"><link rel="stylesheet" href="/a11y.css?v=1798200005"><script src="/a11y.js?v=1797800010"></script>
 <link rel="stylesheet" href="/home.css?v=1798300014"><link rel="stylesheet" href="/polish.css?v=8"><script src="/polish.js?v=1" defer></script>
 <style>.founder-photo{display:block;width:96px;height:96px;margin:0 auto 14px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.5px #FAF9F6,0 0 0 3px var(--gold-line,#b89a5e)}@media(max-width:600px){.group-solo .clrow.fold>.founder-photo{display:block!important;width:80px;height:80px;margin:22px auto 0}}</style>
+<style>.compare .spec .eq{display:block;font-weight:500;color:var(--accent);margin:2px 0 6px}</style>
 </head>
 <body class="home learnpage">
 <header><div class="in">
@@ -31,21 +32,19 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
       <div id="huntscene" class="huntscene"></div>
       <blockquote style="margin-top:24px">A deal anyone could find is a hare. A deal only you could find is how we catch the stag.</blockquote>
     <section class="compare">
-      <h2>How it's different</h2>
-      <div class="cmpwrap"><table class="cmp"><thead><tr><th></th><th>Who decides</th><th>Fees</th><th>Smallest amount</th><th>Where deals come from</th></tr></thead><tbody>
-        <tr class="us"><th>Stag Hunt</th><td>You</td><td>None</td><td>Any amount</td><td>Every member</td></tr>
-        <tr><th>On your own</th><td>You</td><td>None</td><td>Any amount</td><td>People you know</td></tr>
-        <tr><th>Angel club</th><td>Each member</td><td>Yearly dues</td><td>About $25K</td><td>Founders who pitch the club</td></tr>
-        <tr><th>Syndicate</th><td>One lead investor; you follow or not</td><td>A cut of the profits</td><td>A few thousand</td><td>The lead investor</td></tr>
-        <tr><th>Crowdfunding</th><td>You</td><td>Website fees</td><td>About $100</td><td>Anyone who lists</td></tr>
-        <tr><th>Venture fund</th><td>The fund's partners</td><td>2% a year and 20% of the profits</td><td>$250K or more, locked up for 10 years</td><td>The partners</td></tr>
-      </tbody></table></div>
-      <p class="seatnote">Typical terms. Each fund, club and website is different.</p>
+      <h2>The math behind it</h2>
+      <p style="font:19px/1.6 var(--serif)">Stag Hunt is built on three equations from game theory and statistics. Here&rsquo;s the math, worked through. It shows how the odds move, not what any deal will return. No fees. No carry.</p>
+      <dl class="spec">
+        <div><dt>1. See more deals</dt><dd><span class="eq">P(n) = 1 &minus; (1 &minus; q)<sup>n</sup></span>The chance that at least one of n deals is a 10&times; outlier, when a share q of deals are. With q = 4%: 12 deals gives 1 &minus; 0.96<sup>12</sup> = 39%. 72 deals gives 1 &minus; 0.96<sup>72</sup> = 95%.</dd></div>
+        <div><dt>2. Judge each deal alone</dt><dd><span class="eq">Error left = &rho; + (1 &minus; &rho;) / n</span>Average n calls whose errors correlate by &rho;. Six calls made alone (&rho; = 0): 1/6 = 17% of one person&rsquo;s error. Six calls that copy each other halfway (&rho; = 0.5): 0.5 + 0.5/6 = 58%. That&rsquo;s why no one sees a call before making their own.</dd></div>
+        <div><dt>3. Trust only what you need</dt><dd><span class="eq">Share when 4p &ge; 1, so p &ge; 25%</span>In the stag hunt game, a shared deal pays 4 if the other side shares too and 0 if not; keeping it pays 1. With p your belief that others share, each deal standing alone needs p &ge; 1/4, at any group size. If everyone had to share for anyone to gain, it would take p &ge; (1/4)<sup>1/(N&minus;1)</sup>: 76% for six people, 88% for twelve.</dd></div>
+      </dl>
+      <p class="seatnote">Every number is worked out in the <a href="https://jonathanmanta.com/stag-hunt">Stag Hunt working paper</a>. The 4% rate covers all venture stages, and the 4-to-1 payoff is an estimate. This is a model, not a forecast. Hypothetical results don&rsquo;t guarantee future returns. Not investment advice.</p>
     </section>
     <section class="cohortlook">
       <div class="clrows">
         <div class="clrow"><h3 class="cl-h">The rules</h3><dl class="spec"><div><dt>Decide alone</dt><dd>Say yes or no before you see anyone else's answer. A crowd is wise when each person thinks alone.</dd></div><div><dt>Back what you share</dt><dd>Share only deals you invest in yourself. Talk is cheap; money is a costly signal.</dd></div><div><dt>Nobody paid to bring</dt><dd>Take no pay or perks from companies you share.</dd></div><div><dt>Back builders</dt><dd>Never gambling, adult content or cheating people.</dd></div><div><dt>Your money is yours</dt><dd>Nobody invests for you. No fees on deals.</dd></div></dl><p class="small" style="margin-top:14px"><a href="/learn/the-group/rules/">All the rules →</a></p></div>
-        <div class="clrow" id="money"><h3 class="cl-h">How Stag Hunt makes money</h3><p class="clede">Stag Hunt takes no fees from deals or companies. It makes money from two optional services: <a href="/pricing/#setup">deal flow setup</a> for family offices and venture funds ($30,000 once if we do it; free if their own team does it), and <a href="/pricing/#data">Stag Hunt Data</a>, a paid plan that is not open yet. <a href="/privacy/">How the data stays anonymous →</a></p></div>
+        <div class="clrow" id="money"><h3 class="cl-h">How Stag Hunt makes money</h3><p class="clede">Stag Hunt takes no fees from deals or companies. It makes money from two optional services: <a href="/pricing/#setup">deal flow setup</a> for family offices and venture funds ($100,000 once if we do it; free if their own team does it), and <a href="/pricing/#data">Stag Hunt Data</a>, a paid plan that is not open yet. <a href="/privacy/">How the data stays anonymous →</a></p></div>
         <div class="clrow" id="founder"><img class="founder-photo" src="/jonathan.webp?v=2" alt="Jonathan Manta" width="96" height="96" loading="lazy" decoding="async"><h3 class="cl-h">Started by Jonathan Manta</h3><p class="clede"><a href="https://jonathanmanta.com" rel="author">Jonathan Manta</a> is a Tufts economics student and nationally ranked chess player. He plans to invest in deals shared here, with his own money, in his own name.</p></div>
       </div>
     </section>
