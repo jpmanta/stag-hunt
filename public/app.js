@@ -1750,7 +1750,7 @@ function wirePayments() {
 
 async function viewAdmin(_, seq) {
   if (state.me.role !== "admin") throw new Error("Admins only.");
-  const [{ members }, pt, pay] = await Promise.all([api("/api/members"), api("/api/admin/price-test").catch(() => ({ prices: [] })), api("/api/admin/payments").catch(() => null)]);
+  const [{ members }, pt, pay, fl] = await Promise.all([api("/api/members"), api("/api/admin/price-test").catch(() => ({ prices: [] })), api("/api/admin/payments").catch(() => null), api("/api/admin/firms").catch(() => ({ firms: [] }))]);
   if (seq !== renderSeq) return;
   // Dec 3: Stag Hunt Data price test. Each /data visitor sees one price at random; reservations are free and take no money.
   const pct = (x) => (x == null ? "–" : (100 * x).toFixed(1) + "%"), usd = (x) => (x == null ? "–" : "$" + x.toFixed(2));
@@ -1764,6 +1764,12 @@ async function viewAdmin(_, seq) {
     <div class="pagehead"><div><h1>Manage members</h1></div></div>
     ${paymentsPanel(pay)}
     ${pricing}
+    <div class="panel"><div class="ph"><h3>Firm links</h3></div><div class="pb stack">
+      ${fl.firms.length ? fl.firms.map((f) => `<div class="setrow"><span><b>${esc(f.name)}</b> <span class="small faint">staghunts.com/f/${esc(f.slug)} · ${esc(f.owner_name || "")} ${esc(f.owner_email || "")} · ${f.sent} sent${f.webhook_host ? " · webhook " + esc(f.webhook_host) : ""}</span></span>
+        <button class="link small" type="button" data-firm="${esc(f.user_id)}" data-act="${f.approved_at ? "revoke" : "approve"}">${f.approved_at ? "Turn off" : "Approve"}</button></div>`).join("")
+        : '<div class="small muted">No firm links yet.</div>'}
+      <div class="small faint">Approve only after checking the person really works at that firm.</div>
+    </div></div>
     <div class="panel cohortpanel"><div class="pb">
       <div class="ctitle">Open to everyone</div>
       <div class="small muted" style="margin-top:4px">Anyone can make an account. Check sizes decide who sees which deal, and hunts are how members group themselves. Removing someone signs them out everywhere and keeps them out; their past deals and calls stay.</div>
@@ -1783,6 +1789,7 @@ async function viewAdmin(_, seq) {
       <div class="empty" id="mnone" hidden>No one matches that search.</div>
     </div>`;
   wirePayments();
+  $$("[data-firm]").forEach((b) => (b.onclick = async () => { await api(`/api/admin/firms/${b.dataset.firm}/${b.dataset.act}`, {}); toast(b.dataset.act === "approve" ? "Approved" : "Turned off"); router(); }));
   $("#msearch").oninput = (e) => { const q = e.target.value.trim().toLowerCase(); let n = 0;
     $$(".mrow").forEach((r) => { const hit = !q || r.dataset.q.includes(q); r.hidden = !hit; n += hit; }); $("#mnone").hidden = n > 0; };
   $$("[data-remove]").forEach((b) => (b.onclick = async () => { if (await ask(`Remove ${b.dataset.name} from Stag Hunt? They'll be signed out immediately.`)) await api("/api/admin/members/" + b.dataset.remove, { status: "removed" }); }));
@@ -1834,7 +1841,9 @@ async function viewProfile() {
       <div class="setrow"><span class="small faint">${esc(me.email)}</span><button class="link small" type="button" id="logout">Sign out</button></div>
       <div class="setrow"><span class="small faint">Questions, a problem, or something to report?</span><span class="row"><a class="link small" href="/contact/">Contact support</a><a class="link small" href="/terms/">Terms</a></span></div>
       <div class="setrow"><span class="small faint">Delete your account and everything in it</span><button class="link small" type="button" id="delacct">Delete account</button></div>
-    </div></div>`;
+    </div></div>
+    ${me.demo ? "" : '<div class="panel settings" style="max-width:720px;margin-top:28px" id="firmpanel"></div>'}`;
+  firmPanel();
 
   // photo: resize to a 320px square JPEG in the browser, then upload
   $("#ph-file").onchange = async (e) => {
@@ -1886,6 +1895,42 @@ async function viewProfile() {
     if (!(await ask("Delete your Stag Hunt account now? Your profile, calls, investments, notes and sign-ins are deleted right away, and this can't be undone. Deals you brought stay for your hunt, shown as from a former member."))) return;
     await api("/api/me/delete", {}); toast("Your account is deleted."); setTimeout(() => location.replace("/"), 900);
   };
+}
+
+// ------------------------------------------------------------ firm link (Dec 10)
+// A fund or family office gets its own apply link. Founders who tick the box are sent to the firm's webhook
+// (any CRM, through Zapier or Make) and by email. It works once an admin has approved it.
+async function firmPanel() {
+  const box = $("#firmpanel"); if (!box) return;
+  const { firm } = await api("/api/me/firm");
+  const code = (t) => `<div class="keyline"><code>${esc(t)}</code><button class="link small" type="button" data-copy="${esc(t)}">Copy</button></div>`;
+  box.innerHTML = `<div class="ph"><h3>Firm link</h3><span class="small muted">For venture funds and family offices</span></div><div class="pb stack">
+    <div class="small muted">Founders apply through your own link. Those who tick the box to send it to you go straight into your CRM through a webhook, and to your inbox. Nothing else is sent: no member deals, and nothing the founder didn't type.</div>
+    ${firm ? `${code(firm.link)}<div class="small ${firm.approved ? "muted" : ""}">${firm.approved ? "Live." : "<b>Waiting for approval.</b> We check you work at the firm, so nobody can pose as one. Usually within a day."}
+      ${firm.last_sent_at ? ` Last sent ${ago(firm.last_sent_at)}.` : ""}${firm.last_status ? ` Webhook: ${esc(firm.last_status)}.` : ""}</div>` : ""}
+    <form id="firmform" class="pgrid">
+      <div><label for="fl-name">Firm name</label><input id="fl-name" name="name" maxlength="80" required value="${esc(firm ? firm.name : "")}" placeholder="Acme Ventures"></div>
+      <div><label for="fl-slug">Link</label><input id="fl-slug" name="slug" maxlength="40" value="${esc(firm ? firm.slug : "")}" placeholder="acme-ventures"><div class="hint">staghunts.com/f/<span id="fl-show">${esc(firm ? firm.slug : "your-firm")}</span></div></div>
+      <div class="span2"><label for="fl-hook">Webhook address <span class="faint">(optional)</span></label><input id="fl-hook" name="webhook_url" maxlength="500" inputmode="url" placeholder="${firm && firm.webhook_host ? `Saved: ${esc(firm.webhook_host)}. Paste a new one to replace it.` : "https://hooks.zapier.com/hooks/catch/…"}">
+        <div class="hint">In Zapier or Make, start with "Catch hook" (Webhooks), paste its address here, then add a step that creates a contact or deal in your CRM: Affinity, HubSpot, Salesforce, Attio, or a Google Sheet.</div></div>
+      <div class="row span2"><button class="btn sm" type="submit">${firm ? "Save" : "Make my link"}</button>${firm && firm.webhook_host ? '<button class="link small" type="button" id="fl-test">Send a test</button><button class="link small faint" type="button" id="fl-unhook">Remove webhook</button>' : ""}${firm ? '<button class="link small faint" type="button" id="fl-del">Turn off link</button>' : ""}</div>
+    </form>
+  </div>`;
+  box.querySelectorAll("[data-copy]").forEach((b) => (b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast("Copied"); } catch { toast("Select it and copy"); } }));
+  $("#fl-slug").oninput = (e) => ($("#fl-show").textContent = e.target.value.trim().toLowerCase() || "your-firm");
+  $("#firmform").onsubmit = async (e) => {
+    e.preventDefault();
+    const hook = $("#fl-hook").value.trim();
+    try { await api("/api/me/firm", { name: $("#fl-name").value, slug: $("#fl-slug").value, webhook_url: hook || "keep" }); toast("Firm link saved"); firmPanel(); }
+    catch (err) { toast(err.message); }
+  };
+  $("#fl-test")?.addEventListener("click", async (e) => {
+    e.target.disabled = true;
+    try { const r = await api("/api/me/firm/test", {}); toast(r.ok ? "Test sent. Check your Zap or scenario." : `The webhook ${r.status}.`); firmPanel(); }
+    catch (err) { toast(err.message); e.target.disabled = false; }
+  });
+  $("#fl-unhook")?.addEventListener("click", async () => { if (!(await ask("Remove the webhook? Founders will still reach you by email."))) return; await api("/api/me/firm", { name: firm.name, slug: firm.slug, webhook_url: "" }); firmPanel(); });
+  $("#fl-del")?.addEventListener("click", async () => { if (!(await ask("Turn off your firm link? Founders who open it will just see the normal form."))) return; await api("/api/me/firm/delete", {}); firmPanel(); });
 }
 
 // ------------------------------------------------------------ text boxes: fit to their text, and voice dictation

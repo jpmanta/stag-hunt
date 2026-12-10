@@ -10,6 +10,7 @@ import { rate, NEW_UNDER } from "./rating.js";
 import { play, headToHead, stagOrder, RANK_AT, STAG, streaks, goalFor, seasonStart } from "./game.js";
 import { league } from "./league.js";
 import { paymentStats } from "./payments.js";
+import { checkSlug, slugify, checkWebhook, firmPayload, postToWebhook, SAMPLE_APP } from "./firms.js";
 import { CALL_MINUTES, GCAL_SCOPE, CALENDAR_NAME, checkSlots, checkPick, openSlots, when, validZone, eventBody, meetLink, seal, unseal } from "./calls.js";
 
 const RP_ID = "staghunts.com";
@@ -98,6 +99,9 @@ async function handle(request, env, ctx) {
   if (url.pathname === "/.well-known/assetlinks.json") return androidSiteFile(env);
   if (!url.pathname.startsWith("/api/")) {
     // An old address that moved goes straight to its new page (see moved.js).
+    // Dec 10: a firm's own apply link opens the founder form with the firm named on it (see firms.js).
+    const fl = url.pathname.match(/^\/f\/([a-z0-9-]{1,40})\/?$/);
+    if (fl) return Response.redirect(`${url.origin}/apply/?firm=${fl[1]}`, 302);
     const moved = movedTo(url.pathname);
     if (moved) return Response.redirect(new URL(moved, url.origin).toString(), 301);
     // A video asked for in parts (Safari and every iPhone do) needs a "206" answer the file store does not give.
@@ -177,7 +181,8 @@ async function route(request, env, ctx, url) {
   // Stag Hunt Weekly ended Dec 9, 2026. The links in emails already sent still get an answer.
   if (m === "GET" && p === "/api/newsletter/confirm") return Response.redirect(`${RP_ORIGIN}/pricing/#data`, 302);
   if ((m === "GET" || m === "POST") && p === "/api/newsletter/unsubscribe") return newsletterUnsubscribe(env, url, m);
-  if (m === "POST" && p === "/api/apply") return applyFounder(request, env);
+  if (m === "POST" && p === "/api/apply") return applyFounder(request, env, ctx);
+  if (m === "GET" && (mt = p.match(/^\/api\/firm-link\/([a-z0-9-]{1,40})$/))) return publicFirmLink(env, mt[1]);
   if (m === "GET" && p === "/api/ledger/fingerprints") return ledgerFingerprints(env);
   if (m === "GET" && p === "/api/paper/record") return paperRecord(request, env);
   if (m === "OPTIONS" && p === "/api/paper/record") return new Response(null, { status: 204, headers: paperCors(request) });
@@ -239,6 +244,10 @@ async function route(request, env, ctx, url) {
   if (m === "GET" && p === "/api/me/record-link") return json({ link: null });
   if (m === "POST" && p === "/api/me/record-link") throw new HttpError(410, "gone", "Track records stay inside Stag Hunt, for signed-in members only.");
   if (m === "POST" && p === "/api/me/record-link/delete") { await env.DB.prepare("UPDATE users SET record_link = NULL WHERE id = ?").bind(me.id).run(); return json({ ok: true }); }
+  if (m === "GET" && p === "/api/me/firm") return getMyFirm(env, me);
+  if (m === "POST" && p === "/api/me/firm") { if (me.demo) bad("The App Review account is a demo."); return saveMyFirm(request, env, me); }
+  if (m === "POST" && p === "/api/me/firm/test") return testMyFirm(env, me);
+  if (m === "POST" && p === "/api/me/firm/delete") { await env.DB.prepare("DELETE FROM firm_links WHERE user_id = ?").bind(me.id).run(); return json({ ok: true }); }
   if (m === "POST" && p === "/api/me/api-key/delete") { await env.DB.prepare("DELETE FROM api_keys WHERE user_id = ?").bind(me.id).run(); return json({ ok: true }); }
   if (m === "GET" && p === "/api/me/history.csv") return myHistory(env, me, "csv");
   if (m === "POST" && p === "/api/me/delete") return deleteAccount(env, me);
@@ -309,6 +318,11 @@ async function route(request, env, ctx, url) {
     if (m === "GET" && p === "/api/admin/price-test") return priceTestResults(env);
     if (m === "GET" && p === "/api/admin/payments") return paymentStats(env, json);
     if (m === "GET" && p === "/api/admin/visits") return visitStats(env);
+    if (m === "GET" && p === "/api/admin/firms") return adminFirms(env);
+    if (m === "POST" && (mt = p.match(/^\/api\/admin\/firms\/([0-9a-z-]{8,40})\/(approve|revoke)$/))) {
+      await env.DB.prepare("UPDATE firm_links SET approved_at = ? WHERE user_id = ?").bind(mt[2] === "approve" ? now() : null, mt[1]).run();
+      return json({ ok: true });
+    }
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/checkins\/([0-9a-f-]{32,36})$/))) { await env.DB.prepare("INSERT OR IGNORE INTO checkins (member_id, done_at) VALUES (?, ?)").bind(mt[1], now()).run(); return json({ ok: true }); }
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/inbound\/([0-9a-f-]{36})\/delete$/))) { await env.DB.prepare("DELETE FROM applications WHERE id = ? AND status != 'posted'").bind(mt[1]).run(); return json({ ok: true }); }
   }
@@ -1223,7 +1237,7 @@ async function priceTestResults(env) {
 // A member takes the call, then posts it as their own deal. Nothing reaches
 // the Deals list without a member behind it.
 
-async function applyFounder(request, env) {
+async function applyFounder(request, env, ctx) {
   const b = await readJson(request);
   if (b.hp) return json({ ok: true });                            // honeypot
   const ip = clientIp(request);
@@ -1264,12 +1278,18 @@ async function applyFounder(request, env) {
   if (dup) return json({ ok: true });                             // already have it
   // Each address gets at most two receipts a day, so the form can't be used to send mail to someone over and over.
   if (!(await allow(env, `apply-to:${a.founder_email}`, 2, 86400))) return json({ error: "rate_limited", message: "We already have applications from this email today. Try again tomorrow." }, 429);
-  await insertRow(env, "applications", { id: crypto.randomUUID(), ...a, created_at: now() }).run();
+  // Dec 10: applied through a firm's link. The application goes to that firm only if the founder ticked the box.
+  const firm = typeof b.firm === "string" && /^[a-z0-9-]{1,40}$/.test(b.firm)
+    ? await env.DB.prepare("SELECT * FROM firm_links WHERE slug = ? AND approved_at IS NOT NULL").bind(b.firm).first() : null;
+  if (firm && b.firm_consent === true) { a.firm_user_id = firm.user_id; a.firm_consent_at = now(); }
+  const appId = crypto.randomUUID();
+  await insertRow(env, "applications", { id: appId, ...a, created_at: now() }).run();
+  if (a.firm_user_id) ctx.waitUntil(sendToFirm(env, firm, { id: appId, ...a }).catch((e) => console.error("firm send", e)));
   await sendMail(env, a.founder_email, `We got your application: ${a.company}`,
-    `Hi ${a.founder_name.split(" ")[0]},\n\nWe got your application for ${a.company}. Members whose check size fits your round can now read it. If one of them wants to talk, they'll email you directly.\n\nIf you don't hear back, it doesn't mean the company is bad. Members only take calls that fit what they invest in. Stag Hunt itself doesn't invest. Each member decides alone, with their own money.\n\nStag Hunt`,
+    `Hi ${a.founder_name.split(" ")[0]},\n\nWe got your application for ${a.company}.${a.firm_user_id ? ` As you asked, we also sent it to ${firm.name}.` : ""} Members whose check size fits your round can now read it. If one of them wants to talk, they'll email you directly.\n\nIf you don't hear back, it doesn't mean the company is bad. Members only take calls that fit what they invest in. Stag Hunt itself doesn't invest. Each member decides alone, with their own money.\n\nStag Hunt`,
     emailShell(env.APP_NAME,
       mailTitle("We got your application") +
-      mailPara(`Hi ${escHtml(a.founder_name.split(" ")[0])}. We got your application for <b>${escHtml(a.company)}</b>. Members whose check size fits your round can now read it. If one of them wants to talk, they'll email you directly.`) +
+      mailPara(`Hi ${escHtml(a.founder_name.split(" ")[0])}. We got your application for <b>${escHtml(a.company)}</b>.${a.firm_user_id ? ` As you asked, we also sent it to ${escHtml(firm.name)}.` : ""} Members whose check size fits your round can now read it. If one of them wants to talk, they'll email you directly.`) +
       mailNote("If you don't hear back, it doesn't mean the company is bad. Members only take calls that fit what they invest in. Stag Hunt itself doesn't invest. Each member decides alone, with their own money.", 0)));
   await notify(env, { type: "changed", what: "inbound" });
   // Dec 3: admins get an email for every founder application (company and sector only; the rest is in Inbound).
@@ -1314,6 +1334,82 @@ async function claimApplication(env, me, id, action) {
   if (action === "release") await endCall(env, await latestCall(env, id), "canceled");   // the founder's link closes and any invite is canceled
   await notify(env, { type: "changed", what: "inbound", id });
   return json({ ok: true });
+}
+
+// ---------------------------------------------------------------- firm links (Dec 10)
+// See src/firms.js. One link per member account; it works once an admin approves it.
+
+async function publicFirmLink(env, slug) {
+  const f = await env.DB.prepare("SELECT name FROM firm_links WHERE slug = ? AND approved_at IS NOT NULL").bind(slug).first();
+  if (!f) throw new HttpError(404, "not_found", "That firm link isn't active.");
+  return json({ name: f.name, slug });
+}
+const firmView = (f) => f && { slug: f.slug, name: f.name, link: `${RP_ORIGIN}/f/${f.slug}`, webhook_host: f.webhook_host, approved: !!f.approved_at,
+  last_sent_at: f.last_sent_at, last_status: f.last_status };
+async function getMyFirm(env, me) {
+  return json({ firm: firmView(await env.DB.prepare("SELECT * FROM firm_links WHERE user_id = ?").bind(me.id).first()) });
+}
+async function saveMyFirm(request, env, me) {
+  const b = await readJson(request);
+  const name = clean(b.name, 80);
+  if (!name) bad("Add your firm's name.");
+  const slug = clean(b.slug, 40) ? String(b.slug).trim().toLowerCase() : slugify(name);
+  const slugErr = checkSlug(slug); if (slugErr) bad(slugErr);
+  const old = await env.DB.prepare("SELECT * FROM firm_links WHERE user_id = ?").bind(me.id).first();
+  const taken = await env.DB.prepare("SELECT user_id FROM firm_links WHERE slug = ?").bind(slug).first();
+  if (taken && taken.user_id !== me.id) bad("That link is taken. Try another.");
+  // The webhook: a new address replaces the old one; "keep" leaves it; empty turns it off (email copies continue).
+  let box = old ? old.webhook_box : null, host = old ? old.webhook_host : null;
+  if (b.webhook_url !== undefined && b.webhook_url !== "keep") {
+    const w = checkWebhook(b.webhook_url); if (w.error) bad(w.error);
+    box = w.url ? await seal(env.AUTH_SECRET, w.url) : null; host = w.host;
+  }
+  // A new name or link needs an admin's look again, so nobody can switch an approved link to pose as someone else.
+  const approved = old && old.name === name && old.slug === slug ? old.approved_at : null;
+  await env.DB.prepare(`INSERT INTO firm_links (user_id, slug, name, webhook_box, webhook_host, approved_at, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)
+    ON CONFLICT(user_id) DO UPDATE SET slug = ?2, name = ?3, webhook_box = ?4, webhook_host = ?5, approved_at = ?6, updated_at = ?7`)
+    .bind(me.id, slug, name, box, host, approved, now()).run();
+  if (!approved) await emailAdmins(env, `Stag Hunt: firm link to approve, ${name}`,
+    `${me.name || me.email} (${me.email}) set up a firm link for ${name}: ${RP_ORIGIN}/f/${slug}\n\nCheck they really work there, then approve it in Admin: ${RP_ORIGIN}/app#/admin`,
+    mailKicker("Firm link") + mailTitle(escHtml(name)) + mailNote(escHtml(`${me.name || me.email} · ${RP_ORIGIN}/f/${slug}`)) +
+    mailPara("Check they really work there before approving, so nobody can pose as a real firm.") +
+    mailBtn(`${RP_ORIGIN}/app#/admin`, "Open Admin")).catch(() => {});
+  return getMyFirm(env, me);
+}
+async function testMyFirm(env, me) {
+  const f = await env.DB.prepare("SELECT * FROM firm_links WHERE user_id = ?").bind(me.id).first();
+  if (!f || !f.webhook_box) bad("Add a webhook address first.");
+  if (!(await allow(env, `firm-test:${me.id}`, 10, 3600))) bad("That's a lot of tests. Try again in an hour.");
+  const r = await postToWebhook(fetch, await unseal(env.AUTH_SECRET, f.webhook_box), { ...firmPayload({ ...SAMPLE_APP, firm_consent_at: now() }, f, now()), test: true });
+  await env.DB.prepare("UPDATE firm_links SET last_status = ? WHERE user_id = ?").bind(`test ${r.status}`, me.id).run();
+  return json({ ok: r.ok, status: r.status });
+}
+// The founder said yes: the webhook (if set) and an email to the person who made the link.
+async function sendToFirm(env, firm, app) {
+  const t = now(), payload = firmPayload(app, firm, t);
+  let status = "email only";
+  if (firm.webhook_box) status = (await postToWebhook(fetch, await unseal(env.AUTH_SECRET, firm.webhook_box), payload)).status;
+  const owner = await env.DB.prepare("SELECT email, name FROM users WHERE id = ?").bind(firm.user_id).first();
+  if (owner && owner.email) {
+    const rows = [["Founder", `${payload.founder_name} <${payload.founder_email}>`], ["LinkedIn or site", payload.founder_link], ["Company", payload.company_name],
+      ["Website", payload.company_website], ["What it does", payload.one_liner], ["Space", payload.sector], ["Round", [payload.round_type, payload.raise_amount, payload.valuation_cap].filter(Boolean).join(", ")],
+      ["Smallest check", payload.min_check], ["Closes", payload.deadline], ["Deck", payload.deck_url], ["Video", payload.video_url], ["Why them", payload.why_you], ["Why now", payload.why_now],
+      ["Customers", payload.customers], ["Numbers", payload.traction]].filter(([, v]) => v);
+    await sendMail(env, owner.email, `New founder through your link: ${payload.company_name}`,
+      `${payload.founder_name} applied through ${payload.firm_link} and asked us to send it to ${firm.name}.\n\n` + rows.map(([k, v]) => `${k}: ${v}`).join("\n") + `\n\nWebhook: ${status}.\n\nStag Hunt`,
+      emailShell(env.APP_NAME, mailKicker(`Through your link`) + mailTitle(escHtml(payload.company_name)) +
+        mailPara(`${escHtml(payload.founder_name)} applied through your link and asked us to send it to ${escHtml(firm.name)}.`) +
+        rows.map(([k, v]) => mailNote(`<b>${escHtml(k)}:</b> ${escHtml(v)}`)).join("") + mailNote(`Webhook: ${escHtml(status)}.`, 0))).catch(() => {});
+  }
+  await env.DB.batch([
+    env.DB.prepare("UPDATE applications SET firm_sent_at = ? WHERE id = ?").bind(t, app.id),
+    env.DB.prepare("UPDATE firm_links SET last_sent_at = ?, last_status = ? WHERE user_id = ?").bind(t, status, firm.user_id),
+  ]);
+}
+async function adminFirms(env) {
+  const { results } = await env.DB.prepare(`SELECT f.user_id, f.slug, f.name, f.webhook_host, f.approved_at, f.created_at, f.last_sent_at, f.last_status, u.name AS owner_name, u.email AS owner_email,
+    (SELECT COUNT(*) FROM applications a WHERE a.firm_user_id = f.user_id) AS sent FROM firm_links f LEFT JOIN users u ON u.id = f.user_id ORDER BY f.approved_at IS NOT NULL, f.created_at DESC`).all();
+  return json({ firms: results });
 }
 
 // ---------------------------------------------------------------- founder calls (Dec 6)
