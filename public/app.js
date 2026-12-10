@@ -408,7 +408,7 @@ async function viewDeals(_, seq) {
         <tr class="click" data-id="${d.id}">
           <td><div class="co">${esc(d.company)} ${needsMyCall(d) ? '<span class="pill" title="You haven\'t made your call yet">Your call</span>' : ""}</div><div class="sub">${esc(d.one_liner)}</div></td>
           <td><div>${esc(d.poster_name)}</div><div class="sub">${date(d.created_at)}</div></td>
-          <td><div>${esc(d.round_type)}</div><div class="sub">${esc([d.valuation_cap && "Cap " + d.valuation_cap, d.raise_amount && "Raising " + d.raise_amount].filter(Boolean).join(" · "))}</div></td>
+          <td><div>${esc(d.round_type)}</div><div class="sub">${esc([d.valuation_cap && (STARTUP_ROUNDS.includes(d.round_type) ? "Cap " : "Terms: ") + d.valuation_cap, d.raise_amount && "Raising " + d.raise_amount].filter(Boolean).join(" · "))}</div></td>
           <td class="num"><span class="score">${tally(d)}</span><div class="sub">${d.score_count} call${d.score_count === 1 ? "" : "s"}</div></td>
           <td>${band(d)}</td>
           <td class="num">${d.investor_count}</td>
@@ -758,7 +758,7 @@ async function viewApplication(id) {
       <h1>${esc(a.company)}</h1><div class="one">${esc(a.one_liner)}</div>
       <div class="small faint" style="margin-top:8px">${esc(a.founder_name)} applied ${ago(a.created_at)}${a.website ? ` · <a href="${esc(a.website)}" target="_blank" rel="noopener noreferrer">${esc(bareUrl(a.website))}</a>` : ""}${a.founder_link ? ` · <a href="${esc(a.founder_link)}" target="_blank" rel="noopener noreferrer">${esc(first)}'s profile</a>` : ""}</div></div></div>
     ${action}
-    <dl class="facts">${fact("Round", a.round_type)}${fact("Raising", a.raise_amount)}${fact("Valuation cap", a.valuation_cap)}${fact("Min check", a.min_check)}${fact("Closes", a.deadline)}</dl>
+    <dl class="facts">${fact("Round", a.round_type)}${fact("Raising", a.raise_amount)}${fact(STARTUP_ROUNDS.includes(a.round_type) ? "Valuation cap" : "Key terms", a.valuation_cap)}${fact("Min check", a.min_check)}${fact("Closes", a.deadline)}</dl>
     ${(() => { const m = [["Founder video", a.video_url], ["Pitch deck", a.deck_url]].filter(([, u]) => u);
       return m.length ? `<div class="mats">${m.map(([l, u]) => `<a class="mat" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span class="ml">${l}</span><span class="mu">${esc(bareUrl(u).slice(0, 48))}</span><span class="mx">↗</span></a>`).join("")}</div>` : ""; })()}
     <div class="stack-lg" style="max-width:760px">
@@ -926,7 +926,7 @@ async function viewDeal(id, seq) {
           <a class="btn ghost sm" href="#/deals/${d.id}/edit">Edit</a>${state.me.role === "admin" ? '<button class="btn danger sm" id="del">Delete</button>' : ""}</div>` : ""}</div>
     </div>
 
-    <dl class="facts">${fact("Hunt", esc(d.hunt_name))}${fact("Round", esc(d.round_type))}${fact("Raising", esc(d.raise_amount))}${fact("Valuation cap", esc(d.valuation_cap))}${fact("Discount", esc(d.discount))}${fact("Min check", esc(d.min_check))}${fact("Closes", esc(d.deadline))}
+    <dl class="facts">${fact("Hunt", esc(d.hunt_name))}${fact("Round", esc(d.round_type))}${fact("Raising", esc(d.raise_amount))}${fact(STARTUP_ROUNDS.includes(d.round_type) ? "Valuation cap" : "Key terms", esc(d.valuation_cap))}${fact("Discount", esc(d.discount))}${fact("Min check", esc(d.min_check))}${fact("Closes", esc(d.deadline))}
       ${fact("Group invested", d.invested_cents ? `${usd(d.invested_cents)} · ${d.investor_count} member${d.investor_count === 1 ? "" : "s"}` : "")}${fact("Round public", d.round_public ? "Yes" : "")}</dl>
 
     ${(() => { let mats = []; try { mats = JSON.parse(d.materials || "[]"); } catch {}
