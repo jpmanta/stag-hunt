@@ -11,7 +11,40 @@
      "time to next round" counts it only for the months it has been around (no peeking at the future).
    Moving the season bar shows the world as it stood at the end of that season. */
 (function(){
-const root=document.getElementById("dash");if(!root)return;
+const host=document.getElementById("dash");if(!host)return;
+/* Dec 10: one simulated world per deal type (Jonathan: "it's not only going to show just venture-backed deals").
+   Same model for each; only the spaces, their groups, how many deals, and the "what happened next" event differ. */
+// name, short name, starting weight, drift per season, group, quality tilt
+const TYPES={
+venture:{name:"Venture",seed:20270101,vol:1,G:["AI and software","Energy","Life sciences","Money and consumer","Hard tech"],
+ ev:{full:"raised a next round",past:"raised again",cap:"Raised a next round",title:"Time to next round",rate:"Next-round rate",ing:"raising again"},
+ SP:[["AI infrastructure","AI infra",10,.08,0,.15],["AI applications","AI apps",13,.04,0,-.05],["Nuclear","Nuclear",3,.11,1,.2],["Fusion","Fusion",1.4,.13,1,.05],
+ ["Climate","Climate",7.5,0,1,-.15],["Grid & storage","Grid",5.2,.06,1,.1],["Bio","Bio",8,-.01,2,0],["Health care","Health",9,-.02,2,-.05],["Fintech","Fintech",10,-.04,3,-.1],
+ ["Defense","Defense",4.6,.08,4,.15],["Space","Space",2.9,.07,4,.05],["Robotics","Robotics",5.3,.06,4,.05],["Developer tools","Dev tools",8,-.01,0,-.05],["Consumer","Consumer",11,-.05,3,-.2]]},
+pe:{name:"Private equity",seed:20270202,vol:.4,G:["Software and tech","Industrials","Health","Consumer","Services"],
+ ev:{full:"reached an exit",past:"exited",cap:"Reached an exit",title:"Time to exit",rate:"Exit rate",ing:"exiting"},
+ SP:[["Software buyouts","Software",12,.04,0,.1],["IT services","IT svcs",7,.01,0,-.05],["Industrial products","Industrial",9,.02,1,.05],["Aerospace & defense","Aero & def",4,.07,1,.15],
+ ["Logistics","Logistics",6,-.02,1,-.05],["Health care services","Health svcs",9,-.01,2,-.1],["Pharma services","Pharma svcs",5,.04,2,.1],["Consumer brands","Brands",8,-.04,3,-.15],
+ ["Restaurants & retail","Retail",6,-.05,3,-.2],["Financial services","Fin svcs",7,.02,4,0],["Business services","Biz svcs",10,.01,4,0],["Energy services","Energy svcs",4,.05,1,.05]]},
+re:{name:"Real estate",seed:20270303,vol:.5,G:["Housing","Offices","Industrial","Specialty","Hospitality"],
+ ev:{full:"sold or refinanced",past:"sold or refinanced",cap:"Sold or refinanced",title:"Time to sale or refinance",rate:"Sale or refinance rate",ing:"selling or refinancing"},
+ SP:[["Multifamily","Multifamily",14,.02,0,.05],["Single-family rental","SFR",7,.03,0,.05],["Student housing","Student",3,.04,0,.1],["Office","Office",9,-.08,1,-.25],
+ ["Medical office","Med office",4,.02,1,.05],["Industrial & logistics","Industrial",11,.04,2,.1],["Data centers","Data ctrs",4,.12,2,.2],["Self storage","Storage",4,.01,3,0],
+ ["Retail","Retail",6,-.03,3,-.15],["Senior living","Senior",4,.05,3,.05],["Hotels","Hotels",5,.01,4,-.05],["Land","Land",3,0,3,-.1]]},
+credit:{name:"Private credit",seed:20270404,vol:.35,G:["Direct lending","Asset-based","Real estate debt","Specialty","Venture debt"],
+ ev:{full:"was repaid in full",past:"was repaid",cap:"Repaid in full",title:"Time to repayment",rate:"Repayment rate",ing:"being repaid"},
+ SP:[["Senior loans","Senior",14,.02,0,.1],["Unitranche","Unitranche",9,.03,0,.05],["Mezzanine","Mezz",5,-.02,0,-.1],["Equipment finance","Equipment",5,.02,1,.05],
+ ["Consumer loans","Consumer",6,-.02,1,-.15],["Receivables","Receivables",5,.03,1,.05],["Bridge loans","Bridge",6,.01,2,-.05],["Construction loans","Construction",5,-.02,2,-.1],
+ ["Litigation finance","Litigation",2.5,.05,3,0],["Royalties","Royalties",2.5,.04,3,.05],["Venture debt","Venture debt",6,.02,4,-.05],["Distressed","Distressed",3,.04,3,-.2]]},
+other:{name:"Other",seed:20270505,vol:.2,G:["Funds","Real assets","Infrastructure","Collectibles","Small business"],
+ ev:{full:"had a payout or sale",past:"paid out or sold",cap:"Had a payout or sale",title:"Time to a payout or sale",rate:"Payout or sale rate",ing:"paying out or selling"},
+ SP:[["Fund stakes","Funds",9,.03,0,.05],["Secondaries","Secondaries",6,.06,0,.1],["Farmland","Farmland",4,.02,1,.05],["Timber","Timber",2.5,.01,1,0],
+ ["Infrastructure","Infra",7,.04,2,.1],["Renewable projects","Renewables",6,.05,2,.05],["Art","Art",3,-.02,3,-.1],["Sports teams","Sports",2.5,.06,3,.1],
+ ["Collectibles","Collectibles",3,-.03,3,-.2],["Search funds","Search funds",5,.03,4,.05],["Franchises","Franchises",5,0,4,-.05],["Music royalties","Music",3,.02,1,0]]}
+};
+let cur=null;
+function mount(key){
+const TY=TYPES[key],root=document.createElement("div");host.appendChild(root);const live=[];
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
 const fmt=n=>Math.round(n).toLocaleString("en-US");
@@ -23,23 +56,20 @@ const sdev=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)*(x-m))))};
 const median=a=>{const b=a.slice().sort((x,y)=>x-y);return b.length?b[b.length>>1]:0};
 
 /* ---------------- the simulated world ---------------- */
-let seed=20270101;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
+let seed=TY.seed;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
 const gauss=()=>{const u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
 const SEAS=["winter","spring","summer","fall"],Q=12,WK=13;
 const label=q=>"Year "+(Math.floor(q/4)+1)+", "+SEAS[q%4];
 const short=q=>cap(SEAS[q%4]).slice(0,3)+" Y"+(Math.floor(q/4)+1);
-// name, short name, starting weight, drift per season, group, quality tilt
-const SP=[["AI infrastructure","AI infra",10,.08,0,.15],["AI applications","AI apps",13,.04,0,-.05],["Nuclear","Nuclear",3,.11,1,.2],["Fusion","Fusion",1.4,.13,1,.05],
-["Climate","Climate",7.5,0,1,-.15],["Grid & storage","Grid",5.2,.06,1,.1],["Bio","Bio",8,-.01,2,0],["Health care","Health",9,-.02,2,-.05],["Fintech","Fintech",10,-.04,3,-.1],
-["Defense","Defense",4.6,.08,4,.15],["Space","Space",2.9,.07,4,.05],["Robotics","Robotics",5.3,.06,4,.05],["Developer tools","Dev tools",8,-.01,0,-.05],["Consumer","Consumer",11,-.05,3,-.2]];
-const N=SP.length,GC=i=>`var(--c${SP[i][4]})`,GROUPS=["AI and software","Energy","Life sciences","Money and consumer","Hard tech"];
+const SP=TY.SP;
+const N=SP.length,GC=i=>`var(--c${SP[i][4]})`,GROUPS=TY.G;
 const members=[],hunts=[],cnt=[];
 for(let q=0;q<Q;q++){members.push(Math.round(500*Math.pow(1.3,q)*(1+.02*gauss())));hunts.push(Math.round(members[q]/7))}
 const lvl=SP.map(p=>Math.log(p[2]));
 for(let q=0;q<Q;q++){
   const mkt=gauss(),grp=[0,1,2,3,4].map(gauss);
   if(q)for(let i=0;i<N;i++)lvl[i]+=SP[i][3]+.05*mkt+.08*grp[SP[i][4]]+.05*gauss();
-  const w=lvl.map(Math.exp),tw=sum(w),T=Math.round(members[q]*(.58+.02*gauss()));
+  const w=lvl.map(Math.exp),tw=sum(w),T=Math.round(members[q]*TY.vol*(.58+.02*gauss()));
   cnt.push(w.map(x=>Math.round(T*x/tw)));
 }
 const tot=q=>sum(cnt[q]);
@@ -94,7 +124,7 @@ function corr(a,b){const ma=mean(a),mb=mean(b);let n=0,x=0,y=0;for(let k=0;k<a.l
 const st={q:11,sel:2,thr:40,play:false,spin:11*90,sort:"z",dir:-1};
 const TAG='<span class="hd-tag">Simulated</span>';
 const card=(id,title,note,body,cls)=>`<div class="hd-card ${cls||""}" id="${id}"><div class="hd-h"><span>${title}</span>${TAG}</div>${note?`<div class="hd-note">${note}</div>`:""}${body}</div>`;
-root.className="hd";
+root.className="hd hd-in";
 root.innerHTML=`
 <div class="hd-find" id="hdHead"></div>
 <div class="hd-ctl">
@@ -126,8 +156,8 @@ ${card("hdScrC","Space screener","Every space this season. Click a column to sor
   ${card("hdNextC","What happened next",'<span id="hdNsp"></span> deals shared at least 18 months before this season. Every deal starts with the member who shared it investing. Slide to keep only deals more members liked.','<label class="hd-sl" for="hdThr">Members who said yes: at least <output id="hdThro"></output></label><input type="range" class="hd-range" id="hdThr" min="0" max="80" step="10" value="40"><div id="hdNext"></div>')}
 </div>
 <div class="hd-g hd-55">
-  ${card("hdCalC","Do members' yes votes mean anything?","Share of deals that raised a next round within 18 months, by how many members said yes. Whiskers are 95% ranges.",'<div class="hd-fig" data-c="cal"></div><div class="hd-foot" id="hdCalF"></div>')}
-  ${card("hdSurvC","Time to next round","Share of deals that have raised again, by the third of yes votes they got. Deals still waiting count only for the months they've been around.",'<div class="hd-fig" data-c="surv"></div><div class="hd-leg"><span><i class="hd-ln gold"></i>Top third</span><span><i class="hd-ln nv"></i>Middle third</span><span><i class="hd-ln moss"></i>Bottom third</span></div>')}
+  ${card("hdCalC","Do members' yes votes mean anything?",`Share of deals that ${TY.ev.full} within 18 months, by how many members said yes. Whiskers are 95% ranges.`,'<div class="hd-fig" data-c="cal"></div><div class="hd-foot" id="hdCalF"></div>')}
+  ${card("hdSurvC",TY.ev.title,`Share of deals that have ${TY.ev.past}, by the third of yes votes they got. Deals still waiting count only for the months they've been around.`,'<div class="hd-fig" data-c="surv"></div><div class="hd-leg"><span><i class="hd-ln gold"></i>Top third</span><span><i class="hd-ln nv"></i>Middle third</span><span><i class="hd-ln moss"></i>Bottom third</span></div>')}
 </div>`;
 const $=id=>document.getElementById(id);
 
@@ -136,7 +166,7 @@ const tip=document.createElement("div");tip.className="dtip";tip.hidden=true;doc
 function showTip(e,t){tip.innerHTML=t.getAttribute("data-tip");tip.hidden=false;const r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;tip.style.left=x+"px";tip.style.top=y+"px"}
 root.addEventListener("pointermove",e=>{const t=e.target.closest("[data-tip]");t?showTip(e,t):tip.hidden=true});
 root.addEventListener("pointerdown",e=>{const t=e.target.closest("[data-tip]");if(t&&e.pointerType!=="mouse")showTip(e,t)});
-root.addEventListener("pointerleave",()=>tip.hidden=true);addEventListener("scroll",()=>tip.hidden=true,{passive:true});
+root.addEventListener("pointerleave",()=>tip.hidden=true);const hideTip=()=>tip.hidden=true;addEventListener("scroll",hideTip,{passive:true});
 
 function tween(el,to,f){f=f||fmt;const from=+(el.dataset.v||0);el.dataset.v=to;if(reduce){el.textContent=f(to);return}const t0=performance.now(),step=t=>{const k=Math.min(1,(t-t0)/600),e=1-Math.pow(1-k,3);el.textContent=f(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 const sp=(vals,hi,col)=>{const mn=Math.min(...vals),mx=Math.max(...vals),n=Q-1;return`<svg viewBox="0 0 120 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="hd-skp"${col?` style="stroke:${col}"`:""} d="${vals.map((v,k)=>(k?"L":"M")+(k*118/n+1).toFixed(1)+" "+(24-(v-mn)/(mx-mn||1)*22).toFixed(1)).join("")}"/>${hi!=null?`<circle class="hd-skd" cx="${(hi*118/n+1).toFixed(1)}" cy="${(24-(vals[hi]-mn)/(mx-mn||1)*22).toFixed(1)}" r="2.5"/>`:""}</svg>`};
@@ -149,7 +179,7 @@ function kpis(){const s=st.q,S=snap(s),p=Math.max(0,s-1),ser=f=>[...Array(Q)].ma
   const medS=k=>median(SP.map((_,i)=>yesRate(k,i))),dispS=k=>sdev(SP.map((_,i)=>yesRate(k,i)));
   const T=[["Deals shared",tot(s),fmt,ch(tot(s),tot(p)),ser(tot)],["Members active",members[s],fmt,ch(members[s],members[p]),members],
     ["Median yes rate",medS(s),x=>pct(x),"Middle space's share of yes votes",ser(medS)],["Space spread",dispS(s),x=>(100*x).toFixed(1)+" pts","How far apart spaces' yes rates are",ser(dispS)],
-    ["Vote signal",S.ic,x=>x.toFixed(2),"How well yes votes line up with raising again (0 = not at all)",ser(k=>snap(k).ic||0)],["Top-tenth edge",S.lift,x=>x.toFixed(1)+"×","Most-liked tenth raised again this many times as often",ser(k=>snap(k).lift||0)]];
+    ["Vote signal",S.ic,x=>x.toFixed(2),`How well yes votes line up with ${TY.ev.ing} (0 = not at all)`,ser(k=>snap(k).ic||0)],["Top-tenth edge",S.lift,x=>x.toFixed(1)+"×",`Most-liked tenth ${TY.ev.past} this many times as often`,ser(k=>snap(k).lift||0)]];
   const box=$("hdKpis");if(!box.children.length)box.innerHTML=T.map((_,k)=>`<div class="hd-kpi" style="--kc:var(--k${k})"><div class="hd-kl"></div><b data-k="${k}">0</b><div class="hd-kd"></div><div class="hd-ks"></div></div>`).join("");
   T.forEach((t,k)=>{const c=box.children[k];c.querySelector(".hd-kl").textContent=t[0];const b=c.querySelector("b");
     if(t[1]==null){b.dataset.v=0;b.textContent="—";c.querySelector(".hd-kd").textContent="Needs 18 months of deals";}else{tween(b,t[1],t[2]);c.querySelector(".hd-kd").innerHTML=t[3]}
@@ -233,33 +263,33 @@ function next(){const s=st.q,i=st.sel;$("hdNsp").textContent=SP[i][0];$("hdThro"
   const base=D.filter(d=>d.i===i&&ageAt(d,s)>=18);
   if(!base.length){$("hdNext").innerHTML='<div class="hd-empty">Too soon to tell. A deal needs 18 months before we count what happened. Move to Year 2, fall or later.</div>';return}
   const f=base.filter(d=>d.yr*100>=st.thr),pc=(a,fn)=>a.length?a.filter(fn).length/a.length:0;
-  const R=[["Shared, sharer invested",()=>1],["Most members said yes",d=>d.yr>=.5],["Another member invested",d=>d.inv],["Raised a next round in 18 months",d=>d.T<=18]];
+  const R=[["Shared, sharer invested",()=>1],["Most members said yes",d=>d.yr>=.5],["Another member invested",d=>d.inv],[TY.ev.cap+" in 18 months",d=>d.T<=18]];
   let o='<div class="hd-fun">'+R.map(([n,fn])=>{const v=pc(f,fn),b=pc(base,fn);return`<div class="hd-fr"><span>${n}</span><span class="hd-tr"><span class="hd-fl" style="width:${(v*100).toFixed(1)}%;background:${GC(i)}"></span><span class="hd-bs" style="left:calc(${(b*100).toFixed(1)}% - 1px)"></span></span><span class="hd-vl">${Math.round(v*100)}%</span></div>`}).join("")+"</div>";
   const one=x=>x?"1 in "+Math.max(1,Math.round(1/x)):"None";
-  o+=`<div class="hd-call"><div><b class="hd-big">${f.length?one(pc(f,d=>d.T<=18)):"—"}</b><span>raised again, of ${fmt(f.length)} deals that cleared the bar</span></div><div class="hd-base"><b class="hd-big">${one(pc(base,d=>d.T<=18))}</b><span>for all ${fmt(base.length)} ${esc(SP[i][0])} deals (gold line)</span></div></div>`;
+  o+=`<div class="hd-call"><div><b class="hd-big">${f.length?one(pc(f,d=>d.T<=18)):"—"}</b><span>${TY.ev.past}, of ${fmt(f.length)} deals that cleared the bar</span></div><div class="hd-base"><b class="hd-big">${one(pc(base,d=>d.T<=18))}</b><span>for all ${fmt(base.length)} ${esc(SP[i][0])} deals (gold line)</span></div></div>`;
   $("hdNext").innerHTML=o}
 function cal(W){const S=snap(st.q);if(!S.dec){$("hdCalF").textContent="";return'<div class="hd-empty">Too soon to tell. Deals need 18 months before we count what happened. Move to Year 2, fall or later.</div>'}
   const H=W<520?210:250,P={l:40,r:10,t:16,b:38},iw=W-P.l-P.r,ih=H-P.t-P.b,mx=Math.max(.2,Math.ceil(Math.max(...S.dec.map(d=>d.p+d.ci))*10)/10),Y=v=>P.t+ih-v/mx*ih,bw=iw/10;
   let g="";for(let k=0;k<=4;k++){const v=mx*k/4;g+=`<line class="hd-gl" x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="hd-ax" x="${P.l-6}" y="${Y(v)+4}" text-anchor="end">${pct(v,0)}</text>`}
-  S.dec.forEach((d,k)=>{const x=P.l+k*bw+3,w=bw-6;g+=`<rect class="hd-cb" style="fill:color-mix(in oklch,var(--gold) ${Math.round(k/9*100)}%,var(--cool))" x="${x}" y="${Y(d.p)}" width="${w}" height="${Y(0)-Y(d.p)}" rx="2" data-tip="<b>Tenth ${k+1}</b><br>${pct(d.p)} raised a next round<br>95% range ±${pct(d.ci)}<br>${fmt(d.n)} deals"/><line class="hd-wh" x1="${x+w/2}" x2="${x+w/2}" y1="${Y(d.p+d.ci)}" y2="${Y(Math.max(0,d.p-d.ci))}"/><text class="hd-ax" x="${x+w/2}" y="${H-P.b+16}" text-anchor="middle">${k+1}</text>`});
+  S.dec.forEach((d,k)=>{const x=P.l+k*bw+3,w=bw-6;g+=`<rect class="hd-cb" style="fill:color-mix(in oklch,var(--gold) ${Math.round(k/9*100)}%,var(--cool))" x="${x}" y="${Y(d.p)}" width="${w}" height="${Y(0)-Y(d.p)}" rx="2" data-tip="<b>Tenth ${k+1}</b><br>${pct(d.p)} ${TY.ev.full}<br>95% range ±${pct(d.ci)}<br>${fmt(d.n)} deals"/><line class="hd-wh" x1="${x+w/2}" x2="${x+w/2}" y1="${Y(d.p+d.ci)}" y2="${Y(Math.max(0,d.p-d.ci))}"/><text class="hd-ax" x="${x+w/2}" y="${H-P.b+16}" text-anchor="middle">${k+1}</text>`});
   g+=`<line class="hd-avg" x1="${P.l}" x2="${W-P.r}" y1="${Y(S.base)}" y2="${Y(S.base)}"/><text class="hd-lbl" x="${P.l+6}" y="${Y(S.base)-6}">All deals ${pct(S.base)}</text><text class="hd-ax" x="${P.l+iw/2}" y="${H-4}" text-anchor="middle">Members' yes rate, lowest to highest tenth</text>`;
-  $("hdCalF").textContent=`Based on ${fmt(S.matN)} deals old enough to count. Vote signal ${S.ic.toFixed(2)}. The most-liked tenth raised again ${S.lift.toFixed(1)}× as often as the average deal.`;
-  return svg(W,H,"Next-round rate by tenth of member yes rate",g)}
+  $("hdCalF").textContent=`Based on ${fmt(S.matN)} deals old enough to count. Vote signal ${S.ic.toFixed(2)}. The most-liked tenth ${TY.ev.past} ${S.lift.toFixed(1)}× as often as the average deal.`;
+  return svg(W,H,TY.ev.rate+" by tenth of member yes rate",g)}
 function surv(W){const S=snap(st.q),H=W<520?210:250,P={l:40,r:W<520?12:92,t:14,b:38},iw=W-P.l-P.r,ih=H-P.t-P.b,M=24,mx=Math.max(.1,Math.ceil(Math.max(...S.km.flatMap(k=>k.v))*10)/10);
   const X=m=>P.l+m/M*iw,Y=v=>P.t+ih-v/mx*ih;let g="";
   for(let k=0;k<=4;k++){const v=mx*k/4;g+=`<line class="hd-gl" x1="${P.l}" x2="${P.l+iw}" y1="${Y(v)}" y2="${Y(v)}"/><text class="hd-ax" x="${P.l-6}" y="${Y(v)+4}" text-anchor="end">${pct(v,0)}</text>`}
   for(let m=0;m<=M;m+=6)g+=`<text class="hd-ax" x="${X(m)}" y="${H-P.b+16}" text-anchor="middle">${m}</text>`;g+=`<text class="hd-ax" x="${P.l+iw/2}" y="${H-4}" text-anchor="middle">Months after being shared</text>`;
   const nm=["Bottom third","Middle third","Top third"],cl=["moss","nv","gold"];
   [2,1,0].forEach(gi=>{const k=S.km[gi];let last=0,d=`M${X(0)} ${Y(0)}`;for(let m=1;m<=M;m++){if(k.risk[m]<30)break;d+=`H${X(m).toFixed(1)}V${Y(k.v[m]).toFixed(1)}`;last=m;
-      if(m%3===0)g+=`<circle cx="${X(m)}" cy="${Y(k.v[m])}" r="8" fill="transparent" data-tip="<b>${nm[gi]}</b> · month ${m}<br>${pct(k.v[m])} have raised again<br>${fmt(k.risk[m])} deals still counted"/>`}
+      if(m%3===0)g+=`<circle cx="${X(m)}" cy="${Y(k.v[m])}" r="8" fill="transparent" data-tip="<b>${nm[gi]}</b> · month ${m}<br>${pct(k.v[m])} ${TY.ev.past}<br>${fmt(k.risk[m])} deals still counted"/>`}
     g+=`<path class="hd-l ${cl[gi]}" d="${d}"/>`;if(last&&P.r>40)g+=`<text class="hd-lbl" x="${X(last)+6}" y="${Y(k.v[last])+4}">${nm[gi]}</text>`});
-  return svg(W,H,"Share of deals that raised again over time, by member yes rate",g)}
+  return svg(W,H,"Share of deals that "+TY.ev.past+" over time, by member yes rate",g)}
 
 /* ---------------- wiring ---------------- */
 const CH={flow,heat,rot,corr:corrC,cal,surv};
 function charts(){root.querySelectorAll(".hd-fig").forEach(f=>{const W=Math.max(260,Math.floor(f.clientWidth));f.innerHTML=CH[f.dataset.c](W)})}
 root.addEventListener("click",e=>{const t=e.target.closest("[data-i]");if(!t||t.closest("#hdRows,#hdScr,#hdProf"))return;if(t.dataset.q){stop();st.sel=+t.dataset.i;go(+t.dataset.q)}else pick(+t.dataset.i)});
-function head(){const q=st.q;if(!q){$("hdHead").textContent="Year 1 opens. AI applications lead the first winter.";return}let b=0;for(let i=1;i<N;i++)if(Z[i][q]>Z[b][q])b=i;$("hdHead").textContent=`${SP[b][0]} gained the most ground in ${label(q)}.`}
+function head(){const q=st.q;if(!q){let a=0;for(let i=1;i<N;i++)if(cnt[0][i]>cnt[0][a])a=i;$("hdHead").textContent=`Year 1 opens. ${SP[a][0]} has the most deals in the first winter.`;return}let b=0;for(let i=1;i<N;i++)if(Z[i][q]>Z[b][q])b=i;$("hdHead").textContent=`${SP[b][0]} gained the most ground in ${label(q)}.`}
 function render(){const q=st.q;$("hdSeason").value=q;$("hdSeason").style.setProperty("--p",q/11*100+"%");$("hdSlab").textContent=label(q);head();kpis();wheel();bars();profile();screener();ratings();next();charts()}
 function go(q){q=Math.max(0,Math.min(11,q));st.spin+=(q-st.q)*90;st.q=q;render()}
 function pick(i){st.sel=i;bars();profile();screener();ratings();next();charts()}
@@ -273,10 +303,19 @@ root.addEventListener("keydown",e=>{if(/INPUT|BUTTON/.test(e.target.tagName)&&e.
 /* Dec 7: everything below waits until the dashboard is about to scroll into view, so /data opens without drawing every chart first. */
 function boot(){
 wheelInit();barsInit();$("hdPi").innerHTML=PLAY;render();
-let rw=0;new ResizeObserver(()=>{const w=root.clientWidth;if(w!==rw){rw=w;charts()}}).observe(root);
-new MutationObserver(charts).observe(document.documentElement,{attributes:true,attributeFilter:["data-a11y-theme"]});
+let rw=0;const ro=new ResizeObserver(()=>{const w=root.clientWidth;if(w!==rw){rw=w;charts()}});ro.observe(root);live.push(ro);
+const mo=new MutationObserver(charts);live.push(mo);mo.observe(document.documentElement,{attributes:true,attributeFilter:["data-a11y-theme"]});
 /* Starts on the latest season. The first time it scrolls into view, it runs quickly through all twelve seasons once. */
-if(!reduce&&"IntersectionObserver" in window){const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();if(st.play)return;go(0);let k=0;intro=setInterval(()=>{if(++k>11){clearInterval(intro);return}go(k)},300)},{threshold:.15});io.observe($("hdWheelC"))}
+if(!reduce&&"IntersectionObserver" in window){const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();if(st.play)return;go(0);let k=0;intro=setInterval(()=>{if(++k>11){clearInterval(intro);return}go(k)},300)},{threshold:.15});live.push(io);io.observe($("hdWheelC"))}
 }
-if("IntersectionObserver" in window){const bo=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){bo.disconnect();boot()}},{rootMargin:"900px 0px"});bo.observe(root)}else boot();
+if("IntersectionObserver" in window){const bo=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){bo.disconnect();boot()}},{rootMargin:"900px 0px"});live.push(bo);bo.observe(root)}else boot();
+return ()=>{stop();live.forEach(o=>o.disconnect());removeEventListener("scroll",hideTip);tip.remove();root.remove()};
+}
+/* the deal-type tabs */
+const bar=document.createElement("div");bar.className="hd-types";bar.setAttribute("role","group");bar.setAttribute("aria-label","Deal type");
+bar.innerHTML=Object.keys(TYPES).map(k=>`<button type="button" data-t="${k}" aria-pressed="${k==="venture"}">${TYPES[k].name}</button>`).join("");
+host.appendChild(bar);
+bar.addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b||b.getAttribute("aria-pressed")==="true")return;
+  bar.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));if(cur)cur();cur=mount(b.dataset.t)});
+cur=mount("venture");
 })();
