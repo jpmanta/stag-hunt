@@ -1098,7 +1098,7 @@ function huntPanel(d, pl, myInv) {
           ${lockedMe || brought ? "" : `<div><label>When</label><select name="need_others">${needOpts.map(([k, l]) => `<option value="${k}" ${(mine ? mine.need_others : 2) === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>`}</div>
         <div class="row" style="margin-top:12px"><button class="btn sm" type="submit">${mine ? "Save" : brought ? "Set my check" : "Promise"}</button>${mine && !lockedMe ? '<button class="btn ghost sm" type="button" id="unpledge">Withdraw</button>' : ""}</div>
         <div class="msg err"></div></form></details>`;
-  return `<div class="panel" id="hunt"><div class="ph"><h3>The hunt</h3></div><div class="pb stack">
+  return `<div class="panel" id="hunt"><div class="ph"><h3>Pledges</h3></div><div class="pb stack">
     ${!pl.locked.length && !pl.waiting && !closed ? `<p class="small muted" style="margin:0">${brought ? "You brought this deal, so you set your check first and the group fills the rest. Then the others say what they'd put in <i>if enough others join</i>." : "Say what you'd put in <i>if enough others join</i>. Nobody sees names or amounts until a group locks in. Once it locks, everyone in it has promised the others."} By default, three in is a go.</p>` : ""}
     ${status}${first}${waiting}${mineLine}${form}
     ${closed && !pl.locked.length && !pl.waiting ? '<div class="small muted">This deal is closed.</div>' : ""}
