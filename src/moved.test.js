@@ -24,9 +24,9 @@ test("the old account page opens the profile in the app", () => {
   for (const p of ["/account", "/account/", "/account.html"]) assert.equal(movedTo(p), "/app#/profile", p);
 });
 
-test("the old Data and Weekly pages go to Pricing", () => {
+test("the old Data and Weekly pages go to Stag Hunt Data on Pricing", () => {
   for (const p of ["/data", "/data/", "/data/index.html", "/picks", "/picks/", "/picks/sample/", "/picks/students/", "/picks/students/index.html"])
-    assert.equal(movedTo(p), "/pricing/", p);
+    assert.equal(movedTo(p), "/pricing/#data", p);
 });
 
 test("pages that never moved are left alone", () => {
