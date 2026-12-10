@@ -79,7 +79,7 @@ export default {
     return out;
   },
 
-  // Scheduled jobs: weekly digest (Mondays) and monthly backup (1st of the month)
+  // Scheduled jobs: every run cleans up; Mondays the weekly digest; the 1st the monthly backup; nightly the ledger seal, old join requests and follow-up emails.
   async scheduled(event, env, ctx) {
     ctx.waitUntil(cleanup(env));
     if (event.cron === "7 13 * * 1") ctx.waitUntil(sendWeeklyDigest(env));
@@ -847,7 +847,7 @@ async function listMembers(env, me) {
   return json({ members: shown });
 }
 
-// Call rating (src/rating.js). Off until env.RATINGS = "on": it waits for the lawyer (question 12).
+// Call rating (src/rating.js). Added to /api/members only while env.RATINGS = "on" (on since Dec 8, 2026).
 // Built only from yes/no calls on deals with a confirmed outcome; no dollar amounts. Each person sees their own
 // rating and the ratings of people they share a hunt with, nobody else's (I7, I20). It never changes which deals
 // anyone sees, who hears about a deal, or what order deals come in, and it is never shown on a deal.
@@ -1104,7 +1104,7 @@ async function contactUs(request, env) {
 }
 
 // ---------------------------------------------------------------- Stag Hunt Data price test (Dec 3, 2026)
-// /data shows each visitor $50 or $100 a month at random (50/50) and keeps the same price for them.
+// The Data section of /pricing/ (#data) counts views and reservations. The $50 / $100 test is paused (Dec 9): everyone sees $50.
 // Dec 3: moved from $25 / $50 to $50 / $100. The first test's rows stay in price_test; this one is price_test_2.
 // It stores only counts: which price was shown, and whether someone reserved a spot. No money moves.
 // A reservation's email goes to the admins by email and is never stored. Results: GET /api/admin/price-test.
@@ -1860,7 +1860,7 @@ async function createDeal(request, env, me, ctx) {
   if (fromRec) await deleteRecording(env, me, recId); // the transcript goes once the deal is posted
   const name = me.name || me.email;
   // The live notice follows the same rule as the new-deal email (I16): the deal's hunt, cleared, at this check size,
-  // and not anyone who blocked the bringer. The bringer's own open apps hear it too.
+  // and not anyone who blocked the bringer. The bringer is always on the list, so their own open apps hear it too.
   const inHome = (await env.DB.prepare(`SELECT id FROM users WHERE status = 'active' AND (id = ?1 OR ((tier IS NULL OR ?2 IS NULL OR tier >= ?2) AND ${clearedSql()}
     AND id IN (SELECT person FROM memberships WHERE hunt = ?3) AND id NOT IN (SELECT user_id FROM blocks WHERE blocked_id = ?1)))`).bind(me.id, f.min_tier, home).all()).results.map((r) => r.id);
   if (held) return json({ ok: true, id, held: true });
@@ -2471,7 +2471,7 @@ async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new T
 function timingSafeEqual(a, b) { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
 function getCookie(request, name) { const m = (request.headers.get("Cookie") || "").match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`)); return m ? m[1] : null; }
 
-// ---------------------------------------------------------------- recorded founder calls
+// ---------------------------------------------------------------- recordings (/api/rec): a member records a call with a founder
 // Audio is never stored. Each minute arrives as a small WAV, is transcribed
 // right away, and only the text is kept: visible only to the member who
 // recorded it, deleted when the deal is posted or after REC_KEEP_DAYS.
@@ -2713,7 +2713,7 @@ async function emailPitchIn(env, r) {
     mailNote("Only you can see the transcript. It's deleted when you post the deal, or after 7 days.", 0), "", false));
 }
 
-// ---------------------------------------------------------------- spoken pitch interviews
+// ---------------------------------------------------------------- the AI interviewer on /apply
 // A founder can pitch out loud to an AI interviewer (ElevenLabs) instead of typing.
 // It drafts their application from the conversation; they check it and send it like
 // any other. The AI never judges the company: members still decide, each alone.
@@ -3440,8 +3440,8 @@ async function speak(request, env, url) {
 // ------------------------------------------------------------ translation (public pages only)
 // Dec 7 (Jonathan: "make the entire site translatable in every language", "read out loud in any language").
 // Reading help can show a public page in about 100 languages. The page sends its English strings; only strings
-// really found on that page (or the scripts it loads) are translated, by Workers AI (Cloudflare keeps
-// no data), once per language, and kept in the translations table. Nothing from the members' app is sent.
+// really found on that page (or the scripts it loads) are translated, by Claude (claudeJson with CLAUDE_QUICK),
+// once per language, and kept in the translations table. Nothing from the members' app is sent.
 const LANGS = new Set(("af am ar ast az ba be bg bn br bs ca ceb cs cy da de el es et fa ff fi fr fy ga gd gl gu ha he hi hr ht hu hy id ig " +
   "ilo is it ja jv ka kk km kn ko lb lg ln lo lt lv mg mk ml mn mr ms my ne nl no oc or pa pl ps pt ro ru sd si sk sl so sq sr su sv sw " +
   "ta th tl tn tr uk ur uz vi wo xh yi yo zh zu").split(" "));
@@ -3465,7 +3465,7 @@ async function pageCorpus(env, url, page) {
   return c;
 }
 // Every language goes to Claude (Dec 7, Jonathan: only Claude; before that DeepSeek V4.1 on Workers AI. Llama 3.3 and
-// m2m100 got the stag and hare wrong in tests). It is told to keep "may" as "may" (Nov 24 wording rule), 30 strings per
+// m2m100 got the stag and hare wrong in tests). It is told to keep "may" as "may" (Nov 24 wording rule), 60 strings per
 // call. Sentences with links or bold words come as one string with numbered tags, so the grammar holds together.
 const LANG_NAMES = { af: "Afrikaans", am: "Amharic", ar: "Arabic", ast: "Asturian", az: "Azerbaijani", ba: "Bashkir", be: "Belarusian", bg: "Bulgarian", bn: "Bengali", br: "Breton", bs: "Bosnian", ca: "Catalan", ceb: "Cebuano", cs: "Czech", cy: "Welsh", da: "Danish", de: "German", el: "Greek", es: "Spanish", et: "Estonian", fa: "Persian", ff: "Fula", fi: "Finnish", fr: "French", fy: "Frisian", ga: "Irish", gd: "Scottish Gaelic", gl: "Galician", gu: "Gujarati", ha: "Hausa", he: "Hebrew", hi: "Hindi", hr: "Croatian", ht: "Haitian Creole", hu: "Hungarian", hy: "Armenian", id: "Indonesian", ig: "Igbo", ilo: "Ilocano", is: "Icelandic", it: "Italian", ja: "Japanese", jv: "Javanese", ka: "Georgian", kk: "Kazakh", km: "Khmer", kn: "Kannada", ko: "Korean", lb: "Luxembourgish", lg: "Ganda", ln: "Lingala", lo: "Lao", lt: "Lithuanian", lv: "Latvian", mg: "Malagasy", mk: "Macedonian", ml: "Malayalam", mn: "Mongolian", mr: "Marathi", ms: "Malay", my: "Burmese", ne: "Nepali", nl: "Dutch", no: "Norwegian", oc: "Occitan", or: "Odia", pa: "Punjabi", pl: "Polish", ps: "Pashto", pt: "Portuguese", ro: "Romanian", ru: "Russian", sd: "Sindhi", si: "Sinhala", sk: "Slovak", sl: "Slovenian", so: "Somali", sq: "Albanian", sr: "Serbian", su: "Sundanese", sv: "Swedish", sw: "Swahili", ta: "Tamil", th: "Thai", tl: "Tagalog", tn: "Tswana", tr: "Turkish", uk: "Ukrainian", ur: "Urdu", uz: "Uzbek", vi: "Vietnamese", wo: "Wolof", xh: "Xhosa", yi: "Yiddish", yo: "Yoruba", zh: "Chinese", zu: "Zulu", zh: "Simplified Chinese", sr: "Serbian (Cyrillic)", no: "Norwegian (Bokmal)" };
 async function modelTranslate(env, lang, strings) {
