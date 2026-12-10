@@ -46,10 +46,10 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <div class="cgrid"><div><label for="a-founder_name">Your name</label><input id="a-founder_name" name="founder_name" required maxlength="80" autocomplete="name"></div><div><label for="a-founder_email">Email</label><input id="a-founder_email" name="founder_email" type="email" required maxlength="254" autocomplete="email"></div></div><div><label for="a-founder_link">LinkedIn or personal site (optional)</label><input id="a-founder_link" name="founder_link" maxlength="300" placeholder="linkedin.com/in/…"></div><div><label for="a-why_you">Why are you the one to build this?</label><textarea id="a-why_you" name="why_you" required maxlength="600" rows="3" placeholder="What you've lived, built or know that others don't"></textarea></div><div class="cgrid"><div><label for="a-technical">Is a founder technical?</label><select id="a-technical" name="technical" required><option value="">Pick one</option><option value="yes">Yes</option><option value="no">No</option></select></div><div><label for="a-repeat">Have you started a company before?</label><select id="a-repeat" name="repeat_founder" required><option value="">Pick one</option><option value="yes">Yes</option><option value="no">No</option></select></div></div><div class="cgrid"><div><label for="a-years">Years working in this field</label><input id="a-years" name="years_in_field" required inputmode="numeric" maxlength="2" placeholder="6"></div><div><label for="a-school">University (optional)</label><input id="a-school" name="school" maxlength="120" placeholder="Where you studied, if anywhere"></div></div><div><label for="a-heard_from">How did you hear about us? (optional)</label><input id="a-heard_from" name="heard_from" maxlength="200" placeholder="A member's name, a friend, a search"></div>
 <div id="vidpart"><h2><span class="an">2</span>Your video</h2>
 <p class="ahint" style="margin-top:0">Members may watch it before deciding whether to call you. Keep it to one minute:</p>
-<ol class="ascript"><li><span>0:00</span>Who you are</li><li><span>0:20</span>What you're building</li><li><span>0:40</span>Why you</li></ol>
+<ol class="ascript"><li><span>0:00</span>Who you are</li><li><span>0:20</span><span id="a-vid2">What you're building</span></li><li><span>0:40</span>Why you</li></ol>
 <div><label for="a-video_url">Link to your video</label><input id="a-video_url" name="video_url" type="url" required maxlength="300" placeholder="loom.com/share/…"></div>
 <p class="ahint">Make sure anyone with the link can watch it.</p></div>
-<h2><span class="an">3</span>The company</h2>
+<h2><span class="an">3</span><span id="a-h3">The company</span></h2>
 <div class="cgrid"><div><label for="a-company">Company name</label><input id="a-company" name="company" required maxlength="120" placeholder="Acme Robotics"></div><div><label for="a-website">Website (optional)</label><input id="a-website" name="website" maxlength="300" placeholder="acme.com"></div></div><div><label for="a-one_liner">What does it do?</label><input id="a-one_liner" name="one_liner" required maxlength="400" placeholder="Explain it like you would to a friend"></div><div><label for="a-sector">What space are you in?</label><select id="a-sector" name="sector" required><option value="">Pick the closest</option><option>AI and software</option><option>Fintech</option><option>Health and bio</option><option>Climate and energy</option><option>Hardware and robotics</option><option>Defense and security</option><option>Consumer</option><option>Commerce and marketplaces</option><option>Education</option><option>Industrial and logistics</option><option>Real estate</option><option>Media and gaming</option><option>Other</option></select></div><div class="cgrid"><div><label for="a-stage">What stage are you at?</label><select id="a-stage" name="stage" required><option value="">Pick one</option><option value="idea">Idea</option><option value="pre_seed">Pre-seed</option><option value="seed">Seed</option><option value="series_a">Series A</option><option value="later">Later</option></select></div><div><label for="a-region">Where is the company based?</label><select id="a-region" name="region" required><option value="">Pick one</option><option value="us_northeast">US Northeast</option><option value="us_west">US West</option><option value="us_south">US South</option><option value="us_midwest">US Midwest</option><option value="canada">Canada</option><option value="latam">Latin America</option><option value="europe">Europe</option><option value="africa">Africa</option><option value="asia">Asia</option><option value="oceania">Oceania</option></select></div></div><div><label for="a-why_now">Why now?</label><input id="a-why_now" name="why_now" required maxlength="600" placeholder="One line on why the timing is right"></div>
 <h2><span class="an">4</span>Where it is today</h2>
 <p class="ahint" style="margin-top:0">Numbers where you have them. "None yet" is fine.</p>
@@ -61,14 +61,14 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <div class="cgrid"><div><label for="a-round_type">How you're raising</label><select id="a-round_type" name="round_type" required><option>SAFE</option><option>Convertible note</option><option>Priced round</option><option>Other</option></select></div><div><label for="a-raise_amount">How much are you raising?</label><input id="a-raise_amount" name="raise_amount" maxlength="80" placeholder="$1.5M"></div></div><div class="cgrid"><div><label for="a-valuation_cap">Price (valuation cap)</label><input id="a-valuation_cap" name="valuation_cap" maxlength="80" placeholder="$12M post"></div><div><label for="a-min_check">Smallest check you'll take</label><input id="a-min_check" name="min_check" maxlength="80" placeholder="$5,000"></div></div><div class="cgrid"><div><label for="a-deadline">When does it close?</label><input id="a-deadline" name="deadline" maxlength="40" placeholder="Nov 30, or rolling"></div><div><label for="a-deck_url">Pitch deck link (optional)</label><input id="a-deck_url" name="deck_url" type="url" maxlength="300" placeholder="https://docsend.com/view/…"></div></div>
 <label class="check"><input type="checkbox" name="accredited_only">Only open to accredited investors (people who meet the SEC's income or wealth test)</label>
 <h2><span class="an">7</span>Our standard</h2>
-<p class="ahint" style="margin-top:0">Members look for companies they'd be proud to back.<br>No gambling, no adult content or pornography, and nothing built on cheating or deceiving people.</p>
-<label class="check"><input type="checkbox" name="meets_standard" id="a-meets" required>My company doesn't make money from gambling, adult content, or cheating or deceiving people.</label>
+<p class="ahint" style="margin-top:0"><span id="a-std">Members look for companies they'd be proud to back.</span><br>No gambling, no adult content or pornography, and nothing built on cheating or deceiving people.</p>
+<label class="check"><input type="checkbox" name="meets_standard" id="a-meets" required><span id="a-meets-t">My company doesn't make money from gambling, adult content, or cheating or deceiving people.</span></label>
 <label class="check" id="firmconsent" hidden><input type="checkbox" name="firm_consent">Also send my application, including my name, email and links, to <span data-firm></span>.</label>
 <input name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
 <button class="btn" type="submit">Send application</button>
 <p class="ahint"><b>Stag Hunt doesn't arrange, broker or recommend investments.</b></p>
 <p class="cmsg" role="status"></p>
-<p class="ahint">A member may take the call. If they share your company with the group, members it fits may say yes or no, and each decides alone whether to invest, in their own name. There is no fund and nothing to pay. Applying is not a promise of a call or of investment.</p>
+<p class="ahint">A member may take the call. <span id="a-after">If they share your company with the group,</span> members it fits may say yes or no, and each decides alone whether to invest, in their own name. There is no fund and nothing to pay. Applying is not a promise of a call or of investment.</p>
 <p class="ahint">The <a href="/privacy/">Privacy Policy</a> says who can read your answers, how long they are kept, and how to have them deleted.</p>
 </form>
 </main>
@@ -166,13 +166,22 @@ document.getElementById("aform").addEventListener("submit", async (e) => {
    Hidden fields are skipped by the required check above and by the server. */
 (function () {
   const f = document.getElementById("aform"), kind = document.getElementById("a-kind"); if (!f || !kind) return;
-  const SU = ["technical", "repeat_founder", "years_in_field", "school", "sector", "stage", "revenue", "customers", "traction", "acquisition", "competition", "end_state", "flywheel", "valuation_cap", "round_type"];
+  const SU = ["technical", "repeat_founder", "years_in_field", "school", "sector", "stage", "revenue", "customers", "traction", "acquisition", "competition", "end_state", "flywheel", "round_type"];
   const wrap = (n) => { const el = f.elements[n]; return el && el.closest("div:not(.cgrid)"); };
   const lab = (id) => f.querySelector('label[for="' + id + '"]');
   const L = { "a-why_you": ["Why are you the one to build this?", "Why are you the right person for this?"],
               "a-company": ["Company name", "Company, property or fund name"],
               "a-one_liner": ["What does it do?", "What is it?"],
-              "a-region": ["Where is the company based?", "Where is it based?"] };
+              "a-region": ["Where is the company based?", "Where is it based?"],
+              "a-valuation_cap": ["Price (valuation cap)", "Key terms (price, rate or fees)"] };
+  // Dec 10 (Jonathan: "make sure this is changed [for] all types"): examples and notes fit the raise type too.
+  const P = { "a-company": ["Acme Robotics", "Maple Street Apartments"], "a-one_liner": ["Explain it like you would to a friend", "Explain it like you would to a friend"],
+              "a-next_goal": ["The milestone you're chasing now: 10 paying hospitals", "The milestone you're chasing now: close the purchase by March"],
+              "a-valuation_cap": ["$12M post", "8% preferred return, 5-year hold"], "a-raise_amount": ["$1.5M", "$4M"], "a-website": ["acme.com", "maplestreetapts.com"] };
+  const T = { "a-vid2": ["What you're building", "What you're raising for"], "a-h3": ["The company", "The deal"],
+              "a-std": ["Members look for companies they'd be proud to back.", "Members look for deals they'd be proud to back."],
+              "a-meets-t": ["My company doesn't make money from gambling, adult content, or cheating or deceiving people.", "What I'm raising for doesn't make money from gambling, adult content, or cheating or deceiving people."],
+              "a-after": ["If they share your company with the group,", "If they share your deal with the group,"] };
   const heads = [...f.querySelectorAll("h2")].filter((h) => /Where it is today|Where it.s going/.test(h.textContent));
   const talk = document.getElementById("talk");
   function sync() {
@@ -182,6 +191,9 @@ document.getElementById("aform").addEventListener("submit", async (e) => {
       const shown = box.some((el) => el.matches("div") && !el.hidden && [...el.querySelectorAll("input,select,textarea")].some((x) => !x.closest("[hidden]")));
       h.hidden = !shown; box.forEach((el) => { if (el.matches("p.ahint")) el.hidden = !shown; }); });
     Object.entries(L).forEach(([id, t]) => { const l = lab(id); if (l) l.textContent = t[su ? 0 : 1]; });
+    Object.entries(P).forEach(([id, t]) => { const el = document.getElementById(id); if (el) el.placeholder = t[su ? 0 : 1]; });
+    Object.entries(T).forEach(([id, t]) => { const el = document.getElementById(id); if (el) el.textContent = t[su ? 0 : 1]; });
+    let num = 0; f.querySelectorAll("h2 .an").forEach((x) => { if (!x.closest("h2").hidden) x.textContent = ++num; });   // no gap where a section is skipped
     const rt = f.elements.round_type; if (rt) { if (!su) { if (![...rt.options].some((o) => o.value === kind.value)) rt.add(new Option(kind.value, kind.value)); rt.value = kind.value; } else if (!["SAFE", "Convertible note", "Priced round", "Other"].includes(rt.value)) rt.value = "SAFE"; }
   }
   kind.addEventListener("change", sync); sync();
