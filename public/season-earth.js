@@ -52,12 +52,6 @@
     var t = Math.min(1, Math.max(0, (el + 10) / 18));      /* night below -10 degrees, full day above 8 */
     return t * t * (3 - 2 * t);
   };
-  function stops(list, t) {          /* colour along several stops, t from 0 to 1 */
-    for (var k = 1; k < list.length; k++) if (t <= list[k][0]) {
-      var a = list[k - 1], b = list[k]; return mix(a[1], b[1], (t - a[0]) / (b[0] - a[0]));
-    }
-    return list[list.length - 1][1];
-  }
   window.skyPaint = function (svg, t) {
     if (!svg) return;
     var q = /[?&]sky=(\d+(\.\d+)?)/.exec(location.search); if (q) t = Math.min(1, +q[1]);
