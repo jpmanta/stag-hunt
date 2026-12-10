@@ -19,12 +19,12 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <body class="home learnpage">
 <header><div class="in">
   <a class="brand" href="/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width=".9"/><rect x="4" y="4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.4" y="12.4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.7" y="4.3" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/><rect x="4.3" y="12.7" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/></svg><span class="wm">Stag <em>Hunt</em></span></a>
-  <nav class="toc"><a href="/learn/how-it-works/">How it works</a><a href="/learn/the-group/">Why Stag Hunt</a><a href="/#firms">For firms</a><a href="/apply/" class="on" aria-current="page">For founders</a><a href="/pricing/">Pricing</a></nav>
+  <nav class="toc"><a href="/learn/how-it-works/">How it works</a><a href="/learn/the-group/">Why Stag Hunt</a><a href="/#firms">For firms</a><a href="/apply/" class="on" aria-current="page">Raising capital</a><a href="/pricing/">Pricing</a></nav>
   <div class="hbtns"><a class="btn ghost sm" data-signin href="/login">Sign in</a></div>
 </div></header>
 <main class="wrap narrow legal contactpage applypage">
-<p class="crest"><span>Chapter IV</span></p><h1 class="learn-h1">For Founders</h1>
-<p class="asub">You're part of the tribe, not the prey. Pitch once to investors who fit.</p>
+<p class="crest"><span>Chapter IV</span></p><h1 class="learn-h1">Raising Capital</h1>
+<p class="asub">You're part of the tribe, not the prey. Pitch once to investors who fit, for a startup round or any other private raise.</p>
 <div class="steps3">
 <div class="st"><div class="n">1</div><h3 aria-level="2">Apply</h3><p>About 15 minutes, typed or out loud.</p></div>
 <div class="st"><div class="n">2</div><h3 aria-level="2">A call</h3><p>A member whose check size fits reads it and may call you.</p></div>
@@ -41,6 +41,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <p class="ready"><b>Have ready:</b> a one-minute video link, your numbers, your round terms, and your deck if you have one.</p>
 <form id="aform" class="cform" novalidate>
 <input type="hidden" name="interview_id">
+<div class="kindbox"><label for="a-kind">What are you raising for?</label><select id="a-kind" name="kind"><option value="startup">A startup round</option><option value="Private equity">Private equity</option><option value="Real estate">Real estate</option><option value="Private credit">Private credit</option><option value="Other">A fund or something else</option></select><p class="ahint">We show the questions that fit. Startup questions are skipped for other raises.</p></div>
 <h2><span class="an">1</span>You</h2>
 <div class="cgrid"><div><label for="a-founder_name">Your name</label><input id="a-founder_name" name="founder_name" required maxlength="80" autocomplete="name"></div><div><label for="a-founder_email">Email</label><input id="a-founder_email" name="founder_email" type="email" required maxlength="254" autocomplete="email"></div></div><div><label for="a-founder_link">LinkedIn or personal site (optional)</label><input id="a-founder_link" name="founder_link" maxlength="300" placeholder="linkedin.com/in/…"></div><div><label for="a-why_you">Why are you the one to build this?</label><textarea id="a-why_you" name="why_you" required maxlength="600" rows="3" placeholder="What you've lived, built or know that others don't"></textarea></div><div class="cgrid"><div><label for="a-technical">Is a founder technical?</label><select id="a-technical" name="technical" required><option value="">Pick one</option><option value="yes">Yes</option><option value="no">No</option></select></div><div><label for="a-repeat">Have you started a company before?</label><select id="a-repeat" name="repeat_founder" required><option value="">Pick one</option><option value="yes">Yes</option><option value="no">No</option></select></div></div><div class="cgrid"><div><label for="a-years">Years working in this field</label><input id="a-years" name="years_in_field" required inputmode="numeric" maxlength="2" placeholder="6"></div><div><label for="a-school">University (optional)</label><input id="a-school" name="school" maxlength="120" placeholder="Where you studied, if anywhere"></div></div><div><label for="a-heard_from">How did you hear about us? (optional)</label><input id="a-heard_from" name="heard_from" maxlength="200" placeholder="A member's name, a friend, a search"></div>
 <div id="vidpart"><h2><span class="an">2</span>Your video</h2>
@@ -65,6 +66,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <label class="check" id="firmconsent" hidden><input type="checkbox" name="firm_consent">Also send my application, including my name, email and links, to <span data-firm></span>.</label>
 <input name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
 <button class="btn" type="submit">Send application</button>
+<p class="ahint"><b>Stag Hunt doesn't arrange, broker or recommend investments.</b></p>
 <p class="cmsg" role="status"></p>
 <p class="ahint">A member may take the call. If they share your company with the group, members it fits may say yes or no, and each decides alone whether to invest, in their own name. There is no fund and nothing to pay. Applying is not a promise of a call or of investment.</p>
 <p class="ahint">The <a href="/privacy/">Privacy Policy</a> says who can read your answers, how long they are kept, and how to have them deleted.</p>
@@ -75,7 +77,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 (function () {
   const box = document.getElementById("talk"), go = document.getElementById("talkgo"), now = box.querySelector(".talknow"),
     st = document.getElementById("tstate"), note = document.getElementById("tnote"), f = document.getElementById("aform");
-  fetch("/api/interview").then((r) => r.json()).then((d) => { if (d.available && navigator.mediaDevices) box.hidden = false; }).catch(() => {});
+  fetch("/api/interview").then((r) => r.json()).then((d) => { if (d.available && navigator.mediaDevices) { if (box.dataset.was != null) box.dataset.was = "0"; else box.hidden = false; } }).catch(() => {});
   let conv = null, ivId = null;
   const say = (t, err) => { note.textContent = t; note.className = "ahint" + (err ? " err" : ""); };
   const idle = (label) => { conv = null; now.hidden = true; go.disabled = false; go.textContent = label; };
@@ -157,6 +159,34 @@ document.getElementById("aform").addEventListener("submit", async (e) => {
     window.scrollTo(0, 0);
   } catch (err) { out.textContent = err.message; out.className = "cmsg err"; btn.disabled = false; }
 });
+</script>
+<style>.applypage label.check[hidden],.applypage [hidden]{display:none!important}</style>
+<script>
+/* Dec 10 (Jonathan: "do it for anything raising private capital"): startup questions show only for startup rounds.
+   Hidden fields are skipped by the required check above and by the server. */
+(function () {
+  const f = document.getElementById("aform"), kind = document.getElementById("a-kind"); if (!f || !kind) return;
+  const SU = ["technical", "repeat_founder", "years_in_field", "school", "sector", "stage", "revenue", "customers", "traction", "acquisition", "competition", "end_state", "flywheel", "valuation_cap", "round_type"];
+  const wrap = (n) => { const el = f.elements[n]; return el && el.closest("div:not(.cgrid)"); };
+  const lab = (id) => f.querySelector('label[for="' + id + '"]');
+  const L = { "a-why_you": ["Why are you the one to build this?", "Why are you the right person for this?"],
+              "a-company": ["Company name", "Company, property or fund name"],
+              "a-one_liner": ["What does it do?", "What is it?"],
+              "a-region": ["Where is the company based?", "Where is it based?"] };
+  const heads = [...f.querySelectorAll("h2")].filter((h) => /Where it is today|Where it.s going/.test(h.textContent));
+  const talk = document.getElementById("talk");
+  function sync() {
+    const su = kind.value === "startup";
+    SU.forEach((n) => { const w = wrap(n); if (w) w.hidden = !su; });
+    heads.forEach((h) => { const box = []; let el = h.nextElementSibling; while (el && el.tagName !== "H2" && el.id !== "vidpart") { box.push(el); el = el.nextElementSibling; }
+      const shown = box.some((el) => el.matches("div") && !el.hidden && [...el.querySelectorAll("input,select,textarea")].some((x) => !x.closest("[hidden]")));
+      h.hidden = !shown; box.forEach((el) => { if (el.matches("p.ahint")) el.hidden = !shown; }); });
+    Object.entries(L).forEach(([id, t]) => { const l = lab(id); if (l) l.textContent = t[su ? 0 : 1]; });
+    const rt = f.elements.round_type; if (rt) { if (!su) { if (![...rt.options].some((o) => o.value === kind.value)) rt.add(new Option(kind.value, kind.value)); rt.value = kind.value; } else if (!["SAFE", "Convertible note", "Priced round", "Other"].includes(rt.value)) rt.value = "SAFE"; }
+    if (talk) { if (!su) { if (talk.dataset.was == null) talk.dataset.was = talk.hidden ? "1" : "0"; talk.hidden = true; } else if (talk.dataset.was != null) { talk.hidden = talk.dataset.was === "1"; delete talk.dataset.was; } }
+  }
+  kind.addEventListener("change", sync); sync();
+})();
 </script>
 <footer class="forestfoot"><div class="fbar"><div class="wrap">Stag Hunt is a new way to invest: investors share the good private deals they find, and each decides alone. It is not a fund, broker-dealer, funding portal or investment adviser, and it does not offer, sell or recommend securities. It never pools, holds or moves money. Neither Stag Hunt nor its organizer or members take fees or compensation from any company discussed. Members' calls and comments are opinions, not investment advice. Every investment is made directly between a member and a company, on that company's own terms and documents. Private investing is illiquid and high-risk; many private investments lose money, and most startups fail. Invest only what you can afford to&nbsp;lose&nbsp;entirely.<span class="flinks"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a></span><span class="builtby">Built by <a href="https://jonathanmanta.com" rel="author">Jonathan Manta</a></span></div></div></footer>
 <script>(function(){const set=(on)=>document.querySelectorAll("[data-signin]").forEach(a=>{a.innerHTML=on?"Enter the hunt <span class=\"harr\">→</span>":"Sign in";a.href=on?"/app":"/login";});
