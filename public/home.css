@@ -4,7 +4,7 @@
 
    CONTENTS, in file order. Search for the words in quotes to jump to a section.
      Warm tints the public pages share .. ":root" (just below; dark and high-contrast swaps follow it)
-     Header, page width, the board ....... "board", "wooden board", "flat board"
+     Header, menu, page width ............ "header, menu and page width"
      Reading pages: text, tables, charts . "article", "tables", "charts", "theorem / lemma / proof", "Readability pass"
      Landing page ........................ "landing (single screen)", "Front page: two doors"
      Chapters and the Read page .......... "chapters", "Chapter pages, Oct 21", "One heading system", "Chapter takeaways"
@@ -21,6 +21,7 @@
 :root{--h-warm:#FDFAF2;--h-cream:#FAF6EC;--h-chip:#FBF6EA;--h-track:#efe9dc;--h-prog:#efe6d2;--h-pip:#e3d8bf;--h-edge:#d9c9a3;--h-hint:#9b9488}
 html[data-a11y-theme=dark],html[data-a11y-theme=contrast]{--h-warm:var(--sunk);--h-cream:var(--sunk);--h-chip:var(--accent-soft);--h-track:var(--sunk);--h-prog:var(--sunk);--h-pip:var(--line-strong);--h-edge:var(--line-strong);--h-hint:var(--faint)}
 
+/* header, menu and page width */
 .home header{position:sticky;top:0;z-index:10;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .home header .in{display:flex;justify-content:space-between;align-items:center;max-width:1120px;margin:0 auto;padding:14px 24px}
 .home nav.toc{display:flex}
@@ -289,6 +290,9 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 @media(max-width:820px){.home nav.toc a{font-size:16px!important}}
 .landfine{font:italic 400 15px/1.5 var(--serif)!important}
 
+/* ===== Second pass: flat board, one-line caption (Oct 22) =====
+   Its board and caption rules are gone. The sections after it stay. */
+
 /* Group page: argument rows, left-aligned (Oct 23) */
 .group-solo .clrows{max-width:760px;margin:44px auto 0;text-align:left;border-top:1px solid var(--fg)}
 .group-solo .clrow{grid-template-columns:160px minmax(0,1fr);gap:32px;border-bottom:1px solid var(--line)}
@@ -548,7 +552,7 @@ details.why summary:hover{color:var(--oak-dark)}
 details.why summary:focus-visible{outline:1px solid var(--oak);outline-offset:3px}
 body.learnpage main details.why p{margin:6px 0 4px!important;padding-left:12px;border-left:1px solid var(--oak);font:400 15.5px/1.55 var(--serif)!important;color:var(--muted);text-align:left!important;max-width:560px}
 
-/* Phones (Nov 15): links tall enough to tap */
+/* Phones (Nov 15): links and film controls tall enough to tap. The film controls are gone; the Why toggles it pads are on /learn/the-group/rules/. */
 @media(max-width:860px){
   .landfine a{display:inline-block;padding:10px 2px}
   .home nav.toc a{display:inline-block;padding:8px 4px}

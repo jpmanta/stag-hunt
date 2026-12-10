@@ -28,7 +28,7 @@ The full design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 | `migrations/` | The database, one numbered file per change |
 | `scripts/` | Tools run by hand: the AI interviewer setup, a record checker anyone can run (`verify-record.mjs`), made-up members for local tests, a live-updates load test |
 | `docs/` | Notes kept for reference: how the site holds up under a traffic spike (Dec 5, 2026), and a cave-painting illustration |
-| `mastra-core/` | An earlier Mastra project with Stag Hunt's agents and workflows. The site has not used it since Dec 7, when drafting moved straight to Claude |
+| `mastra-core/` | An earlier Mastra project with Stag Hunt's agents and workflows. The site has not used it since Dec 7, 2026, when drafting moved straight to Claude |
 
 It runs as one Cloudflare Worker with a D1 (SQLite) database.
 
@@ -70,7 +70,7 @@ It runs as one Cloudflare Worker with a D1 (SQLite) database.
 | `public/i18n.js` | loaded by `a11y.js` on the public pages |
 | `public/rec-worklet.js` | loaded by `recorder.js` |
 
-`public/webauthn.js` is a copy of the library `@simplewebauthn/browser` 13.3.0, for passkey sign-in.
+`public/webauthn.js` is a copy of the library `@simplewebauthn/browser` 13.3.0, for passkey (Face ID / Touch ID) sign-in.
 
 ## What is not here
 

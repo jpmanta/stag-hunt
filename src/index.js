@@ -847,7 +847,7 @@ async function listMembers(env, me) {
   return json({ members: shown });
 }
 
-// Call rating (src/rating.js). Added to /api/members only while env.RATINGS = "on" (on since Dec 8, 2026).
+// Call rating (src/rating.js). Added to /api/members only while env.RATINGS = "on" (on since Dec 8, 2026). See lawyer question 12.
 // Built only from yes/no calls on deals with a confirmed outcome; no dollar amounts. Each person sees their own
 // rating and the ratings of people they share a hunt with, nobody else's (I7, I20). It never changes which deals
 // anyone sees, who hears about a deal, or what order deals come in, and it is never shown on a deal.

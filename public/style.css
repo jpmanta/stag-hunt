@@ -464,7 +464,7 @@ tr.rowlink{cursor:pointer}tr.rowlink:hover td{background:var(--sunk)}
 .avatar.xl .dot{width:18px;height:18px;right:4px;bottom:4px;border-width:3px}
 tr:hover .avatar .dot{border-color:var(--sunk)}
 .avatar .dot[data-dot]:not(.on){display:none}
-/* filter tabs above Every deal, and the Manage members panel */
+/* filter tabs beside the Every deal heading, and the Manage members panel */
 .cfilter{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 14px}
 .cfilter a{padding:6px 12px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--muted);text-decoration:none}
 .cfilter a.on{border-color:var(--forest);color:var(--forest);background:color-mix(in srgb,var(--forest) 6%,transparent)}

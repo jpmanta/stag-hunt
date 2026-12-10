@@ -13,7 +13,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 <meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="Stag Hunt"><meta property="og:description" content="Every deal here is backed by the person who shared it. No fees. No carry. Every price on one page."><meta property="og:url" content="https://staghunts.com/"><meta property="og:image" content="https://staghunts.com/og.png?v=5"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Every deal here is backed by the person who shared it. No fees. No carry. Every price on one page.">
 <link rel="stylesheet" href="/fonts/web.css?v=2">
-<link rel="stylesheet" href="/style.css?v=1798200028"><link rel="stylesheet" href="/a11y.css?v=1798200006"><script src="/a11y.js?v=1797800010"></script>
+<link rel="stylesheet" href="/style.css?v=1798200029"><link rel="stylesheet" href="/a11y.css?v=1798200006"><script src="/a11y.js?v=1797800010"></script>
 <style>
 /* ===== Homepage styles, part 1 of 2. Loaded BEFORE home.css and polish.css on purpose: those two files may override the rules here. ===== */
 .landing main.land{zoom:var(--landz,1)}
@@ -193,7 +193,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 @keyframes scprog{to{width:100%}}
 @media(prefers-reduced-motion:reduce){.landing .scene{transition:none;transform:none}}
 </style>
-<link rel="stylesheet" href="/home.css?v=1798300017"><link rel="stylesheet" href="/polish.css?v=8"><script src="/polish.js?v=1" defer></script>
+<link rel="stylesheet" href="/home.css?v=1798300018"><link rel="stylesheet" href="/polish.css?v=8"><script src="/polish.js?v=1" defer></script>
 <style>
 /* ===== Homepage styles, part 2 of 2. Loaded AFTER home.css and polish.css: the rules here override those files. Order matters; add new rules at the end. ===== */
 body.landing{display:block}
@@ -290,7 +290,7 @@ body.landing{display:block}
 .landing .vp-data .vt{text-wrap:balance;min-width:0}
 .landing .vp-data .vbars,.landing .vp-data svg{flex:none}
 @media (max-width:600px){.landing .vp-data .vk{white-space:normal}}
-/* Dec 7: the Data pill, centered; a stacked card under 880px */
+/* Dec 7: Data + Weekly pills same width, centered as a pair; stacked cards under 880px. Dec 9: the Weekly pill is gone, so the Data pill sits alone. */
 .landing .vp-data{display:grid!important;grid-template-columns:minmax(0,max-content);justify-content:center;gap:12px}
 .landing .vp-data a{width:100%;justify-content:center;margin:0!important}
 @media (max-width:880px){.landing .vp-data{grid-template-columns:minmax(0,440px)}.landing .vp-data a{display:block!important;text-align:center;border-radius:14px;padding:16px 22px!important;text-wrap:balance}.landing .vp-data .vbars{display:block;margin:0 auto 10px}.landing .vp-data .vk{display:block;margin-bottom:8px;white-space:normal}}
@@ -313,7 +313,7 @@ body.landing{display:block}
 @keyframes vp-ring{0%{box-shadow:0 0 0 0 rgba(184,154,94,.45)}60%,100%{box-shadow:0 0 0 10px rgba(184,154,94,0)}}
 }
 @media (prefers-reduced-motion:reduce){.landing .vp-data a::after{animation:none!important}.landing .vp-data a:hover svg{transform:none!important}}
-/* Dec 8: icon motion. Data bars rise left to right like a growing trend (shorter to taller) and regrow on hover. Replaces the bar wiggle and the icon tilt. */
+/* Dec 8: icon motion. Data bars rise left to right like a growing trend (shorter to taller) and regrow on hover. The envelope opens like mail: flap flips up, a letter slides out. Replaces the bar wiggle, the flap nudge and the icon tilt. Dec 9: the envelope went with the Weekly pill; the bars stay. */
 .landing .vp-data a:hover svg,.landing .vp-data a:focus-visible svg{transform:none!important;background:color-mix(in srgb,var(--gold) 10%,var(--panel))!important}
 .landing .vp-data a:hover .vbars rect:nth-child(n),.rvjs .landing .doors.in + .vp-data a:hover .vbars rect:nth-child(n),.landing .vp-data a:focus-visible .vbars rect:nth-child(n){transform:scaleY(1);animation:vb-grow .55s cubic-bezier(.22,.61,.36,1) both}
 .landing .vp-data a:hover .vbars rect:nth-child(2),.landing .vp-data a:focus-visible .vbars rect:nth-child(2){animation-delay:.09s}
@@ -325,7 +325,7 @@ body.landing{display:block}
 .landing .door .go{display:inline-flex;align-items:center;justify-content:center;align-self:center;min-height:48px;padding:0 28px;margin-top:6px;border:1px solid #B08D3E!important;border-radius:10px;background:var(--h-cream);color:var(--accent)!important;font:500 19px/1 var(--serif);font-style:normal;letter-spacing:.01em;box-shadow:0 1px 2px rgba(20,36,74,.06);transition:background-color .3s,color .3s,border-color .3s}
 .landing .door .go::before{display:none}
 .landing .door:hover .go,.landing .door:focus-visible .go{background:var(--gold-ink);border-color:var(--gold-ink)!important;color:#fff!important}
-/* Dec 8, motion (Jonathan: "more animations when you click"): on click the button presses in, a light ripple spreads from the finger and the arrow slides away before the next page opens. The pulsing ring and the burst ring are switched off by the Dec 9 quieter rules further down this block. */
+/* Dec 8, motion (Jonathan: "more animations when you click", "like how the Weekly is radiating"): a gold ring pulses from each button now and then, the same ring as the Data and Weekly arrows; on click the button presses in, a light ripple spreads from the finger, a wider ring bursts out and the arrow slides away before the next page opens. Dec 9: the quieter rules further down this block switch off both rings; the press, the ripple and the arrow slide remain. */
 .landing .door .go{position:relative;isolation:isolate;overflow:visible;transition:background-color .3s,color .3s,border-color .3s,transform .18s cubic-bezier(.34,1.4,.64,1)}
 .landing .door .go{animation:go-ring 3.6s ease-out 2.9s infinite}
 .landing .door + .door .go{animation-delay:4.7s}
@@ -384,7 +384,7 @@ body.landing{display:block}
 .landing .htcmp tr.us th{font-weight:500!important;box-shadow:inset 2px 0 0 var(--gold-line)!important}
 .landing .htnote{font-size:14.5px!important;opacity:.85}
 .landing .htcmp{font-variant-numeric:lining-nums}
-/* Dec 9 (Jonathan approved): the same button names everywhere. Bottom matches the top. */
+/* Dec 9 (Jonathan approved): the same button names everywhere. Bottom matches the top; founders get one quiet line. Later on Dec 9 that line became a third button, Apply free. */
 .landing .vp-join.vp-main{background:var(--gold-ink);border-color:var(--gold-ink);color:#fff}
 .landing .vp-join.vp-main:hover,.landing .vp-join.vp-main:focus-visible{background:var(--gold-ink);border-color:var(--gold-ink)}
 /* Dec 9 (Jonathan: "this page is too loud now"): quieter, same words. Smaller headline; no solid gold buttons (cream with a thin gold line,
