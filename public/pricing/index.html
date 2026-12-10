@@ -141,51 +141,12 @@ main.datapage.pricepage p.pnote{max-width:660px;margin:0 auto 6px;font-size:17px
 .datapage .dkick{font:600 12px/1.3 var(--sans)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--oak-dark);text-align:center!important;margin:0 0 6px!important}
 .datapage h2.dash-h{font:500 38px/1.15 var(--serif)!important;text-align:center;margin:0 0 10px!important;padding:0!important;border:0!important}
 .datapage p.dnote2{max-width:640px;margin:0 auto 22px;font-size:16px!important;color:var(--muted);text-align:center!important}
-/* the sample dashboard's own colours; set here so the charts follow Reading help's dark theme */
-.dash{--d-blue:#2E5AAC;--d-gold:#B3832B;--d-green:#0F8F6E;--d-mid:#F1EEE8;--d-self:#E9E4DA;--d-grid:#E7E1D6;--d-grid2:#F0ECE4;--d-paper:#FBFAF7;--d-cell:var(--fg);--d-on:var(--panel)}
-html[data-a11y-theme=dark] .dash{--d-blue:#6A97E6;--d-gold:#C4943A;--d-green:#2AAE8A;--d-mid:#2A3244;--d-self:#353E52;--d-grid:var(--line);--d-grid2:var(--sunk);--d-paper:var(--bg);--d-cell:#12161F;--d-on:#12161F}
-.dash{border:1px solid var(--line);background:var(--d-paper);padding:18px;font-family:var(--sans)}
-.dash .dbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font:500 13px/1.4 var(--sans);margin:0 0 14px}
-.dash .dbar b{font-weight:600;color:var(--fg)}.dash .faint{color:var(--faint)}
-.dash .dlive{font:600 10.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;background:var(--accent);color:var(--accent-fg);padding:5px 8px;border-radius:3px}
-.dash .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.dash .kpi{background:var(--panel);border:1px solid var(--d-grid);padding:12px 12px 8px;min-width:0}
-.dash .kl{font:500 11.5px/1.3 var(--sans);color:var(--muted)}
-.dash .kv{font:600 24px/1.2 var(--sans);color:var(--fg);margin:4px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.dash .kd{font:400 11px/1.35 var(--sans);color:var(--faint);min-height:2.7em}
-.dash .kpi svg{display:block;width:100%;height:26px;margin-top:4px}
-.dash .dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.dash .dp{background:var(--panel);border:1px solid var(--d-grid);padding:16px 16px 12px;min-width:0}
-.dash .dp.wide{grid-column:1/-1}
-.dash .dp h3{font:600 14px/1.3 var(--sans);color:var(--fg);margin:0}
-.dash .dh{margin:0 0 10px}
-.dash .dsub{font:400 12.5px/1.45 var(--sans)!important;color:var(--muted);margin:3px 0 10px!important;text-align:left!important}
-.dash .dfoot{font:400 12px/1.45 var(--sans)!important;color:var(--muted);margin:8px 0 0!important;text-align:left!important}
-.dash .dsvg{display:block;width:100%;height:auto;overflow:visible}
-.dash .ax{font:400 10.5px var(--sans);fill:var(--faint);font-variant-numeric:tabular-nums}
-.dash .ax.ink{fill:var(--muted)}
-.dash .lbl{font:500 11px var(--sans);fill:var(--fg)}
-.dash .q{font:600 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;fill:var(--faint)}
-.dash .cell{font:500 10px var(--sans);fill:var(--d-cell)}.dash .cell.on{fill:var(--d-on)}
-.dash .dleg{display:flex;flex-wrap:wrap;gap:6px 16px;font:400 12px/1.3 var(--sans);color:var(--muted);margin-top:8px;align-items:center}
-.dash .dleg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
-.dash .dleg i.band{height:10px;background:var(--d-blue);opacity:.12}
-.dash .dleg i.ring{width:9px;height:9px;border:2px solid var(--d-blue);border-radius:50%;background:var(--panel);box-sizing:border-box}
-.dash .dleg.grad i{width:120px;height:8px;margin:0}
-.dash .dtable{overflow-x:auto}
-.dash table{width:100%;border-collapse:collapse;font:400 12.5px/1.3 var(--sans);font-variant-numeric:tabular-nums}
-.dash th{font:500 11px/1.3 var(--sans);color:var(--faint);text-align:left;padding:6px 8px;border-bottom:1px solid var(--d-grid);white-space:nowrap}
-.dash td{padding:6px 8px;border-bottom:1px solid var(--d-grid2);color:var(--fg);white-space:nowrap}
-.dash .n{text-align:right}
-.dash td svg{display:block}
-.dash .zchip{display:inline-block;min-width:40px;padding:2px 6px;border-radius:3px;text-align:center}
 .dtip{position:fixed;z-index:50;pointer-events:none;background:var(--accent);color:var(--accent-fg);font:400 12px/1.45 Inter,system-ui,sans-serif;padding:8px 10px;border-radius:4px;box-shadow:0 4px 14px rgba(20,36,74,.18);max-width:240px}
 .dtip b{font-weight:600}
-@media(max-width:900px){.dash{padding:10px}.dash .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash .dgrid{grid-template-columns:1fr}.datapage h2.dash-h{font-size:30px!important}}
+@media(max-width:900px){.datapage h2.dash-h{font-size:30px!important}}
 @media (prefers-reduced-motion:no-preference){.learnpage .datapage section.dashwrap>*{animation:none}}
 .datapage .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:36px auto 0;max-width:1000px}
 .datapage .plan{border:1px solid #B08D3E;border-radius:10px;box-shadow:0 1px 2px rgba(20,36,74,.06);background:var(--panel);padding:30px 26px 26px;display:flex;flex-direction:column;text-align:left}
-.datapage .plan h2{font:600 12px/1.3 var(--sans)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--oak-dark);margin:0 0 14px!important;padding:0!important;border:0!important}
 .datapage .pprice{font:500 46px/1 var(--serif);color:var(--fg)}
 .datapage .pprice small{font:400 17px/1 var(--serif);color:var(--muted);margin-left:4px}
 main.datapage .plan .pfor{text-align:left!important;margin:12px 0 0;color:var(--muted);font-size:16px!important;line-height:1.45!important;min-height:3em}
@@ -203,7 +164,6 @@ main.datapage .plan .btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px 
 main.datapage .plan .btn:after,main.datapage .plan .btn:before{display:none!important}
 .datapage .plan .pcall{font:400 14px/1.4 var(--serif);color:var(--muted);margin:0;height:63px;display:flex;align-items:flex-end}
 .datapage h1.learn-h1{font-size:44px!important;line-height:1.15!important}
-main.datapage .dhead p.dlead{font:500 22px/1.45 var(--serif)!important;font-size:22px!important;margin:0 0 18px!important;color:var(--fg);text-align:center!important}
 @media(max-width:900px){.datapage h1.learn-h1{font-size:32px!important}}
 .datapage .dsmall{text-align:center!important;font-size:15px!important;color:var(--muted);margin:10px 0 0}
 .datapage .hp{position:absolute;left:-9999px}
@@ -286,7 +246,7 @@ html[data-a11y-theme=contrast] .hd{--c0:#1A33C9;--c1:#9C4A00;--c2:#006246;--c3:#
 .hd-dot{stroke:var(--panel);stroke-width:2;cursor:pointer;transition:r .2s}.hd-dot.mute{fill-opacity:.45}.hd-dot.sel{stroke:var(--fg);stroke-width:2.5}
 .hd-leg{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:12px;color:var(--muted);margin-top:8px}
 .hd-ln{display:inline-block;width:18px;height:3px;border-radius:2px;background:var(--faint);vertical-align:middle;margin-right:6px}
-.hd-ln.gold{background:var(--gold)}.hd-ln.nv{background:var(--cool)}.hd-ln.moss{background:var(--c2)}.hd-ln.cool{background:var(--cool)}
+.hd-ln.gold{background:var(--gold)}.hd-ln.nv{background:var(--cool)}.hd-ln.moss{background:var(--c2)}
 .hd-ln.band{height:10px;background:var(--cool);opacity:.18}.hd-ln.ring{width:10px;height:10px;border:2px solid var(--c3);border-radius:50%;background:var(--panel)}
 .hd-grad{display:inline-block;width:120px;height:8px;border-radius:2px;background:linear-gradient(90deg,var(--cool),var(--sunk),var(--gold))}
 .hd-rows{position:relative}
@@ -356,7 +316,6 @@ html[data-a11y-theme=dark] .hd{--c0:#C3CDE4;--c1:#8E9DC0;--c2:#5E6C8E;--c3:#C494
 .hd-up{color:var(--accent)}.hd-dn{color:var(--gold-ink)}
 .hd-l.moss{stroke:var(--c2)}.hd-ln.moss{background:var(--c2)}
 .hd-ring{stroke:var(--gold-ink)}.hd-ln.ring{border-color:var(--gold-ink)}
-.datapage .dnow{max-width:640px;margin:14px auto 0;padding:10px 16px;border:1px solid #B08D3E;border-radius:10px;font:500 17px/1.45 var(--serif);color:var(--accent);text-align:center!important}
 .datapage .pres input[type=email]{width:100%;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid var(--line-strong);border-radius:10px;font:400 17px var(--serif);background:var(--field,#fff);color:var(--fg);margin-top:10px}
 .datapage .pres .pmsg{font:400 14px/1.4 var(--serif);color:var(--muted);margin:10px 0 0;text-align:center!important}
 .datapage .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
