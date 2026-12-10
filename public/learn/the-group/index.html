@@ -13,7 +13,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="The Group · Stag Hunt"><meta property="og:description" content="Open to anyone. Investors share the good private deals they find, decide alone and invest their own money, with no fees on deals."><meta property="og:url" content="https://staghunts.com/learn/the-group/"><meta property="og:image" content="https://staghunts.com/og.png?v=5"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Open to anyone. Investors share the good private deals they find, decide alone and invest their own money, with no fees on deals.">
 <link rel="stylesheet" href="/fonts/web.css?v=1">
-<link rel="stylesheet" href="/style.css?v=1798200025"><link rel="stylesheet" href="/a11y.css?v=1798200005"><script src="/a11y.js?v=1797800010"></script>
+<link rel="stylesheet" href="/style.css?v=1798200026"><link rel="stylesheet" href="/a11y.css?v=1798200005"><script src="/a11y.js?v=1797800010"></script>
 <link rel="stylesheet" href="/home.css?v=1798300014"><link rel="stylesheet" href="/polish.css?v=8"><script src="/polish.js?v=1" defer></script>
 <style>.founder-photo{display:block;width:96px;height:96px;margin:0 auto 14px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.5px #FAF9F6,0 0 0 3px var(--gold-line,#b89a5e)}@media(max-width:600px){.group-solo .clrow.fold>.founder-photo{display:block!important;width:80px;height:80px;margin:22px auto 0}}</style>
 <style>.compare .spec .eq{display:block;font-weight:500;color:var(--accent);margin:2px 0 6px}</style>
@@ -34,11 +34,29 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
     <section class="compare">
       <h2>The math behind it</h2>
       <p style="font:19px/1.6 var(--serif)">Stag Hunt is built on three equations from game theory and statistics. Here&rsquo;s the math, worked through. It shows how the odds move, not what any deal will return. No fees. No carry.</p>
-      <dl class="spec">
-        <div><dt>1. See more deals</dt><dd><span class="eq">P(n) = 1 &minus; (1 &minus; q)<sup>n</sup></span>The chance that at least one of n deals is a 10&times; outlier, when a share q of deals are. With q = 4%: 12 deals gives 1 &minus; 0.96<sup>12</sup> = 39%. 72 deals gives 1 &minus; 0.96<sup>72</sup> = 95%.</dd></div>
-        <div><dt>2. Judge each deal alone</dt><dd><span class="eq">Error left = &rho; + (1 &minus; &rho;) / n</span>Average n calls whose errors correlate by &rho;. Six calls made alone (&rho; = 0): 1/6 = 17% of one person&rsquo;s error. Six calls that copy each other halfway (&rho; = 0.5): 0.5 + 0.5/6 = 58%. That&rsquo;s why no one sees a call before making their own.</dd></div>
-        <div><dt>3. Trust only what you need</dt><dd><span class="eq">Share when 4p &ge; 1, so p &ge; 25%</span>In the stag hunt game, a shared deal pays 4 if the other side shares too and 0 if not; keeping it pays 1. With p your belief that others share, each deal standing alone needs p &ge; 1/4, at any group size. If everyone had to share for anyone to gain, it would take p &ge; (1/4)<sup>1/(N&minus;1)</sup>: 76% for six people, 88% for twelve.</dd></div>
-      </dl>
+      <div class="mcards">
+  <article class="mcard">
+    <div class="mk">1. See more deals</div>
+    <div class="mbig"><b>39%</b><span class="mto">&rarr;</span><b class="g">95%</b></div>
+    <div class="mcap">Chance that at least one deal is a 10&times; outlier: 12 deals, then 72.</div>
+    <div class="meq">P(n) = 1 &minus; (1 &minus; q)<sup>n</sup></div>
+    <div class="mwhy">q is the share of deals that return 10&times;. At q = 4%: 1 &minus; 0.96<sup>12</sup> = 39%, and 1 &minus; 0.96<sup>72</sup> = 95%.</div>
+  </article>
+  <article class="mcard">
+    <div class="mk">2. Judge each deal alone</div>
+    <div class="mbig"><b class="g">17%</b><span class="mto">vs</span><b>58%</b></div>
+    <div class="mcap">Error left with six calls: made alone, then copied halfway.</div>
+    <div class="meq">Error left = &rho; + (1 &minus; &rho;) / n</div>
+    <div class="mwhy">&rho; is how much the calls copy each other. Alone (&rho; = 0): 1/6 = 17% of one person&rsquo;s error. Halfway (&rho; = 0.5): 0.5 + 0.5/6 = 58%. That&rsquo;s why no one sees a call before making their own.</div>
+  </article>
+  <article class="mcard">
+    <div class="mk">3. Trust only what you need</div>
+    <div class="mbig"><b class="g">25%</b></div>
+    <div class="mcap">The trust a shared deal needs, at any group size.</div>
+    <div class="meq">Share when 4p &ge; 1, so p &ge; 25%</div>
+    <div class="mwhy">A shared deal pays 4 if the other side shares too and 0 if not; keeping it pays 1. p is your belief that others share. If everyone had to share for anyone to gain, it would take p &ge; (1/4)<sup>1/(N&minus;1)</sup>: 76% for six people, 88% for twelve.</div>
+  </article>
+</div>
       <p class="seatnote">Every number is worked out in the <a href="https://jonathanmanta.com/stag-hunt">Stag Hunt working paper</a>. The 4% rate covers all venture stages, and the 4-to-1 payoff is an estimate. This is a model, not a forecast. Hypothetical results don&rsquo;t guarantee future returns. Not investment advice.</p>
     </section>
     <section class="cohortlook">
