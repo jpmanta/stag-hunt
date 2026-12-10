@@ -67,8 +67,8 @@ main.datapage.pricepage p.pnote{max-width:660px;margin:0 auto 6px;font-size:17px
 @media(max-width:900px){.datapage .plans,.pricepage .steps{grid-template-columns:1fr;max-width:440px}.pricepage h2.ph{font-size:28px!important}.pricepage .pform .two{grid-template-columns:1fr}.pricepage .pform .two label+input{margin-bottom:6px}}
 
 /* Dec 9 (Jonathan): Free and Deal flow setup side by side */
-.pricepage .ppair{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:40px;max-width:1000px;margin:48px auto 0}
-.pricepage .ppair>.psec{display:grid;grid-row:span 4;grid-template-rows:subgrid;margin:0!important;align-content:start}
+.pricepage .ppair{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;column-gap:40px;max-width:1000px;margin:48px auto 0}
+.pricepage .ppair>.psec{display:grid;grid-row:span 3;grid-template-rows:subgrid;margin:0!important;align-content:start}
 .pricepage .ppair .plan.one{margin:24px auto 0;width:100%;max-width:440px;align-self:stretch}
 .pricepage .pmore{margin-top:40px!important}
 body.learnpage main.datapage.pricepage .ppair p.pnote{text-align:center!important;margin:14px auto 0!important}
@@ -87,10 +87,10 @@ body.learnpage main.datapage.pricepage .ppair p.pnote{text-align:center!importan
 <section class="psec" id="free" aria-labelledby="free-h">
   <p class="dkick">Free</p>
   <h2 class="ph" id="free-h">See the deals that investors you trust are putting their own money into.</h2>
-  <div class="pgap" aria-hidden="true"></div>
   <section class="plan one">
     <h3>Members</h3>
     <div class="pprice">$0</div>
+    <div class="pfor">Every member decides alone. Independent calls add information; copied calls don't. <a href="https://jonathanmanta.com/stag-hunt">Read the math →</a></div>
     <ul><li>Join with your email. No invite.</li><li>Share deals you invest in</li><li>Say yes or no to other members' deals</li><li>No fees on deals. You invest directly with the company.</li></ul>
     <a class="btn" href="/login">Join free</a>
   </section>
@@ -99,12 +99,12 @@ body.learnpage main.datapage.pricepage .ppair p.pnote{text-align:center!importan
 <section class="psec" id="setup" aria-labelledby="setup-h">
   <p class="dkick">Deal flow setup</p>
   <h2 class="ph" id="setup-h">We organize your deal flow so the best deals don't get lost.</h2>
-  <p class="pnote">We take the deals scattered across your inbox, texts and spreadsheets and put them in one place, connected to the tools you already use.</p>
+  
   <section class="plan one">
     <h3>Family offices and venture funds</h3>
     <div class="pprice">$7,500 <small>one time</small></div>
     <div class="pfor">Angels stay free. This is for family offices and venture funds.</div>
-    <ul><li>Every deal from email, texts and spreadsheets in one place</li><li>Connected to the CRM you already use</li><li>Your whole team sees the same list</li><li>We show you how to keep it up. Yours to keep.</li></ul>
+    <ul><li>Saves your team time organizing deals</li><li>Pays for itself if it saves one analyst about 3 hours a week for a year, at the average analyst salary of $92,595 (<a href="https://www.salary.com/research/salary/position/venture-capital-analyst-salary">Salary.com</a>)</li></ul>
     <a class="btn" href="#setup-form" data-tier="Family office">Get set up</a>
   </section>
 </section>
