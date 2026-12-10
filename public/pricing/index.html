@@ -125,7 +125,7 @@ body.learnpage main.datapage.pricepage .ppair p.pnote{text-align:center!importan
 </div>
 
 <style>
-/* Dec 8: three plans. Nothing is charged until real data exists: Solo angel reserves (the $50 / $100 test counts reservations), Family fund and Venture firm book a call. */
+/* Dec 8: three plans. Nothing is charged until real data exists: Solo angel reserves (reservations are counted per price; $250 since Dec 10), Family fund and Venture firm book a call. */
 
 .datapage .dhead{max-width:640px;margin:0 auto;text-align:center}
 .datapage .dhead p{text-align:left}
@@ -361,21 +361,21 @@ html[data-a11y-theme=dark] .hd{--c0:#C3CDE4;--c1:#8E9DC0;--c2:#5E6C8E;--c3:#C494
   <div class="plans">
   <section class="plan">
     <h3>Solo angel</h3>
-    <div class="pprice">$<span data-p>50</span> <small>a month</small></div>
+    <div class="pprice">$<span data-p>250</span> <small>a month</small></div>
     <div class="pfor">See which spaces investors are backing, each season.</div>
     <ul><li>Deals shared, by space</li><li>How members rated them</li><li>What happened next</li></ul>
     <div class="pact"><form class="pres" novalidate><input type="text" name="website" tabindex="-1" autocomplete="off" hidden><label class="sr" for="pres-email">Email</label><input id="pres-email" type="email" name="email" placeholder="Your email" autocomplete="email" required><button class="btn" type="submit">Reserve a founding spot</button><p class="pmsg" role="status" aria-live="polite">Free. No card needed.</p></form></div>
   </section>
   <section class="plan">
     <h3>Family fund</h3>
-    <div class="pprice">$199 <small>a month</small></div>
+    <div class="pprice">$1,000 <small>a month</small></div>
     <div class="pfor">Your whole team on one account.</div>
     <ul><li>Everything in Solo angel</li><li>One account, one bill</li><li>2 to 9 people</li></ul>
     <div class="pact"><a class="btn" href="mailto:jonathan@staghunts.com?subject=Stag%20Hunt%20Data%3A%20Family%20fund">Email me</a><div class="pcall phelp"><span>Questions? Email <a href="mailto:jonathan@staghunts.com">jonathan@staghunts.com</a>.</span></div></div>
   </section>
   <section class="plan">
     <h3>Venture firm</h3>
-    <div class="pprice">$999 <small>a month</small></div>
+    <div class="pprice">$5,000 <small>a month</small></div>
     <div class="pfor">The full data set for your whole firm.</div>
     <ul><li>Everything in Family fund</li><li>The full anonymous data set</li><li>10 people or more, no limit</li></ul>
     <div class="pact"><a class="btn" href="mailto:jonathan@staghunts.com?subject=Stag%20Hunt%20Data%3A%20Venture%20firm">Email me</a><div class="pcall phelp"><span>Questions? Email <a href="mailto:jonathan@staghunts.com">jonathan@staghunts.com</a>.</span></div></div>
@@ -415,9 +415,9 @@ html[data-a11y-theme=dark] .hd{--c0:#C3CDE4;--c1:#8E9DC0;--c2:#5E6C8E;--c3:#C494
 <script src="/pricing/hunt.js?v=4" defer></script>
 <script>
 (function(){
-  // Dec 9 (Jonathan approved): the $50 vs $100 test is paused until there is real traffic. Everyone sees $50, as printed above.
-  // Views and reservations are still counted (all at $50). ?price=100 still previews the other price without counting.
-  var q=(location.search.match(/[?&]price=(50|100)\b/)||[])[1], v=q||"50", seen=false;
+  // Dec 10 (Jonathan approved): Data prices raised to $250 / $1,000 / $5,000 a month. Everyone sees $250, as printed above.
+  // Views and reservations are still counted, now under 250. ?price=50 or 100 still previews an old price without counting.
+  var q=(location.search.match(/[?&]price=(50|100|250)\b/)||[])[1], v=q||"250", seen=false;
   if(!q){try{seen=localStorage.getItem("sh_dp2_seen")==="1";}catch(e){}}
   document.querySelectorAll("[data-p]").forEach(function(el){el.textContent=v;});
   function send(body){return fetch("/api/data-interest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});}
