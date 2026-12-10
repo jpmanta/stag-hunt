@@ -2636,7 +2636,7 @@ const DRAFT_FIELDS = {
   next_goal: [300, "The next milestone the founder is chasing right now."],
   blocker: [300, "What the founder says stands between them and that next milestone."],
   why_now: [600, "Why the founder says the timing is right now."],
-  round_type: [40, "One of: SAFE, Convertible note, Priced round, Other. Empty if not said."],
+  round_type: [40, "One of: SAFE, Convertible note, Priced round, Private equity, Real estate, Private credit, Other. A fund or anything else is Other. Empty if not said."],
   raise_amount: [80, "How much they're raising, e.g. $1.5M."],
   valuation_cap: [80, "The valuation cap, e.g. $12M post."],
   discount: [80, "The discount, e.g. 20%."],
@@ -2920,7 +2920,7 @@ const APPLY_FIELDS = {
   heard_from: [200, "How the founder heard about Stag Hunt."],
 };
 delete APPLY_FIELDS.discount;
-const APPLY_SYSTEM = DRAFT_SYSTEM.replace("between an investor and a startup founder", "between an AI interviewer and a startup founder applying for investment").split("\nFields:")[0] + `
+const APPLY_SYSTEM = DRAFT_SYSTEM.replace("between an investor and a startup founder", "between an AI interviewer and someone applying to raise private capital (a startup round, private equity, real estate, private credit, a fund or other)").replace("facts about the startup", "facts about the deal").split("\nFields:")[0] + `
 Fields:
 ${Object.entries(APPLY_FIELDS).map(([k, [, d]]) => `- ${k}: ${d}`).join("\n")}`;
 

@@ -82,7 +82,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
   const say = (t, err) => { note.textContent = t; note.className = "ahint" + (err ? " err" : ""); };
   const idle = (label) => { conv = null; now.hidden = true; go.disabled = false; go.textContent = label; };
   const fill = (fields) => {
-    for (const [k, v] of Object.entries(fields)) { const el = f.elements[k]; if (el && v && !el.value.trim()) el.value = v; }
+    for (const [k, v] of Object.entries(fields)) { const el = f.elements[k]; if (!el || !v) continue; if (k === "round_type") { if (![...el.options].some((o) => o.value === v)) el.add(new Option(v, v)); el.value = v; if (window.shSyncKind) window.shSyncKind(); } else if (!el.value.trim()) el.value = v; }
     f.elements.interview_id.value = ivId;
     document.getElementById("vidpart").hidden = true;
     box.outerHTML = '<div class="aprep talk"><p class="aprep-h">Your form is filled in</p><p>From what you said. Check every answer, add your email, then send.</p></div>';
@@ -183,9 +183,9 @@ document.getElementById("aform").addEventListener("submit", async (e) => {
       h.hidden = !shown; box.forEach((el) => { if (el.matches("p.ahint")) el.hidden = !shown; }); });
     Object.entries(L).forEach(([id, t]) => { const l = lab(id); if (l) l.textContent = t[su ? 0 : 1]; });
     const rt = f.elements.round_type; if (rt) { if (!su) { if (![...rt.options].some((o) => o.value === kind.value)) rt.add(new Option(kind.value, kind.value)); rt.value = kind.value; } else if (!["SAFE", "Convertible note", "Priced round", "Other"].includes(rt.value)) rt.value = "SAFE"; }
-    if (talk) { if (!su) { if (talk.dataset.was == null) talk.dataset.was = talk.hidden ? "1" : "0"; talk.hidden = true; } else if (talk.dataset.was != null) { talk.hidden = talk.dataset.was === "1"; delete talk.dataset.was; } }
   }
   kind.addEventListener("change", sync); sync();
+  window.shSyncKind = () => { const rt = f.elements.round_type, v = rt && rt.value; const k = ["Private equity", "Real estate", "Private credit"].includes(v) ? v : ["SAFE", "Convertible note", "Priced round"].includes(v) ? "startup" : null; if (k && k !== kind.value) { kind.value = k; sync(); } };
 })();
 </script>
 <footer class="forestfoot"><div class="fbar"><div class="wrap">Stag Hunt is a new way to invest: investors share the good private deals they find, and each decides alone. It is not a fund, broker-dealer, funding portal or investment adviser, and it does not offer, sell or recommend securities. It never pools, holds or moves money. Neither Stag Hunt nor its organizer or members take fees or compensation from any company discussed. Members' calls and comments are opinions, not investment advice. Every investment is made directly between a member and a company, on that company's own terms and documents. Private investing is illiquid and high-risk; many private investments lose money, and most startups fail. Invest only what you can afford to&nbsp;lose&nbsp;entirely.<span class="flinks"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a></span><span class="builtby">Built by <a href="https://jonathanmanta.com" rel="author">Jonathan Manta</a></span></div></div></footer>
