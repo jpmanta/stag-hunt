@@ -31,7 +31,7 @@
   ],
   "vars": {
     "APP_NAME": "Stag Hunt",
-    // Call rating (src/rating.js) and the Stag List (src/game.js). Turned on Dec 8, 2026 by Jonathan.
+    // Call rating (src/rating.js): "on" adds ratings to the Members list. The Stag List (src/game.js) shows them either way. Turned on Dec 8, 2026 by Jonathan.
     "RATINGS": "on",
     "MAIL_FROM": "login@staghunts.com",
     "GOOGLE_CLIENT_ID": "795415665596-dom1la3kfqa6o9blhumhmlnl0qgeujmp.apps.googleusercontent.com",
