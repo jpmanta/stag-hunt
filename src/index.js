@@ -31,7 +31,9 @@ const COOKIE = "sh_session";
 const STATUSES = ["reviewing", "founder_call", "invested", "passed", "exited", "dead"];
 // Dec 3: "Reg CF" is no longer offered (Reg CF raises must go through a registered funding portal; lawyer question).
 // Deals that already say "Reg CF" keep it when edited (OLD_ROUND_TYPES).
-const ROUND_TYPES = ["SAFE", "Convertible note", "Priced round", "Other"];
+const ROUND_TYPES = ["SAFE", "Convertible note", "Priced round", "Private equity", "Real estate", "Private credit", "Other"];
+// Dec 10 (Jonathan: "any industry"): only startup rounds must answer the stage and founder questions.
+const STARTUP_ROUNDS = ["SAFE", "Convertible note", "Priced round"];
 // Data collection (Dec 3, migration 0038): fixed lists, so deals and calls can be counted. Keys are stored; labels are shown.
 const SECTORS = { ai: "AI and software", fintech: "Fintech", health: "Health and bio", climate: "Climate and energy", hardware: "Hardware and robotics",
   defense: "Defense and security", consumer: "Consumer", commerce: "Commerce and marketplaces", education: "Education", industrial: "Industrial and logistics",
@@ -1906,14 +1908,15 @@ function dealFields(b, partial = false) {
   if (!partial) {
     if (!f.company) bad("Company name is required.");
     if (!f.one_liner) bad("Say what the company does.");
-    if (!f.round_type) bad("Pick the round type.");
+    if (!f.round_type) bad("Pick the type of deal.");
     if (!f.how_found) bad("Say how you came across this deal.");
     if (!f.why_now) bad("Add a one-line why now.");
     if (!f.min_tier) bad("Add the smallest check the founder takes, like $25,000.");
     if (!f.sector_key) bad("Pick the company's space.");
-    if (!f.stage) bad("Pick the company's stage.");
+    const startup = STARTUP_ROUNDS.includes(f.round_type);
+    if (startup && !f.stage) bad("Pick the company's stage.");
     if (!f.region) bad("Pick where the company is based.");
-    if (!f.revenue || f.technical == null || f.repeat_founder == null || f.years_in_field == null) bad("Answer the questions about the founders and revenue.");
+    if (startup && (!f.revenue || f.technical == null || f.repeat_founder == null || f.years_in_field == null)) bad("Answer the questions about the founders and revenue.");
   }
   if (f.sector_key && !f.sector) f.sector = SECTORS[f.sector_key];
   if (f.min_tier) f.min_check = tierLabel(f.min_tier);
