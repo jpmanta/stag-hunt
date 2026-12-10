@@ -122,13 +122,13 @@
     const sel = document.getElementById("a11y-voice");
     if (!inApp && !voicesLoaded) { try { const r = await fetch("/api/voices"); if (r.ok) { const j = await r.json(); cloud = j.voices || []; cloudLangs = j.langs || ["en"]; } } catch {} }
     voicesLoaded = true;
-    sel.hidden = sel.previousElementSibling.hidden = !cloud.length;
+    const box = sel.closest(".cs") || sel; sel.hidden = box.previousElementSibling.hidden = !cloud.length;   // Dec 10: the themed dropdown wraps the select
     sel.innerHTML = cloud.map((v) => `<option value="cloud:${v.key}">${v.name}</option>`).join("");
     const want = get("voice");
     sel.value = cloud.some((v) => "cloud:" + v.key === want) ? want : cloud.length ? "cloud:" + cloud[0].key : "";
     let note = document.getElementById("a11y-vnote");
     if (!inApp && cloud.length) {
-      if (!note) { sel.insertAdjacentHTML("afterend", '<p class="hint" id="a11y-vnote"></p>'); note = document.getElementById("a11y-vnote"); }
+      if (!note) { (sel.closest(".cs") || sel).insertAdjacentHTML("afterend", '<p class="hint" id="a11y-vnote"></p>'); note = document.getElementById("a11y-vnote"); }
       note.hidden = cloudLangs.includes(curLang());
       note.textContent = "Studio voices speak about 30 languages. This one is read in your device's own voice.";
     }

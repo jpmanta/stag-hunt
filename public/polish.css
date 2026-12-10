@@ -70,3 +70,18 @@ html:not(.scrolled) body.home header{border-bottom-color:transparent!important}
 /* Dec 9 (Jonathan: "when you go over the button it should have the gold, not the blue... keep the themes consistent throughout the site").
    Every button on the public pages fills gold on hover, with white text. */
 html body.home .btn:not(.ghost):not(:disabled):not(#_):hover,html body.home .btn:not(.ghost):not(:disabled):not(#_):focus-visible{background:var(--gold-ink)!important;border-color:var(--gold-ink)!important;color:#fff!important}
+
+/* Dec 10 (Jonathan: "make sure all drop downs fit the themes"): the public pages' dropdowns open a cream panel
+   with a gold edge and navy text, not the browser's grey and blue menu. Built by polish.js; the members' app has the same look. */
+.pubcs{display:block;position:relative}
+label .pubcs,.sc-field .pubcs{margin-top:6px}
+.pubcs .cs-btn:not(#_){font:400 16px/1.4 var(--sans);color:var(--fg);background-color:var(--field);border:1px solid var(--line-strong);padding:11px 42px 11px 14px;min-height:46px}
+.pubcs .cs-btn.ph{color:var(--faint)}
+.pubcs .cs-btn.bad:not(#_){border-color:#9a3324!important}
+.pubcs .cs-btn:disabled{opacity:.55;cursor:not-allowed}
+.pubcs .cs-menu:not(#_){max-width:100%;width:auto;right:0!important;background:#FFFDF8;border:1px solid #B08D3E;padding:6px;box-shadow:0 18px 40px -14px rgba(20,36,74,.28),0 2px 6px rgba(20,36,74,.06)}
+.pubcs .cs-opt{font:400 15.5px/1.35 var(--sans);color:var(--fg);white-space:normal;padding:10px 14px 10px 36px}
+.pubcs .cs-opt.kb{background:#F3EBDA}
+.pubcs .cs-opt.on{color:#14244A;font-weight:600}
+.pubcs .cs-opt.on::before{border-color:#B08D3E}
+.pubcs .cs-opt.off{opacity:.45;cursor:default}
