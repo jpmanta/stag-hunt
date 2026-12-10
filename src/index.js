@@ -538,45 +538,86 @@ async function deleteAccount(env, me) {
 // in shape, and if the reviewer deletes it, the next sign-in makes a fresh one.
 const SAMPLE_HUNT = "5a3e0000-0000-4000-8000-000000000001";
 const SAMPLE_MEMBER = "5a3e0000-0000-4000-8000-000000000002";
+// Dec 10: Apple (2.1) asked for a demo with content from several members, so the sample hunt has five made-up
+// members, six made-up deals and their calls. Every name, company and round here is invented.
+const SAMPLE_PEOPLE = [
+  { id: SAMPLE_MEMBER, name: "Sam Sample" },
+  { id: "5a3e0000-0000-4000-8000-000000000003", name: "Priya Natarajan" },
+  { id: "5a3e0000-0000-4000-8000-000000000004", name: "David Okafor" },
+  { id: "5a3e0000-0000-4000-8000-000000000005", name: "Elena Ruiz" },
+  { id: "5a3e0000-0000-4000-8000-000000000006", name: "Marcus Bell" },
+];
+const [P_SAM, P_PRIYA, P_DAVID, P_ELENA, P_MARCUS] = SAMPLE_PEOPLE.map((p) => p.id);
+const SAMPLE_NOTE = "Sample deal for App Review. Made up: no real company, founder or round.";
 const SAMPLE_DEALS = [
-  { id: "5a3e0000-0000-4000-8000-0000000000d1", company: "Sample: Fieldline Robotics", sector: "Agriculture",
+  { id: "5a3e0000-0000-4000-8000-0000000000d1", by: P_SAM, days: 9, company: "Sample: Fieldline Robotics", sector: "Agriculture",
     one_liner: "Small solar robots that pull weeds on vegetable farms, so growers spray less.", round_type: "SAFE",
     raise_amount: "$1.5M", valuation_cap: "$12M", min_check: "$5,000", min_tier: 5000,
-    how_found: "Sample deal for App Review. Made up: no real company, founder or round.",
     why_now: "Sample text: farm labor is short and growers are paying more for chemicals." },
-  { id: "5a3e0000-0000-4000-8000-0000000000d2", company: "Sample: Harbor Health Records", sector: "Health",
+  { id: "5a3e0000-0000-4000-8000-0000000000d2", by: P_PRIYA, days: 7, company: "Sample: Harbor Health Records", sector: "Health",
     one_liner: "One plain record of a patient's visits that the patient owns and can share with any doctor.", round_type: "Priced round",
     raise_amount: "$3M", valuation_cap: "$20M", min_check: "$10,000", min_tier: 10000,
-    how_found: "Sample deal for App Review. Made up: no real company, founder or round.",
     why_now: "Sample text: new rules make clinics hand records to patients on request." },
-  { id: "5a3e0000-0000-4000-8000-0000000000d3", company: "Sample: Kiln Housing", sector: "Housing",
+  { id: "5a3e0000-0000-4000-8000-0000000000d3", by: P_DAVID, days: 6, company: "Sample: Kiln Housing", sector: "Housing",
     one_liner: "Factory-built starter homes that go up in a week and cost a third less.", round_type: "SAFE",
     raise_amount: "$2M", valuation_cap: "$15M", min_check: "$25,000", min_tier: 25000,
-    how_found: "Sample deal for App Review. Made up: no real company, founder or round.",
     why_now: "Sample text: towns are changing zoning to allow smaller homes." },
+  { id: "5a3e0000-0000-4000-8000-0000000000d4", by: P_ELENA, days: 4, company: "Sample: Quarry Labs", sector: "Climate",
+    one_liner: "Cement that cures with half the carbon and costs the same, made from mine waste.", round_type: "SAFE",
+    raise_amount: "$2.5M", valuation_cap: "$18M", min_check: "$10,000", min_tier: 10000,
+    why_now: "Sample text: builders are starting to pay more for low-carbon concrete." },
+  { id: "5a3e0000-0000-4000-8000-0000000000d5", by: P_MARCUS, days: 2, company: "Sample: Millbrook Robotics", sector: "Manufacturing",
+    one_liner: "Robot arms that small machine shops can set up in an afternoon, no programmer needed.", round_type: "Priced round",
+    raise_amount: "$4M", valuation_cap: "$25M", min_check: "$15,000", min_tier: 15000,
+    why_now: "Sample text: small shops can't hire enough machinists." },
+  { id: "5a3e0000-0000-4000-8000-0000000000d6", by: P_PRIYA, days: 1, company: "Sample: Kestrel Grid", sector: "Energy",
+    one_liner: "Batteries that sit next to factories and sell power back when prices are high.", round_type: "SAFE",
+    raise_amount: "$1M", valuation_cap: "$10M", min_check: "$5,000", min_tier: 5000,
+    why_now: "Sample text: power prices swing more each year." },
+];
+// Made-up calls: [deal, member, yes, why]
+const SAMPLE_CALLS = [
+  [0, P_PRIYA, 1, "Sample call: growers I know would pay for this today."], [0, P_DAVID, 1, "Sample call: simple hardware, clear buyer."],
+  [0, P_ELENA, 0, "Sample call: robots in mud break often; I'd wait for field data."],
+  [1, P_SAM, 1, "Sample call: patients want this and clinics have to allow it."], [1, P_MARCUS, 0, "Sample call: hospitals buy slowly."],
+  [2, P_SAM, 1, "Sample call: cheaper homes sell themselves."], [2, P_PRIYA, 1, "Sample call: the factory is already running."],
+  [2, P_ELENA, 1, "Sample call: zoning is moving their way."],
+  [3, P_DAVID, 1, "Sample call: same price, less carbon is an easy sell."], [3, P_MARCUS, 1, "Sample call: strong founders, real pilots."],
+  [4, P_SAM, 1, "Sample call: every shop owner I asked wants one."], [4, P_ELENA, 0, "Sample call: big players could copy this."],
+  [5, P_DAVID, 1, "Sample call: good timing and a small first check."],
+];
+const SAMPLE_UPDATES = [
+  [0, P_SAM, "Sample update: the founders sent their first-quarter numbers."],
+  [3, P_ELENA, "Sample update: a second builder signed a pilot."],
+  [4, P_MARCUS, "Sample update: the founders added a demo video."],
 ];
 async function ensureReviewAccount(env, email) {
-  const t = now(), q = (sql, ...a) => env.DB.prepare(sql).bind(...a);
+  const t = now(), day = 86400, q = (sql, ...a) => env.DB.prepare(sql).bind(...a);
   const u0 = await env.DB.prepare("SELECT id, status FROM users WHERE email = ?").bind(email).first();
   if (!u0) await insertRow(env, "users", { id: crypto.randomUUID(), email, created_at: t, name: "App Review", role: "observer", status: "active" }).run();
   else if (u0.status !== "active") await q("UPDATE users SET status = 'active' WHERE id = ?", u0.id).run();
   const u = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
   await env.DB.batch([
     q("INSERT OR IGNORE INTO hunts (id, name, created_at) VALUES (?, 'Sample hunt (App Review)', ?)", SAMPLE_HUNT, t),
-    q(`INSERT OR IGNORE INTO users (id, email, created_at, name, role, status, demo, notify_deals, notify_digest, headline, bio)
-       VALUES (?, 'sample-member@example.invalid', ?, 'Sam Sample', 'observer', 'active', 1, 0, 0, 'Made-up member for App Review',
-       'This member is made up, so the reviewer can try Report and Block without touching anyone real.')`, SAMPLE_MEMBER, t),
+    ...SAMPLE_PEOPLE.map((p, i) => q(`INSERT OR IGNORE INTO users (id, email, created_at, name, role, status, demo, notify_deals, notify_digest, headline, bio)
+       VALUES (?, ?, ?, ?, 'observer', 'active', 1, 0, 0, 'Made-up member for App Review',
+       'This member is made up, so the reviewer can try Report and Block without touching anyone real.')`,
+      p.id, i ? `sample-member-${i + 1}@example.invalid` : "sample-member@example.invalid", t, p.name)),
     q("UPDATE users SET role = 'observer', demo = 1, notify_deals = 0, notify_digest = 0, terms_accepted_at = COALESCE(terms_accepted_at, ?) WHERE id = ?", t, u.id),
     q("DELETE FROM memberships WHERE person = ? AND hunt != ?", u.id, SAMPLE_HUNT),
-    q("INSERT OR IGNORE INTO memberships (person, hunt, role, joined_at) VALUES (?, ?, 'lead', ?)", SAMPLE_MEMBER, SAMPLE_HUNT, t),
+    ...SAMPLE_PEOPLE.map((p, i) => q("INSERT OR IGNORE INTO memberships (person, hunt, role, joined_at) VALUES (?, ?, ?, ?)", p.id, SAMPLE_HUNT, i ? "member" : "lead", t)),
     q("INSERT OR IGNORE INTO memberships (person, hunt, role, joined_at) VALUES (?, ?, 'member', ?)", u.id, SAMPLE_HUNT, t),
     ...SAMPLE_DEALS.map((d) => q(`INSERT OR IGNORE INTO deals (id, poster_id, company, sector, one_liner, round_type, raise_amount, valuation_cap,
        min_check, min_tier, how_found, why_now, status, home_hunt, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'reviewing', ?, ?, ?)`,
-      d.id, SAMPLE_MEMBER, d.company, d.sector, d.one_liner, d.round_type, d.raise_amount, d.valuation_cap, d.min_check, d.min_tier,
-      d.how_found, d.why_now, SAMPLE_HUNT, t, t)),
-    q(`INSERT OR IGNORE INTO deal_updates (id, deal_id, member_id, body, created_at)
-       VALUES ('5a3e0000-0000-4000-8000-0000000000e1', ?, ?, 'Sample update: the founders sent their first-quarter numbers.', ?)`, SAMPLE_DEALS[0].id, SAMPLE_MEMBER, t),
+      d.id, d.by, d.company, d.sector, d.one_liner, d.round_type, d.raise_amount, d.valuation_cap, d.min_check, d.min_tier,
+      SAMPLE_NOTE, d.why_now, SAMPLE_HUNT, t - d.days * day, t - d.days * day)),
+    // The first three sample deals predate Dec 10: move them to their new made-up sharers.
+    ...SAMPLE_DEALS.map((d) => q("UPDATE deals SET poster_id = ?, how_found = ? WHERE id = ? AND home_hunt = ?", d.by, SAMPLE_NOTE, d.id, SAMPLE_HUNT)),
+    ...SAMPLE_CALLS.map(([i, m, yes, why]) => q("INSERT OR IGNORE INTO scores (deal_id, member_id, yes, why, updated_at) VALUES (?, ?, ?, ?, ?)",
+      SAMPLE_DEALS[i].id, m, yes, why, t - SAMPLE_DEALS[i].days * day + 3600)),
+    ...SAMPLE_UPDATES.map(([i, m, body], k) => q("INSERT OR IGNORE INTO deal_updates (id, deal_id, member_id, body, created_at) VALUES (?, ?, ?, ?, ?)",
+      `5a3e0000-0000-4000-8000-0000000000e${k + 1}`, SAMPLE_DEALS[i].id, m, body, t - day)),
   ]);
 }
 
