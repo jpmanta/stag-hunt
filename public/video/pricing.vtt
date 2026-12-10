@@ -1,163 +1,167 @@
 WEBVTT
 
 1
-00:00:00.420 --> 00:00:03.470
+00:00:00.420 --> 00:00:03.249
 Deal flow, inbound and outbound,
 is all over the place:
 
 2
-00:00:03.510 --> 00:00:06.477
+00:00:03.289 --> 00:00:06.047
 email, LinkedIn, texts, spreadsheets.
 
 3
-00:00:06.517 --> 00:00:10.099
+00:00:06.087 --> 00:00:09.669
 Deal flow setup organizes it so
 the best deals don't get lost.
 
 4
-00:00:10.139 --> 00:00:11.631
+00:00:09.709 --> 00:00:11.062
 Quality over quantity.
 
 5
-00:00:11.671 --> 00:00:14.210
-We set it up once, and you own it.
+00:00:11.102 --> 00:00:13.129
+Your team sets it up for free.
 
 6
-00:00:14.250 --> 00:00:15.871
-Stag Hunt is free.
+00:00:13.169 --> 00:00:15.335
+If you'd rather we do it,
+it's a hundred thousand dollars,
 
 7
-00:00:15.911 --> 00:00:19.343
-Investors share the early-stage
-deals they put their own money into,
+00:00:15.375 --> 00:00:16.710
+one time.
 
 8
-00:00:19.383 --> 00:00:21.480
-and each decides alone.
+00:00:16.750 --> 00:00:18.653
+Stag Hunt is free.
 
 9
-00:00:21.520 --> 00:00:22.891
-Why alone?
+00:00:18.693 --> 00:00:21.207
+Investors share the deals
+they put their own money into,
 
 10
-00:00:22.931 --> 00:00:25.376
+00:00:21.247 --> 00:00:24.140
+and each decides alone.
+
+11
+00:00:24.180 --> 00:00:25.467
+Why alone?
+
+12
+00:00:25.507 --> 00:00:28.056
 Research shows that once
 people see others' choices,
 
-11
-00:00:25.416 --> 00:00:28.836
+13
+00:00:28.096 --> 00:00:31.063
 they tend to copy them,
 and the group learns little.
 
-12
-00:00:28.876 --> 00:00:31.158
+14
+00:00:31.103 --> 00:00:33.025
 Independent calls add information.
 
-13
-00:00:31.198 --> 00:00:33.110
+15
+00:00:33.065 --> 00:00:35.110
 Copied calls do not.
 
-14
-00:00:33.150 --> 00:00:34.996
+16
+00:00:35.150 --> 00:00:36.516
 Here's the math from my paper.
 
-15
-00:00:35.036 --> 00:00:39.315
+17
+00:00:36.556 --> 00:00:40.023
 Average the calls of n members,
 and the error left is rho,
 
-16
-00:00:39.355 --> 00:00:44.215
+18
+00:00:40.063 --> 00:00:44.121
 plus one minus rho over n,
 times one person's error.
 
-17
-00:00:44.255 --> 00:00:46.467
+19
+00:00:44.161 --> 00:00:46.222
 Rho is how much they copy each other.
 
-18
-00:00:46.507 --> 00:00:49.752
+20
+00:00:46.262 --> 00:00:48.846
 With six members who
 don't copy, rho is zero,
 
-19
-00:00:49.792 --> 00:00:53.886
+21
+00:00:48.886 --> 00:00:52.979
 and the error falls to one sixth:
 about seventeen percent.
 
-20
-00:00:53.926 --> 00:00:57.055
+22
+00:00:53.019 --> 00:00:55.788
 If they copy each other
 halfway, rho is one half,
 
-21
-00:00:57.095 --> 00:00:59.714
+23
+00:00:55.828 --> 00:00:58.157
 and it only falls
 to fifty-eight percent.
 
-22
-00:00:59.754 --> 00:01:02.268
+24
+00:00:58.197 --> 00:01:00.607
 Copying throws away
 about half the benefit.
 
-23
-00:01:02.308 --> 00:01:05.540
+25
+00:01:00.647 --> 00:01:03.890
 That's why no member sees
 a call before making their own.
 
-24
-00:01:05.580 --> 00:01:08.778
-In theory, better decisions
-mean better returns.
-
-25
-00:01:08.818 --> 00:01:11.413
+26
+00:01:03.930 --> 00:01:06.781
 In startups, a few deals
 return most of the money.
 
-26
-00:01:11.453 --> 00:01:13.991
+27
+00:01:06.821 --> 00:01:09.463
 Seeing more deals,
 and judging them without copying,
 
-27
-00:01:14.031 --> 00:01:16.290
+28
+00:01:09.503 --> 00:01:11.910
 gives you more chances to find them.
 
-28
-00:01:16.330 --> 00:01:19.804
+29
+00:01:11.950 --> 00:01:14.918
 Stag Hunt Data will turn
 those calls into numbers:
 
-29
-00:01:19.844 --> 00:01:22.381
+30
+00:01:14.958 --> 00:01:17.426
 deals shared by space,
 how members rated them,
 
-30
-00:01:22.421 --> 00:01:24.240
+31
+00:01:17.466 --> 00:01:19.370
 and what happened next.
 
-31
-00:01:24.280 --> 00:01:28.342
+32
+00:01:19.410 --> 00:01:23.206
 Reserve by January thirty-first, and you
 keep today's price for as long as you
 
-32
-00:01:28.382 --> 00:01:29.665
+33
+00:01:23.246 --> 00:01:24.483
 stay subscribed.
 
-33
-00:01:29.705 --> 00:01:31.407
+34
+00:01:24.523 --> 00:01:26.154
 Prices will go up later.
 
-34
-00:01:31.447 --> 00:01:34.344
+35
+00:01:26.194 --> 00:01:28.871
 Nothing is charged
 until real data exists.
 
-35
-00:01:34.384 --> 00:01:38.670
+36
+00:01:28.911 --> 00:01:33.530
 The example numbers are simulated,
 and none of it is investment advice.
 
