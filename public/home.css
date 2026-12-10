@@ -29,18 +29,6 @@ html[data-a11y-theme=dark],html[data-a11y-theme=contrast]{--h-warm:var(--sunk);-
 .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
 .narrow{max-width:720px;margin:0 auto}
 
-/* board */
-.board{margin:36px auto 0;max-width:980px}
-.board canvas{display:block;width:100%;height:auto;aspect-ratio:12/7}
-.board .under{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;margin-top:16px}
-@media(max-width:700px){.board .under{grid-template-columns:1fr}}
-.board .cap .k{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.board .cap .t{font:500 26px/1.15 var(--serif);margin-top:6px}
-.board .cap .d{font-size:14.5px;color:var(--muted);margin-top:4px;max-width:560px}
-.controls{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;justify-content:center}
-.controls button{background:none;border:1px solid var(--line);padding:7px 12px;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:pointer;border-radius:var(--r)}
-.controls button:hover{color:var(--fg)}
-
 /* article */
 .article{padding:40px 0 20px}
 .sec{padding:56px 0;border-top:1px solid var(--line)}
@@ -124,9 +112,6 @@ blockquote cite{display:block;font-style:normal}
 .home{background:var(--bg)}
 .home header{background:color-mix(in srgb,var(--bg) 90%,transparent)}
 .brand svg{color:var(--gold)}
-/* wooden board */
-.board .frame{border:10px solid var(--oak-dark)}
-.controls button.on{border-color:var(--forest);color:var(--forest)}
 /* chapters */
 .chapters{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .chapters .folder{min-height:0}
@@ -168,9 +153,6 @@ blockquote{border-left-color:var(--oak)}
 .box li+li{margin-top:10px}
 /* end-of-proof mark: a small square at the end of the last line */
 .box ol+p{margin-top:14px}
-/* "Your turn" controls */
-.controls .yt{border-color:var(--forest);color:var(--forest)}
-.controls .yt:hover{background:var(--forest);color:var(--panel)}
 @media(max-width:920px){
   .landing header .btn{display:inline-flex!important;white-space:nowrap}
   .landing header .in{justify-content:space-between}
@@ -180,10 +162,6 @@ blockquote{border-left-color:var(--oak)}
 .home header{border-bottom-color:color-mix(in srgb,var(--line) 75%,transparent)}
 .home nav.toc a{font-size:10.5px!important;font-weight:500}
 .home nav.toc a.on{text-decoration:none!important;color:var(--forest);box-shadow:0 1px 0 var(--forest);padding-bottom:3px}
-
-/* the board: a gilt fillet between the oak frame and the squares */
-.board .frame{padding:3px!important;border-width:9px!important;border-color:var(--oak-dark)!important;border-radius:1px!important}
-.board .controls button{border-radius:2px!important}
 
 /* quotes: centered between fine rules, with the checker mark */
 blockquote{border:0!important;margin:44px 0!important;padding:30px 6% 24px!important;text-align:center;color:var(--fg)!important;font-size:23px!important;
@@ -202,7 +180,6 @@ blockquote cite{margin-top:16px!important;font-size:10.5px!important}
 
 /* chapter folders: quieter */
 .folder .fn{letter-spacing:.22em!important}
-.board .controls button{letter-spacing:.07em!important;font-size:10px!important;white-space:nowrap;padding:8px 10px!important}
 .learnpage .sec:has(h1),.learnpage .sec:first-child{background-image:none!important}
 .learnpage .sec.solo{background-image:none!important}
 /* no shouty mini-labels */
@@ -224,9 +201,6 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 .forestfoot .fbar .wrap{max-width:730px;margin:0 auto;text-wrap:pretty}
 .builtby{display:block;margin-top:10px}
 @media(min-width:780px){.forestfoot .fbar .wrap{text-wrap:wrap;text-align:justify;text-align-last:center}}
-/* chapter cards: plain, fine border, no folder tabs */
-/* board: a flat, muted gilt line instead of a shiny gradient */
-.board .frame{background:#b0935c!important;box-shadow:0 18px 36px -26px rgba(60,40,20,.55)!important}
 /* legal pages + fine print */
 .legal h2{font:500 26px/1.2 var(--serif);margin:34px 0 10px}
 .legal p,.legal li{font:400 18px/1.6 var(--serif);color:var(--fg);overflow-wrap:break-word}
@@ -577,10 +551,9 @@ details.why summary:hover{color:var(--oak-dark)}
 details.why summary:focus-visible{outline:1px solid var(--oak);outline-offset:3px}
 body.learnpage main details.why p{margin:6px 0 4px!important;padding-left:12px;border-left:1px solid var(--oak);font:400 15.5px/1.55 var(--serif)!important;color:var(--muted);text-align:left!important;max-width:560px}
 
-/* Phones (Nov 15): links and film controls tall enough to tap */
+/* Phones (Nov 15): links tall enough to tap */
 @media(max-width:860px){
   .landfine a{display:inline-block;padding:10px 2px}
-  .controls button{min-height:40px;padding:10px 14px}
   .home nav.toc a{display:inline-block;padding:8px 4px}
   details.why summary{padding:10px 0}
 }
