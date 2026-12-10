@@ -2648,6 +2648,7 @@ Rules:
 - If something was not clearly said, return an empty string for it. Never guess or infer.
 - Never give opinions, judgments or ratings of the company, team or market.
 - Keep each answer to one or two short sentences.
+- Write every field in English, whatever language was spoken. Keep names, numbers and currencies exactly as said.
 Fields:
 ${Object.entries(DRAFT_FIELDS).map(([k, [, d]]) => `- ${k}: ${d}`).join("\n")}`;
 
@@ -2745,11 +2746,13 @@ async function extractFields(env, transcript, fields, system, model = CLAUDE_DRA
   catch (e) { if (e instanceof HttpError) throw e; throw new HttpError(502, "ai_failed", "The draft didn't come through. Try again, or fill it in by hand."); }
   return keepSaid(f, fields);
 }
+// Dec 10: answers that mean "not said", in English and the languages the interviewer hears most.
+const NOT_SAID = /^(n\/?a|-+|none|unknown|empty|not (mentioned|stated|said|discussed|specified|given|provided)|no (mencionad[oa]|especificad[oa]|indicad[oa])|desconocid[oa]|ninguno|não (mencionad[oa]|informad[oa]|especificad[oa])|nenhum|desconhecid[oa]|non (mentionn[ée]e?|précisé|indiqué|specificat[oa]|menzionat[oa])|inconnu|aucun|nicht (erwähnt|angegeben|genannt)|unbekannt|keine?|niet (vermeld|genoemd)|onbekend|geen|nessun[oa]?|sconosciut[oa]|未提及|未提到|未说明|不详|无|言及なし|不明|なし|언급\s?없음|알 수 없음|없음|غير مذكور|غير معروف|لا يوجد|не (указан[оа]?|упомянут[оа]?)|неизвестно|нет|belirtilmedi|bilinmiyor|yok|tidak (disebutkan|diketahui)|không (đề cập|rõ)|nie (podano|wspomniano)|brak|उल्लेख नहीं|ज्ञात नहीं|नहीं बताया)[.。]?$/i;
 function keepSaid(f, fields) {
   const got = {};
   for (const [k, [max]] of Object.entries(fields)) {
     const v = typeof f?.[k] === "string" ? f[k].trim() : "";
-    if (!v || /^(n\/?a|none|unknown|not (mentioned|stated|said|discussed|specified)|empty)\.?$/i.test(v)) continue;
+    if (!v || NOT_SAID.test(v)) continue;
     if (k === "round_type" && !ROUND_TYPES.includes(v)) continue;
     got[k] = v.slice(0, max);
   }
