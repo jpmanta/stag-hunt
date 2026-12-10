@@ -10,7 +10,7 @@ import { rate, NEW_UNDER } from "./rating.js";
 import { play, headToHead, stagOrder, RANK_AT, STAG, streaks, goalFor, seasonStart } from "./game.js";
 import { league } from "./league.js";
 import { paymentStats } from "./payments.js";
-import { CALL_MINUTES, GCAL_SCOPE, CALENDAR_NAME, checkSlots, checkPick, openSlots, when, validZone, eventBody, meetLink, seal, unseal } from "./calls.js";
+import { CALL_MINUTES, GCAL_SCOPE, CALENDAR_NAME, checkSlots, checkPick, openSlots, when, validZone, eventBody, meetLink, encryptToken, decryptToken } from "./founder-calls.js";
 
 const RP_ID = "staghunts.com";
 const RP_ORIGIN = "https://staghunts.com";
@@ -1280,7 +1280,7 @@ async function claimApplication(env, me, id, action) {
 // (/call/#<token>), and Stag Hunt's own "Stag Hunt calls" Google calendar makes the event with a Meet link
 // and invites both of them. Google sends the invites, the reminders and any cancellation.
 // One Google account is connected once by an admin (/api/admin/calendar/connect). Its refresh token is
-// kept encrypted with AUTH_SECRET (src/calls.js), so the monthly backup never holds a usable token.
+// kept encrypted with AUTH_SECRET (src/founder-calls.js), so the monthly backup never holds a usable token.
 
 const ACTIVE_CALL = ["offered", "booking", "booked"];
 const appLink = (id) => `${RP_ORIGIN}/app#/inbound/${id}`;
@@ -1298,7 +1298,7 @@ async function gcal(env, method, path, body) {
   if (!gcalCache || gcalCache.until < Date.now() || gcalCache.box !== row.refresh_box) {
     const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID.trim(), client_secret: String(env.GOOGLE_CLIENT_SECRET).trim(),
-        refresh_token: await unseal(env.AUTH_SECRET, row.refresh_box), grant_type: "refresh_token" }) });
+        refresh_token: await decryptToken(env.AUTH_SECRET, row.refresh_box), grant_type: "refresh_token" }) });
     const tok = await r.json().catch(() => ({}));
     if (!r.ok || !tok.access_token) { console.error("gcal token", r.status, tok.error); throw new HttpError(502, "calendar_failed", "Google Calendar didn't answer. Try again in a moment."); }
     gcalCache = { token: tok.access_token, until: Date.now() + (Number(tok.expires_in) || 3600) * 1000 - 120000, box: row.refresh_box };
@@ -1355,7 +1355,7 @@ async function calendarCallback(request, env, url) {
     await env.DB.prepare(`INSERT INTO calendar_link (id, email, calendar_id, refresh_box, connected_by, connected_at) VALUES (1, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET email = excluded.email, calendar_id = excluded.calendar_id, refresh_box = excluded.refresh_box,
         connected_by = excluded.connected_by, connected_at = excluded.connected_at`)
-      .bind(email, calendarId, await seal(env.AUTH_SECRET, tok.refresh_token), me.id, now()).run();
+      .bind(email, calendarId, await encryptToken(env.AUTH_SECRET, tok.refresh_token), me.id, now()).run();
     gcalCache = null;
     return done(true);
   } catch (e) { console.error("calendar connect", e && e.message); return done(false); }
