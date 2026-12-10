@@ -37,6 +37,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <div class="talkrow"><button class="btn" id="talkgo" type="button">Start your interview</button><span class="talknow" hidden><span class="tdot"></span><span id="tstate">Connecting</span></span></div>
 <p class="ahint" id="tnote">Uses your microphone. By starting, you agree to be recorded. If you send your application, members whose check size fits can read it. Only the member who takes your call can listen to it. <a href="/privacy/">How we handle it</a></p>
 </section>
+<section class="aprep" id="firmbox" hidden><p class="aprep-h">Applying through <span data-firm></span></p><p>You opened <span data-firm></span>'s link. At the end you can choose to send your application to <span data-firm></span> too. It goes to them only if you tick that box.</p></section>
 <p class="ready"><b>Have ready:</b> a one-minute video link, your numbers, your round terms, and your deck if you have one.</p>
 <form id="aform" class="cform" novalidate>
 <input type="hidden" name="interview_id">
@@ -61,6 +62,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <h2><span class="an">7</span>Our standard</h2>
 <p class="ahint" style="margin-top:0">Members look for companies they'd be proud to back.<br>No gambling, no adult content or pornography, and nothing built on cheating or deceiving people.</p>
 <label class="check"><input type="checkbox" name="meets_standard" id="a-meets" required>My company doesn't make money from gambling, adult content, or cheating or deceiving people.</label>
+<label class="check" id="firmconsent" hidden><input type="checkbox" name="firm_consent">Also send my application, including my name, email and links, to <span data-firm></span>.</label>
 <input name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
 <button class="btn" type="submit">Send application</button>
 <p class="cmsg" role="status"></p>
@@ -123,6 +125,17 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
     }
   };
 })();
+// Dec 10: opened through a firm's link (staghunts.com/f/<name>). Name the firm and offer the box.
+(function () {
+  const slug = new URLSearchParams(location.search).get("firm");
+  if (!slug || !/^[a-z0-9-]{1,40}$/.test(slug)) return;
+  fetch("/api/firm-link/" + slug).then((r) => (r.ok ? r.json() : null)).then((d) => {
+    if (!d) return;
+    window.shFirm = d.slug;
+    document.querySelectorAll("[data-firm]").forEach((el) => (el.textContent = d.name));
+    document.getElementById("firmbox").hidden = false; document.getElementById("firmconsent").hidden = false;
+  }).catch(() => {});
+})();
 document.getElementById("aform").addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.target, out = f.querySelector(".cmsg"), btn = f.querySelector("button");
@@ -134,6 +147,7 @@ document.getElementById("aform").addEventListener("submit", async (e) => {
   }
   const body = Object.fromEntries(new FormData(f));
   body.accredited_only = f.accredited_only.checked; body.meets_standard = f.meets_standard.checked;
+  delete body.firm_consent; if (window.shFirm) { body.firm = window.shFirm; body.firm_consent = f.firm_consent.checked; }
   btn.disabled = true; out.textContent = "Sending…"; out.className = "cmsg";
   try {
     const r = await fetch("/api/apply", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
