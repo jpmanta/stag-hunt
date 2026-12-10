@@ -1169,7 +1169,7 @@ async function contactUs(request, env) {
 async function dataInterest(request, env) {
   const b = await readJson(request);
   if (b.website) return json({ ok: true });                       // honeypot
-  const variant = b.variant === "50" || b.variant === "100" ? b.variant : null;
+  const variant = ["50", "100", "250"].includes(b.variant) ? b.variant : null;   // Dec 10: 250 is the price shown now
   const event = b.event === "view" || b.event === "reserve" ? b.event : null;
   if (!variant || !event) bad("Something went wrong. Please reload the page.");
   const ip = clientIp(request);
