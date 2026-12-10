@@ -1920,7 +1920,7 @@ async function firmPanel() {
   const box = $("#firmpanel"); if (!box) return;
   const { firm } = await api("/api/me/firm");
   const code = (t) => `<div class="keyline"><code>${esc(t)}</code><button class="link small" type="button" data-copy="${esc(t)}">Copy</button></div>`;
-  box.innerHTML = `<div class="ph"><h3>Firm link</h3><span class="small muted">For venture funds and family offices</span></div><div class="pb stack">
+  box.innerHTML = `<div class="ph"><h3>Firm link</h3><span class="small muted">For investment firms. Free.</span></div><div class="pb stack">
     <div class="small muted">Founders apply through your own link. Those who tick the box to send it to you go straight into your CRM through a webhook, and to your inbox. Nothing else is sent: no member deals, and nothing the founder didn't type.</div>
     ${firm ? `${code(firm.link)}<div class="small ${firm.approved ? "muted" : ""}">${firm.approved ? "Live." : "<b>Waiting for approval.</b> We check you work at the firm, so nobody can pose as one. Usually within a day."}
       ${firm.last_sent_at ? ` Last sent ${ago(firm.last_sent_at)}.` : ""}${firm.last_status ? ` Webhook: ${esc(firm.last_status)}.` : ""}</div>` : ""}
