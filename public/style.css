@@ -84,7 +84,7 @@ input.code{font:600 28px/1.2 var(--mono);letter-spacing:.3em;text-align:center}
 .btn.ghost:hover{background:var(--sunk)}
 .btn.danger{background:transparent;color:var(--err);border-color:var(--line)}
 .link{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;text-decoration:underline;font:inherit}
-.msg{min-height:1.3em;margin-top:12px;font-size:14px}.msg.err{color:var(--err)}.msg.ok{color:var(--hit)}
+.msg{min-height:1.3em;margin-top:12px;font-size:14px}.msg.err{color:var(--err)}
 
 /* ---------- app shell ---------- */
 .app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
@@ -172,7 +172,6 @@ td .co{font-weight:600} td .sub{color:var(--muted);font-size:13px;max-width:340p
 .scrow{display:grid;grid-template-columns:1fr 92px;gap:6px 12px;align-items:start}
 .scrow .t{font-weight:600;font-size:14px}
 .scrow .q{font-size:12.5px;color:var(--muted)}
-.scrow .ten{font-size:12px;color:var(--faint);grid-column:1/-1}
 .scrow input[type=number]{text-align:center;font:600 18px var(--mono);padding:8px}
 .scrow .why{grid-column:1/-1}
 .total{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:var(--r);background:var(--sunk);margin-top:6px}
@@ -463,7 +462,6 @@ tr.rowlink{cursor:pointer}tr.rowlink:hover td{background:var(--sunk)}
 .bar .track{display:block}.bar .fill{display:block;background:var(--forest)}
 .scrow .dict,.scrow .why{grid-column:1/-1;width:100%}
 .scrow textarea.why{min-height:44px!important;resize:none;overflow:hidden;line-height:1.45;padding-top:11px;padding-bottom:11px;font-size:15px}
-.scrow .ten{line-height:1.45}
 /* live dot sits on the avatar's edge, outside the photo crop */
 .avatar{overflow:visible!important}
 .avatar img{border-radius:50%}
@@ -471,7 +469,7 @@ tr.rowlink{cursor:pointer}tr.rowlink:hover td{background:var(--sunk)}
 .avatar.xl .dot{width:18px;height:18px;right:4px;bottom:4px;border-width:3px}
 tr:hover .avatar .dot{border-color:var(--sunk)}
 .avatar .dot[data-dot]:not(.on){display:none}
-/* cohorts */
+/* filter tabs above Every deal, and the Manage members panel */
 .cfilter{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 14px}
 .cfilter a{padding:6px 12px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--muted);text-decoration:none}
 .cfilter a.on{border-color:var(--forest);color:var(--forest);background:color-mix(in srgb,var(--forest) 6%,transparent)}
@@ -479,7 +477,7 @@ tr:hover .avatar .dot{border-color:var(--sunk)}
 .ctitle{font:500 21px/1.3 var(--serif);display:flex;align-items:center;gap:8px}
 .danger-link{color:var(--err)!important;margin-left:12px}
 /* observers: read-only (the server enforces it; this just hides the controls) */
-body.observer [href="#/deals/new"],body.observer #score,body.observer #hunt .hunt-form,body.observer #invform,body.observer details:has(#invform),body.observer #updform,body.observer #outcomeform,body.observer [data-obj]{display:none!important}
+body.observer [href="#/deals/new"],body.observer #score,body.observer #hunt .hunt-form,body.observer #invform,body.observer details:has(#invform),body.observer #updform,body.observer #outcomeform{display:none!important}
 .legal-agree{font-size:12.5px;color:var(--muted);text-align:center;margin:14px 0 0}
 .legal-agree a{color:var(--muted)}
 .melinks{display:flex;gap:12px;margin-top:8px;font-size:11.5px}
@@ -589,7 +587,6 @@ ol:not([class])>li{padding-left:.35em}
 .scorecard .sc-l{font:500 14px/1.3 var(--serif);color:var(--gold-ink)}
 .scorecard .sc-n{font:500 34px/1.1 var(--serif);margin-top:6px;color:var(--fg)}
 .scorecard .sc-n span{font-size:18px;color:var(--muted);font-weight:400}
-.scorecard .sc-n.ok{color:var(--hit)}
 .scorecard .sc-money{border-top:1px solid var(--line);padding:12px 18px;font:400 15px/1.4 var(--serif);color:var(--muted)}
 @media(max-width:600px){.scorecard .sc-row{border-right:0;border-bottom:1px solid var(--line)}.scorecard .sc-row:last-child{border-bottom:0}}
 
@@ -866,7 +863,7 @@ ol:not([class])>li{padding-left:.35em}
 .ib-facts span{font:500 12px/1 var(--sans);color:var(--oak-dark);background:var(--accent-soft);border-radius:3px;padding:5px 7px}
 
 /* Dec 5 (Jonathan: "I don't like the blue buttons, do it like the Subscribe button"): every filled button, on every
-   page and in the member app, matches the Subscribe buttons on /data: white, navy serif text, a thin gold border,
+   page and in the member app, matches the Subscribe buttons the old /data page had: white, navy serif text, a thin gold border,
    rounded corners and a soft lift on hover. Outline (ghost) and danger buttons keep their own look.
    :not(#_) raises specificity above the older page rules in home.css. */
 .btn:not(.ghost):not(.danger):not(.gbtn):not(#_){border-radius:10px!important;outline:none!important;font:500 19px/1.2 var(--serif)!important;letter-spacing:0!important;word-spacing:normal!important;text-transform:none!important;background:var(--panel)!important;color:var(--accent)!important;border:1px solid #B08D3E!important;box-shadow:0 1px 2px rgba(20,36,74,.06)!important;padding:14px 28px;transition:transform .25s,box-shadow .25s}
