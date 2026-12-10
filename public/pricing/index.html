@@ -125,7 +125,7 @@ body.learnpage main.datapage.pricepage .ppair p.pnote{text-align:center!importan
 </div>
 
 <style>
-/* Dec 8: three plans. Nothing is charged until real data exists: Solo angel reserves (reservations are counted per price; $250 since Dec 10), Family fund and Venture firm book a call. */
+/* Dec 8: three plans. Nothing is charged until real data exists: Individual investor reserves (reservations are counted per price; $250 since Dec 10), Family office and Institutional firm book a call. */
 
 .datapage .dhead{max-width:640px;margin:0 auto;text-align:center}
 .datapage .dhead p{text-align:left}
@@ -201,7 +201,7 @@ main.datapage .dhead p.dlead{font:500 22px/1.45 var(--serif)!important;font-size
 .datapage .dsmall{text-align:center!important;font-size:15px!important;color:var(--muted);margin:10px 0 0}
 .datapage .hp{position:absolute;left:-9999px}
 @media(max-width:900px){.datapage .plans{grid-template-columns:1fr;max-width:440px}.datapage .plan .pfor{min-height:0}.datapage .plan .pcall{height:auto}}
-/* Dec 5 (Jonathan): a help call link under Family fund and Venture firm. */
+/* Dec 5 (Jonathan): a help call link under the two team plans. */
 .datapage .plan .pcall.phelp{height:auto!important;display:flex;justify-content:center;align-items:center;width:100%;margin-top:16px;text-align:center;font-size:16px!important}.datapage .plan .phelp a{display:inline-block;color:var(--muted);text-decoration:none!important;border:0!important;background:none!important;box-shadow:inset 0 -1px 0 var(--line-strong)!important;padding:0 0 3px;line-height:1.3}.datapage .plan .phelp span{display:inline-block;padding:0 0 3px;line-height:1.3}.datapage .plan .phelp a:hover{color:var(--accent);box-shadow:inset 0 -1px 0 #B08D3E!important}
 </style>
 <style>
@@ -353,6 +353,10 @@ html[data-a11y-theme=dark] .hd{--c0:#C3CDE4;--c1:#8E9DC0;--c2:#5E6C8E;--c3:#C494
 .datapage .pres input[type=email]{width:100%;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid var(--line-strong);border-radius:10px;font:400 17px var(--serif);background:var(--field,#fff);color:var(--fg);margin-top:10px}
 .datapage .pres .pmsg{font:400 14px/1.4 var(--serif);color:var(--muted);margin:10px 0 0;text-align:center!important}
 .datapage .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.hd-types{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 4px}
+.hd-types button{font:500 14px/1 var(--sans);padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--fg);cursor:pointer}
+.hd-types button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.hd-types button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 <section class="psec" id="data" aria-labelledby="data-h">
   <p class="dkick">Stag Hunt Data</p>
@@ -360,25 +364,25 @@ html[data-a11y-theme=dark] .hd{--c0:#C3CDE4;--c1:#8E9DC0;--c2:#5E6C8E;--c3:#C494
   <p class="pnote">Not open yet. Stag Hunt has no real deal data yet, so nothing is charged. Reserve a spot to keep the price below.</p>
   <div class="plans">
   <section class="plan">
-    <h3>Solo angel</h3>
+    <h3>Individual investor</h3>
     <div class="pprice">$<span data-p>250</span> <small>a month</small></div>
-    <div class="pfor">See which spaces investors are backing, each season.</div>
-    <ul><li>Deals shared, by space</li><li>How members rated them</li><li>What happened next</li></ul>
+    <div class="pfor">See where investors are putting money, by deal type, each season.</div>
+    <ul><li>Deals shared, by deal type and space</li><li>How members rated them</li><li>What happened next</li></ul>
     <div class="pact"><form class="pres" novalidate><input type="text" name="website" tabindex="-1" autocomplete="off" hidden><label class="sr" for="pres-email">Email</label><input id="pres-email" type="email" name="email" placeholder="Your email" autocomplete="email" required><button class="btn" type="submit">Reserve a founding spot</button><p class="pmsg" role="status" aria-live="polite">Free. No card needed.</p></form></div>
   </section>
   <section class="plan">
-    <h3>Family fund</h3>
+    <h3>Family office or small team</h3>
     <div class="pprice">$1,000 <small>a month</small></div>
     <div class="pfor">Your whole team on one account.</div>
-    <ul><li>Everything in Solo angel</li><li>One account, one bill</li><li>2 to 9 people</li></ul>
-    <div class="pact"><a class="btn" href="mailto:jonathan@staghunts.com?subject=Stag%20Hunt%20Data%3A%20Family%20fund">Email me</a><div class="pcall phelp"><span>Questions? Email <a href="mailto:jonathan@staghunts.com">jonathan@staghunts.com</a>.</span></div></div>
+    <ul><li>Everything in Individual investor</li><li>One account, one bill</li><li>2 to 9 people</li></ul>
+    <div class="pact"><a class="btn" href="mailto:jonathan@staghunts.com?subject=Stag%20Hunt%20Data%3A%20Family%20office%20or%20small%20team">Email me</a><div class="pcall phelp"><span>Questions? Email <a href="mailto:jonathan@staghunts.com">jonathan@staghunts.com</a>.</span></div></div>
   </section>
   <section class="plan">
-    <h3>Venture firm</h3>
+    <h3>Institutional firm</h3>
     <div class="pprice">$5,000 <small>a month</small></div>
-    <div class="pfor">The full data set for your whole firm.</div>
-    <ul><li>Everything in Family fund</li><li>The full anonymous data set</li><li>10 people or more, no limit</li></ul>
-    <div class="pact"><a class="btn" href="mailto:jonathan@staghunts.com?subject=Stag%20Hunt%20Data%3A%20Venture%20firm">Email me</a><div class="pcall phelp"><span>Questions? Email <a href="mailto:jonathan@staghunts.com">jonathan@staghunts.com</a>.</span></div></div>
+    <div class="pfor">For private equity, venture, real estate and credit firms, banks, hedge funds, endowments and pensions.</div>
+    <ul><li>Everything in Family office or small team</li><li>The full anonymous data set</li><li>10 people or more, no limit</li></ul>
+    <div class="pact"><a class="btn" href="mailto:jonathan@staghunts.com?subject=Stag%20Hunt%20Data%3A%20Institutional%20firm">Email me</a><div class="pcall phelp"><span>Questions? Email <a href="mailto:jonathan@staghunts.com">jonathan@staghunts.com</a>.</span></div></div>
   </section>
 </div>
 <p class="dsmall" style="margin-top:24px">Prices are per month, per account. <b>Prices will rise dramatically.</b> Reserve by January 31, 2027 and you keep that price as long as you stay subscribed. Counts only: no names, companies or dollar amounts. The dashboard below is simulated.</p>
@@ -412,7 +416,7 @@ html[data-a11y-theme=dark] .hd{--c0:#C3CDE4;--c1:#8E9DC0;--c2:#5E6C8E;--c3:#C494
   });
 })();
 </script>
-<script src="/pricing/hunt.js?v=4" defer></script>
+<script src="/pricing/hunt.js?v=5" defer></script>
 <script>
 (function(){
   // Dec 10 (Jonathan approved): Data prices raised to $250 / $1,000 / $5,000 a month. Everyone sees $250, as printed above.
@@ -424,7 +428,7 @@ html[data-a11y-theme=dark] .hd{--c0:#C3CDE4;--c1:#8E9DC0;--c2:#5E6C8E;--c3:#C494
   // Dec 9: Data moved onto Pricing. A view counts once the Data section is on screen, not on every Pricing visit.
   if(!q&&!seen){var sec=document.getElementById("data"),go=function(){send({variant:v,event:"view"}).then(function(){try{localStorage.setItem("sh_dp2_seen","1");}catch(e){}}).catch(function(){});};
     if(sec&&"IntersectionObserver" in window){var io=new IntersectionObserver(function(es){if(es.some(function(x){return x.isIntersecting;})){io.disconnect();go();}});io.observe(sec);}else go();}
-  // Dec 8: nothing is charged until real data exists. Solo angel reserves at this visitor's test price; reservations are counted per price.
+  // Dec 8: nothing is charged until real data exists. Individual investor reserves at this visitor's test price; reservations are counted per price.
   var f=document.querySelector(".pres"),m=f&&f.querySelector(".pmsg");
   if(f)f.addEventListener("submit",function(e){e.preventDefault();var em=f.email.value.trim();
     if(!/^\S+@\S+\.\S+$/.test(em)){m.textContent="Add a valid email.";return;}
