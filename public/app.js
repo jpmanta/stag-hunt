@@ -26,7 +26,9 @@ async function loadPhotos() {
 }
 const fmt1 = (v) => (v == null ? "–" : (Math.round(v * 10) / 10).toString());
 const STATUS = { reviewing: "Reviewing", founder_call: "Founder call", invested: "Invested", passed: "Passed", exited: "Exited", dead: "Dead" };
-const ROUNDS = ["SAFE", "Convertible note", "Priced round", "Other"];
+const ROUNDS = ["SAFE", "Convertible note", "Priced round", "Private equity", "Real estate", "Private credit", "Other"];
+// Dec 10 (Jonathan: "any industry"): startup rounds get the founder questions; other private deals skip them.
+const STARTUP_ROUNDS = ["SAFE", "Convertible note", "Priced round"];
 // The ten questions behind every check. Each has what a low, middle and high score looks like,
 // so a 7 means the same thing to everyone.
 const CATS = [
@@ -524,16 +526,18 @@ async function viewDealForm(id) {
           <button class="link small" type="button" id="discard-rec">Discard the draft and delete the transcript</button></div>`; })()
       : ""}
       <div class="panel"><div class="ph"><h3>What's the company?</h3></div><div class="pb">
+        <div class="grid2"><div><label for="f-round_type">Type of deal</label><select id="f-round_type" name="round_type" required>
+          ${[...ROUNDS, ...(d.round_type && !ROUNDS.includes(d.round_type) ? [d.round_type] : [])].map((r) => `<option ${d.round_type === r ? "selected" : ""}>${esc(r)}</option>`).join("")}</select></div><div class="hint" style="align-self:end">Startup rounds ask about the founders. Other private deals skip those questions.</div></div>
         <div class="grid2">${f("company", "Company name", { req: true, ph: "Acme Robotics" })}${f("website", "Website (optional)", { ph: "acme.com", max: 300 })}</div>
         ${f("one_liner", "What do they do?", { req: true, max: 400, ph: "Explain it like you would to a friend" })}
         <div class="grid3">${pick("sector_key", "What space are they in?", SECTORS, d.sector_key)}${pick("stage", "What stage?", STAGES, d.stage)}${pick("region", "Where are they based?", REGIONS, d.region)}</div>
         ${f("sector", "In a few words (optional)", { ph: "Payroll for clinics, grid batteries…", max: 80 })}
       </div></div>
-      <div class="panel"><div class="ph"><h3>Who are the founders?</h3></div><div class="pb">
+      <div class="panel su"><div class="ph"><h3>Who are the founders?</h3></div><div class="pb">
         <div class="grid2">${pick("technical", "Is a founder technical?", YES_NO, ynVal(d.technical))}${pick("repeat_founder", "Has a founder started a company before?", YES_NO, ynVal(d.repeat_founder))}</div>
         <div class="grid2">${f("years_in_field", "Years working in this field", { req: true, max: 2, ph: "6" })}${f("school", "University (optional)", { ph: "Where they studied, if anywhere" })}</div>
       </div></div>
-      <div class="panel"><div class="ph"><h3>Where is it today?</h3></div><div class="pb">
+      <div class="panel su"><div class="ph"><h3>Where is it today?</h3></div><div class="pb">
         <p class="small" style="margin-top:-2px">The facts behind the ten questions. Get numbers where you can. "None yet" is a fine answer.</p>
         <div class="grid2">${pick("revenue", "Revenue today", REVENUE, d.revenue)}<div></div></div>
         ${f("customers", "Who pays, and how much?", { area: true, req: !id, max: 400, ph: "Clinics pay $400 a month. Or: no one yet, we start charging in March" })}
@@ -541,7 +545,7 @@ async function viewDealForm(id) {
         ${f("acquisition", "How do they get customers?", { area: true, req: !id, max: 400, ph: "Where the last ten came from, and what each one cost" })}
         ${f("competition", "Who else solves this, and why do they win?", { area: true, req: !id, max: 400, ph: "Include what customers do today instead" })}
       </div></div>
-      <div class="panel"><div class="ph"><h3>Where is it going?</h3></div><div class="pb">
+      <div class="panel su"><div class="ph"><h3>Where is it going?</h3></div><div class="pb">
         <p class="small" style="margin-top:-2px">Ask the founder and use their words. Save your own opinion for your yes or no.</p>
         ${f("end_state", "If they win, what do they own?", { area: true, req: !id, max: 300, ph: "Be specific: every small-business payroll in Latin America" })}
         ${f("flywheel", "What makes growth easier as they grow?", { area: true, req: !id, max: 300, ph: "For example: more drivers mean shorter waits, which bring more riders. \"Not yet\" is a fine answer." })}
@@ -549,9 +553,7 @@ async function viewDealForm(id) {
         ${f("blocker", "What's blocking it?", { req: !id, max: 300, ph: "The one thing standing between them and that goal" })}
       </div></div>
       <div class="panel"><div class="ph"><h3>What's the deal?</h3></div><div class="pb">
-        <div class="grid2"><div><label for="f-round_type">Type of round</label><select id="f-round_type" name="round_type" required>
-          ${[...ROUNDS, ...(d.round_type && !ROUNDS.includes(d.round_type) ? [d.round_type] : [])].map((r) => `<option ${d.round_type === r ? "selected" : ""}>${esc(r)}</option>`).join("")}</select></div>
-          ${f("raise_amount", "How much are they raising?", { ph: "$1.5M" })}</div>
+        <div class="grid2">${f("raise_amount", "How much are they raising?", { ph: "$1.5M" })}<div></div></div>
         <div class="grid3">${f("valuation_cap", "Valuation cap", { ph: "$12M post" })}${f("discount", "Discount", { ph: "20%" })}<div><label for="f-min_tier">Smallest check they take ($)</label><input id="f-min_tier" name="min_tier" required inputmode="decimal" maxlength="20" placeholder="25,000" value="${money(d.min_tier)}"><div class="hint">Members of the deal's hunt see it if their check size is this or more.</div></div></div>
         <div class="grid2">${f("deadline", "When does it close?", { ph: "Nov 30, or rolling", max: 40 })}${hunts.length
           ? `<div><label>Which hunt sees it?</label><div class="huntpick">${hunts.map((h) => `<label><input type="radio" name="home_hunt" value="${h.id}" required ${hunts.length === 1 ? "checked" : ""}><span>${esc(h.name)}</span></label>`).join("")}</div><div class="hint">Members outside this hunt don't see the deal.</div></div>`
@@ -566,7 +568,7 @@ async function viewDealForm(id) {
         <button class="link small" type="button" id="addmat" style="margin-top:12px">+ Add a link</button>
       </div></div>
       <div class="panel"><div class="ph"><h3>Why should we care?</h3></div><div class="pb">
-        ${f("how_found", "How do you know the founders?", { area: true, req: true, ph: "e.g. she was my lab partner for two years, and I've watched her ship…", hint: "Early investors back the team. Your name stands behind them, and members who want to meet them will ask you for the intro." })}
+        ${f("how_found", "How do you know the people behind it?", { area: true, req: true, ph: "e.g. she was my lab partner for two years, and I've watched her ship…", hint: "Early investors back the team. Your name stands behind them, and members who want to meet them will ask you for the intro." })}
         ${f("why_now", "Why now?", { req: true, max: 600, ph: "One line on why the timing is right" })}
         ${f("disclosure", "Any connection to the company?", { area: true, max: 600, ph: "None, or e.g. I'm friends with the founder / I advise them", hint: "If you work there, advise them, or already invested, just say so." })}
       </div></div>
@@ -598,6 +600,20 @@ async function viewDealForm(id) {
   $("#addmat").onclick = () => { if ($$("#mats .matrow").length < 6) matRow({ label: "Other" }); };
   const readMats = () => $$("#mats .matrow").map((r) => ({ label: r.querySelector("select").value, url: r.querySelector("input").value.trim() })).filter((m) => m.url);
   if (!id) wireScorecard(form);
+  // Startup-only parts hide, and stop being required, when the deal isn't a startup round.
+  const suParts = [...$$("#dealform .panel.su"), ...["stage", "valuation_cap", "discount"].map((k) => form.elements[k]?.closest("div")).filter(Boolean)];
+  const syncType = () => {
+    const su = STARTUP_ROUNDS.includes(form.elements.round_type.value);
+    for (const el of suParts) {
+      el.hidden = !su;
+      for (const inp of el.querySelectorAll("input,select,textarea")) {
+        if (inp.required) inp.dataset.req = "1";
+        inp.required = su && inp.dataset.req === "1";
+      }
+    }
+  };
+  form.elements.round_type.addEventListener("change", syncType);
+  syncType();
   const fillBtn = $("#fill-rec");
   if (fillBtn) fillBtn.onclick = async () => {
     fillBtn.disabled = true; fillBtn.textContent = "Filling in…";
