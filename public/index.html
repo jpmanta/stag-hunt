@@ -109,7 +109,6 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 .landing .sdtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;border-radius:12px;outline:none}
 .landing .sdtrack::-webkit-scrollbar{display:none}
 .landing .sdtrack .sdeal{flex:0 0 100%;scroll-snap-align:center;max-width:none!important;margin:0!important;box-shadow:none}
-.landing .sdnav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:22px;position:relative;z-index:1}
 .landing .sdarrow{width:38px;height:38px;border-radius:50%;border:1px solid var(--gold-line);background:var(--panel);color:var(--accent);font:400 18px/1 var(--serif);cursor:pointer;transition:background .3s,color .3s,transform .3s}
 .landing .sdarrow:hover{background:var(--gold-line);color:var(--panel);transform:scale(1.06)}
 .landing .sdarrow:disabled{opacity:.35;cursor:default;background:var(--panel);color:var(--accent);transform:none}
@@ -199,7 +198,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 /* ===== Homepage styles, part 2 of 2. Loaded AFTER home.css and polish.css: the rules here override those files. Order matters; add new rules at the end. ===== */
 body.landing{display:block}
 #home{display:flex;flex-direction:column}
-/* the cave drawing and its caption; --sh is the screen height in page pixels (the page is zoomed on wide screens) */
+/* the cave drawing; --sh is the screen height in page pixels (the page is zoomed on wide screens) */
 .season{--sh:calc(100svh / var(--z,1) / var(--a11y-size,1));color:var(--accent);text-align:center;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}
 .cave-line{margin-top:clamp(24px,calc(var(--sh) * .05),64px)}
 .cave-line svg{width:min(1100px,100%,calc(var(--sh) * 1.1));height:auto;margin:0 auto}
@@ -216,8 +215,6 @@ body.landing{display:block}
 .landing-end{padding:8px 24px 40px}
 /* Dec 2: one continuous page. Hunting Season no longer fills its own screen, and shares the page colour, so there is no hard band or empty gap after the cards. */
 .landing .season{min-height:0;background:transparent;padding:clamp(40px,6vh,72px) 24px clamp(40px,6vh,72px)}
-/* Dec 2: the cave drawing ends on the tagline, so it reads as the lesson, not a hunt. */
-.cave-caption{margin:22px auto 0;text-align:center;font:400 clamp(20px,2vw,26px)/1.4 var(--serif);color:var(--accent)}.cave-caption span{display:block}.cave-caption span:first-child{color:var(--muted)}.cave-caption em{font-style:italic;color:var(--forest,var(--accent))}
 /* Dec 2: only the two options under the film, sitting near the top instead of floating mid-screen. */
 .landing #home{min-height:0!important;height:auto!important}
 .landing .land{flex:none;justify-content:flex-start;padding:clamp(56px,9vh,104px) 24px clamp(32px,5vh,64px)!important;gap:clamp(24px,4vh,44px)!important}
@@ -256,10 +253,6 @@ body.landing{display:block}
 .landing .vp-data a::before{display:block!important;content:"";position:absolute;inset:0;z-index:-1;opacity:0;transform:none!important;height:auto!important;transition:opacity .45s!important;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(184,154,94,.20),rgba(184,154,94,.06) 45%,transparent 70%)!important}
 .landing .vp-data a:hover::before,.landing .vp-data a:focus-visible::before{opacity:1}
 .landing .vp-data{display:flex;flex-direction:column;align-items:center;gap:12px}
-.landing .vp-data .vmail{width:22px;height:16px;flex:none;align-self:center;fill:none;stroke:var(--gold);stroke-width:1.4;stroke-linejoin:round;overflow:visible}
-.landing .vp-data .vmail path{transition:transform .5s cubic-bezier(.34,1.4,.64,1);transform-origin:50% 0}
-.landing .vp-data a:hover .vmail path{transform:translateY(1.5px)}
-.rvjs .landing .doors.in + .vp-data a.vp-weekly{transition-delay:.6s}
 .landing .vp-data .vbars{width:22px;height:16px;flex:none;align-self:center;fill:var(--gold);overflow:visible}
 .landing .vp-data .vbars rect{transform-box:fill-box;transform-origin:50% 100%;transition:transform .6s cubic-bezier(.34,1.4,.64,1)}
 .landing .vp-data a:hover .vbars rect:nth-child(1),.rvjs .landing .doors.in + .vp-data a:hover .vbars rect:nth-child(1){transform:scaleY(1.6)}
@@ -287,21 +280,20 @@ body.landing{display:block}
 .landing .season{padding-top:clamp(24px,4vh,48px)!important}
 @media (max-width:600px){.landing .vp-end{flex-direction:column;align-items:center}.landing .vp-join{width:min(300px,100%)}}
 @media (prefers-reduced-motion:reduce){.landing .vp-join:hover{transform:none}}
-.landing .vp-why{font:400 clamp(16px,1.4vw,18px)/1.45 var(--serif);color:var(--gold-ink);text-align:center;margin:10px auto 40px!important;text-wrap:balance}
 /* Dec 7 (Jonathan: "what else can you do to be classy… do all").
    Card links: one even gold line under the words only (it used to sit at 55% width under part of them), darker on hover. */
 .landing .door .go::before{right:1.35em!important;transform:none!important;background:var(--gold-line)!important}
 .landing .door:hover .go::before,.landing .door:focus-visible .go::before{background:var(--gold)!important}
-/* The Data and Weekly strips keep their shape in any language: the label stays on one line, the sentence wraps evenly. */
+/* The Data pill keeps its shape in any language: the label stays on one line, the sentence wraps evenly. */
 .landing .vp-data a{align-items:center!important;max-width:min(100%,880px);box-sizing:border-box}
 .landing .vp-data .vk{white-space:nowrap;flex:none}
 .landing .vp-data .vt{text-wrap:balance;min-width:0}
 .landing .vp-data .vbars,.landing .vp-data svg{flex:none}
 @media (max-width:600px){.landing .vp-data .vk{white-space:normal}}
-/* Dec 7: Data + Weekly pills same width, centered as a pair; stacked cards under 880px */
+/* Dec 7: the Data pill, centered; a stacked card under 880px */
 .landing .vp-data{display:grid!important;grid-template-columns:minmax(0,max-content);justify-content:center;gap:12px}
 .landing .vp-data a{width:100%;justify-content:center;margin:0!important}
-@media (max-width:880px){.landing .vp-data{grid-template-columns:minmax(0,440px)}.landing .vp-data a{display:block!important;text-align:center;border-radius:14px;padding:16px 22px!important;text-wrap:balance}.landing .vp-data .vbars,.landing .vp-data .vmail{display:block;margin:0 auto 10px}.landing .vp-data .vk{display:block;margin-bottom:8px;white-space:normal}}
+@media (max-width:880px){.landing .vp-data{grid-template-columns:minmax(0,440px)}.landing .vp-data a{display:block!important;text-align:center;border-radius:14px;padding:16px 22px!important;text-wrap:balance}.landing .vp-data .vbars{display:block;margin:0 auto 10px}.landing .vp-data .vk{display:block;margin-bottom:8px;white-space:normal}}
 /* Dec 7: on computers each bar fits its own text, same height; icon in a gold circle, label above the line, arrow in a gold ring */
 @media (min-width:881px){
 .landing .vp-data{display:flex!important;flex-direction:column;align-items:center;gap:14px}
@@ -317,30 +309,23 @@ body.landing{display:block}
 .landing .vp-data a svg{transition:background .4s,transform .5s cubic-bezier(.34,1.4,.64,1)}
 .landing .vp-data a:hover svg,.landing .vp-data a:focus-visible svg{background:color-mix(in srgb,var(--gold) 20%,var(--panel));transform:scale(1.08) rotate(-4deg)}
 .landing .vp-data a::after{animation:vp-ring 3.6s ease-out 2s infinite}
-.landing .vp-data a.vp-weekly::after{animation-delay:3.8s}
 .landing .vp-data a:hover::after{animation:none}
 @keyframes vp-ring{0%{box-shadow:0 0 0 0 rgba(184,154,94,.45)}60%,100%{box-shadow:0 0 0 10px rgba(184,154,94,0)}}
 }
 @media (prefers-reduced-motion:reduce){.landing .vp-data a::after{animation:none!important}.landing .vp-data a:hover svg{transform:none!important}}
-/* Dec 8: icon motion. Data bars rise left to right like a growing trend (shorter to taller) and regrow on hover. The envelope opens like mail: flap flips up, a letter slides out. Replaces the bar wiggle, the flap nudge and the icon tilt. */
+/* Dec 8: icon motion. Data bars rise left to right like a growing trend (shorter to taller) and regrow on hover. Replaces the bar wiggle and the icon tilt. */
 .landing .vp-data a:hover svg,.landing .vp-data a:focus-visible svg{transform:none!important;background:color-mix(in srgb,var(--gold) 10%,var(--panel))!important}
 .landing .vp-data a:hover .vbars rect:nth-child(n),.rvjs .landing .doors.in + .vp-data a:hover .vbars rect:nth-child(n),.landing .vp-data a:focus-visible .vbars rect:nth-child(n){transform:scaleY(1);animation:vb-grow .55s cubic-bezier(.22,.61,.36,1) both}
 .landing .vp-data a:hover .vbars rect:nth-child(2),.landing .vp-data a:focus-visible .vbars rect:nth-child(2){animation-delay:.09s}
 .landing .vp-data a:hover .vbars rect:nth-child(3),.landing .vp-data a:focus-visible .vbars rect:nth-child(3){animation-delay:.18s}
 .landing .vp-data a:hover .vbars rect:nth-child(4),.landing .vp-data a:focus-visible .vbars rect:nth-child(4){animation-delay:.27s}
 @keyframes vb-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-.landing .vp-data .vmail .bd,.landing .vp-data .vmail .fl{fill:color-mix(in srgb,var(--gold) 10%,var(--panel))}
-.landing .vp-data .vmail .lt{fill:var(--panel);transition:transform .45s cubic-bezier(.22,.61,.36,1)}
-.landing .vp-data .vmail .pk{transform:none!important}
-.landing .vp-data .vmail .fl{transform-box:view-box;transform-origin:11px 1.5px;transition:transform .45s cubic-bezier(.4,0,.2,1) .2s,fill 0s .35s}
-.landing .vp-data a:hover .vmail .fl,.landing .vp-data a:focus-visible .vmail .fl{transform:scaleY(-1);fill:transparent;transition:transform .45s cubic-bezier(.4,0,.2,1),fill 0s .2s}
-.landing .vp-data a:hover .vmail .lt,.landing .vp-data a:focus-visible .vmail .lt{transform:translateY(-6px);transition-delay:.3s}
-@media (prefers-reduced-motion:reduce){.landing .vp-data .vbars rect,.landing .vp-data .vmail *{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){.landing .vp-data .vbars rect{animation:none!important;transition:none!important}}
 /* Dec 8 (Jonathan approved): "Join free" and "Apply free" are buttons, not underlined links, so they read as the thing to click. No navy (Jonathan): cream with the gold line like the sign-in buttons, navy text, 48px tall for phones; fills gold on hover. Wording unchanged. */
 .landing .door .go{display:inline-flex;align-items:center;justify-content:center;align-self:center;min-height:48px;padding:0 28px;margin-top:6px;border:1px solid #B08D3E!important;border-radius:10px;background:var(--h-cream);color:var(--accent)!important;font:500 19px/1 var(--serif);font-style:normal;letter-spacing:.01em;box-shadow:0 1px 2px rgba(20,36,74,.06);transition:background-color .3s,color .3s,border-color .3s}
 .landing .door .go::before{display:none}
 .landing .door:hover .go,.landing .door:focus-visible .go{background:var(--gold-ink);border-color:var(--gold-ink)!important;color:#fff!important}
-/* Dec 8, motion (Jonathan: "more animations when you click", "like how the Weekly is radiating"): a gold ring pulses from each button now and then, the same ring as the Data and Weekly arrows; on click the button presses in, a light ripple spreads from the finger, a wider ring bursts out and the arrow slides away before the next page opens. */
+/* Dec 8, motion (Jonathan: "more animations when you click"): on click the button presses in, a light ripple spreads from the finger and the arrow slides away before the next page opens. The pulsing ring and the burst ring are switched off by the Dec 9 quieter rules at the end of this block. */
 .landing .door .go{position:relative;isolation:isolate;overflow:visible;transition:background-color .3s,color .3s,border-color .3s,transform .18s cubic-bezier(.34,1.4,.64,1)}
 .landing .door .go{animation:go-ring 3.6s ease-out 2.9s infinite}
 .landing .door + .door .go{animation-delay:4.7s}
@@ -362,7 +347,6 @@ body.landing{display:block}
 .landing .vp-what a.vp-price{color:inherit;text-decoration:underline;text-decoration-color:var(--gold-line);text-underline-offset:5px;text-decoration-thickness:1px}
 .landing .vp-what a.vp-price:hover{text-decoration-color:var(--gold)}
 .landing .vp-sub{font-style:normal!important;margin-bottom:40px!important}
-.landing .vp-why{font-style:italic}
 .landing .door-main .go{background:var(--gold-ink)!important;border-color:var(--gold-ink)!important;color:#fff!important}
 .landing .door-main:hover .go,.landing .door-main:focus-visible .go{background:var(--gold-ink)!important;border-color:var(--gold-ink)!important}
 @media (min-width:901px){.landing .ltext .doors{grid-template-columns:repeat(2,340px)!important}}
@@ -400,11 +384,9 @@ body.landing{display:block}
 .landing .htcmp tr.us th{font-weight:500!important;box-shadow:inset 2px 0 0 var(--gold-line)!important}
 .landing .htnote{font-size:14.5px!important;opacity:.85}
 .landing .htcmp{font-variant-numeric:lining-nums}
-/* Dec 9 (Jonathan approved): the same button names everywhere. Bottom matches the top; founders get one quiet line. */
+/* Dec 9 (Jonathan approved): the same button names everywhere. Bottom matches the top. */
 .landing .vp-join.vp-main{background:var(--gold-ink);border-color:var(--gold-ink);color:#fff}
 .landing .vp-join.vp-main:hover,.landing .vp-join.vp-main:focus-visible{background:var(--gold-ink);border-color:var(--gold-ink)}
-.landing .vp-apply{text-align:center;font:400 18px/1.4 var(--serif);color:var(--muted);margin:-18px auto clamp(36px,5vh,56px)!important}
-.landing .vp-apply a{color:var(--accent);text-decoration-color:var(--gold-line);text-underline-offset:4px}
 /* Dec 9 (Jonathan: "this page is too loud now"): quieter, same words. Smaller headline; no solid gold buttons (cream with a thin gold line,
    the darker one only on hover); no pulsing rings; softer card and pill borders; the hero sits closer together. */
 .landing .lhead{font-size:clamp(30px,3vw,42px)!important;line-height:1.18!important;max-width:680px!important;letter-spacing:-.005em}
