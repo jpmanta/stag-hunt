@@ -15,10 +15,10 @@ const MOVED = {
   "/learn/summary": "/learn/why-groups-settle/",
   "/account": "/app#/profile",
   "/careers": "/",   // Dec 7, 2026: careers page taken down
-  "/data": "/pricing/#data",             // Dec 9, 2026: Stag Hunt Data lives on Pricing
-  "/picks": "/pricing/#data",            // Dec 9, 2026: Stag Hunt Weekly retired (its pages are on branch keep-the-weekly-2026-12-09)
-  "/picks/sample": "/pricing/#data",
-  "/picks/students": "/pricing/#data",
+  "/data": "/pricing/",             // Dec 9, 2026: Data is off Pricing for now; old links land on Pricing
+  "/picks": "/pricing/",            // Dec 9, 2026: Stag Hunt Weekly retired (its pages are on branch keep-the-weekly-2026-12-09)
+  "/picks/sample": "/pricing/",
+  "/picks/students": "/pricing/",
 };
 
 // Where an old address went, or null if it never moved.
