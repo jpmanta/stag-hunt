@@ -11,7 +11,7 @@ import { play, headToHead, stagOrder, RANK_AT, STAG, streaks, goalFor, seasonSta
 import { league } from "./league.js";
 import { paymentStats } from "./payments.js";
 import { withRunway } from "./runway.js";
-import { checkSlug, slugify, checkWebhook, firmPayload, postToWebhook, SAMPLE_APP } from "./firms.js";
+import { checkSlug, slugify, checkWebhook, firmPayload, postToWebhook, SAMPLE_APP, STARTUP_ONLY_FIRMS } from "./firms.js";
 import { CALL_MINUTES, GCAL_SCOPE, CALENDAR_NAME, checkSlots, checkPick, openSlots, when, validZone, eventBody, meetLink, seal, unseal } from "./calls.js";
 
 const RP_ID = "staghunts.com";
@@ -1327,6 +1327,8 @@ async function applyFounder(request, env, ctx) {
     ? await env.DB.prepare("SELECT * FROM firm_links WHERE slug = ? AND approved_at IS NOT NULL").bind(b.firm).first() : null;
   // Dec 11 (Jonathan: "for stag hunt we only do really stag deals"): a firm link sends the application to that firm
   // alone. It never enters the shared Applications pool; the firm can take the call and share it as their own deal.
+  if (firm && STARTUP_ONLY_FIRMS.has(firm.slug) && !STARTUP_ROUNDS.includes(a.round_type))
+    bad(`${firm.name} backs startups only. Pick SAFE, convertible note or priced round.`);
   if (firm && b.firm_consent !== true) bad(`Tick the box to send it to ${firm.name}. To reach all Stag Hunt members instead, apply at staghunts.com/apply.`);
   if (firm) { a.firm_user_id = firm.user_id; a.firm_consent_at = now(); }
   // end_state and flywheel are NOT NULL in the table (0015) but optional for non-startup rounds since Dec 10.
@@ -1408,7 +1410,7 @@ async function claimApplication(env, me, id, action) {
 async function publicFirmLink(env, slug) {
   const f = await env.DB.prepare("SELECT name FROM firm_links WHERE slug = ? AND approved_at IS NOT NULL").bind(slug).first();
   if (!f) throw new HttpError(404, "not_found", "That firm link isn't active.");
-  return json({ name: f.name, slug });
+  return json({ name: f.name, slug, startups_only: STARTUP_ONLY_FIRMS.has(slug) });
 }
 const firmView = (f) => f && { slug: f.slug, name: f.name, link: `${RP_ORIGIN}/f/${f.slug}`, webhook_host: f.webhook_host, approved: !!f.approved_at,
   last_sent_at: f.last_sent_at, last_status: f.last_status };
