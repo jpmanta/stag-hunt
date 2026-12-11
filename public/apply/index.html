@@ -129,10 +129,14 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
       if (!r.ok) throw new Error(d.message || "The interviewer isn't available. The form below works the same.");
       ivId = d.id;
       const { Conversation } = await import("https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.32.1/+esm");
-      let cid = null;
+      let cid = null, closed = false;
       conv = await Conversation.startSession({
         signedUrl: d.signed_url,
         dynamicVariables: d.vars || undefined,
+        // Dec 11: the interviewer can't hang up (a stray hang-up cut 1 in 25 interviews short). After its closing line it
+        // calls this, and the page points to I'm done. Anything the founder says next puts the usual line back.
+        clientTools: { show_done_button: () => { closed = true; say("All set. Tap I'm done to see your form and send it."); go.focus(); return "ok"; } },
+        onMessage: ({ source }) => { if (source === "user" && closed) { closed = false; say("Speak naturally. Tap I'm done whenever you've finished."); } },
         onConnect: ({ conversationId }) => { cid = conversationId; },
         onModeChange: ({ mode }) => { st.textContent = mode === "speaking" ? "Speaking" : "Listening"; now.dataset.mode = mode; },
         onError: (m) => say(typeof m === "string" ? m : "The connection dropped.", true),

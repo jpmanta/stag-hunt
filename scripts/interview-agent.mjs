@@ -5,6 +5,7 @@
 // Then put the agent id in wrangler.jsonc as INTERVIEW_AGENT_ID.
 
 const MAX_MINUTES = 35; // a hard stop only; take the time a good interview needs
+const DONE_TOOL_ID = "tool_7201m9k46hc5fd9smnh04x001st6"; // show_done_button (client tool, no response)
 
 const PROMPT = `You are the interviewer for Stag Hunt, where investors share private deals with investors they choose. Anyone raising private capital, anywhere, can apply: a startup round, private equity, real estate, private credit, a fund, or something else. You turn this conversation into their written application. Members read it and can listen to the recording.
 
@@ -92,7 +93,7 @@ EVERY OTHER RAISE (private equity, real estate, private credit, a fund, or somet
 15. Close date.
 16. How they heard about Stag Hunt (skip on a firm link).
 
-Ending: thank them in one short sentence. Then, in their language, say only this: if firm_name is "none", "Last step: add your email and anything still blank below, then press Send. Investors it fits will see it and reach out if they want to talk." Otherwise: "When you press Send below, this goes to the investment team at {{firm_name}}. They'll reach out if it fits what they invest in." On a firm link never mention the form, filling anything in, or an email. Never promise a call or an investment. Then end the call. Never end the call before saying this.`;
+Ending: first call show_done_button, which points them to the I'm done button. Then thank them in one short sentence and, in their language, say only this: if firm_name is "none", "Last step: add your email and anything still blank below, then press Send. Investors it fits will see it and reach out if they want to talk." Otherwise: "When you press Send below, this goes to the investment team at {{firm_name}}. They'll reach out if it fits what they invest in." On a firm link never mention the form, filling anything in, or an email. Never promise a call or an investment. That is your last turn: the interview is over. Add nothing after it, no recap and no summary. After that, if they speak, reply in a few words in their language ("You're welcome. Tap I'm done."), and never recap, ask anything or say the closing again.`;
 
 // Dec 10: short opener, the same line in every language the agent offers (language_presets below).
 const FIRST = {
@@ -147,8 +148,12 @@ const agent = {
         reasoning_effort: "low", // Dec 10, 1,000 simulations: fewest repeats and no thinking aloud; Opus refuses "none"
         max_tokens: 250,
         temperature: 0.3,
+        // show_done_button: a client tool (public/apply) made once in ElevenLabs, Dec 11. It only highlights I'm done.
+        tool_ids: [DONE_TOOL_ID],
         built_in_tools: {
-          end_call: { name: "end_call", description: "End the call once the applicant has heard how to finish their application.", params: { system_tool_type: "end_call" } },
+          // Dec 11: no end_call. About 1 call in 25 hung up mid-interview: the model sent end_call with a "placeholder"
+          // or "mistake" reason. Now the founder ends the call with I'm done; silence_end_call_timeout is the backstop.
+          end_call: null,
           // Switches speech to the applicant's language. No speech before the switch: the model narrated its reasoning there.
           language_detection: { name: "language_detection", description: "", pre_tool_speech: "off", force_pre_tool_speech: false, params: { system_tool_type: "language_detection" } },
         },
@@ -160,7 +165,7 @@ const agent = {
     asr: { keywords: ["Stag Hunt","Jonathan Manta","SAFE","EBITDA","Y Combinator","pre-seed","Series A","cap rate","NOI","LTV","IRR","MOIC","carry","LP","GP"] },
     conversation: { max_duration_seconds: MAX_MINUTES * 60 + 60 },
     // Wait for the applicant to finish; the Dec 5 call cut itself off in 16 of 37 turns
-    turn: { turn_eagerness: "patient", turn_timeout: 10, speculative_turn: false },
+    turn: { turn_eagerness: "patient", turn_timeout: 10, speculative_turn: false, silence_end_call_timeout: 45 },
   },
   platform_settings: {
     auth: { enable_auth: true }, // only staghunts.com can start a conversation
