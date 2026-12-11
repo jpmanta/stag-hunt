@@ -3,6 +3,20 @@
 // (public/recorder.js); the member who sent the link gets an email when it's in.
 "use strict";
 (function () {
+  // Dec 11: our own "are you sure" sheet (style.css .sheet), in place of the browser's grey confirm box.
+  function askSheet(text, ok, cancel) {
+    return new Promise((done) => {
+      const w = document.createElement("div"); w.className = "sheetwrap"; w.style.zIndex = "1000";
+      w.innerHTML = '<div class="sheet" role="alertdialog" aria-modal="true"><p></p><div class="sheet-btns"><button type="button" class="btn ghost" data-a="no"></button><button type="button" class="btn" data-a="yes"></button></div></div>';
+      w.querySelector("p").textContent = text; w.querySelector('[data-a="no"]').textContent = cancel; w.querySelector('[data-a="yes"]').textContent = ok;
+      const prev = document.activeElement;
+      const end = (yes) => { removeEventListener("keydown", key, true); w.remove(); try { prev && prev.focus({ preventScroll: true }); } catch (e) {} done(yes); };
+      const key = (e) => { if (e.key === "Escape") { e.preventDefault(); end(false); } };
+      w.addEventListener("click", (e) => { const a = e.target.closest("[data-a]"); if (a) end(a.dataset.a === "yes"); else if (e.target === w) end(false); });
+      addEventListener("keydown", key, true);
+      document.body.appendChild(w); w.querySelector('[data-a="no"]').focus();
+    });
+  }
   const box = document.getElementById("pitch");
   const link = location.hash.slice(1);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -84,8 +98,8 @@
     }, 200);
     cap.onResume = () => tell("The recording paused while the screen was off or another app was open. It's listening again.");
 
-    ov.querySelector(".rec-cancel").onclick = () => {
-      if (!confirm("Stop and start over? What you've said so far won't be sent.")) return;
+    ov.querySelector(".rec-cancel").onclick = async () => {
+      if (!(await askSheet("Stop and start over? What you've said so far won't be sent.", "Stop and start over", "Keep going"))) return;
       cap.stop(); close();
     };
     let finishing = false;

@@ -94,3 +94,13 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", all); else all();
   var t; new MutationObserver(function () { clearTimeout(t); t = setTimeout(all, 40); }).observe(document.body, { childList: true, subtree: true });
 })();
+
+/* Dec 11: sliders fill gold up to the handle (style.css draws them). Keeps --p in step with the value;
+   pages that set it themselves (Pricing) still win, since they set it after each change. */
+(function () {
+  function fill(r) { var lo = +r.min || 0, hi = r.max === "" ? 100 : +r.max, v = +r.value; r.style.setProperty("--p", ((v - lo) / ((hi - lo) || 1)) * 100 + "%"); }
+  function all() { document.querySelectorAll('input[type="range"]').forEach(fill); }
+  document.addEventListener("input", function (e) { if (e.target && e.target.type === "range") fill(e.target); }, true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", all); else all();
+  addEventListener("load", all);
+})();

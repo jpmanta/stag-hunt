@@ -3107,8 +3107,9 @@ const M_SANS = "Inter,-apple-system,'Helvetica Neue',Arial,sans-serif";
 
 function checkerMark(size = 16) {
   const c = size / 2;
-  const sq = (fill) => `<td width="${c}" height="${c}" style="width:${c}px;height:${c}px;padding:0;font-size:0;line-height:0;background:${fill ? M_NAVY : "transparent"}">&nbsp;</td>`;
-  return `<table role="presentation" cellpadding="0" cellspacing="0" style="border:1.5px solid ${M_NAVY};border-collapse:separate"><tr>${sq(1)}${sq(0)}</tr><tr>${sq(0)}${sq(1)}</tr></table>`;
+  // Dec 11: the site's gold mark (ivory square, gold edge, two gold squares), not the old navy one
+  const sq = (fill) => `<td width="${c}" height="${c}" style="width:${c}px;height:${c}px;padding:0;font-size:0;line-height:0;background:${fill ? M_GOLD : M_PAPER}">&nbsp;</td>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="border:1px solid ${M_GOLD};border-collapse:separate;background:${M_PAPER};padding:1.5px"><tr>${sq(1)}${sq(0)}</tr><tr>${sq(0)}${sq(1)}</tr></table>`;
 }
 
 function emailShell(app, inner) {
