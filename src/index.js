@@ -1325,17 +1325,24 @@ const APP_SQL = `SELECT a.*, COALESCE(u.name, u.email) AS claimer_name FROM appl
 // fits it (I16), and whoever took the call. The App Review demo sees none. Admins can open any, to remove spam.
 // Dec 3 (red team): a checkbox and 30 days are cheap to fake, so applications also need the member to have
 // shared at least one deal of their own. Admins follow their check size as before.
-const seesApp = (me, a) => a.claimed_by === me.id || (!me.demo && cleared(me) && (me.hasShared || me.role === "admin") && (seesAll(me) || a.min_tier == null || a.min_tier <= me.tier));
+// Dec 11 (Jonathan): a founder who ticked the box on a member's firm link sent it to that member, so it is always
+// in their Applications, marked "Sent to you", with the founder's email (the founder agreed to send it).
+const sentToMe = (me, a) => !!a.firm_user_id && a.firm_user_id === me.id && !!a.firm_consent_at;
+const seesApp = (me, a) => a.claimed_by === me.id || sentToMe(me, a) || (!me.demo && cleared(me) && (me.hasShared || me.role === "admin") && (seesAll(me) || a.min_tier == null || a.min_tier <= me.tier));
 async function listInbound(env, me) {
   const { results } = await env.DB.prepare(APP_SQL + " WHERE a.status IN ('open','claimed') ORDER BY a.created_at DESC").all();
   const mine = results.filter((a) => seesApp(me, a));
-  return json({ applications: mine.map(({ founder_email, ...x }) => x), needs_share: !me.hasShared && me.role !== "admin" });
+  const toMe = mine.some((a) => sentToMe(me, a));
+  return json({ applications: mine.map(({ founder_email, firm_user_id, ...x }) => (sentToMe(me, { firm_user_id, ...x }) ? { ...x, founder_email, to_me: true } : x)),
+    needs_share: !me.hasShared && me.role !== "admin" && !toMe });
 }
 async function getApplication(env, me, id) {
   const a = await env.DB.prepare(APP_SQL + " WHERE a.id = ?").bind(id).first();
   if (!a || (!seesApp(me, a) && me.role !== "admin")) throw new HttpError(404, "not_found", "Application not found.");
   const mine = a.claimed_by === me.id;
-  if (!mine && me.role !== "admin") delete a.founder_email;   // one member reaches out, not twelve
+  a.to_me = sentToMe(me, a);
+  if (!mine && !a.to_me && me.role !== "admin") delete a.founder_email;   // one member reaches out, not twelve
+  delete a.firm_user_id;
   // Dec 3: the spoken interview (transcript and recording) is only for the member who took the call, and admins.
   if (a.interview_id && (mine || me.role === "admin")) a.interview = (await env.DB.prepare("SELECT transcript, duration_secs FROM interviews WHERE id = ?").bind(a.interview_id).first()) || null;
   else if (a.interview_id) a.pitched_aloud = true;
@@ -1345,7 +1352,7 @@ async function getApplication(env, me, id) {
   return json({ application: a, mine, calendar_ready });
 }
 async function claimApplication(env, me, id, action) {
-  const a = await env.DB.prepare("SELECT claimed_by, min_tier FROM applications WHERE id = ?").bind(id).first();
+  const a = await env.DB.prepare("SELECT claimed_by, min_tier, firm_user_id, firm_consent_at FROM applications WHERE id = ?").bind(id).first();
   if (!a || (!seesApp(me, a) && me.role !== "admin")) throw new HttpError(404, "not_found", "Application not found.");
   const r = action === "claim"
     ? await env.DB.prepare("UPDATE applications SET status = 'claimed', claimed_by = ?, claimed_at = ? WHERE id = ? AND status = 'open'").bind(me.id, now(), id).run()
