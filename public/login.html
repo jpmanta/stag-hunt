@@ -72,6 +72,10 @@ body.pub main .card.auth .btn:hover{transform:translateY(-2px);box-shadow:0 8px 
 <script>
 const $ = id => document.getElementById(id);
 let email = "";
+// From a hunt invite email: their address is filled in, so joining is one tap
+{ const q = new URLSearchParams(location.search), e = q.get("email");
+  if (e) $("email").value = e.slice(0, 254);
+  if (q.get("invite")) document.querySelector("#step-email h2").textContent = "Your hunt invite is waiting"; }
 if (new URLSearchParams(location.search).get("expired")) document.getElementById("msg1").textContent = "That sign-in link has expired. Request a new one.";
 fetch("/api/me").then(r => r.ok ? r.json() : null).then(d => {
   if (!d || !d.user) return;

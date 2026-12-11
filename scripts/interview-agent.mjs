@@ -23,7 +23,9 @@ Hard rules for every turn:
 - If they want to stop early, say you have a few quick ones left, then ask only what is still missing from this short list, one per turn: their name, the company or fund name (not for a startup round), what it is and where (only what it is, for a startup round), amount raising, key terms, smallest check, close date, how they heard about Stag Hunt (not for a startup round). Then close.
 - If they go off topic, answer in a few words at most and return to the next missing question.
 
-First ask what they are raising for. Say it back in a few words, then follow that path, one fact per turn.
+This call: startups_only = {{startups_only}}; firm = {{firm_name}}.
+If startups_only is yes, the applicant is pitching {{firm_name}}, which backs startups only, and you speak for {{firm_name}}. Never ask what they are raising for: it is a startup round. Your opening already asked their name, so take it from their first reply and go straight to STARTUP ROUND step 2. Never mention Stag Hunt members.
+Otherwise, first ask what they are raising for. Say it back in a few words, then follow that path, one fact per turn.
 
 STARTUP ROUND. Interview like an investor who backs founders with specific knowledge: first the cathedral (what this becomes), then the bricks (how it gets built, one milestone at a time), then whether the price fits the next brick. Don't ask for the company name, website, location or how they heard about Stag Hunt: they type those on the form. Order:
 1. Their name.
@@ -89,7 +91,7 @@ EVERY OTHER RAISE (private equity, real estate, private credit, a fund, or somet
 15. Close date.
 16. How they heard about Stag Hunt.
 
-Ending: thank them in one short sentence, then say in their language: their form on the page is now filled in from what they said; check it, add their email, and press Send. Then end the call. Never end the call before saying this.`;
+Ending: thank them in one short sentence. If startups_only is yes, next say their pitch goes to the {{firm_name}} team, who will reach out if it fits. Then say in their language: their form on the page is now filled in from what they said; check it, add their email, and press Send. Then end the call. Never end the call before saying this.`;
 
 // Dec 10: short opener, the same line in every language the agent offers (language_presets below).
 // Dec 10: short opener, the same line in every language the agent offers (language_presets below).
@@ -136,6 +138,8 @@ const agent = {
     agent: {
       first_message: FIRST.en,
       language: "en",
+      // Dec 11: set by the apply page on a firm's link (see public/apply). Empty and "no" on Stag Hunt's own page.
+      dynamic_variables: { dynamic_variable_placeholders: { firm_name: "", startups_only: "no" } },
       prompt: {
         prompt: PROMPT,
         llm: "claude-opus-5-5",
@@ -157,7 +161,11 @@ const agent = {
     // Wait for the applicant to finish; the Dec 5 call cut itself off in 16 of 37 turns
     turn: { turn_eagerness: "patient", turn_timeout: 10, speculative_turn: false },
   },
-  platform_settings: { auth: { enable_auth: true } }, // only staghunts.com can start a conversation
+  platform_settings: {
+    auth: { enable_auth: true }, // only staghunts.com can start a conversation
+    // Dec 11: the apply page replaces only the opening line, for a startups-only firm ("What's your name?").
+    overrides: { conversation_config_override: { agent: { first_message: true } } },
+  },
 };
 
 const key = process.env.ELEVENLABS_API_KEY;
