@@ -123,18 +123,16 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
     if (conv) { go.disabled = true; return conv.endSession(); }
     go.disabled = true; now.hidden = false; st.textContent = "Connecting"; say("Allow the microphone when your browser asks.");
     try {
-      const r = await fetch("/api/interview", { method: "POST" });
+      const fs = new URLSearchParams(location.search).get("firm");   // Dec 11: the interviewer speaks for the firm
+      const r = await fetch("/api/interview" + (fs && /^[a-z0-9-]{1,40}$/.test(fs) ? "?firm=" + fs : ""), { method: "POST" });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.message || "The interviewer isn't available. The form below works the same.");
       ivId = d.id;
       const { Conversation } = await import("https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.32.1/+esm");
       let cid = null;
-      // Dec 11: on a firm's link the interviewer speaks for that firm; a startups-only firm skips the raise-type question.
-      const fi = window.shFirmInfo;
       conv = await Conversation.startSession({
         signedUrl: d.signed_url,
-        dynamicVariables: { firm_name: fi ? fi.name : "", startups_only: fi && fi.startups_only ? "yes" : "no" },
-        ...(fi && fi.startups_only ? { overrides: { agent: { firstMessage: "Hi, I'm the AI interviewer for " + fi.name + ", in Jonathan's voice. What's your name?" } } } : {}),
+        dynamicVariables: d.vars || undefined,
         onConnect: ({ conversationId }) => { cid = conversationId; },
         onModeChange: ({ mode }) => { st.textContent = mode === "speaking" ? "Speaking" : "Listening"; now.dataset.mode = mode; },
         onError: (m) => say(typeof m === "string" ? m : "The connection dropped.", true),
@@ -157,12 +155,16 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
   if (!slug || !/^[a-z0-9-]{1,40}$/.test(slug)) return;
   fetch("/api/firm-link/" + slug).then((r) => (r.ok ? r.json() : null)).then((d) => {
     if (!d) return;
-    window.shFirm = d.slug; window.shFirmInfo = d;
-    // Dec 11: a startups-only firm: no "What are you raising for?", startup rounds only.
-    if (d.startups_only) {
-      const kind = document.getElementById("a-kind"), rt = document.querySelector('#aform [name="round_type"]');
-      kind.value = "startup"; kind.dispatchEvent(new Event("change")); kind.closest(".kindbox").hidden = true;
-      if (rt) [...rt.options].filter((o) => !["SAFE", "Convertible note", "Priced round", ""].includes(o.value)).forEach((o) => o.remove());
+    window.shFirm = d.slug;
+    // Dec 11: a firm that invests in one kind of raise: that kind is set and the question is gone.
+    const kind = document.getElementById("a-kind"), kinds = d.deal_types || [];
+    if (kind && kinds.length) {
+      [...kind.options].forEach((o) => { if (!kinds.includes(o.value)) o.remove(); });
+      kind.value = kinds[0]; kind.dispatchEvent(new Event("change"));
+      if (kinds.length === 1) kind.closest(".kindbox").hidden = true;
+      // A startups-only firm takes startup rounds only: SAFE, note or priced.
+      const rt = document.querySelector('#aform [name="round_type"]');
+      if (rt && kinds.length === 1 && kinds[0] === "startup") [...rt.options].filter((o) => !["SAFE", "Convertible note", "Priced round", ""].includes(o.value)).forEach((o) => o.remove());
     }
     document.querySelectorAll("[data-firm]").forEach((el) => (el.textContent = d.name));
     document.getElementById("firmbox").hidden = false; document.getElementById("firmconsent").hidden = false;

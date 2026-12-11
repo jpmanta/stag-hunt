@@ -44,3 +44,21 @@ test("sending reports success, refusal and timeouts without throwing", async () 
   const slow = (_, o) => new Promise((_, rej) => o.signal.addEventListener("abort", () => rej(Object.assign(new Error("a"), { name: "AbortError" }))));
   assert.deepEqual(await postToWebhook(slow, "https://x.com", {}, 20), { ok: false, status: "timed out" });
 });
+
+import { cleanDealTypes, interviewVars } from "./firms.js";
+test("deal types: keeps known kinds in order, all or none means any", () => {
+  assert.equal(cleanDealTypes(["Real estate", "startup", "bogus"]), "startup,Real estate");
+  assert.equal(cleanDealTypes([]), null);
+  assert.equal(cleanDealTypes(["startup", "Private equity", "Real estate", "Private credit", "Other"]), null);
+});
+test("interview vars: startup-only firm skips the raise question", () => {
+  const v = interviewVars({ name: "Specific Knowledge Ventures", deal_types: "startup" });
+  assert.equal(v.firm_focus, "startups only");
+  assert.equal(v.opener, "What are you building?");
+  assert.equal(v.firm_for, " for Specific Knowledge Ventures");
+  assert.equal(interviewVars(null).firm_name, "none");
+  assert.equal(interviewVars({ name: "X {{y}}", deal_types: "startup,Real estate" }).firm_focus, "startups and real estate only");
+  assert.ok(!interviewVars({ name: "X {{y}}", deal_types: null }).firm_name.includes("{"));
+  assert.equal(interviewVars({ name: "Two Rivers", deal_types: "startup,Real estate" }).opener, "Is it a startup or a real estate deal?");
+  assert.equal(interviewVars({ name: "Y", deal_types: "startup,Real estate,Private credit" }).opener, "Is it a startup, a real estate deal or private credit?");
+});
