@@ -93,6 +93,7 @@ export async function postToWebhook(fetchFn, url, payload, timeoutMs = 10000) {
 // Dec 11 (Jonathan: "my venture only does startups"): what a firm invests in. The firm ticks these on its link;
 // none ticked means any private raise. The /apply "kind" values, in the form's order.
 export const DEAL_KINDS = { startup: "startups", "Private equity": "private equity", "Real estate": "real estate", "Private credit": "private credit", Other: "funds and other raises" };
+const DEAL_ASK = { startup: "a startup", "Private equity": "a private equity deal", "Real estate": "a real estate deal", "Private credit": "private credit", Other: "a fund or something else" };
 // Stored as a comma list of DEAL_KINDS keys, or null for all.
 export function cleanDealTypes(v) {
   const list = (Array.isArray(v) ? v : String(v || "").split(",")).map((x) => String(x).trim()).filter((x) => Object.hasOwn(DEAL_KINDS, x));
@@ -105,7 +106,9 @@ export function interviewVars(firm) {
   const kinds = firm.deal_types ? firm.deal_types.split(",").filter((k) => Object.hasOwn(DEAL_KINDS, k)) : [];
   const name = String(firm.name).replace(/[{}<>\n\r]/g, " ").trim().slice(0, 80);
   const focus = kinds.length ? kinds.map((k) => DEAL_KINDS[k]).join(", ").replace(/, ([^,]*)$/, " and $1") + " only" : "any private raise";
+  // Several kinds: ask only among the firm's own ("Is it a startup or a real estate deal?").
   const opener = kinds.length === 1 && kinds[0] === "startup" ? "What are you building?"
-    : kinds.length === 1 ? "Tell me about what you're raising for." : "What are you raising money for?";
+    : kinds.length === 1 ? "Tell me about what you're raising for."
+    : kinds.length ? "Is it " + kinds.map((k) => DEAL_ASK[k]).join(", ").replace(/, ([^,]*)$/, " or $1") + "?" : "What are you raising money for?";
   return { firm_name: name, firm_focus: focus, firm_for: ` for ${name}`, opener };
 }

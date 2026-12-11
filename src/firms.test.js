@@ -59,4 +59,6 @@ test("interview vars: startup-only firm skips the raise question", () => {
   assert.equal(interviewVars(null).firm_name, "none");
   assert.equal(interviewVars({ name: "X {{y}}", deal_types: "startup,Real estate" }).firm_focus, "startups and real estate only");
   assert.ok(!interviewVars({ name: "X {{y}}", deal_types: null }).firm_name.includes("{"));
+  assert.equal(interviewVars({ name: "Two Rivers", deal_types: "startup,Real estate" }).opener, "Is it a startup or a real estate deal?");
+  assert.equal(interviewVars({ name: "Y", deal_types: "startup,Real estate,Private credit" }).opener, "Is it a startup, a real estate deal or private credit?");
 });
