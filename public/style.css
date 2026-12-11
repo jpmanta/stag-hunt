@@ -1153,3 +1153,6 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:1;wid
 .sheet .btn.ghost:not(#_):not(#__){border-color:var(--line-strong)!important;color:var(--muted)!important}
 .sheet .btn:not(#_):not(#__):hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(20,36,74,.10)!important}
 .sheet .btn.ghost:not(#_):not(#__):hover{border-color:var(--gold-line)!important;color:var(--accent)!important}
+/* Dec 11: the Reset button under the sliders on the Learn pages, in the gold-line look (it was boxy navy capitals) */
+body.learnpage .tool .btn.ghost:not(#_):not(#__){border-radius:10px!important;border:1px solid var(--line-strong)!important;background:var(--panel)!important;color:var(--muted)!important;font:500 16px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;padding:7px 16px!important;box-shadow:none!important;transition:border-color .15s,color .15s,transform .15s}
+body.learnpage .tool .btn.ghost:not(#_):not(#__):hover{border-color:var(--gold-line)!important;color:var(--accent)!important;transform:translateY(-1px)}
