@@ -1042,16 +1042,14 @@ async function letInWaiting(env) {
   if (results.length) await notify(env, { type: "changed", what: "members" });
 }
 
-// Creates an account (or brings back a past one with the same email) and puts it in the first hunt.
+// Creates an account (or brings back a past one with the same email). It joins no hunt: hunts are groups people
+// choose (Dec 11, Jonathan: a deal goes only to the people the sharer chooses, never to everyone by default).
 async function admit(env, { email, name, role, invitedBy, keepName = false }) {
   const cohort = null;   // no more group labels (Nov 19)
   const existing = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
   if (existing) await env.DB.prepare(`UPDATE users SET status = 'active', name = ${keepName ? "COALESCE(name, ?)" : "?"}, role = ?, invited_by = ?, cohort = ? WHERE id = ?`)
     .bind(name, role, invitedBy, cohort, existing.id).run();
   else await insertRow(env, "users", { id: crypto.randomUUID(), email, created_at: now(), name, role, status: "active", invited_by: invitedBy, cohort }).run();
-  if (role !== "observer") await env.DB.prepare(`INSERT OR IGNORE INTO memberships (person, hunt, role, joined_at)
-    SELECT u.id, (SELECT id FROM hunts ORDER BY created_at, id LIMIT 1), 'member', ?1 FROM users u
-    WHERE u.email = ?2 AND EXISTS (SELECT 1 FROM hunts) AND NOT EXISTS (SELECT 1 FROM memberships m WHERE m.person = u.id)`).bind(now(), email).run();
 }
 
 // ---------------------------------------------------------------- hunts
@@ -1075,14 +1073,35 @@ async function listHunts(env, me) {
   return json({ hunts: mine.results, invites: invites.results });
 }
 
+// A new hunt, optionally with people picked from Hunters (Dec 11: the share form lets someone with no hunt pick
+// who sees their deal). Picked people get an invite, never a membership: joining stays their choice (I8).
 async function createHunt(request, env, me) {
-  const name = huntName((await readJson(request)).name);
+  const b = await readJson(request);
+  const name = huntName(b.name);
+  const picked = Array.isArray(b.invite) ? [...new Set(b.invite.filter((x) => typeof x === "string" && /^[0-9a-f-]{36}$/.test(x) && x !== me.id))].slice(0, INVITES_PER_DAY) : [];
   const id = crypto.randomUUID(), t = now();
   await env.DB.batch([
     env.DB.prepare("INSERT INTO hunts (id, name, created_at) VALUES (?, ?, ?)").bind(id, name, t),
     env.DB.prepare("INSERT INTO memberships (person, hunt, role, joined_at) VALUES (?, ?, 'lead', ?)").bind(me.id, id, t),
   ]);
-  return json({ ok: true, id });
+  let invited = 0;
+  for (const pid of picked) {
+    const them = await env.DB.prepare("SELECT email FROM users WHERE id = ? AND status = 'active' AND role != 'observer' AND COALESCE(demo, 0) = COALESCE(?, 0)").bind(pid, me.demo ? 1 : 0).first();
+    if (!them) continue;
+    if (!(await allow(env, `invite:${me.id}`, INVITES_PER_DAY, 86400))) break;
+    const r = await env.DB.prepare("INSERT OR IGNORE INTO hunt_invites (hunt, email, invited_by, created_at) VALUES (?, ?, ?, ?)").bind(id, them.email, me.id, t).run();
+    if (r.meta.changes) { await sendHuntInvite(env, me, name, them.email); invited++; }
+  }
+  if (invited) await notify(env, { type: "changed", what: "hunts" });
+  return json({ ok: true, id, invited });
+}
+
+async function sendHuntInvite(env, me, huntName, email) {
+  const who = me.name || me.email, link = `${RP_ORIGIN}/app#/hunts`;
+  await sendMail(env, email, `${who} invited you to ${huntName}`,
+    `${who} invited you to join ${huntName}, a hunt on Stag Hunt. Joining is your choice.\n\n${link}`,
+    mailLayout(env.APP_NAME, mailKicker("Hunt invite") + mailTitle(escHtml(huntName)) +
+      mailPara(`${escHtml(who)} invited you to join this hunt. Joining is your choice, and you can leave any time.`, 6) + mailBtn(link, "See the invite")));
 }
 
 async function getHunt(env, me, id) {
@@ -1126,11 +1145,7 @@ async function huntAction(request, env, me, id, action) {
     if (them && await env.DB.prepare("SELECT 1 FROM memberships WHERE person = ? AND hunt = ?").bind(them.id, id).first()) bad("They're already in this hunt.");
     const r = await env.DB.prepare("INSERT OR IGNORE INTO hunt_invites (hunt, email, invited_by, created_at) VALUES (?, ?, ?, ?)").bind(id, email, me.id, t).run();
     if (them && r.meta.changes) {
-      const who = me.name || me.email, link = `${RP_ORIGIN}/app#/hunts`;
-      await sendMail(env, email, `${who} invited you to ${hunt.name}`,
-        `${who} invited you to join ${hunt.name}, a hunt on Stag Hunt. Joining is your choice.\n\n${link}`,
-        mailLayout(env.APP_NAME, mailKicker("Hunt invite") + mailTitle(escHtml(hunt.name)) +
-          mailPara(`${escHtml(who)} invited you to join this hunt. Joining is your choice, and you can leave any time.`, 6) + mailBtn(link, "See the invite")));
+      await sendHuntInvite(env, me, hunt.name, email);
       await notify(env, { type: "changed", what: "hunts" });
     }
     return json({ ok: true, member: !!them });
@@ -2029,9 +2044,9 @@ async function createDeal(request, env, me, ctx) {
   const appId = typeof b.app_id === "string" && /^[0-9a-f-]{36}$/.test(b.app_id) ? b.app_id : null;
   if (appId && !(await env.DB.prepare("SELECT 1 FROM applications WHERE id = ? AND claimed_by = ? AND status = 'claimed'").bind(appId, me.id).first()))
     bad("Take the call on this application before posting it.");
-  // The deal's home hunt: the one named, or the bringer's only hunt.
+  // The deal's home hunt: always the one the bringer picked, even when they're in only one (Dec 11).
   const mine = (await env.DB.prepare("SELECT hunt FROM memberships WHERE person = ? ORDER BY joined_at, hunt").bind(me.id).all()).results.map((r) => r.hunt);
-  const home = mine.includes(b.home_hunt) ? b.home_hunt : mine.length === 1 ? mine[0] : null;
+  const home = mine.includes(b.home_hunt) ? b.home_hunt : null;
   if (!home) bad(mine.length ? "Choose which hunt this deal is for." : "Start or join a hunt before sharing a deal.");
   // A day's ceiling per account, so nobody can flood the hunt's inboxes with new-deal emails.
   if (!(await allow(env, `deals:${me.id}`, DEALS_PER_DAY, 86400))) throw new HttpError(429, "rate_limited", `You've shared ${DEALS_PER_DAY} deals today. Share the next one tomorrow.`);

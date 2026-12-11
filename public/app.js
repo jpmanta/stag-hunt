@@ -505,7 +505,9 @@ async function viewDealForm(id) {
       materials: JSON.stringify([app.video_url && { label: "Founder video", url: app.video_url }, app.deck_url && { label: "Pitch deck", url: app.deck_url }].filter(Boolean)) };
   }
   const hunts = id ? [] : (await api("/api/hunts")).hunts;
-  if (!id && !hunts.length) throw new Error("Start or join a hunt before sharing a deal. Open Hunts in the menu.");
+  // No hunt yet (Dec 11): pick who sees it from Hunters. That saves a new hunt you lead and invites them;
+  // the deal shows to each person once they join. Nobody sees it by default.
+  const others = !id && !hunts.length ? (await api("/api/members")).members.filter((m) => m.id !== state.me.id) : [];
   const v = $("#view");
   const f = (name, label, opts = {}) => `<div><label for="f-${name}">${label}</label>${opts.area
     ? `<textarea id="f-${name}" name="${name}" ${opts.req ? "required" : ""} maxlength="${opts.max || 1000}" placeholder="${esc(opts.ph || "")}">${esc(d[name] || "")}</textarea>`
@@ -556,8 +558,13 @@ async function viewDealForm(id) {
         <div class="grid2">${f("raise_amount", "How much are they raising?", { ph: "$1.5M" })}<div></div></div>
         <div class="grid3">${f("valuation_cap", "Valuation cap", { ph: "$12M post" })}${f("discount", "Discount", { ph: "20%" })}<div><label for="f-min_tier">Smallest check they take ($)</label><input id="f-min_tier" name="min_tier" required inputmode="decimal" maxlength="20" placeholder="25,000" value="${money(d.min_tier)}"><div class="hint">Members of the deal's hunt see it if their check size is this or more.</div></div></div>
         <div class="grid2">${f("deadline", "When does it close?", { ph: "Nov 30, or rolling", max: 40 })}${hunts.length
-          ? `<div><label>Which hunt sees it?</label><div class="huntpick">${hunts.map((h) => `<label><input type="radio" name="home_hunt" value="${h.id}" required ${hunts.length === 1 ? "checked" : ""}><span>${esc(h.name)}</span></label>`).join("")}</div><div class="hint">Members outside this hunt don't see the deal.</div></div>`
+          ? `<div><label>Which hunt sees it?</label><div class="huntpick">${hunts.map((h) => `<label><input type="radio" name="home_hunt" value="${h.id}" required ><span>${esc(h.name)}</span></label>`).join("")}</div><div class="hint">Members outside this hunt don't see the deal.</div></div>`
           : "<div></div>"}</div>
+        ${!id && !hunts.length ? `<div class="whosees"><label>Who sees it?</label>
+          <div class="hint" style="margin:0 0 8px">Pick people from Hunters. They're saved as a new hunt you lead, and each gets an invite. The deal shows to each person once they join. Nobody else sees it.</div>
+          ${others.length ? `<div class="huntpick">${others.map((m) => `<label><input type="checkbox" name="pick" value="${esc(m.id)}"><span>${esc(m.name || "A member")}</span></label>`).join("")}</div>`
+            : '<div class="small muted">Nobody else is on Stag Hunt yet. You can still share it: it stays in your own hunt until you invite people from Hunts.</div>'}
+          <div style="margin-top:10px;max-width:360px"><label for="f-newhunt">Name the hunt</label><input id="f-newhunt" name="new_hunt" required maxlength="60" placeholder="The Tuesday table"></div></div>` : ""}
         ${f("invest_url", "Where members invest (optional)", { ph: "https://… the company's SAFE signing page, Wefunder page or wire instructions", max: 300, hint: "The founder's own link. Members invest straight with the company; Stag Hunt never touches the money. Share it only if the founder is happy for the group to have it." })}
         <label class="check"><input type="checkbox" name="accredited_only" ${d.accredited_only ? "checked" : ""}>Only open to accredited investors</label>
         <label class="check"><input type="checkbox" name="round_public" ${d.round_public ? "checked" : ""}>This round is already public (fine to mention outside the group)</label>
@@ -644,6 +651,11 @@ async function viewDealForm(id) {
     submitting(form, async () => {
       const o = formData(form);
       o.materials = readMats();
+      if (!id && !hunts.length) {   // make the hunt once, even if the deal itself needs a second try
+        const picks = $$("input[name=pick]:checked", form).map((x) => x.value);
+        if (!form._hunt) form._hunt = (await api("/api/hunts", { name: o.new_hunt, invite: picks })).id;
+        o.home_hunt = form._hunt; delete o.new_hunt; delete o.pick;
+      }
       if (o.materials.some((m) => !/^https:\/\//i.test(m.url) && !/^[\w.-]+\.[a-z]{2,}/i.test(m.url))) throw new Error("One of the links doesn't look right. Paste the full link, starting with https://");
       if (id) { await api("/api/deals/" + id, o); location.hash = "#/deals/" + id; }
       else { const r = await api("/api/deals", { ...o, score: scoreFromForm(o), rec_id: rd ? rd.rec_id : undefined, app_id: app ? app.id : undefined }); sessionStorage.removeItem("recDraft"); location.hash = "#/deals/" + r.id; if (r.held) toast("Shared. Since your account is new, members aren't emailed and the invest link is left off until your 30 days are up."); }
@@ -1616,11 +1628,14 @@ async function apiKeyPanel(fresh) {
 // ------------------------------------------------------------ hunts
 // A hunt is a group that shares deals. One account can be in many.
 async function viewHunts(_, seq) {
-  const { hunts, invites } = await api("/api/hunts");
+  // Dec 11 (Jonathan): Hunters lists everyone on Stag Hunt so you can see who's doing it. It is a list, not a
+  // group: nobody is put in a hunt by default, and a deal goes only to the hunt its bringer picks.
+  const [{ hunts, invites }, { members: hunters }] = await Promise.all([api("/api/hunts"), api("/api/members")]);
   if (seq !== renderSeq) return;
   const people = (n) => `${n} member${n === 1 ? "" : "s"}`;
+  let n = 0; const step = (t, d) => `<li><span class="mk num">${++n}</span><span class="grow"><b>${t}</b><span>${d}</span></span></li>`;
   $("#view").innerHTML = `
-    <div class="pagehead"><div><h1>Hunts</h1></div></div>
+    <div class="pagehead"><div><h1>Hunts</h1><div class="small muted">A hunt is a small group you choose. A deal you share goes only to the hunt you pick.</div></div></div>
     <div class="two">
       <div class="stack-lg">
         ${invites.length ? `<div class="panel"><div class="ph"><h3>Invites</h3></div><div class="list">${invites.map((i) => `
@@ -1629,16 +1644,32 @@ async function viewHunts(_, seq) {
         <div class="panel"><div class="ph"><h3>Your hunts</h3></div><div class="list">${hunts.length ? hunts.map((h) => `
           <a href="#/hunts/${h.id}"><span class="grow"><b>${esc(h.name)}</b> ${h.role === "lead" ? '<span class="pill">Lead</span>' : ""}</span>
             <span class="small faint">${people(h.members)} · ${h.deals} deal${h.deals === 1 ? "" : "s"}</span></a>`).join("")
-          : emptyState("No hunts yet", "Start one with the people you already trade deals with, or accept an invite.")}</div></div>
+          : emptyState("No hunts yet", "Start one with the people you already trade deals with, or accept an invite. Until you're in a hunt, nobody else sees the deals you bring.",
+            `<button class="btn sm" type="button" id="gostart" style="margin-top:14px">Start a hunt</button>`)}</div></div>
+        <div class="panel"><div class="ph"><h3>Hunters</h3><span class="small faint">${hunters.length} on Stag Hunt</span></div>
+          <p class="small muted" style="margin:0;padding:0 18px 10px">Everyone on Stag Hunt. This is a list, not a group, and it sees no deals. To share with someone, start a hunt and invite them.</p>
+          <div class="list">${hunters.map((m) => `
+          <a href="#/members/${esc(m.id)}">${avatar(m.name, m.id)}<span class="grow"><b>${esc(m.name || "A member")}</b>${m.headline ? `<div class="small faint">${esc(m.headline)}</div>` : ""}</span></a>`).join("")}</div></div>
       </div>
-      <div class="panel"><div class="ph"><h3>Start a hunt</h3></div><div class="pb">
-        <form id="huntform"><label>Name</label><input name="name" required maxlength="60" placeholder="The Tuesday table">
-          <button class="btn block" type="submit">Start the hunt</button><div class="msg err"></div></form>
-        <p class="small" style="margin-top:12px">A hunt is a group that shares deals. Start one with the people you already trade deals with, then invite them.</p>
-        <p class="small muted">A deal is seen only by the hunt it's shared in. Not ready to share one yet? Start a hunt of your own, log the deal there, and invite people when the founder is ready.</p></div></div>
+      <div class="stack-lg">
+        <div class="panel" id="startpanel"><div class="ph"><h3>Start a hunt</h3></div><div class="pb">
+          <form id="huntform"><label>Name</label><input name="name" required maxlength="60" placeholder="The Tuesday table">
+            <button class="btn block" type="submit">Start the hunt</button><div class="msg err"></div></form>
+          <p class="small muted" style="margin-top:12px">You lead it. You can be in as many hunts as you like.</p></div></div>
+        <div class="panel"><div class="ph"><h3>How to start your own hunt</h3></div>
+          <ol class="steps">
+            ${step("Pick your people", "The investors you already trade deals with and trust. A hunt works best small.")}
+            ${step("Name it", "Type a name above and start it. As the lead, you can rename it any time.")}
+            ${step("Invite them by email", "Open the hunt and add their emails. Joining is their choice. Someone not on Stag Hunt yet finds the invite waiting when they sign up. Anyone in the hunt can invite.")}
+            ${step("Share a deal", "On Share a deal, pick this hunt under Which hunt sees it? Only its members see the deal and get the email about it.")}
+            ${step("Make your calls", "Each member says yes or no on their own. You see the others' calls only after you make yours.")}
+          </ol>
+          <p class="small faint" style="margin:0;padding:4px 18px 16px">Anyone can leave a hunt at any time. Their record and the deals they brought stay theirs.</p></div>
+      </div>
     </div>`;
   const hf = $("#huntform");
   hf.addEventListener("submit", (e) => { e.preventDefault(); submitting(hf, async () => { const r = await api("/api/hunts", formData(hf)); location.hash = "#/hunts/" + r.id; }); });
+  if ($("#gostart")) $("#gostart").onclick = () => { $("#startpanel").scrollIntoView({ behavior: "smooth", block: "center" }); hf.elements.name.focus({ preventScroll: true }); };
   const act = (sel, key, verb, done) => $$(sel).forEach((b) => (b.onclick = async () => { await api(`/api/hunts/${b.dataset[key]}/${verb}`, {}); toast(done); router(); }));
   act("[data-join]", "join", "join", "You're in");
   act("[data-decline]", "decline", "decline", "Invite declined");
@@ -2114,8 +2145,8 @@ const HELP = [
   { q: "Can I change my call?", a: "No. A call locks once you submit it, so everyone's first read stays their own. You see the others' calls only after you make yours." },
   { q: "How do I meet the founders?", a: "On the deal page, below your call, use the button that asks the member who brought the deal for an intro. They see your name and note, not your email address. If they accept, you each get the other's.", go: "#/deals", at: "tr[data-id], .list a", btn: "Show me the deals" },
   { q: "How do I invest?", a: "If the company shared its own invest link, the deal page has an Invest button. You invest straight with the company. Stag Hunt never holds or moves money. If there's no button, ask the member who brought the deal." },
-  { q: "How do I share a deal?", a: "Make your investor statement first. Then click Share a deal and fill in what the company does, its space, stage and where it is based, where it is today, and the round. It goes to your hunt.", go: "#/deals/new", at: "#view form input, #view form textarea", btn: "Show me" },
-  { q: "What is a hunt?", a: "A group that shares deals. You start in the first hunt. You can start your own and invite people by email; joining and leaving are always each person's choice.", go: "#/hunts", at: "#huntform input[name=name]", btn: "Show me" },
+  { q: "How do I share a deal?", a: "Make your investor statement first. Then click Share a deal and fill in what the company does, its space, stage and where it is based, where it is today, and the round. It goes only to the hunt you pick.", go: "#/deals/new", at: "#view form input, #view form textarea", btn: "Show me" },
+  { q: "What is a hunt?", a: "A small group you choose that shares deals. Nobody is put in one for you: start your own and invite people by email, or accept an invite. Joining and leaving are always each person's choice. Hunters, on the same page, lists everyone on Stag Hunt.", go: "#/hunts", at: "#huntform input[name=name]", btn: "Show me" },
   { q: "How do I change my check size?", a: "In your profile, under How you invest. You see deals that take a check that size or smaller. Leave it empty to see every check size.", go: "#/profile", at: "#pf-tier", btn: "Show me" },
   { q: "How do I change my emails?", a: "In your profile, under Sign-in and email, you choose whether to get new-deal emails and the Monday digest.", go: "#/profile", at: "#n-deals", btn: "Show me" },
   { q: "What does Your record show?", a: "Every deal you bring, every call you make, and every check you log. When outcomes are known, it can show how your calls turned out.", go: "#/history", at: "#view h1", btn: "Show me" },
