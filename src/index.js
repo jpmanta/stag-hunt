@@ -10,6 +10,7 @@ import { rate, NEW_UNDER } from "./rating.js";
 import { play, headToHead, stagOrder, RANK_AT, STAG, streaks, goalFor, seasonStart } from "./game.js";
 import { league } from "./league.js";
 import { paymentStats } from "./payments.js";
+import { withRunway } from "./runway.js";
 import { checkSlug, slugify, checkWebhook, firmPayload, postToWebhook, SAMPLE_APP } from "./firms.js";
 import { CALL_MINUTES, GCAL_SCOPE, CALENDAR_NAME, checkSlots, checkPick, openSlots, when, validZone, eventBody, meetLink, seal, unseal } from "./calls.js";
 
@@ -1267,7 +1268,12 @@ async function applyFounder(request, env, ctx) {
     technical: b.technical === "yes" ? 1 : b.technical === "no" ? 0 : null, repeat_founder: b.repeat_founder === "yes" ? 1 : b.repeat_founder === "no" ? 0 : null,
     years_in_field: Number.isInteger(+b.years_in_field) && +b.years_in_field >= 0 && +b.years_in_field <= 60 && String(b.years_in_field).trim() !== "" ? +b.years_in_field : null,
     school: clean(b.school, 120),
+    // Dec 10: the cathedral, then the bricks (migration 0048). Optional; startup rounds only.
+    specific_knowledge: clean(b.specific_knowledge, 600), team: clean(b.team, 400), vision: clean(b.vision, 400), milestones: clean(b.milestones, 400),
+    biggest_risk: clean(b.biggest_risk, 300), burn: clean(b.burn, 80), raised_so_far: clean(b.raised_so_far, 300), round_buys: clean(b.round_buys, 300),
+    price_reason: clean(b.price_reason, 400), committed: clean(b.committed, 300),
   };
+  if (!STARTUP_ROUNDS.includes(b.round_type)) for (const k of STARTUP_DEPTH) a[k] = null;
   if (!a.founder_name || !a.founder_email) bad("Add your name and a valid email.");
   // Dec 10: anyone raising private capital can apply. Startup questions are required only for startup rounds.
   if (!a.round_type) bad("Pick how you're raising.");
@@ -2929,8 +2935,20 @@ const APPLY_FIELDS = {
   why_you: [600, "Why the founder is the one to build this: what they've lived, built or know, in their words."],
   ...DRAFT_FIELDS,
   heard_from: [200, "How the founder heard about Stag Hunt."],
+  // Dec 10: startup rounds only; empty for other raises.
+  specific_knowledge: [600, "What the founder knows about this problem that most people don't, and where that knowledge came from."],
+  team: [400, "The co-founders, how long they've worked together, and whether everyone is full-time."],
+  vision: [400, "If everything works, what the company looks like in ten years, as the founder describes it."],
+  milestones: [400, "The milestones after the next goal, in order, with dates and what each proves."],
+  biggest_risk: [300, "What the founder says is most likely to kill the company."],
+  burn: [80, "Monthly burn (spend) today, e.g. $40K a month."],
+  raised_so_far: [300, "Money raised to date and from whom."],
+  round_buys: [300, "Which milestone this round gets them to, and months of runway. If runway wasn't said but both the raise amount and monthly burn were, give the raise divided by monthly burn in months, followed by '(estimated)'."],
+  price_reason: [400, "Why they set this price, and what must be true at the next round to justify a higher one."],
+  committed: [300, "Who has committed to this round so far, and how much."],
 };
 delete APPLY_FIELDS.discount;
+const STARTUP_DEPTH = ["specific_knowledge", "team", "vision", "milestones", "biggest_risk", "burn", "raised_so_far", "round_buys", "price_reason", "committed"];
 const APPLY_SYSTEM = DRAFT_SYSTEM.replace("between an investor and a startup founder", "between an AI interviewer and someone applying to raise private capital (a startup round, private equity, real estate, private credit, a fund or other)").replace("facts about the startup", "facts about the deal").split("\nFields:")[0] + `
 Fields:
 ${Object.entries(APPLY_FIELDS).map(([k, [, d]]) => `- ${k}: ${d}`).join("\n")}`;
@@ -2990,7 +3008,7 @@ async function finishInterview(request, env, id) {
     bad("We didn't hear enough to fill in your application. You can try again, or use the form.");
   }
   if (!(await allow(env, `iv-draft:${id}`, 3, 86400))) bad("We couldn't fill in your application from the interview. Please use the form.");
-  const fields = await extractFields(env, transcript, APPLY_FIELDS, APPLY_SYSTEM);
+  const fields = withRunway(await extractFields(env, transcript, APPLY_FIELDS, APPLY_SYSTEM));
   Object.assign(fields, await filterAnswers(env, transcript));
   await env.DB.prepare("UPDATE interviews SET transcript = ?, fields = ?, duration_secs = ?, cost_usd = ? WHERE id = ?")
     .bind(transcript.slice(0, REC_LIMIT), JSON.stringify(fields), secs, cost, id).run();

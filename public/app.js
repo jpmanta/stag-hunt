@@ -768,8 +768,12 @@ async function viewApplication(id) {
         <p class="small faint" style="margin:10px 0 0">The answers on this page were drafted from this conversation and checked by the founder. The AI never judged the company.</p></div></div>` : ""}
       ${a.customers || a.traction || a.acquisition || a.competition ? `<div class="panel"><div class="ph"><h3>Where it is today</h3><span class="small muted">In the founder's words</span></div><div class="pb qa">
         ${qa("Who pays", a.customers)}${qa("The numbers so far", a.traction)}${qa("How they get customers", a.acquisition)}${qa("Competition", a.competition)}</div></div>` : ""}
+      ${a.specific_knowledge || a.team ? `<div class="panel"><div class="ph"><h3>The founders</h3><span class="small muted">In the founder's words</span></div><div class="pb qa">
+        ${qa("What they know that most people don't", a.specific_knowledge)}${qa("The team", a.team)}</div></div>` : ""}
       <div class="panel"><div class="ph"><h3>Where it's going</h3><span class="small muted">In the founder's words</span></div><div class="pb qa">
-        ${qa("If they win, they own", a.end_state)}${qa("How growth builds", a.flywheel)}${qa("Next goal", a.next_goal)}${qa("Blocking it", a.blocker)}</div></div>
+        ${qa("In ten years", a.vision)}${qa("If they win, they own", a.end_state)}${qa("How growth builds", a.flywheel)}${qa("Next goal", a.next_goal)}${qa("After that", a.milestones)}${qa("Blocking it", a.blocker)}${qa("Biggest risk, in their words", a.biggest_risk)}</div></div>
+      ${a.burn || a.raised_so_far || a.round_buys || a.price_reason || a.committed ? `<div class="panel"><div class="ph"><h3>The round</h3><span class="small muted">In the founder's words</span></div><div class="pb qa">
+        ${qa("Monthly burn", a.burn)}${qa("Raised before", a.raised_so_far)}${qa("This round gets them to", a.round_buys)}${qa("Why this price", a.price_reason)}${qa("Committed so far", a.committed)}</div></div>` : ""}
       <div class="panel"><div class="pb qa">${qa("Why " + esc(first), a.why_you)}${qa("Why now", a.why_now)}${qa("Heard about us from", a.heard_from)}</div></div>
       ${state.me.role === "admin" ? '<div><button class="btn danger sm" id="remove">Remove application</button></div>' : ""}
     </div>`;
