@@ -2942,7 +2942,7 @@ const APPLY_FIELDS = {
   biggest_risk: [300, "What the founder says is most likely to kill the company."],
   burn: [80, "Monthly burn (spend) today, e.g. $40K a month."],
   raised_so_far: [300, "Money raised to date and from whom."],
-  round_buys: [300, "Which milestone this round gets them to, and how many months of runway."],
+  round_buys: [300, "Which milestone this round gets them to, and months of runway. If runway wasn't said but both the raise amount and monthly burn were, give the raise divided by monthly burn in months, followed by '(estimated)'."],
   price_reason: [400, "Why they set this price, and what must be true at the next round to justify a higher one."],
   committed: [300, "Who has committed to this round so far, and how much."],
 };
