@@ -1967,6 +1967,7 @@ function dealFields(b, partial = false) {
     one_liner: clean(b.one_liner, 400),
     round_type: ROUND_TYPES.includes(b.round_type) || OLD_ROUND_TYPES.includes(b.round_type) ? b.round_type : null,
     raise_amount: clean(b.raise_amount, 80),
+    room_left: clean(b.room_left, 80),
     valuation_cap: clean(b.valuation_cap, 80),
     discount: clean(b.discount, 80),
     min_tier: dollars(b.min_tier),
@@ -2008,7 +2009,7 @@ function dealFields(b, partial = false) {
   return f;
 }
 
-const MATERIAL_LABELS = ["Founder video", "Pitch deck", "Demo", "Data room", "Founder's link", "Memo", "Other"];
+const MATERIAL_LABELS = ["Founder video", "Pitch deck", "Demo", "Data room", "Founder's link", "Memo", "My notes", "Other"];
 function cleanMaterials(list) {
   if (!Array.isArray(list)) return null;
   const out = [];
