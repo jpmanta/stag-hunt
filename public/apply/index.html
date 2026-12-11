@@ -17,10 +17,17 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <link rel="stylesheet" href="/home.css?v=1798300014"><link rel="stylesheet" href="/polish.css?v=9"><script src="/polish.js?v=2" defer></script>
 <script>/* Dec 11: shown inside a firm's own site (?embed=1): no Stag Hunt header, intro or footer, and the frame
    tells the firm's page how tall it is, so it never scrolls inside itself. */
-if (new URLSearchParams(location.search).get("embed") === "1" && window.parent !== window) document.documentElement.classList.add("embed");</script>
+if (new URLSearchParams(location.search).get("embed") === "1" && window.parent !== window) document.documentElement.classList.add("embed", "hideform");</script>
 <style>
 html.embed header, html.embed footer, html.embed .crest, html.embed .learn-h1, html.embed .asub, html.embed .steps3, html.embed .stnote, html.embed #firmbox .aprep-h { display: none !important; }
 html.embed body { background: transparent; }
+/* Dec 11 (Jonathan: "just press this link to pitch"): inside a firm's site, one button. The form appears once the
+   interview fills it in, or when the founder chooses to type. */
+html.embed #firmbox, html.embed .ready, html.embed #talk .aprep-h, html.embed #tintro, html.embed .marg, html.embed .belief, html.embed #a11y-toggle, html.embed #i18n-globe { display: none !important; }
+html.embed body.learnpage main.applypage #talk.aprep { border: 0 !important; background: transparent !important; padding-top: 0 !important; margin-top: 0 !important; text-align: center !important; }
+html.embed.hideform #aform { display: none; }
+.typeit { display: none; }
+html.embed.hideform .typeit { display: block; text-align: center; margin: 4px 0 0; }
 html.embed main.applypage { padding-top: 8px; padding-bottom: 8px; }
 .embedfoot { display: none; }
 html.embed .embedfoot { display: block; text-align: center; font-size: .85em; opacity: .7; margin: 24px 0 8px; }
@@ -47,6 +54,7 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
 <div class="talkrow"><button class="btn" id="talkgo" type="button">Start your interview</button><span class="talknow" hidden><span class="tdot"></span><span id="tstate">Connecting</span></span></div>
 <p class="ahint" id="tnote">Uses your microphone. By starting, you agree to be recorded. If you send your application, members whose check size fits can read it. Only the member who takes your call can listen to it. <a href="/privacy/">How we handle it</a></p>
 </section>
+<p class="typeit"><button type="button" class="link" id="typeit">Prefer to type? Use the form</button></p>
 <section class="aprep" id="firmbox" hidden><p class="aprep-h">Applying through <span data-firm></span></p><p>You opened <span data-firm></span>'s link. Your application goes to <span data-firm></span> alone, not to other Stag Hunt members. To reach all members instead, <a href="/apply/" target="_blank" rel="noopener">apply here</a>.</p></section>
 <p class="ready"><b>Have ready:</b> a one-minute video link, your numbers, your round terms, and your deck if you have one.</p>
 <form id="aform" class="cform" novalidate>
@@ -87,13 +95,15 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
 (function () {
   const box = document.getElementById("talk"), go = document.getElementById("talkgo"), now = box.querySelector(".talknow"),
     st = document.getElementById("tstate"), note = document.getElementById("tnote"), f = document.getElementById("aform");
-  fetch("/api/interview").then((r) => r.json()).then((d) => { if (d.available && navigator.mediaDevices) { if (box.dataset.was != null) box.dataset.was = "0"; else box.hidden = false; } }).catch(() => {});
+  const showForm = () => document.documentElement.classList.remove("hideform");
+  document.getElementById("typeit").onclick = () => { showForm(); f.scrollIntoView({ behavior: "smooth" }); };
+  fetch("/api/interview").then((r) => r.json()).then((d) => { if (d.available && navigator.mediaDevices) { if (box.dataset.was != null) box.dataset.was = "0"; else box.hidden = false; } else showForm(); }).catch(showForm);
   let conv = null, ivId = null;
   const say = (t, err) => { note.textContent = t; note.className = "ahint" + (err ? " err" : ""); };
   const idle = (label) => { conv = null; now.hidden = true; go.disabled = false; go.textContent = label; };
   const fill = (fields) => {
     for (const [k, v] of Object.entries(fields)) { const el = f.elements[k]; if (!el || !v) continue; if (k === "round_type") { if (![...el.options].some((o) => o.value === v)) el.add(new Option(v, v)); el.value = v; if (window.shSyncKind) window.shSyncKind(); } else if (!el.value.trim()) el.value = v; }
-    f.elements.interview_id.value = ivId;
+    f.elements.interview_id.value = ivId; showForm();
     document.getElementById("vidpart").hidden = true;
     box.outerHTML = '<div class="aprep talk"><p class="aprep-h">Your form is filled in</p><p>From what you said. Check every answer, add your email, then send.</p></div>';
     (f.elements.founder_email || f).focus();
@@ -149,7 +159,7 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
     const ti = document.getElementById("tintro");
     if (ti) ti.textContent = "Skip the typing: pitch out loud to our AI interviewer in ten to fifteen minutes. It fills in the form from what you say, and you check it before sending. No video needed. " + d.name + " may listen to the recording.";
     const tn = document.getElementById("tnote");
-    if (tn) tn.innerHTML = "Uses your microphone. By starting, you agree to be recorded. If you send your application, only " + d.name.replace(/[<>&"]/g, "") + " can read it and listen to it. <a href=\"/privacy/\" target=\"_blank\" rel=\"noopener\">How we handle it</a>";
+    if (tn) tn.innerHTML = "About fifteen minutes, out loud. It fills in your pitch, and you check it before sending. By starting, you agree to be recorded. Only " + d.name.replace(/[<>&"]/g, "") + " hears it and reads it. <a href=\"/privacy/\" target=\"_blank\" rel=\"noopener\">How we handle it</a>";
   }).catch(() => {});
 })();
 // Dec 11: inside a firm's site, keep the frame as tall as the page.
