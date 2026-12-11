@@ -1109,12 +1109,12 @@ async function sendHuntInvite(env, me, huntName, email) {
 function joinInviteMail(env, me, huntName, email) {
   const who = me.name || me.email, link = `${RP_ORIGIN}/login?invite=1&email=${encodeURIComponent(email)}`;
   return [`${who} invited you to ${huntName} on Stag Hunt`,
-    `${who} invited you to join ${huntName}, a hunt on Stag Hunt.\n\nStag Hunt is for anyone who invests in private deals. Every deal is backed by the person who shared it. No fees. No carry.\n\nMake your free account with this email address, no password needed. The invite will be waiting for you, and joining is your choice:\n${link}`,
+    `${who} invited you to join ${huntName}, a hunt on Stag Hunt.\n\nStag Hunt is for anyone who invests in private deals. Every deal is backed by the person who shared it. No fees. No carry.\n\nMake your free account with this email address, no password needed. The invite will be waiting:\n${link}`,
     mailLayout(env.APP_NAME, mailKicker("You're invited") + mailTitle(escHtml(huntName)) +
       mailPara(`${escHtml(who)} invited you to join this hunt on Stag Hunt.`, 6) +
       mailPara("Stag Hunt is for anyone who invests in private deals. Every deal is backed by the person who shared it. No fees. No carry.", 6) +
       mailBtn(link, "Join Stag Hunt") +
-      mailNote("Sign up with this email address, no password needed. The invite will be waiting for you, and joining the hunt is your choice."), "", false)];
+      mailNote("Sign up with this email address, no password needed. The invite will be waiting."), "", false)];
 }
 const sendJoinInvite = (env, me, huntName, email) => sendMail(env, email, ...joinInviteMail(env, me, huntName, email));
 
@@ -1363,11 +1363,11 @@ async function applyFounder(request, env, ctx) {
     return json({ ok: true, firm: firm.name });
   }
   await sendMail(env, a.founder_email, `We got your application: ${a.company}`,
-    `Hi ${a.founder_name.split(" ")[0]},\n\nWe got your application for ${a.company}.${a.firm_user_id ? ` As you asked, we also sent it to ${firm.name}.` : ""} Members whose check size fits your round can now read it. If one of them wants to talk, they'll email you directly.\n\nIf you don't hear back, it doesn't mean the company is bad. Members only take calls that fit what they invest in. Stag Hunt itself doesn't invest. Each member decides alone, with their own money.\n\nStag Hunt`,
+    `Hi ${a.founder_name.split(" ")[0]},\n\nWe got your application for ${a.company}.${a.firm_user_id ? ` As you asked, we also sent it to ${firm.name}.` : ""} Members whose check size fits your round can now read it. If one of them wants to talk, they'll email you directly.\n\nNo reply doesn't mean the company is bad, only that it didn't fit what members invest in. Stag Hunt doesn't invest; each member decides alone.\n\nStag Hunt`,
     emailShell(env.APP_NAME,
       mailTitle("We got your application") +
       mailPara(`Hi ${escHtml(a.founder_name.split(" ")[0])}. We got your application for <b>${escHtml(a.company)}</b>.${a.firm_user_id ? ` As you asked, we also sent it to ${escHtml(firm.name)}.` : ""} Members whose check size fits your round can now read it. If one of them wants to talk, they'll email you directly.`) +
-      mailNote("If you don't hear back, it doesn't mean the company is bad. Members only take calls that fit what they invest in. Stag Hunt itself doesn't invest. Each member decides alone, with their own money.", 0)));
+      mailNote("No reply doesn't mean the company is bad, only that it didn't fit what members invest in. Stag Hunt doesn't invest; each member decides alone.", 0)));
   await notify(env, { type: "changed", what: "inbound" });
   // Dec 3: admins get an email for every founder application (company and sector only; the rest is in Inbound).
   await emailAdmins(env, `Stag Hunt: founder application from ${a.company}`,
