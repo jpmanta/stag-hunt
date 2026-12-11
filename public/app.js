@@ -679,16 +679,19 @@ function inboundCard(a) {
     data-round="${esc(a.round_type || "")}" data-tech="${a.technical ? 1 : 0}" data-repeat="${a.repeat_founder ? 1 : 0}" data-years="${a.years_in_field ?? ""}"
     data-deck="${a.deck_url ? 1 : 0}" data-aloud="${a.interview_id || a.pitched_aloud ? 1 : 0}" data-open="${a.status === "claimed" ? 0 : 1}"><span class="grow"><b>${esc(a.company)}</b> <span class="small muted">${esc(a.one_liner)}</span>
     <span class="small faint" style="display:block;margin-top:2px">${esc(a.founder_name)} · ${esc(a.round_type)}${a.raise_amount ? " · Raising " + esc(a.raise_amount) : ""} · ${ago(a.created_at)}</span>
-    ${facts.length ? `<span class="ib-facts">${facts.map((f) => `<span>${esc(f)}</span>`).join("")}</span>` : ""}</span>
+    ${a.to_me ? '<span class="ib-facts"><span><b>Sent to you</b></span></span>' : ""}${facts.length ? `<span class="ib-facts">${facts.map((f) => `<span>${esc(f)}</span>`).join("")}</span>` : ""}</span>
     ${a.status === "claimed" ? `<span class="pill">${a.claimed_by === state.me.id ? "Your call" : esc(firstName(a.claimer_name)) + " is on it"}</span>` : '<span class="small">Open →</span>'}</a>`;
 }
 const ibSelect = (id, label, opts) => `<label class="ib-sel"><span>${label}</span><select id="${id}"><option value="">Any</option>${Object.entries(opts).map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join("")}</select></label>`;
 const ibToggle = (key, label) => `<button type="button" class="ib-tog" data-key="${key}" aria-pressed="false">${label}</button>`;
 function inboundBody(apps) {
   if (!apps.length) return `<div class="panel">${emptyState("No applications waiting", "Founders apply at staghunts.com/apply. Send the link to anyone worth hearing from.")}</div>`;
-  const by = {}; apps.forEach((a) => (by[sectorFolder(a.sector)] ||= []).push(a));
+  const by = {}; apps.filter((a) => !a.to_me).forEach((a) => (by[sectorFolder(a.sector)] ||= []).push(a));
   const folders = INBOUND_SECTORS.filter((k) => by[k]);
-  return `<div class="ib-search"><input id="ib-q" type="search" placeholder="Search companies, what they do, a sector or a university" aria-label="Search applications" autocomplete="off"></div>
+  // Dec 11: founders who applied through your firm link and asked to send it to you, first.
+  const toMe = apps.filter((a) => a.to_me);
+  const sent = toMe.length ? `<div class="panel" style="margin-bottom:16px"><div class="ph"><h3>Sent to you</h3><span class="small muted">Through your firm link</span></div><div class="list">${toMe.map(inboundCard).join("")}</div></div>` : "";
+  return `${sent}<div class="ib-search"><input id="ib-q" type="search" placeholder="Search companies, what they do, a sector or a university" aria-label="Search applications" autocomplete="off"></div>
     <div class="ib-filters">
       <div class="ib-sels">${ibSelect("ib-stage", "Stage", IB_STAGES)}${ibSelect("ib-region", "Location", IB_REGIONS)}${ibSelect("ib-revenue", "Revenue", IB_REVENUE)}
         ${ibSelect("ib-round", "Raising with", { SAFE: "SAFE", "Convertible note": "Convertible note", "Priced round": "Priced round", Other: "Other" })}
@@ -746,15 +749,16 @@ async function viewApplication(id) {
   const fact = (l, val) => (val ? `<div><dt>${l}</dt><dd>${esc(val)}</dd></div>` : "");
   const qa = (l, val) => (val ? `<div><div class="q">${l}</div><div class="prose">${linkify(val)}</div></div>` : "");
   const observer = state.me.role === "observer";
-  const action = a.status === "open"
+  const sentNote = a.to_me && !mine && a.founder_email ? `<div class="notice"><b>${esc(first)} sent this to you</b> through your firm link. You can write to them directly at <a href="mailto:${esc(a.founder_email)}">${esc(a.founder_email)}</a>.</div>` : "";
+  const action = sentNote + (a.status === "open"
     ? (observer ? "" : `<div class="notice"><p style="margin:0 0 10px"><b>Want to take the call?</b> You'll get ${esc(first)}'s email. After you talk, post it as your deal. Others see that you're on it.</p><button class="btn sm" id="claim">I'll take the call</button></div>`)
     : mine
       ? `<div class="notice"><p style="margin:0 0 10px"><b>You're taking this call.</b> Reach ${esc(first)} at <a href="mailto:${esc(a.founder_email)}">${esc(a.founder_email)}</a>. When you've talked, post it as your deal.</p>
           ${callBox(a, first, calendar_ready)}
           <div class="row"><a class="btn sm" href="#/deals/new?from=${a.id}">Share as my deal</a><a class="btn ghost sm" href="mailto:${esc(a.founder_email)}?subject=${encodeURIComponent(a.company + " and Stag Hunt")}">Email ${esc(first)}</a><button class="link small" id="release">Let someone else take it</button></div></div>`
-      : `<div class="notice"><b>${esc(a.claimer_name)}</b> is taking this call. If they post it, it shows up in Deals for members to say yes or no.${state.me.role === "admin" ? ' <button class="link small" id="release">Reopen it</button>' : ""}</div>`;
+      : `<div class="notice"><b>${esc(a.claimer_name)}</b> is taking this call. If they post it, it shows up in Deals for members to say yes or no.${state.me.role === "admin" ? ' <button class="link small" id="release">Reopen it</button>' : ""}</div>`);
   $("#view").innerHTML = `
-    <div class="dealhead"><div><div class="row"><a href="#/inbound" class="small">← Applications</a><span class="pill">Founder applied</span>${a.interview || a.pitched_aloud ? '<span class="pill">Pitched out loud</span>' : ""}${a.accredited_only ? '<span class="pill">Accredited only</span>' : ""}${a.sector ? `<span class="pill">${esc(a.sector)}</span>` : ""}${[IB_STAGES[a.stage], IB_REGIONS[a.region], IB_REVENUE[a.revenue], a.technical ? "Technical founder" : "", a.repeat_founder ? "Started a company before" : "", a.years_in_field != null ? a.years_in_field + " years in the field" : "", a.school].filter(Boolean).map((t) => `<span class="pill">${esc(t)}</span>`).join("")}</div>
+    <div class="dealhead"><div><div class="row"><a href="#/inbound" class="small">← Applications</a><span class="pill">Founder applied</span>${a.to_me ? '<span class="pill">Sent to you</span>' : ""}${a.interview || a.pitched_aloud ? '<span class="pill">Pitched out loud</span>' : ""}${a.accredited_only ? '<span class="pill">Accredited only</span>' : ""}${a.sector ? `<span class="pill">${esc(a.sector)}</span>` : ""}${[IB_STAGES[a.stage], IB_REGIONS[a.region], IB_REVENUE[a.revenue], a.technical ? "Technical founder" : "", a.repeat_founder ? "Started a company before" : "", a.years_in_field != null ? a.years_in_field + " years in the field" : "", a.school].filter(Boolean).map((t) => `<span class="pill">${esc(t)}</span>`).join("")}</div>
       <h1>${esc(a.company)}</h1><div class="one">${esc(a.one_liner)}</div>
       <div class="small faint" style="margin-top:8px">${esc(a.founder_name)} applied ${ago(a.created_at)}${a.website ? ` · <a href="${esc(a.website)}" target="_blank" rel="noopener noreferrer">${esc(bareUrl(a.website))}</a>` : ""}${a.founder_link ? ` · <a href="${esc(a.founder_link)}" target="_blank" rel="noopener noreferrer">${esc(first)}'s profile</a>` : ""}</div></div></div>
     ${action}
