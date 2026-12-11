@@ -2021,12 +2021,12 @@ function cleanMaterials(list) {
   return out.length ? JSON.stringify(out) : null;
 }
 
-// A member's call on a deal: do you want to meet the team, yes or no, with one line on why,
+// A member's call on a deal: would you invest, yes or no, with one line on why,
 // and whether you've already met them (a yes from someone who has counts for more).
 // The ten questions behind every check are optional: all ten (0-10, total out of 100) or none.
 const SCORE_KEYS = ["team", "problem", "product", "market", "moat", "money", "growth", "retention", "timing", "endgame"];
 function scoreFields(b) {
-  if (b.yes !== true && b.yes !== false) bad("Say yes or no: do you want to meet the team?");
+  if (b.yes !== true && b.yes !== false) bad("Say yes or no: would you invest?");
   if (b.met !== true && b.met !== false) bad("Say whether you've met the founders.");
   const s = { yes: b.yes ? 1 : 0, met: b.met ? 1 : 0, why: clean(b.why, 300), total: null,
     pass_reason: !b.yes && Object.hasOwn(PASS_REASONS, b.pass_reason) ? b.pass_reason : null };
@@ -3315,7 +3315,7 @@ async function emailNewDeal(env, d) {
 function newDealMail(env, d, u) {
   const link = dealLink(d.id), first = firstName(u);
   return [`New deal: ${d.company}`,
-      `${first ? `${first}, ` : ""}${d.poster} shared a new deal in Stag Hunt.\n\n${d.company}: ${d.one_liner}\nHow they're raising: ${d.round_type}\n\nWant to meet the team? Say yes or no: ${link}`,
+      `${first ? `${first}, ` : ""}${d.poster} shared a new deal in Stag Hunt.\n\n${d.company}: ${d.one_liner}\nHow they're raising: ${d.round_type}\n\nWould you invest? Say yes or no: ${link}`,
       mailLayout(env.APP_NAME,
         mailKicker(`${first ? `${escHtml(first)}, ` : ""}${escHtml(d.poster)} shared a new deal`) + mailTitle(escHtml(d.company)) +
         mailPara(escHtml(d.one_liner), 6) + mailNote(escHtml(d.round_type)) +
