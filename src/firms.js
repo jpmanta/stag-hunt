@@ -4,11 +4,6 @@
 // Nothing else is ever sent: no member deals, no member data, nothing the founder didn't type (I19, I6).
 // A firm link works only after an admin approves it, so nobody can pose as a real firm to collect founders' details.
 
-// Dec 11 (Jonathan): firms that take startup pitches only. Their apply page skips "What are you raising for?",
-// the AI interviewer runs the startup interview, and other raises are turned away. A set here rather than a column,
-// so it needs no migration; move it to firm_links when a firm can set it in Settings.
-export const STARTUP_ONLY_FIRMS = new Set(["specific-knowledge-ventures"]);
-
 export const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/;
 const RESERVED = new Set(["admin", "api", "apply", "app", "staghunt", "staghunts", "stag-hunt", "login", "pricing", "help", "support", "test"]);
 
@@ -93,4 +88,24 @@ export async function postToWebhook(fetchFn, url, payload, timeoutMs = 10000) {
   } catch (e) {
     return { ok: false, status: e && e.name === "AbortError" ? "timed out" : "could not connect" };
   } finally { clearTimeout(t); }
+}
+
+// Dec 11 (Jonathan: "my venture only does startups"): what a firm invests in. The firm ticks these on its link;
+// none ticked means any private raise. The /apply "kind" values, in the form's order.
+export const DEAL_KINDS = { startup: "startups", "Private equity": "private equity", "Real estate": "real estate", "Private credit": "private credit", Other: "funds and other raises" };
+// Stored as a comma list of DEAL_KINDS keys, or null for all.
+export function cleanDealTypes(v) {
+  const list = (Array.isArray(v) ? v : String(v || "").split(",")).map((x) => String(x).trim()).filter((x) => Object.hasOwn(DEAL_KINDS, x));
+  const uniq = Object.keys(DEAL_KINDS).filter((k) => list.includes(k));
+  return uniq.length && uniq.length < Object.keys(DEAL_KINDS).length ? uniq.join(",") : null;
+}
+// What the AI interviewer is told for one interview. Without a firm, the /apply defaults (same as the agent's placeholders).
+export function interviewVars(firm) {
+  if (!firm) return { firm_name: "none", firm_focus: "any private raise", firm_for: "", opener: "What are you raising money for?" };
+  const kinds = firm.deal_types ? firm.deal_types.split(",").filter((k) => Object.hasOwn(DEAL_KINDS, k)) : [];
+  const name = String(firm.name).replace(/[{}<>\n\r]/g, " ").trim().slice(0, 80);
+  const focus = kinds.length ? kinds.map((k) => DEAL_KINDS[k]).join(", ").replace(/, ([^,]*)$/, " and $1") + " only" : "any private raise";
+  const opener = kinds.length === 1 && kinds[0] === "startup" ? "What are you building?"
+    : kinds.length === 1 ? "Tell me about what you're raising for." : "What are you raising money for?";
+  return { firm_name: name, firm_focus: focus, firm_for: ` for ${name}`, opener };
 }

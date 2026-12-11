@@ -2068,6 +2068,7 @@ async function firmPanel() {
     <form id="firmform" class="pgrid">
       <div><label for="fl-name">Firm name</label><input id="fl-name" name="name" maxlength="80" required value="${esc(firm ? firm.name : "")}" placeholder="Acme Ventures"></div>
       <div><label for="fl-slug">Link</label><input id="fl-slug" name="slug" maxlength="40" value="${esc(firm ? firm.slug : "")}" placeholder="acme-ventures"><div class="hint">staghunts.com/f/<span id="fl-show">${esc(firm ? firm.slug : "your-firm")}</span></div></div>
+      <div class="span2"><label>What you invest in</label><div class="row" style="flex-wrap:wrap;gap:6px 16px">${[["startup", "Startups"], ["Private equity", "Private equity"], ["Real estate", "Real estate"], ["Private credit", "Private credit"], ["Other", "Funds and other"]].map(([v, l]) => `<label class="check"><input type="checkbox" name="fl-kind" value="${v}" ${firm && firm.deal_types && firm.deal_types.includes(v) ? "checked" : ""}>${l}</label>`).join("")}</div><div class="hint">The AI interviewer on your link asks only about these. Tick one and it skips "what are you raising for?". None ticked means any private raise.</div></div>
       <div class="span2"><label for="fl-hook">Webhook address <span class="faint">(optional)</span></label><input id="fl-hook" name="webhook_url" maxlength="500" inputmode="url" placeholder="${firm && firm.webhook_host ? "Paste a new address to replace the saved one" : "https://hooks.zapier.com/hooks/catch/…"}">
         <div class="hint">In Zapier or Make, start with "Catch hook" (Webhooks), paste its address here, then add a step that creates a contact or deal in your CRM: Affinity, HubSpot, Salesforce, Attio, or a Google Sheet.</div></div>
       <div class="row span2"><button class="btn sm" type="submit">${firm ? "Save" : "Make my link"}</button>${firm && firm.webhook_host ? '<button class="link small" type="button" id="fl-test">Send a test</button><button class="link small faint" type="button" id="fl-unhook">Remove webhook</button>' : ""}${firm ? '<button class="link small faint" type="button" id="fl-del">Turn off link</button>' : ""}</div>
@@ -2078,7 +2079,7 @@ async function firmPanel() {
   $("#firmform").onsubmit = async (e) => {
     e.preventDefault();
     const hook = $("#fl-hook").value.trim();
-    try { await api("/api/me/firm", { name: $("#fl-name").value, slug: $("#fl-slug").value, webhook_url: hook || "keep" }); toast("Firm link saved"); firmPanel(); }
+    try { await api("/api/me/firm", { name: $("#fl-name").value, slug: $("#fl-slug").value, webhook_url: hook || "keep", deal_types: [...document.querySelectorAll('input[name="fl-kind"]:checked')].map((x) => x.value) }); toast("Firm link saved"); firmPanel(); }
     catch (err) { toast(err.message); }
   };
   $("#fl-test")?.addEventListener("click", async (e) => {

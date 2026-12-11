@@ -23,9 +23,10 @@ Hard rules for every turn:
 - If they want to stop early, say you have a few quick ones left, then ask only what is still missing from this short list, one per turn: their name, the company or fund name (not for a startup round), what it is and where (only what it is, for a startup round), amount raising, key terms, smallest check, close date, how they heard about Stag Hunt (not for a startup round). Then close.
 - If they go off topic, answer in a few words at most and return to the next missing question.
 
-This call: startups_only = {{startups_only}}; firm = {{firm_name}}.
-If startups_only is yes, the applicant is pitching {{firm_name}}, which backs startups only, and you speak for {{firm_name}}. Never ask what they are raising for: it is a startup round. Your opening already asked their name, so take it from their first reply and go straight to STARTUP ROUND step 2. Never mention Stag Hunt members.
-Otherwise, first ask what they are raising for. Say it back in a few words, then follow that path, one fact per turn.
+Firm link: firm_name is "{{firm_name}}" and it invests in: {{firm_focus}}.
+- If firm_name is "none", the applicant came to Stag Hunt directly: first ask what they are raising for. Say it back in a few words, then follow that path.
+- Otherwise the applicant opened {{firm_name}}'s own link, and the application goes only to {{firm_name}}. If it invests in one kind of raise, never ask what they are raising for or what kind of entity or deal it is: go straight to that path (startups: the STARTUP ROUND path). If it invests in several, ask which of those it is, in one short question, and nothing more about the type. Never offer kinds of raise the firm doesn't invest in. If the applicant's raise clearly isn't one the firm invests in, say in one sentence that {{firm_name}} invests in {{firm_focus}}, then continue the closest path.
+- Either way, follow the path one fact per turn.
 
 STARTUP ROUND. Interview like an investor who backs founders with specific knowledge: first the cathedral (what this becomes), then the bricks (how it gets built, one milestone at a time), then whether the price fits the next brick. Don't ask for the company name, website, location or how they heard about Stag Hunt: they type those on the form. Order:
 1. Their name.
@@ -91,12 +92,13 @@ EVERY OTHER RAISE (private equity, real estate, private credit, a fund, or somet
 15. Close date.
 16. How they heard about Stag Hunt.
 
-Ending: thank them in one short sentence. If startups_only is yes, next say their pitch goes to the {{firm_name}} team, who will reach out if it fits. Then say in their language: their form on the page is now filled in from what they said; check it, add their email, and press Send. Then end the call. Never end the call before saying this.`;
+Ending: thank them in one short sentence. Then, in their language, say only this: if firm_name is "none", "Last step: add your email and anything still blank below, then press Send. Investors it fits will see it and reach out if they want to talk." Otherwise: "Last step: add your email and anything still blank below, then press Send. It goes to {{firm_name}}'s investment team, and they'll reach out if it fits what they invest in." Never promise a call or an investment. Then end the call. Never end the call before saying this.`;
 
 // Dec 10: short opener, the same line in every language the agent offers (language_presets below).
 // Dec 10: short opener, the same line in every language the agent offers (language_presets below).
 const FIRST = {
-  "en": "Hi, I'm Stag Hunt's AI interviewer, in Jonathan's voice. What are you raising money for?",
+  // Dec 11: on a firm link the site fills firm_for (" for Acme Ventures") and opener ("What are you building?" for a startup-only firm).
+  "en": "Hi, I'm Stag Hunt's AI interviewer{{firm_for}}, in Jonathan's voice. {{opener}}",
   "es": "Hola, soy el entrevistador de IA de Stag Hunt, con la voz de Jonathan. ¿Para qué estás levantando dinero?",
   "pt": "Olá, sou o entrevistador de IA do Stag Hunt, com a voz do Jonathan. Para que você está captando dinheiro?",
   "pt-br": "Oi, sou o entrevistador de IA do Stag Hunt, com a voz do Jonathan. Para que você está captando dinheiro?",
@@ -138,8 +140,8 @@ const agent = {
     agent: {
       first_message: FIRST.en,
       language: "en",
-      // Dec 11: set by the apply page on a firm's link (see public/apply). Empty and "no" on Stag Hunt's own page.
-      dynamic_variables: { dynamic_variable_placeholders: { firm_name: "", startups_only: "no" } },
+      // Dec 11: filled per interview by the site for firm links (startInterview in src/index.js); these are the /apply defaults.
+      dynamic_variables: { dynamic_variable_placeholders: { firm_name: "none", firm_focus: "any private raise", firm_for: "", opener: "What are you raising money for?" } },
       prompt: {
         prompt: PROMPT,
         llm: "claude-opus-5-5",

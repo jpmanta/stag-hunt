@@ -11,7 +11,7 @@ import { play, headToHead, stagOrder, RANK_AT, STAG, streaks, goalFor, seasonSta
 import { league } from "./league.js";
 import { paymentStats } from "./payments.js";
 import { withRunway } from "./runway.js";
-import { checkSlug, slugify, checkWebhook, firmPayload, postToWebhook, SAMPLE_APP, STARTUP_ONLY_FIRMS } from "./firms.js";
+import { checkSlug, slugify, checkWebhook, firmPayload, postToWebhook, SAMPLE_APP, cleanDealTypes, interviewVars } from "./firms.js";
 import { CALL_MINUTES, GCAL_SCOPE, CALENDAR_NAME, checkSlots, checkPick, openSlots, when, validZone, eventBody, meetLink, seal, unseal } from "./calls.js";
 
 const RP_ID = "staghunts.com";
@@ -1344,7 +1344,7 @@ async function applyFounder(request, env, ctx) {
     ? await env.DB.prepare("SELECT * FROM firm_links WHERE slug = ? AND approved_at IS NOT NULL").bind(b.firm).first() : null;
   // Dec 11 (Jonathan: "for stag hunt we only do really stag deals"): a firm link sends the application to that firm
   // alone. It never enters the shared Applications pool; the firm can take the call and share it as their own deal.
-  if (firm && STARTUP_ONLY_FIRMS.has(firm.slug) && !STARTUP_ROUNDS.includes(a.round_type))
+  if (firm && firm.deal_types === "startup" && !STARTUP_ROUNDS.includes(a.round_type))   // a startups-only firm (0050)
     bad(`${firm.name} backs startups only. Pick SAFE, convertible note or priced round.`);
   if (firm && b.firm_consent !== true) bad(`Tick the box to send it to ${firm.name}. To reach all Stag Hunt members instead, apply at staghunts.com/apply.`);
   if (firm) { a.firm_user_id = firm.user_id; a.firm_consent_at = now(); }
@@ -1425,12 +1425,12 @@ async function claimApplication(env, me, id, action) {
 // See src/firms.js. One link per member account; it works once an admin approves it.
 
 async function publicFirmLink(env, slug) {
-  const f = await env.DB.prepare("SELECT name FROM firm_links WHERE slug = ? AND approved_at IS NOT NULL").bind(slug).first();
+  const f = await env.DB.prepare("SELECT name, deal_types FROM firm_links WHERE slug = ? AND approved_at IS NOT NULL").bind(slug).first();
   if (!f) throw new HttpError(404, "not_found", "That firm link isn't active.");
-  return json({ name: f.name, slug, startups_only: STARTUP_ONLY_FIRMS.has(slug) });
+  return json({ name: f.name, slug, deal_types: f.deal_types ? f.deal_types.split(",") : [] });
 }
 const firmView = (f) => f && { slug: f.slug, name: f.name, link: `${RP_ORIGIN}/f/${f.slug}`, webhook_host: f.webhook_host, approved: !!f.approved_at,
-  last_sent_at: f.last_sent_at, last_status: f.last_status };
+  deal_types: f.deal_types ? f.deal_types.split(",") : [], last_sent_at: f.last_sent_at, last_status: f.last_status };
 async function getMyFirm(env, me) {
   return json({ firm: firmView(await env.DB.prepare("SELECT * FROM firm_links WHERE user_id = ?").bind(me.id).first()) });
 }
@@ -1451,9 +1451,11 @@ async function saveMyFirm(request, env, me) {
   }
   // A new name or link needs an admin's look again, so nobody can switch an approved link to pose as someone else.
   const approved = old && old.name === name && old.slug === slug ? old.approved_at : null;
-  await env.DB.prepare(`INSERT INTO firm_links (user_id, slug, name, webhook_box, webhook_host, approved_at, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)
-    ON CONFLICT(user_id) DO UPDATE SET slug = ?2, name = ?3, webhook_box = ?4, webhook_host = ?5, approved_at = ?6, updated_at = ?7`)
-    .bind(me.id, slug, name, box, host, approved, now()).run();
+  // Dec 11: what the firm invests in. Not part of the identity check, so changing it keeps the approval.
+  const deals = b.deal_types === undefined ? (old ? old.deal_types : null) : cleanDealTypes(b.deal_types);
+  await env.DB.prepare(`INSERT INTO firm_links (user_id, slug, name, webhook_box, webhook_host, approved_at, created_at, updated_at, deal_types) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7, ?8)
+    ON CONFLICT(user_id) DO UPDATE SET slug = ?2, name = ?3, webhook_box = ?4, webhook_host = ?5, approved_at = ?6, updated_at = ?7, deal_types = ?8`)
+    .bind(me.id, slug, name, box, host, approved, now(), deals).run();
   if (!approved) await emailAdmins(env, `Stag Hunt: firm link to approve, ${name}`,
     `${me.name || me.email} (${me.email}) set up a firm link for ${name}: ${RP_ORIGIN}/f/${slug}\n\nCheck they really work there, then approve it in Admin: ${RP_ORIGIN}/app#/admin`,
     mailKicker("Firm link") + mailTitle(escHtml(name)) + mailNote(escHtml(`${me.name || me.email} · ${RP_ORIGIN}/f/${slug}`)) +
@@ -2975,7 +2977,12 @@ async function startInterview(request, env, ctx) {
   const id = crypto.randomUUID();
   await env.DB.prepare("INSERT INTO interviews (id, ip_hash, cost_usd, created_at) VALUES (?, ?, ?, ?)")
     .bind(id, await sha256("iv:" + ip), INTERVIEW_HOLD_USD, now()).run();
-  return json({ id, signed_url });
+  // Dec 11: on a firm's link the interviewer speaks for that firm and skips the raise-type question when the firm
+  // invests in one kind only. The page passes these on; only an approved firm's own name and kinds are used.
+  const slug = new URL(request.url).searchParams.get("firm");
+  const firm = slug && /^[a-z0-9-]{1,40}$/.test(slug)
+    ? await env.DB.prepare("SELECT name, deal_types FROM firm_links WHERE slug = ? AND approved_at IS NOT NULL").bind(slug).first() : null;
+  return json({ id, signed_url, vars: interviewVars(firm) });
 }
 // The first time in a month a founder can't start an interview, the admins get one email,
 // so they know to raise the budget or add ElevenLabs credit (Pay As You Go).
