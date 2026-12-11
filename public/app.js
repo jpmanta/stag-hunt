@@ -1697,8 +1697,9 @@ async function viewHunts(_, seq) {
   act("[data-join]", "join", "join", "You're in");
   act("[data-decline]", "decline", "decline", "Invite declined");
   $("#tourbtn").onclick = () => startTour(HUNT_TOUR, "sh_tour_hunts");
+  // The tour waits while an invite is open, so the invite is the first thing a new account sees
   let seen = true; try { seen = !!localStorage.getItem("sh_tour_hunts"); } catch {}
-  if (!seen && !hunts.length) setTimeout(() => { if (seq === renderSeq) startTour(HUNT_TOUR, "sh_tour_hunts"); }, 400);
+  if (!seen && !hunts.length && !invites.length) setTimeout(() => { if (seq === renderSeq) startTour(HUNT_TOUR, "sh_tour_hunts"); }, 400);
   live(router, (ev) => ev.what === "hunts");
 }
 
@@ -1787,13 +1788,18 @@ async function viewHunt(id, seq) {
           <button class="btn block" type="submit">Invite</button><div class="msg err"></div></form>
         <p class="small" style="margin-top:12px">Joining is their choice. Anyone in the hunt can invite.</p>
         ${invites.length ? `<div class="who" style="margin-top:12px">${invites.map((i) => `<div class="w row between"><span>${esc(i.name || i.email)}${i.name ? "" : ' <i class="faint">not on Stag Hunt yet</i>'}</span>
-          <button class="link small" data-uninvite="${esc(i.email)}">Remove</button></div>`).join("")}</div>` : ""}</div></div>
+          <span class="row">${i.name ? "" : `<button class="link small" data-resend="${esc(i.email)}">Send again</button>`}<button class="link small" data-uninvite="${esc(i.email)}">Remove</button></span></div>`).join("")}</div>` : ""}</div></div>
     </div>`;
   const inv = $("#invform");
   inv.addEventListener("submit", (e) => { e.preventDefault(); submitting(inv, async () => {
     const r = await api(`/api/hunts/${id}/invite`, formData(inv));
-    toast(r.member ? "Invite sent" : "They aren't on Stag Hunt yet. The invite will be waiting when they join."); router(); }); });
+    toast(r.member ? "Invite sent"
+      : r.emailed ? "Invite sent. They aren't on Stag Hunt yet, so we emailed them a link to join."
+      : "They aren't on Stag Hunt yet. The invite email didn't go through, so try again in a minute."); router(); }); });
   $$("[data-uninvite]").forEach((b) => (b.onclick = async () => { await api(`/api/hunts/${id}/uninvite`, { email: b.dataset.uninvite }); router(); }));
+  $$("[data-resend]").forEach((b) => (b.onclick = async () => { b.disabled = true;
+    try { const r = await api(`/api/hunts/${id}/invite`, { email: b.dataset.resend }); toast(r.emailed ? "Sent again" : "That didn't go through. Try again in a minute."); }
+    catch (err) { toast(err.message || "That didn't go through."); b.disabled = false; } }));
   if (lead) $("#rename").onclick = async () => { const name = await askText("Hunt name", hunt.name); if (name && name.trim()) { await api("/api/hunts/" + id, { name }); router(); } };
   $("#leave").onclick = async () => {
     if (!(await ask(`Leave ${hunt.name}? Your record and the deals you brought stay yours.`))) return;
@@ -2385,7 +2391,10 @@ document.addEventListener("click", async (e) => { if (e.target.closest("[data-st
   if (!r.ok) { location.replace("/login"); return; }
   state.me = (await r.json()).user;
   document.body.classList.toggle("observer", state.me.role === "observer");
+  const isNew = !state.me.demo && state.me.accredited == null && !state.me.terms_accepted_at;
   if (!state.me.demo && (state.me.accredited == null || !state.me.terms_accepted_at)) await showStatement();
+  // Someone who signed up from a hunt invite lands on Hunts, where the invite waits for their yes or no
+  if (isNew && !location.hash.replace(/^#\/?/, "")) { try { if ((await api("/api/hunts")).invites.length) location.hash = "#/hunts"; } catch {} }
   $("#app").hidden = false;
   renderMe();
   $("#menu").onclick = () => $("#app").classList.toggle("menu");

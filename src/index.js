@@ -1104,6 +1104,20 @@ async function sendHuntInvite(env, me, huntName, email) {
       mailPara(`${escHtml(who)} invited you to join this hunt. Joining is your choice, and you can leave any time.`, 6) + mailBtn(link, "See the invite")));
 }
 
+// To someone not on Stag Hunt yet: who invited them, to which hunt, and a link that makes their account.
+// After sign-up the app opens Hunts, where the invite waits; joining stays their choice (I8).
+function joinInviteMail(env, me, huntName, email) {
+  const who = me.name || me.email, link = `${RP_ORIGIN}/login?invite=1&email=${encodeURIComponent(email)}`;
+  return [`${who} invited you to ${huntName} on Stag Hunt`,
+    `${who} invited you to join ${huntName}, a hunt on Stag Hunt.\n\nStag Hunt is for anyone who invests in private deals. Every deal is backed by the person who shared it. No fees. No carry.\n\nMake your free account with this email address, no password needed. The invite will be waiting for you, and joining is your choice:\n${link}`,
+    mailLayout(env.APP_NAME, mailKicker("You're invited") + mailTitle(escHtml(huntName)) +
+      mailPara(`${escHtml(who)} invited you to join this hunt on Stag Hunt.`, 6) +
+      mailPara("Stag Hunt is for anyone who invests in private deals. Every deal is backed by the person who shared it. No fees. No carry.", 6) +
+      mailBtn(link, "Join Stag Hunt") +
+      mailNote("Sign up with this email address, no password needed. The invite will be waiting for you, and joining the hunt is your choice."), "", false)];
+}
+const sendJoinInvite = (env, me, huntName, email) => sendMail(env, email, ...joinInviteMail(env, me, huntName, email));
+
 async function getHunt(env, me, id) {
   const role = await myRole(env, me, id);
   if (!role) throw new HttpError(404, "not_found", "Hunt not found.");
@@ -1148,7 +1162,10 @@ async function huntAction(request, env, me, id, action) {
       await sendHuntInvite(env, me, hunt.name, email);
       await notify(env, { type: "changed", what: "hunts" });
     }
-    return json({ ok: true, member: !!them });
+    // Dec 11 (Jonathan): someone not on Stag Hunt yet gets an email too, asking them to make an account,
+    // with the hunt waiting for them once they do. Inviting the same email again sends it again.
+    const sent = !them && await sendJoinInvite(env, me, hunt.name, email);
+    return json({ ok: true, member: !!them, emailed: !!them ? !!r.meta.changes : sent });
   }
 
   if (action === "join" || action === "decline") {
