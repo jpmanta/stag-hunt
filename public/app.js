@@ -747,7 +747,7 @@ async function viewInbound(_, seq) {
   }
   $("#view").innerHTML = `
     <div class="pagehead"><div><h1>Founder applications</h1></div><button class="btn ghost" type="button" id="copyapply">Copy the apply link</button></div>
-    <p class="muted" style="max-width:640px;margin-top:-6px">Founders who applied at staghunts.com/apply. Nothing here is a deal yet. If one fits what you'd back, take the call, then post it as your deal for members to say yes or no.</p>
+    <p class="muted" style="max-width:640px;margin-top:-6px">Founders who applied. If one fits, take the call, then post it as your deal.</p>
     ${inboundBody(apps)}`;
   wireInbound();
   $("#copyapply").onclick = async () => { try { await navigator.clipboard.writeText("https://staghunts.com/apply/"); toast("Apply link copied"); } catch { toast("staghunts.com/apply"); } };
@@ -1551,7 +1551,7 @@ async function viewHistory(_, seq) {
     `<li><b>${t}</b><span class="small muted">${why}</span></li>`).join("")}</ol></div></div>` : "";
   const welcome = `<div class="panel hstart"><div class="pb">
       <h2>Your record builds itself</h2>
-      <p>Every deal you bring, every yes or no, and every check you write lands here. Over time it shows what you back, how often you are right, and how you compare with the group.</p>
+      <p>Every deal you bring, call you make and check you write lands here.</p>
       <ol class="hsteps">
         <li><b>Bring a deal</b><span>A company whose founders you can vouch for.</span></li>
         <li><b>Make your call</b><span>Yes or no on other members' deals, with one line on why.</span></li>
@@ -2381,7 +2381,7 @@ function dealGate() {
   const when = me.deals_open_at && new Date(me.deals_open_at * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric" });
   const msg = me.accredited == null ? `<b>Fill in your investor statement to see deals.</b> It takes a minute. <button class="link" type="button" data-statement>Start</button>`
     : me.accredited === "none" ? `<b>Deals are only for accredited investors.</b> You can still bring deals, start hunts and build your profile. If that changes, ${again}.`
-    : `<b>Deals open for you on ${when}.</b> New accounts wait 30 days after their statement, which keeps founders' rounds private. You can bring deals and start hunts now. <a href="/learn/how-it-works/#i-decide" target="_blank" rel="noopener">While you wait, try a sample call</a> on a made-up deal.`;
+    : `<b>Deals open for you on ${when}.</b> You can bring deals and start hunts now, or <a href="/learn/how-it-works/#i-decide" target="_blank" rel="noopener">try a sample call</a>.`;
   return `<div class="notice nudge">${msg}</div>`;
 }
 document.addEventListener("click", async (e) => { if (e.target.closest("[data-statement]") && await showStatement(true)) router(); });

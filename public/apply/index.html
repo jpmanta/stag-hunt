@@ -50,16 +50,16 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
 <p class="stnote">Only members who say they're accredited and have shared a deal of their own can read it. Free: no fund, no fees.</p>
 <section class="aprep talk" id="talk" hidden>
 <p class="aprep-h">Or just talk</p>
-<p id="tintro">Skip the typing: pitch out loud to our AI interviewer in ten to fifteen minutes. It fills in the form from what you say, and you check it before sending. No video needed. The member who takes your call may listen to the recording.</p>
+<p id="tintro">Pitch out loud to our AI interviewer in 10 to 15 minutes. It fills in the form, and you check it before sending. No video needed.</p>
 <div class="talkrow"><button class="btn" id="talkgo" type="button">Start your interview</button><span class="talknow" hidden><span class="tdot"></span><span id="tstate">Connecting</span></span></div>
 <p class="ahint" id="tnote">Uses your microphone. By starting, you agree to be recorded. If you send your application, members whose check size fits can read it. Only the member who takes your call can listen to it. <a href="/privacy/">How we handle it</a></p>
 </section>
 <p class="typeit"><button type="button" class="link" id="typeit">Prefer to type? Use the form</button></p>
-<section class="aprep" id="firmbox" hidden><p class="aprep-h">Applying through <span data-firm></span></p><p>You opened <span data-firm></span>'s link. Your application goes to <span data-firm></span> alone, not to other Stag Hunt members. To reach all members instead, <a href="/apply/" target="_blank" rel="noopener">apply here</a>.</p></section>
+<section class="aprep" id="firmbox" hidden><p class="aprep-h">Applying through <span data-firm></span></p><p>Your application goes only to <span data-firm></span>. To reach all members, <a href="/apply/" target="_blank" rel="noopener">apply here</a>.</p></section>
 <p class="ready"><b>Have ready:</b> a one-minute video link, your numbers, your round terms, and your deck if you have one.</p>
 <form id="aform" class="cform" novalidate>
 <input type="hidden" name="interview_id">
-<div class="kindbox"><label for="a-kind">What are you raising for?</label><select id="a-kind" name="kind"><option value="startup">A startup round</option><option value="Private equity">Private equity</option><option value="Real estate">Real estate</option><option value="Private credit">Private credit</option><option value="Other">A fund or something else</option></select><p class="ahint">We show the questions that fit. Startup questions are skipped for other raises.</p></div>
+<div class="kindbox"><label for="a-kind">What are you raising for?</label><select id="a-kind" name="kind"><option value="startup">A startup round</option><option value="Private equity">Private equity</option><option value="Real estate">Real estate</option><option value="Private credit">Private credit</option><option value="Other">A fund or something else</option></select><p class="ahint">We show only the questions that fit.</p></div>
 <h2><span class="an">1</span>You</h2>
 <div class="cgrid"><div><label for="a-founder_name">Your name</label><input id="a-founder_name" name="founder_name" required maxlength="80" autocomplete="name"></div><div><label for="a-founder_email">Email</label><input id="a-founder_email" name="founder_email" type="email" required maxlength="254" autocomplete="email"></div></div><div><label for="a-founder_link">LinkedIn or personal site (optional)</label><input id="a-founder_link" name="founder_link" maxlength="300" placeholder="linkedin.com/in/…"></div><div><label for="a-why_you">Why are you the one to build this?</label><textarea id="a-why_you" name="why_you" required maxlength="600" rows="3" placeholder="What you've lived, built or know that others don't"></textarea></div><div><label for="a-specific_knowledge">What do you know about this that most people don't? (optional)</label><textarea id="a-specific_knowledge" name="specific_knowledge" maxlength="600" rows="3" placeholder="The insight you earned, and where it came from: eight years running ICU shifts showed me…"></textarea></div><div><label for="a-team">Who's on the team, and how long have you worked together? (optional)</label><textarea id="a-team" name="team" maxlength="400" rows="2" placeholder="Two co-founders, both full-time. We built the last company together for three years."></textarea></div><div class="cgrid"><div><label for="a-technical">Is a founder technical?</label><select id="a-technical" name="technical" required><option value="">Pick one</option><option value="yes">Yes</option><option value="no">No</option></select></div><div><label for="a-repeat">Have you started a company before?</label><select id="a-repeat" name="repeat_founder" required><option value="">Pick one</option><option value="yes">Yes</option><option value="no">No</option></select></div></div><div class="cgrid"><div><label for="a-years">Years working in this field</label><input id="a-years" name="years_in_field" required inputmode="numeric" maxlength="2" placeholder="6"></div><div><label for="a-school">University (optional)</label><input id="a-school" name="school" maxlength="120" placeholder="Where you studied, if anywhere"></div></div><div><label for="a-heard_from">How did you hear about us? (optional)</label><input id="a-heard_from" name="heard_from" maxlength="200" placeholder="A member's name, a friend, a search"></div>
 <div id="vidpart"><h2><span class="an">2</span>Your video</h2>
@@ -86,7 +86,7 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
 <button class="btn" type="submit">Send application</button>
 <p class="ahint"><b>Stag Hunt doesn't arrange, broker or recommend investments.</b></p>
 <p class="cmsg" role="status"></p>
-<p class="ahint">A member may take the call. <span id="a-after">If they share your company with the group,</span> members it fits may say yes or no, and each decides alone whether to invest, in their own name. There is no fund and nothing to pay. Applying is not a promise of a call or of investment.</p>
+<p class="ahint">Each member decides alone whether to invest, in their own name. Applying is not a promise of a call or of investment.</p>
 <p class="ahint">The <a href="/privacy/">Privacy Policy</a> says who can read your answers, how long they are kept, and how to have them deleted.</p>
 </form>
 </main>
@@ -172,8 +172,6 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
     }
     document.querySelectorAll("[data-firm]").forEach((el) => (el.textContent = d.name));
     document.getElementById("firmbox").hidden = false; document.getElementById("firmconsent").hidden = false;
-    const ti = document.getElementById("tintro");
-    if (ti) ti.textContent = "Skip the typing: pitch out loud to our AI interviewer in ten to fifteen minutes. It fills in the form from what you say, and you check it before sending. No video needed. " + d.name + " may listen to the recording.";
     const tn = document.getElementById("tnote");
     if (tn) tn.innerHTML = "About fifteen minutes, out loud. It fills in your pitch, and you check it before sending. By starting, you agree to be recorded. Only " + d.name.replace(/[<>&"]/g, "") + " hears it and reads it. <a href=\"/privacy/\" target=\"_blank\" rel=\"noopener\">How we handle it</a>";
   }).catch(() => {});
@@ -230,8 +228,7 @@ document.getElementById("aform").addEventListener("submit", async (e) => {
               "a-valuation_cap": ["$12M post", "8% preferred return, 5-year hold"], "a-raise_amount": ["$1.5M", "$4M"], "a-website": ["acme.com", "maplestreetapts.com"] };
   const T = { "a-vid2": ["What you're building", "What you're raising for"], "a-h3": ["The company", "The deal"],
               "a-std": ["Members look for companies they'd be proud to back.", "Members look for deals they'd be proud to back."],
-              "a-meets-t": ["My company doesn't make money from gambling, adult content, or cheating or deceiving people.", "What I'm raising for doesn't make money from gambling, adult content, or cheating or deceiving people."],
-              "a-after": ["If they share your company with the group,", "If they share your deal with the group,"] };
+              "a-meets-t": ["My company doesn't make money from gambling, adult content, or cheating or deceiving people.", "What I'm raising for doesn't make money from gambling, adult content, or cheating or deceiving people."] };
   const heads = [...f.querySelectorAll("h2")].filter((h) => /Where it is today|Where it.s going/.test(h.textContent));
   const talk = document.getElementById("talk");
   function sync() {
