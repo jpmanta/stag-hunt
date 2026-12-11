@@ -223,6 +223,14 @@ async function route(request, env, ctx, url) {
     if (key) return myHistory(env, await keyUser(env, key), p.endsWith(".csv") ? "csv" : "json");
   }
 
+  // The deals you can see, read with your personal key (for your own tools and assistants). Header only, so the key
+  // never lands in a link or a log. Same rules as the signed-in list: your hunts, your check size, others' calls hidden
+  // until you make yours.
+  if (m === "GET" && p === "/api/me/deals") {
+    const key = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    if (key) return listDeals(env, await withHunts(env, await keyUser(env, key)));
+  }
+
   // Members only from here
   const me = await currentUser(request, env);
   if (!me) throw new HttpError(401, "signed_out", "Please sign in.");

@@ -1584,16 +1584,17 @@ async function apiKeyPanel(fresh) {
   const base = location.origin + "/api/me/history";
   const k = fresh || "YOUR_KEY";
   const code = (t) => `<div class="keyline"><code>${esc(t)}</code><button class="link small" type="button" data-copy="${esc(t)}">Copy</button></div>`;
-  box.innerHTML = `<div class="ph"><h3>Connect your own tools</h3><span class="small muted">Read-only. It can only read this page.</span></div><div class="pb stack">
+  box.innerHTML = `<div class="ph"><h3>Connect your own tools</h3><span class="small muted">Read-only. It can read this page and the deals you can see, nothing else.</span></div><div class="pb stack">
     ${fresh ? `<div class="notice"><b>Your key.</b> Copy it now. It won't be shown again.${code(fresh)}</div>`
       : key ? `<div class="small muted">Key ending in <b>${esc(key.last4)}</b>, made ${date(key.created_at)}. ${key.last_used_at ? `Last used ${ago(key.last_used_at)}.` : "Not used yet."}</div>`
       : '<div class="small muted">Make a key to pull your record into a spreadsheet that updates itself.</div>'}
     ${fresh || key ? `<div class="small"><b>Google Sheets</b>: paste into a cell</div>${code(`=IMPORTDATA("${base}.csv?key=${k}")`)}
       <div class="small"><b>Excel</b>: Data, then From Web, and paste</div>${code(`${base}.csv?key=${k}`)}
       <div class="small faint">Google Sheets refreshes about once an hour. In Excel, press Refresh to pull the latest.</div>
-      <div class="small"><b>Your own code</b></div>${code(`curl -H "Authorization: Bearer ${k}" ${base}`)}` : ""}
+      <div class="small"><b>Your own code</b></div>${code(`curl -H "Authorization: Bearer ${k}" ${base}`)}
+      <div class="small"><b>The deals you can see</b></div>${code(`curl -H "Authorization: Bearer ${k}" ${location.origin}/api/me/deals`)}` : ""}
     <div class="row"><button class="btn sm" type="button" id="keymake">${key || fresh ? "Make a new key" : "Make a key"}</button>${key || fresh ? '<button class="link small" type="button" id="keydel">Turn off</button>' : ""}</div>
-    ${key || fresh ? '<div class="small faint">Anyone with the key can read your record, so keep it like a password. A new key turns the old one off.</div>' : ""}
+    ${key || fresh ? '<div class="small faint">Anyone with the key can read your record and the deals you see, so keep it like a password. A new key turns the old one off.</div>' : ""}
   </div>`;
   box.querySelectorAll("[data-copy]").forEach((b) => (b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast("Copied"); } catch { toast("Select it and copy"); } }));
   $("#keymake").onclick = async () => {
