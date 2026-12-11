@@ -1658,18 +1658,18 @@ async function viewHunts(_, seq) {
   const people = (n) => `${n} member${n === 1 ? "" : "s"}`;
   let n = 0; const step = (t, d) => `<li><span class="mk num">${++n}</span><span class="grow"><b>${t}</b><span>${d}</span></span></li>`;
   $("#view").innerHTML = `
-    <div class="pagehead"><div><h1>Hunts</h1><div class="small muted">A hunt is a small group you choose. A deal you share goes only to the hunt you pick.</div></div></div>
+    <div class="pagehead"><div><h1>Hunts</h1><div class="small muted">A hunt is a small group you choose. A deal you share goes only to the hunt you pick.</div></div><button type="button" class="btn ghost sm" id="tourbtn">Take the tour</button></div>
     <div class="two">
       <div class="stack-lg">
         ${invites.length ? `<div class="panel"><div class="ph"><h3>Invites</h3></div><div class="list">${invites.map((i) => `
           <div style="display:block"><div class="row between"><b>${esc(i.name)}</b><span class="small faint">${people(i.members)} · from ${esc(i.invited_by)}</span></div>
             <div class="row" style="margin-top:8px"><button class="btn sm" data-join="${i.id}">Join</button><button class="btn ghost sm" data-decline="${i.id}">Decline</button></div></div>`).join("")}</div></div>` : ""}
-        <div class="panel"><div class="ph"><h3>Your hunts</h3></div><div class="list">${hunts.length ? hunts.map((h) => `
+        <div class="panel" id="yourhunts"><div class="ph"><h3>Your hunts</h3></div><div class="list">${hunts.length ? hunts.map((h) => `
           <a href="#/hunts/${h.id}"><span class="grow"><b>${esc(h.name)}</b> ${h.role === "lead" ? '<span class="pill">Lead</span>' : ""}</span>
             <span class="small faint">${people(h.members)} · ${h.deals} deal${h.deals === 1 ? "" : "s"}</span></a>`).join("")
           : emptyState("No hunts yet", "Start one with the people you already trade deals with, or accept an invite. Until you're in a hunt, nobody else sees the deals you bring.",
             `<button class="btn sm" type="button" id="gostart" style="margin-top:14px">Start a hunt</button>`)}</div></div>
-        <div class="panel"><div class="ph"><h3>Hunters</h3><span class="small faint">${hunters.length} on Stag Hunt</span></div>
+        <div class="panel" id="hunterspanel"><div class="ph"><h3>Hunters</h3><span class="small faint">${hunters.length} on Stag Hunt</span></div>
           <p class="small muted" style="margin:0;padding:0 18px 10px">Everyone on Stag Hunt. This is a list, not a group, and it sees no deals. To share with someone, start a hunt and invite them.</p>
           <div class="list">${hunters.map((m) => `
           <a href="#/members/${esc(m.id)}">${avatar(m.name, m.id)}<span class="grow"><b>${esc(m.name || "A member")}</b>${m.headline ? `<div class="small faint">${esc(m.headline)}</div>` : ""}</span></a>`).join("")}</div></div>
@@ -1679,7 +1679,7 @@ async function viewHunts(_, seq) {
           <form id="huntform"><label>Name</label><input name="name" required maxlength="60" placeholder="The Tuesday table">
             <button class="btn block" type="submit">Start the hunt</button><div class="msg err"></div></form>
           <p class="small muted" style="margin-top:12px">You lead it. You can be in as many hunts as you like.</p></div></div>
-        <div class="panel"><div class="ph"><h3>How to start your own hunt</h3></div>
+        <div class="panel" id="guidepanel"><div class="ph"><h3>How to start your own hunt</h3></div>
           <ol class="steps">
             ${step("Pick your people", "The investors you already trade deals with and trust. A hunt works best small.")}
             ${step("Name it", "Type a name above and start it. As the lead, you can rename it any time.")}
@@ -1696,7 +1696,79 @@ async function viewHunts(_, seq) {
   const act = (sel, key, verb, done) => $$(sel).forEach((b) => (b.onclick = async () => { await api(`/api/hunts/${b.dataset[key]}/${verb}`, {}); toast(done); router(); }));
   act("[data-join]", "join", "join", "You're in");
   act("[data-decline]", "decline", "decline", "Invite declined");
+  $("#tourbtn").onclick = () => startTour(HUNT_TOUR, "sh_tour_hunts");
+  let seen = true; try { seen = !!localStorage.getItem("sh_tour_hunts"); } catch {}
+  if (!seen && !hunts.length) setTimeout(() => { if (seq === renderSeq) startTour(HUNT_TOUR, "sh_tour_hunts"); }, 400);
   live(router, (ev) => ev.what === "hunts");
+}
+
+// ------------------------------------------------------------ hunts tour (Dec 11)
+// Jonathan: a new account landing on Hunts gets a thorough walkthrough with a pointer that moves to each part.
+// Runs once on its own (localStorage sh_tour_hunts), can be skipped, and "Take the tour" replays it.
+const HUNT_TOUR = [
+  { at: "#view .pagehead > div", t: "Welcome to Hunts", d: "A hunt is a small group of investors you choose. Deals move only inside hunts, never to everyone. This takes about a minute." },
+  { at: "#yourhunts", t: "Your hunts", d: "The groups you started or joined. A new account starts with none: nobody is put in a group for you." },
+  { at: "#hunterspanel", t: "Hunters", d: "Everyone on Stag Hunt, so you can see who's here. It's a list, not a group. It never sees your deals." },
+  { at: "#huntform input[name=name]", box: "#startpanel", t: "Start a hunt", d: "Type a name, like The Tuesday table, and press Start the hunt. You lead it, and you can rename it later." },
+  { at: "#guidepanel", t: "Invite your people", d: "Open your hunt and invite people by email. Joining is each person's choice, and anyone can leave any time. These steps stay here for later." },
+  { at: "nav a[href='#/deals/new'], .tabbar a[href='#/deals/new']", t: "Share a deal", d: "When you share a deal, you pick which hunt sees it. Nothing is picked for you. No hunt yet? Pick people from Hunters right on the form." },
+  { at: "#tourbtn", t: "That's the tour", d: "Take it again any time with this button." },
+];
+
+function startTour(steps, key) {
+  if (document.querySelector(".tour")) return;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const o = document.createElement("div");
+  o.className = "tour"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-labelledby", "tour-t");
+  o.innerHTML = `<div class="tour-spot"></div>
+    <svg class="tour-ptr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5l15 9.2-6.6 1.4 3.9 7-2.9 1.6-3.9-7.1-4.9 4.4z"/></svg>
+    <div class="tour-card"><div class="tour-n small faint"></div><h3 id="tour-t"></h3><p></p>
+      <div class="row between"><button type="button" class="link small" data-k="skip">Skip tour</button>
+        <span class="row"><button type="button" class="btn ghost sm" data-k="back">Back</button><button type="button" class="btn sm" data-k="next">Next</button></span></div></div>`;
+  document.body.appendChild(o);
+  const spot = o.querySelector(".tour-spot"), ptr = o.querySelector(".tour-ptr"), card = o.querySelector(".tour-card");
+  const shown = steps.filter((s) => s.at.split(",").some((q) => { const e = document.querySelector(q.trim()); return e && e.offsetParent; }));
+  let i = 0, el = null;
+  const find = (q) => q.split(",").map((s) => document.querySelector(s.trim())).find((e) => e && e.offsetParent);
+  const place = () => {
+    if (!el) return;
+    const s = shown[i], box = (s.box && find(s.box)) || el, b = box.getBoundingClientRect(), pad = 8;
+    // A box taller than the room left beside the card is lit from its top down, with the card under it
+    const room = innerHeight - card.offsetHeight - 44;
+    const r = { left: b.left, right: b.right, width: b.width, top: b.top, bottom: Math.min(b.bottom, Math.max(b.top + 80, room)) };
+    r.height = r.bottom - r.top;
+    Object.assign(spot.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
+    const t = el.getBoundingClientRect();
+    const px = t.left + Math.min(t.width / 2, 60), py = t.top + Math.min(t.height / 2, 28);
+    ptr.style.transform = `translate(${px}px, ${py}px)`;
+    const cw = card.offsetWidth, ch = card.offsetHeight, vw = innerWidth, vh = innerHeight, gap = 16;
+    let top = r.bottom + pad + gap;
+    if (top + ch > vh - 12) top = r.top - pad - gap - ch;
+    if (top < 12) top = Math.min(vh - ch - 12, Math.max(12, r.top + 24));
+    let left = Math.max(12, Math.min(vw - cw - 12, r.left));
+    if (r.width > vw * 0.5 && top > r.top && top < r.bottom) left = Math.max(12, Math.min(vw - cw - 12, r.right - cw - 24));
+    Object.assign(card.style, { top: top + "px", left: left + "px" });
+  };
+  const show = () => {
+    const s = shown[i]; el = find(s.at);
+    card.querySelector(".tour-n").textContent = `${i + 1} of ${shown.length}`;
+    card.querySelector("h3").textContent = s.t; card.querySelector("p").textContent = s.d;
+    card.querySelector("[data-k=back]").hidden = i === 0;
+    card.querySelector("[data-k=next]").textContent = i === shown.length - 1 ? "Done" : "Next";
+    const tgt = s.box && find(s.box) || el;
+    tgt.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: tgt.offsetHeight > innerHeight * 0.45 ? "start" : "center" });
+    ptr.classList.remove("tap");
+    setTimeout(() => { place(); if (!calm) setTimeout(() => { ptr.classList.add("tap"); }, 650); }, calm ? 0 : 380);
+    card.querySelector("[data-k=next]").focus({ preventScroll: true });
+  };
+  const end = () => { try { localStorage.setItem(key, "1"); } catch {} removeEventListener("resize", place); removeEventListener("scroll", place, true); removeEventListener("keydown", keys); o.remove(); };
+  const go = (d) => { if (i + d >= shown.length) return end(); i = Math.max(0, i + d); show(); };
+  const keys = (e) => { if (e.key === "Escape") end(); else if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); };
+  o.addEventListener("click", (e) => { const k = e.target.closest("[data-k]")?.dataset.k; if (k === "skip") end(); else if (k === "next") go(1); else if (k === "back") go(-1); });
+  addEventListener("resize", place); addEventListener("scroll", place, true); addEventListener("keydown", keys);
+  if (!shown.length) return end();
+  ptr.style.transform = `translate(${innerWidth / 2}px, ${innerHeight / 2}px)`;
+  requestAnimationFrame(show);
 }
 
 async function viewHunt(id, seq) {
