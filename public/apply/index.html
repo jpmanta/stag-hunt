@@ -37,7 +37,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <div class="talkrow"><button class="btn" id="talkgo" type="button">Start your interview</button><span class="talknow" hidden><span class="tdot"></span><span id="tstate">Connecting</span></span></div>
 <p class="ahint" id="tnote">Uses your microphone. By starting, you agree to be recorded. If you send your application, members whose check size fits can read it. Only the member who takes your call can listen to it. <a href="/privacy/">How we handle it</a></p>
 </section>
-<section class="aprep" id="firmbox" hidden><p class="aprep-h">Applying through <span data-firm></span></p><p>You opened <span data-firm></span>'s link. At the end you can choose to send your application to <span data-firm></span> too. It goes to them only if you tick that box.</p></section>
+<section class="aprep" id="firmbox" hidden><p class="aprep-h">Applying through <span data-firm></span></p><p>You opened <span data-firm></span>'s link. Your application goes to <span data-firm></span> alone, not to other Stag Hunt members. To reach all members instead, <a href="/apply/">apply here</a>.</p></section>
 <p class="ready"><b>Have ready:</b> a one-minute video link, your numbers, your round terms, and your deck if you have one.</p>
 <form id="aform" class="cform" novalidate>
 <input type="hidden" name="interview_id">
@@ -63,7 +63,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <h2><span class="an">7</span>Our standard</h2>
 <p class="ahint" style="margin-top:0"><span id="a-std">Members look for companies they'd be proud to back.</span><br>No gambling, no adult content or pornography, and nothing built on cheating or deceiving people.</p>
 <label class="check"><input type="checkbox" name="meets_standard" id="a-meets" required><span id="a-meets-t">My company doesn't make money from gambling, adult content, or cheating or deceiving people.</span></label>
-<label class="check" id="firmconsent" hidden><input type="checkbox" name="firm_consent">Also send my application, including my name, email and links, to <span data-firm></span>.</label>
+<label class="check" id="firmconsent" hidden><input type="checkbox" name="firm_consent" id="a-firm" required>Send my application, including my name, email and links, to <span data-firm></span>.</label>
 <input name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
 <button class="btn" type="submit">Send application</button>
 <p class="ahint"><b>Stag Hunt doesn't arrange, broker or recommend investments.</b></p>
@@ -144,7 +144,7 @@ document.getElementById("aform").addEventListener("submit", async (e) => {
   const miss = [...f.querySelectorAll("[required]")].filter((el) => !el.closest("[hidden]")).find((el) => el.type === "checkbox" ? !el.checked : !el.value.trim());
   if (miss) {
     const lab = f.querySelector('label[for="' + miss.id + '"]');
-    out.textContent = miss.type === "checkbox" ? "Confirm the company meets our standard." : "Fill in: " + (lab ? lab.textContent : "every required box");
+    out.textContent = miss.id === "a-firm" ? "Tick the box to send it to " + (document.querySelector("[data-firm]").textContent || "the firm") + "." : miss.type === "checkbox" ? "Confirm the company meets our standard." : "Fill in: " + (lab ? lab.textContent : "every required box");
     out.className = "cmsg err"; miss.focus(); return;
   }
   const body = Object.fromEntries(new FormData(f));
@@ -155,7 +155,8 @@ document.getElementById("aform").addEventListener("submit", async (e) => {
     const r = await fetch("/api/apply", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.message || "That didn't send. Please try again.");
-    f.outerHTML = '<div class="adone"><h2>Sent.</h2><p>Check your inbox for a confirmation. If a member wants to talk, they may email you to set up a call.</p></div>';
+    f.outerHTML = d.firm ? '<div class="adone"><h2>Sent.</h2><p></p></div>' : '<div class="adone"><h2>Sent.</h2><p>Check your inbox for a confirmation. If a member wants to talk, they may email you to set up a call.</p></div>';
+    if (d.firm) document.querySelector(".adone p").textContent = "Check your inbox for a confirmation. If " + d.firm + " wants to talk, they'll email you directly.";
     window.scrollTo(0, 0);
   } catch (err) { out.textContent = err.message; out.className = "cmsg err"; btn.disabled = false; }
 });
