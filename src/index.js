@@ -1301,10 +1301,24 @@ async function applyFounder(request, env, ctx) {
   // Dec 10: applied through a firm's link. The application goes to that firm only if the founder ticked the box.
   const firm = typeof b.firm === "string" && /^[a-z0-9-]{1,40}$/.test(b.firm)
     ? await env.DB.prepare("SELECT * FROM firm_links WHERE slug = ? AND approved_at IS NOT NULL").bind(b.firm).first() : null;
-  if (firm && b.firm_consent === true) { a.firm_user_id = firm.user_id; a.firm_consent_at = now(); }
+  // Dec 11 (Jonathan: "for stag hunt we only do really stag deals"): a firm link sends the application to that firm
+  // alone. It never enters the shared Applications pool; the firm can take the call and share it as their own deal.
+  if (firm && b.firm_consent !== true) bad(`Tick the box to send it to ${firm.name}. To reach all Stag Hunt members instead, apply at staghunts.com/apply.`);
+  if (firm) { a.firm_user_id = firm.user_id; a.firm_consent_at = now(); }
+  // end_state and flywheel are NOT NULL in the table (0015) but optional for non-startup rounds since Dec 10.
+  a.end_state ??= ""; a.flywheel ??= "";
   const appId = crypto.randomUUID();
   await insertRow(env, "applications", { id: appId, ...a, created_at: now() }).run();
   if (a.firm_user_id) ctx.waitUntil(sendToFirm(env, firm, { id: appId, ...a }).catch((e) => console.error("firm send", e)));
+  if (a.firm_user_id) {
+    await sendMail(env, a.founder_email, `We got your application: ${a.company}`,
+      `Hi ${a.founder_name.split(" ")[0]},\n\nWe got your application for ${a.company} and sent it to ${firm.name}, as you asked. Only ${firm.name} receives it. If they want to talk, they'll email you directly.\n\nStag Hunt`,
+      emailShell(env.APP_NAME,
+        mailTitle("We got your application") +
+        mailPara(`Hi ${escHtml(a.founder_name.split(" ")[0])}. We got your application for <b>${escHtml(a.company)}</b> and sent it to ${escHtml(firm.name)}, as you asked. Only ${escHtml(firm.name)} receives it. If they want to talk, they'll email you directly.`)));
+    await notify(env, { type: "changed", what: "inbound" });
+    return json({ ok: true, firm: firm.name });
+  }
   await sendMail(env, a.founder_email, `We got your application: ${a.company}`,
     `Hi ${a.founder_name.split(" ")[0]},\n\nWe got your application for ${a.company}.${a.firm_user_id ? ` As you asked, we also sent it to ${firm.name}.` : ""} Members whose check size fits your round can now read it. If one of them wants to talk, they'll email you directly.\n\nIf you don't hear back, it doesn't mean the company is bad. Members only take calls that fit what they invest in. Stag Hunt itself doesn't invest. Each member decides alone, with their own money.\n\nStag Hunt`,
     emailShell(env.APP_NAME,
@@ -1327,8 +1341,9 @@ const APP_SQL = `SELECT a.*, COALESCE(u.name, u.email) AS claimer_name FROM appl
 // shared at least one deal of their own. Admins follow their check size as before.
 // Dec 11 (Jonathan): a founder who ticked the box on a member's firm link sent it to that member, so it is always
 // in their Applications, marked "Sent to you", with the founder's email (the founder agreed to send it).
+// Dec 11: and only to them. A firm-link application stays out of everyone else's pool (admins can still open it by id).
 const sentToMe = (me, a) => !!a.firm_user_id && a.firm_user_id === me.id && !!a.firm_consent_at;
-const seesApp = (me, a) => a.claimed_by === me.id || sentToMe(me, a) || (!me.demo && cleared(me) && (me.hasShared || me.role === "admin") && (seesAll(me) || a.min_tier == null || a.min_tier <= me.tier));
+const seesApp = (me, a) => a.claimed_by === me.id || sentToMe(me, a) || (!a.firm_user_id && !me.demo && cleared(me) && (me.hasShared || me.role === "admin") && (seesAll(me) || a.min_tier == null || a.min_tier <= me.tier));
 async function listInbound(env, me) {
   const { results } = await env.DB.prepare(APP_SQL + " WHERE a.status IN ('open','claimed') ORDER BY a.created_at DESC").all();
   const mine = results.filter((a) => seesApp(me, a));
@@ -3260,7 +3275,7 @@ function newDealMail(env, d, u) {
 async function sendWeeklyDigest(env) {
   const t = now(), weekAgo = t - 7 * 86400;
   const monthStart = Math.floor(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1) / 1000);
-  const inbound = (await env.DB.prepare("SELECT COUNT(*) AS n FROM applications WHERE status = 'open' AND created_at > ?").bind(weekAgo).first()).n;
+  const inbound = (await env.DB.prepare("SELECT COUNT(*) AS n FROM applications WHERE status = 'open' AND firm_user_id IS NULL AND created_at > ?").bind(weekAgo).first()).n;
   const [newDeals, members, contributors] = await Promise.all([
     env.DB.prepare(`SELECT d.id, d.company, d.one_liner, d.min_tier, d.poster_id, d.home_hunt, COALESCE(u.name,u.email) AS poster
       FROM deals d JOIN users u ON u.id = d.poster_id WHERE d.created_at > ? ORDER BY d.created_at DESC`).bind(weekAgo).all(),
@@ -3479,7 +3494,7 @@ async function sendTestEmails(env, me, sample = false) {
       FROM deals d JOIN users u ON u.id = d.poster_id WHERE d.created_at > ? ORDER BY d.created_at DESC`).bind(weekAgo).all(),
     env.DB.prepare(`SELECT COALESCE(u.name,u.email) AS name, COUNT(*) AS n FROM deals d JOIN users u ON u.id = d.poster_id
       WHERE d.created_at >= ? GROUP BY d.poster_id ORDER BY n DESC`).bind(monthStart).all(),
-    env.DB.prepare("SELECT COUNT(*) AS n FROM applications WHERE status = 'open' AND created_at > ?").bind(weekAgo).first(),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM applications WHERE status = 'open' AND firm_user_id IS NULL AND created_at > ?").bind(weekAgo).first(),
   ]);
   const test = ([subject, text, html]) => [`${sample ? "Sample" : "Test"}: ${subject}`, text, html];
   if (sample) {
