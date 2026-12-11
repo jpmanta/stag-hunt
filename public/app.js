@@ -1556,8 +1556,8 @@ async function viewHistory(_, seq) {
     </div>
     ${deals.length ? `<div class="panel" style="margin-top:24px"><div class="ph"><h3>Every deal</h3><div class="cfilter">${tabs.map(([k, l, list], i) => `<a href="#" data-ht="${k}" class="${i ? "" : "on"}">${l} ${list.length}</a>`).join("")}</div></div>
       <div class="pb" style="overflow-x:auto"><table class="mtable"><thead><tr><th>Date</th><th>Company</th><th>You</th><th>Members</th><th>Your check</th><th>Now</th></tr></thead><tbody id="hrows">${rows(deals)}</tbody></table></div></div>` : ""}
-    ${deals.length ? `<div class="panel" style="margin-top:24px" id="sharetrack"></div>
-    <div class="panel" style="margin-top:24px" id="apikey"></div>` : ""}`;
+    ${deals.length ? `<div class="panel" style="margin-top:24px" id="sharetrack"></div>` : ""}
+    <div class="panel" style="margin-top:24px" id="apikey"></div>`;
   $$("[data-ht]").forEach((a) => (a.onclick = (e) => {
     e.preventDefault();
     $$("[data-ht]").forEach((b) => b.classList.toggle("on", b === a));
