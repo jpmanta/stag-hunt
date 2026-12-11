@@ -71,13 +71,13 @@ const INVESTOR_TYPES = { angel: "Angel", scout: "Scout", vc: "VC", operator: "Op
 const pick = (name, label, list, val, { req = true, empty = "Choose one", id = "f-" + name } = {}) =>
   `<div><label for="${id}">${label}</label><select id="${id}" name="${name}" ${req ? "required" : ""}><option value="">${empty}</option>${Object.entries(list).map(([k, l]) => `<option value="${k}" ${val === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>`;
 const hiddenPanel = (t) => `<div class="panel"><div class="ph"><h3>${t}</h3></div><div class="pb"><p class="small muted" style="margin:0">Hidden until you make your call, so everyone judges on their own.</p></div></div>`;
-// The group's call: how many want to meet the team
+// The group's call: how many would invest
 const tally = (d) => (d.scores_hidden ? "–" : `${d.yes_count ?? 0}<small>/${d.score_count} yes</small>`);
 function band(d) {
   if (d.scores_hidden) return `<span class="pill">Call to see</span>`;
   if (!d.score_count) return `<span class="pill">No calls yet</span>`;
   const share = d.yes_count / d.score_count;
-  if (share >= 2 / 3) return `<span class="pill hit">Most want to meet them</span>`;
+  if (share >= 2 / 3) return `<span class="pill hit">Most would invest</span>`;
   if (share > 1 / 3) return `<span class="pill prom">Split</span>`;
   return `<span class="pill pass">Most would pass</span>`;
 }
@@ -424,7 +424,7 @@ async function viewDeals(_, seq) {
 }
 
 // ------------------------------------------------------------ scorecard form
-// Your call on a deal: do you want to meet the team, yes or no, and why, and have you met them already.
+// Your call on a deal: would you invest, yes or no, and why, and have you met them already.
 // Whoever brings the deal knows the founders, so their form skips that question. The ten questions are optional.
 function scorecardHtml(poster = false) {
   return `<div class="scorecard">
@@ -972,7 +972,7 @@ async function viewDeal(id, seq) {
         : state.me.role === "observer" ? ""
         : brought ? `<div class="panel" id="score"><div class="ph"><h3>Your deal</h3></div><div class="pb"><div class="small muted">You brought it, so you don't make a call. Everyone else's calls stay independent of yours.</div></div></div>`
         : !["reviewing", "founder_call"].includes(d.status) ? `<div class="panel" id="score"><div class="ph"><h3>Calls are closed</h3></div><div class="pb"><div class="small muted">This deal has left review. Calls close then, so every call on the record was made before anyone knew how it turned out.</div></div></div>`
-        : `<div class="panel" id="score"><div class="ph"><h3>Want to meet the team?</h3><a href="#/help" class="small helplink">How calls work</a></div><div class="pb">
+        : `<div class="panel" id="score"><div class="ph"><h3>Would you invest?</h3><a href="#/help" class="small helplink">How calls work</a></div><div class="pb">
           <form id="scoreform">${scorecardHtml()}<button class="btn block" type="submit">Submit my call</button><div class="msg err"></div></form></div></div>`}
 
         ${d.scores_hidden ? hiddenPanel("Everyone's calls") : ""}<div class="panel" ${d.scores_hidden ? "hidden" : ""}><div class="ph"><h3>Everyone's calls</h3>${scores.length ? `<span class="small muted">${d.yes_count} of ${scores.length} said yes${(() => { const m = scores.filter((s) => s.yes && s.met).length; return d.yes_count ? ` · ${m} of them met the team` : ""; })()}</span>` : ""}</div><div class="pb who">${scores.length ? scores.map((s) => `
@@ -1007,7 +1007,7 @@ async function viewDeal(id, seq) {
         <div class="feed" style="margin-top:12px">${updates.length ? updates.map((u) => `<div class="u"><div class="small faint"><b style="color:var(--fg)">${esc(u.name)}</b> · ${ago(u.created_at)}${u.member_id !== state.me.id ? ` · ${reportBtn("update", u.id, d.id, u.member_id, u.name)}` : ""}</div><div class="prose" style="font-size:15px">${linkify(u.body)}</div></div>`).join("") : '<div class="small muted">No updates yet.</div>'}</div>
       </div></div>
     </div>
-    ${!mine && state.me.role !== "observer" ? `<div class="callbar" id="callbar" aria-hidden="true"><span>Want to meet the team?</span><button type="button" data-pick="yes">Yes</button><button type="button" data-pick="no">No</button></div>` : ""}`;
+    ${!mine && state.me.role !== "observer" ? `<div class="callbar" id="callbar" aria-hidden="true"><span>Would you invest?</span><button type="button" data-pick="yes">Yes</button><button type="button" data-pick="no">No</button></div>` : ""}`;
 
   $("#askintro")?.addEventListener("click", async (e) => {
     e.target.disabled = true;
@@ -1215,7 +1215,7 @@ function tryRound(root) {
     let html = `<div class="small faint" style="margin:10px 0">A practice round with made-up companies. Nothing is saved. Your practice rating: <b>${rating}</b></div>`;
     html += deals.filter((d) => d.call !== null).map(card).join("");
     if (cur) html += `<div class="trycard now"><div class="small faint">Deal ${done + 1} of 3, shared by another member</div><div style="margin-top:4px"><b>${esc(cur.name)}</b> <span class="muted small">${esc(cur.line)}</span></div>
-      <div style="margin:10px 0 4px">Want to meet the team?</div><div class="row" style="gap:8px"><button class="btn sm" data-c="1">Yes</button><button class="btn ghost sm" data-c="0">No</button></div></div>`;
+      <div style="margin:10px 0 4px">Would you invest?</div><div class="row" style="gap:8px"><button class="btn sm" data-c="1">Yes</button><button class="btn ghost sm" data-c="0">No</button></div></div>`;
     else {
       const mine = deals.map((d) => d.out), theirs = [outcome(), outcome()];
       let w = 0, dr = 0, l = 0; for (const a of mine) for (const b of theirs) { const x = rank(a) - rank(b); if (x > 0) w++; else if (x < 0) l++; else dr++; }
@@ -2243,7 +2243,7 @@ document.addEventListener("toggle", fitAll, true);   // textareas inside <detail
 const HELP = [
   { q: "What is the Midas List?", a: "A ranking of members by the deals they shared first. Every deal is sealed with the date it was shared. When a company you shared becomes a unicorn, worth $1 billion or more, you own that call. People are ranked by the share of their deals that went well, once 10 have a known outcome. It also shows this season's standings, hunt against hunt, and your head-to-head record. Only you and people in your hunts see it.", go: "#/stags", at: "#view h1", btn: "Show me the Midas List" },
   { q: "Why can't I see any deals?", a: "Deals show to members who have made an investor statement saying they're accredited. New accounts see deals 30 days after the statement. You only see deals whose smallest check is at or below your check size, and only deals shared in a hunt you're in.", go: "#/profile", at: "[data-statement]", btn: "Show me my statement" },
-  { q: "How do I make a call on a deal?", a: "Open a deal from Home or Deals. Under Want to meet the team, pick Yes or No, say whether you've met the founders, and write one line on why. Then submit.", go: "#/deals", at: "tr[data-id], .list a, .empty .btn", btn: "Show me the deals" },
+  { q: "How do I make a call on a deal?", a: "Open a deal from Home or Deals. Under Would you invest?, pick Yes or No, say whether you've met the founders, and write one line on why. Then submit.", go: "#/deals", at: "tr[data-id], .list a, .empty .btn", btn: "Show me the deals" },
   { q: "Can I change my call?", a: "No. A call locks once you submit it, so everyone's first read stays their own. You see the others' calls only after you make yours." },
   { q: "How do I meet the founders?", a: "On the deal page, below your call, use the button that asks the member who brought the deal for an intro. They see your name and note, not your email address. If they accept, you each get the other's.", go: "#/deals", at: "tr[data-id], .list a", btn: "Show me the deals" },
   { q: "How do I invest?", a: "If the company shared its own invest link, the deal page has an Invest button. You invest straight with the company. Stag Hunt never holds or moves money. If there's no button, ask the member who brought the deal." },
