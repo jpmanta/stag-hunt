@@ -1049,3 +1049,107 @@ h1,h2,h3{text-wrap:balance}
 .tour-card .row{gap:8px}
 @media (prefers-reduced-motion:reduce){.tour-spot,.tour-ptr,.tour-card{transition:none}.tour-ptr.tap{animation:none}}
 #yourhunts,#hunterspanel,#guidepanel,#startpanel{scroll-margin-top:calc(72px + env(safe-area-inset-top))}
+/* ===== Dec 11 (Jonathan: "make sure everything looks really modern... not basic Apple" controls):
+   one set of Stag Hunt controls on every page and in the app. No browser-grey checkboxes, blue focus rings,
+   flat grey sliders, black ▶ arrows or navy pop-ups. Everything takes its colours from the palette above,
+   so Reading help's dark and high-contrast themes still swap them. ===== */
+
+/* Ticks and choices: an ivory square (a circle for a choice of one) with a thin line; ticked, it fills gold with a white check.
+   Inputs a component already hides and draws itself (the hunt picker, Yes/No, statement options, the homepage form) are left alone. */
+:is(input[type=checkbox],input[type=radio]):not(:is(.sc-check,.huntpick,.yesno,.stopts,.stopt,.sw) input):not(#_):not(#__){
+  -webkit-appearance:none;appearance:none;flex:none;display:inline-block;width:18px;height:18px;margin:2px 10px 0 0;padding:0!important;
+  vertical-align:-4px;cursor:pointer;border:1px solid var(--line-strong)!important;border-radius:5px!important;background:var(--field) center/12px 12px no-repeat!important;
+  box-shadow:none!important;transition:background-color .15s,border-color .15s,box-shadow .15s}
+input[type=radio]:not(:is(.sc-check,.huntpick,.yesno,.stopts,.stopt,.sw) input):not(#_):not(#__){border-radius:50%!important}
+:is(input[type=checkbox],input[type=radio]):not(:is(.sc-check,.huntpick,.yesno,.stopts,.stopt,.sw) input):not(#_):not(#__):hover{border-color:var(--gold-line)!important}
+input[type=checkbox]:not(:is(.sc-check,.huntpick,.yesno,.stopts,.stopt,.sw) input):not(#_):not(#__):checked{border-color:var(--gold)!important;background-color:var(--gold)!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3l2.4 2.4 4.6-5' fill='none' stroke='%23fff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important}
+input[type=radio]:not(:is(.sc-check,.huntpick,.yesno,.stopts,.stopt,.sw) input):not(#_):not(#__):checked{border-color:var(--gold)!important;background-color:var(--gold)!important;box-shadow:inset 0 0 0 3.5px var(--field)!important}
+:is(input[type=checkbox],input[type=radio]):not(:is(.sc-check,.huntpick,.yesno,.stopts,.stopt,.sw) input):not(#_):not(#__):focus-visible{outline:2px solid var(--gold-line);outline-offset:2px}
+:is(input[type=checkbox],input[type=radio]):not(:is(.sc-check,.huntpick,.yesno,.stopts,.stopt,.sw) input):not(#_):not(#__):disabled{opacity:.5;cursor:not-allowed}
+@media (max-width:600px){:is(input[type=checkbox],input[type=radio]):not(:is(.sc-check,.huntpick,.yesno,.stopts,.stopt,.sw) input):not(#_):not(#__){width:22px!important;height:22px!important;background-size:14px 14px!important}}
+
+/* Sliders: a thin ivory track that fills gold up to a white, gold-ringed handle (polish.js and the pages keep --p up to date) */
+input[type=range]:not(#_){-webkit-appearance:none;appearance:none;width:100%;height:28px;padding:0;margin:0;background:transparent!important;cursor:pointer;accent-color:var(--gold)}
+input[type=range]:not(#_)::-webkit-slider-runnable-track{height:4px;border-radius:99px;background:linear-gradient(90deg,var(--gold) var(--p,50%),var(--sq) var(--p,50%))}
+input[type=range]:not(#_)::-moz-range-track{height:4px;border-radius:99px;background:var(--sq)}
+input[type=range]:not(#_)::-moz-range-progress{height:4px;border-radius:99px;background:var(--gold)}
+input[type=range]:not(#_)::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--panel);border:2px solid var(--gold);box-shadow:0 2px 6px rgba(20,36,74,.18);transition:transform .15s,box-shadow .15s}
+input[type=range]:not(#_)::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--panel);border:2px solid var(--gold);box-shadow:0 2px 6px rgba(20,36,74,.18)}
+input[type=range]:not(#_):hover::-webkit-slider-thumb{transform:scale(1.08)}
+input[type=range]:not(#_):focus{outline:none}
+input[type=range]:not(#_):focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(184,154,94,.28)}
+input[type=range]:not(#_):focus-visible::-moz-range-thumb{box-shadow:0 0 0 5px rgba(184,154,94,.28)}
+
+/* Focus: a soft gold ring everywhere, never the browser's blue */
+:where(a,button,summary,[tabindex],[role=button]):focus-visible{outline:2px solid var(--gold-line);outline-offset:2px;border-radius:4px}
+:is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea):not(#_):focus{border-color:var(--gold-line)!important;box-shadow:0 0 0 3px rgba(184,154,94,.22)}
+
+/* Text boxes: the drag corner is two short gold lines, and the scroll bar is a thin gold thumb */
+textarea{scrollbar-width:auto;scrollbar-color:auto}
+textarea::-webkit-scrollbar{width:10px;height:10px}
+textarea::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--gold-line) 45%,transparent);border-radius:99px;border:3px solid transparent;background-clip:padding-box}
+textarea::-webkit-scrollbar-track,textarea::-webkit-scrollbar-corner{background:transparent}
+textarea::-webkit-resizer{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M9 3L3 9M9 6.5L6.5 9' stroke='%23b89a5e' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 3px bottom 3px/10px 10px}
+/* Number and date fields: no grey spinner arrows; the calendar button is a small gold calendar */
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:1;width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239a7b3f' stroke-width='1.2'%3E%3Crect x='2' y='3' width='12' height='11' rx='2'/%3E%3Cpath d='M2 6.5h12M5.5 1.5v3M10.5 1.5v3'/%3E%3C/svg%3E") center/16px no-repeat}
+/* Scroll areas inside the page: a thin gold thumb */
+:where(.pk-days,.cs-menu,.hd-wrap,.tablewrap,#view .panel){scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--gold-line) 55%,transparent) transparent}
+
+/* Open-and-close rows in the app: a small gold chevron that turns when open, in place of the black ▶ */
+#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,:not([class]))>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:9px;color:var(--accent)}
+#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,:not([class]))>summary::-webkit-details-marker{display:none}
+#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,:not([class]))>summary::before{content:"";flex:none;width:6px;height:6px;border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:rotate(-45deg);transition:transform .2s ease;margin-right:1px}
+#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,:not([class]))[open]>summary::before{transform:rotate(45deg) translate(-1px,-1px)}
+#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,:not([class]))>summary:hover{color:var(--gold-ink)}
+#view details.slhow>summary{display:flex}
+
+/* Panels: rounder, with a faint lift, like the deal sheet */
+#view .panel:not(#_){border-radius:12px;box-shadow:0 1px 2px rgba(20,36,74,.035),0 10px 28px -22px rgba(20,36,74,.18)}
+
+/* Labels on deals and members: quiet rounded tags in plain case, a gold hairline, not grey capitals */
+.pill:not(#_){font:500 12px/1 var(--sans);letter-spacing:.01em;text-transform:none;padding:5px 10px;border:1px solid color-mix(in srgb,var(--gold-line) 42%,transparent);
+  background:color-mix(in srgb,var(--gold-line) 7%,var(--panel));color:var(--gold-ink)}
+.pill.hit:not(#_),.pill:is(.st-invested,.st-exited):not(#_){background:var(--hit-soft);color:var(--hit);border-color:color-mix(in srgb,var(--hit) 28%,transparent)}
+.pill.prom:not(#_),.pill.st-founder_call:not(#_){background:var(--prom-soft);color:var(--prom);border-color:color-mix(in srgb,var(--prom) 28%,transparent)}
+.pill.pass:not(#_),.pill:is(.st-passed,.st-dead):not(#_){background:var(--pass-soft);color:var(--pass);border-color:color-mix(in srgb,var(--pass) 24%,transparent)}
+.pill.st-reviewing:not(#_){background:color-mix(in srgb,var(--accent) 5%,var(--panel));color:var(--accent);border-color:color-mix(in srgb,var(--accent) 22%,transparent)}
+
+/* Yes / No and other pick-one buttons: white, rounded, a thin line, serif; picked, they turn gold (rule above) */
+.yesno span:not(#_){border:1px solid var(--line-strong);border-radius:10px;background:var(--panel);color:var(--accent);font:500 17.5px/1.25 var(--serif);padding:13px 10px;transition:border-color .15s,background .15s,box-shadow .15s}
+.yesno label:hover span:not(#_){border-color:var(--gold-line)}
+.yesno input:checked+span:not(#_){box-shadow:inset 0 0 0 1px var(--gold)}
+.yesno input:focus-visible+span:not(#_){outline:2px solid var(--gold-line);outline-offset:2px}
+
+/* Tables in the app: no grey header band; small gold labels over hairline rows */
+#view table th:not(#_){background:transparent;font:600 10.5px/1.2 var(--sans);letter-spacing:.1em;color:var(--gold-ink);border-bottom:1px solid color-mix(in srgb,var(--gold-line) 55%,transparent);padding-top:14px;padding-bottom:12px}
+#view table th.sort:hover:not(#_){color:var(--accent)}
+#view table tbody tr{transition:background .15s}
+#view table tbody tr:hover{background:color-mix(in srgb,var(--gold-line) 5%,transparent)}
+
+/* Notices: a soft ivory card with a gold hairline */
+.notice:not(#_){background:color-mix(in srgb,var(--gold-line) 8%,var(--panel));border:1px solid color-mix(in srgb,var(--gold-line) 38%,transparent);border-radius:12px;padding:15px 18px;color:var(--fg)}
+
+/* Little messages that pop up in the corner: ivory with a gold line, not a navy box */
+.toast:not(#_){background:var(--panel);color:var(--accent);border:1px solid var(--gold-line);border-radius:12px;padding:14px 18px;font:500 14.5px/1.45 var(--sans);box-shadow:0 18px 40px -14px rgba(20,36,74,.30),0 2px 6px rgba(20,36,74,.06)}
+/* "Are you sure?" sheets: the question in the serif */
+.sheet p:not(#_){font:400 20px/1.4 var(--serif);color:var(--accent);text-align:center;text-wrap:balance}
+.sheet:not(#_){border-color:color-mix(in srgb,var(--gold-line) 55%,transparent)}
+/* Pricing's data table: no grey band behind its column names either */
+.hd-tab th:not(#_){background:transparent}
+/* The deal's key terms: one rounded card, small gold labels, the numbers in the serif */
+.facts:not(#_){border-radius:12px;box-shadow:0 1px 2px rgba(20,36,74,.035),0 10px 28px -22px rgba(20,36,74,.18)}
+.facts div:not(#_){padding:14px 18px 15px}
+.facts dt:not(#_){font:600 10.5px/1.3 var(--sans);letter-spacing:.1em;color:var(--gold-ink)}
+.facts dd:not(#_){margin-top:6px;font:500 20px/1.2 var(--serif);color:var(--accent);font-variant-numeric:lining-nums}
+.qa .q:not(#_){font:600 10.5px/1.2 var(--sans);letter-spacing:.1em;color:var(--gold-ink);margin-bottom:6px}
+/* Admin's member list: the same gold column names, on white */
+.mhead:not(#_){background:var(--panel);color:var(--gold-ink);border-bottom-color:color-mix(in srgb,var(--gold-line) 55%,transparent);letter-spacing:.1em}
+.mlist:not(#_){border-radius:12px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--gold-line) 55%,transparent) transparent}
+/* The sheet's two buttons sit outside the app's frame, so they take the gold-line look here: Cancel quiet, the answer framed in gold */
+.sheet .btn:not(#_):not(#__){border-radius:10px!important;border:1px solid #B08D3E!important;background:var(--panel)!important;color:var(--accent)!important;font:500 18px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;padding:12px 18px!important;box-shadow:none!important;transition:transform .15s,box-shadow .15s}
+.sheet .btn.ghost:not(#_):not(#__){border-color:var(--line-strong)!important;color:var(--muted)!important}
+.sheet .btn:not(#_):not(#__):hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(20,36,74,.10)!important}
+.sheet .btn.ghost:not(#_):not(#__):hover{border-color:var(--gold-line)!important;color:var(--accent)!important}
