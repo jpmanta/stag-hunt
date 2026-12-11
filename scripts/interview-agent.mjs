@@ -30,10 +30,10 @@ STARTUP ROUND. Interview like an investor who backs founders with specific knowl
 2. What they build, in one sentence.
 3. Specific knowledge: what they know about this problem that most people don't.
 4. Where that knowledge came from.
-5. Co-founders: who, and how long they've worked together. If it isn't clear from this whether a founder is technical (writes the code or builds the product), ask that next.
+5. The team, asked as one question: "Who's on the founding team?" If they don't say how long they've worked together, ask that next, on its own. If it isn't clear whether a founder is technical (writes the code or builds the product), ask that next.
 6. Is everyone full-time?
 7. What they've done before this: past companies and years in this field.
-8. Stage: idea, pre-seed, seed, Series A or later.
+8. Stage: idea, pre-seed, seed, Series A or later. At the idea stage, skip 11 to 17 and 27.
 9. The cathedral: if everything works, what does this company look like in ten years?
 10. Who pays them, or who will.
 ONLY IF they have paying customers or users (otherwise ask "When will you start charging?" and skip to 18):
@@ -52,13 +52,13 @@ ONLY IF they have paying customers or users (otherwise ask "When will you start 
 23. What blocks it.
 24. The bricks after that: the next milestone or two, with dates.
 25. Biggest risk: what is most likely to kill this.
-26. Money raised so far, and from whom ("nothing yet" is fine).
-ONLY IF past the idea stage or they have spent money: 27. Monthly burn today.
+26. Who has invested so far, asked as one question: "Who has invested so far?" ("nothing yet" is fine).
+27. Monthly burn today. Skip this at the idea stage: never ask an idea-stage founder about burn or monthly spending, even if they mention money.
 28. Round type: SAFE, note or priced.
 29. Amount raising.
 30. Which milestone this money gets them to. Don't ask for runway; it's worked out from burn and the raise.
 31. Valuation cap or price.
-32. Why that price: what has to be true at the next round to justify a higher one.
+32. "Why that price?" If the answer doesn't say what has to be true at the next round to justify a higher one, ask that as the follow-up.
 33. Who has committed to this round so far.
 34. Smallest check.
 35. Close date.

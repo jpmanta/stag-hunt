@@ -10,6 +10,7 @@ import { rate, NEW_UNDER } from "./rating.js";
 import { play, headToHead, stagOrder, RANK_AT, STAG, streaks, goalFor, seasonStart } from "./game.js";
 import { league } from "./league.js";
 import { paymentStats } from "./payments.js";
+import { withRunway } from "./runway.js";
 import { checkSlug, slugify, checkWebhook, firmPayload, postToWebhook, SAMPLE_APP } from "./firms.js";
 import { CALL_MINUTES, GCAL_SCOPE, CALENDAR_NAME, checkSlots, checkPick, openSlots, when, validZone, eventBody, meetLink, seal, unseal } from "./calls.js";
 
@@ -3007,7 +3008,7 @@ async function finishInterview(request, env, id) {
     bad("We didn't hear enough to fill in your application. You can try again, or use the form.");
   }
   if (!(await allow(env, `iv-draft:${id}`, 3, 86400))) bad("We couldn't fill in your application from the interview. Please use the form.");
-  const fields = await extractFields(env, transcript, APPLY_FIELDS, APPLY_SYSTEM);
+  const fields = withRunway(await extractFields(env, transcript, APPLY_FIELDS, APPLY_SYSTEM));
   Object.assign(fields, await filterAnswers(env, transcript));
   await env.DB.prepare("UPDATE interviews SET transcript = ?, fields = ?, duration_secs = ?, cost_usd = ? WHERE id = ?")
     .bind(transcript.slice(0, REC_LIMIT), JSON.stringify(fields), secs, cost, id).run();
