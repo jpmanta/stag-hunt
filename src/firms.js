@@ -4,6 +4,11 @@
 // Nothing else is ever sent: no member deals, no member data, nothing the founder didn't type (I19, I6).
 // A firm link works only after an admin approves it, so nobody can pose as a real firm to collect founders' details.
 
+// Dec 11 (Jonathan): firms that take startup pitches only. Their apply page skips "What are you raising for?",
+// the AI interviewer runs the startup interview, and other raises are turned away. A set here rather than a column,
+// so it needs no migration; move it to firm_links when a firm can set it in Settings.
+export const STARTUP_ONLY_FIRMS = new Set(["specific-knowledge-ventures"]);
+
 export const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/;
 const RESERVED = new Set(["admin", "api", "apply", "app", "staghunt", "staghunts", "stag-hunt", "login", "pricing", "help", "support", "test"]);
 
