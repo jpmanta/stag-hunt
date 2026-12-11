@@ -1597,26 +1597,49 @@ function shareTrackPanel() {
   </div>`;
 }
 
+// A labeled box for a link, key or line of code (Dec 11). A personal key shows as dots (the key's own box has Show);
+// Copy always copies the real thing. YOUR_KEY is marked so it's clear what to swap in.
+const KEY_RE = /shk_[A-Za-z0-9_-]+/g;
+function codeBox(label, value, extra = "") {
+  const v = String(value), secret = /shk_[A-Za-z0-9_-]+/.test(v);
+  const mark = (masked) => esc(v).replace(KEY_RE, (k) => `<span class="ck">${masked ? `shk_${"•".repeat(10)}${k.slice(-4)}` : k}</span>`)
+    .replace(/YOUR_KEY/g, '<span class="ck slot">YOUR_KEY</span>');
+  return `<div class="cbox"><div class="cbox-h"><span class="cbox-l">${label}</span><span class="cbox-a">${/^shk_[A-Za-z0-9_-]+$/.test(v) ? '<button class="cbtn" type="button" data-show aria-pressed="false">Show</button>' : ""}<button class="cbtn" type="button" data-copy="${esc(v)}">Copy</button></span></div>
+    <code>${secret ? `<span class="m">${mark(true)}</span><span class="p">${mark(false)}</span>` : mark(false)}</code>${extra}</div>`;
+}
+function codeBoxes(box) {
+  box.querySelectorAll(".cbox [data-copy]").forEach((b) => (b.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(b.dataset.copy);
+      b.textContent = "Copied"; b.classList.add("done");
+      setTimeout(() => { b.textContent = "Copy"; b.classList.remove("done"); }, 1600);
+    } catch { toast("Select it and copy"); }
+  }));
+  box.querySelectorAll(".cbox [data-show]").forEach((b) => (b.onclick = () => {
+    const open = b.closest(".cbox").classList.toggle("open");
+    b.textContent = open ? "Hide" : "Show"; b.setAttribute("aria-pressed", String(open));
+  }));
+}
+
 // A read-only key so your record flows into Excel, Google Sheets or your own tools
 async function apiKeyPanel(fresh) {
   const box = $("#apikey"); if (!box) return;
   const { key } = fresh ? { key: null } : await api("/api/me/api-key");
   const base = location.origin + "/api/me/history";
   const k = fresh || "YOUR_KEY";
-  const code = (t) => `<div class="keyline"><code>${esc(t)}</code><button class="link small" type="button" data-copy="${esc(t)}">Copy</button></div>`;
   box.innerHTML = `<div class="ph"><h3>Connect your own tools</h3><span class="small muted">Read-only. It can read this page and the deals you can see, nothing else.</span></div><div class="pb stack">
-    ${fresh ? `<div class="notice"><b>Your key.</b> Copy it now. It won't be shown again.${code(fresh)}</div>`
+    ${fresh ? `<div class="notice"><b>Your new key.</b> Copy it now. It won't be shown again.${codeBox("<b>Personal key</b>", fresh)}</div>`
       : key ? `<div class="small muted">Key ending in <b>${esc(key.last4)}</b>, made ${date(key.created_at)}. ${key.last_used_at ? `Last used ${ago(key.last_used_at)}.` : "Not used yet."}</div>`
       : '<div class="small muted">Make a key to pull your record into a spreadsheet that updates itself.</div>'}
-    ${fresh || key ? `<div class="small"><b>Google Sheets</b>: paste into a cell</div>${code(`=IMPORTDATA("${base}.csv?key=${k}")`)}
-      <div class="small"><b>Excel</b>: Data, then From Web, and paste</div>${code(`${base}.csv?key=${k}`)}
-      <div class="small faint">Google Sheets refreshes about once an hour. In Excel, press Refresh to pull the latest.</div>
-      <div class="small"><b>Your own code</b></div>${code(`curl -H "Authorization: Bearer ${k}" ${base}`)}
-      <div class="small"><b>The deals you can see</b></div>${code(`curl -H "Authorization: Bearer ${k}" ${location.origin}/api/me/deals`)}` : ""}
+    ${fresh || key ? `${fresh ? "" : '<div class="small muted">Swap <span class="ck slot">YOUR_KEY</span> below for your key.</div>'}
+      ${codeBox("<b>Google Sheets</b> · paste into a cell", `=IMPORTDATA("${base}.csv?key=${k}")`)}
+      ${codeBox("<b>Excel</b> · Data, then From Web, and paste", `${base}.csv?key=${k}`, '<div class="small faint">Google Sheets refreshes about once an hour. In Excel, press Refresh to pull the latest.</div>')}
+      ${codeBox("<b>Your own code</b>", `curl -H "Authorization: Bearer ${k}" ${base}`)}
+      ${codeBox("<b>The deals you can see</b>", `curl -H "Authorization: Bearer ${k}" ${location.origin}/api/me/deals`)}` : ""}
     <div class="row"><button class="btn sm" type="button" id="keymake">${key || fresh ? "Make a new key" : "Make a key"}</button>${key || fresh ? '<button class="link small" type="button" id="keydel">Turn off</button>' : ""}</div>
     ${key || fresh ? '<div class="small faint">Anyone with the key can read your record and the deals you see, so keep it like a password. A new key turns the old one off.</div>' : ""}
   </div>`;
-  box.querySelectorAll("[data-copy]").forEach((b) => (b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast("Copied"); } catch { toast("Select it and copy"); } }));
+  codeBoxes(box);
   $("#keymake").onclick = async () => {
     if ((key || fresh) && !await ask("Make a new key? The old one stops working, so update anything that uses it.")) return;
     const r = await api("/api/me/api-key", {}); apiKeyPanel(r.key);
@@ -1959,20 +1982,20 @@ async function viewProfile() {
 async function firmPanel() {
   const box = $("#firmpanel"); if (!box) return;
   const { firm } = await api("/api/me/firm");
-  const code = (t) => `<div class="keyline"><code>${esc(t)}</code><button class="link small" type="button" data-copy="${esc(t)}">Copy</button></div>`;
   box.innerHTML = `<div class="ph"><h3>Firm link</h3><span class="small muted">For investment firms. Free.</span></div><div class="pb stack">
     <div class="small muted">Founders apply through your own link. Those who tick the box to send it to you go straight into your CRM through a webhook, and to your inbox. Nothing else is sent: no member deals, and nothing the founder didn't type.</div>
-    ${firm ? `${code(firm.link)}<div class="small ${firm.approved ? "muted" : ""}">${firm.approved ? "Live." : "<b>Waiting for approval.</b> We check you work at the firm, so nobody can pose as one. Usually within a day."}
-      ${firm.last_sent_at ? ` Last sent ${ago(firm.last_sent_at)}.` : ""}${firm.last_status ? ` Webhook: ${esc(firm.last_status)}.` : ""}</div>` : ""}
+    ${firm ? codeBox(`<b>Your firm link</b> · <span class="cstat ${firm.approved ? "on" : ""}">${firm.approved ? "Live" : "Waiting for approval"}</span>`, firm.link,
+      `<div class="small muted">${firm.approved ? "" : "We check you work at the firm, so nobody can pose as one. Usually within a day."}${firm.last_sent_at ? ` Last sent ${ago(firm.last_sent_at)}.` : ""}</div>`) : ""}
+    ${firm && firm.webhook_host ? `<div class="cbox"><div class="cbox-h"><span class="cbox-l"><b>Webhook</b> · saved and hidden${firm.last_status ? ` · last result: ${esc(firm.last_status)}` : ""}</span></div><code>https://${esc(firm.webhook_host)}/<span class="ck">${"•".repeat(10)}</span></code></div>` : ""}
     <form id="firmform" class="pgrid">
       <div><label for="fl-name">Firm name</label><input id="fl-name" name="name" maxlength="80" required value="${esc(firm ? firm.name : "")}" placeholder="Acme Ventures"></div>
       <div><label for="fl-slug">Link</label><input id="fl-slug" name="slug" maxlength="40" value="${esc(firm ? firm.slug : "")}" placeholder="acme-ventures"><div class="hint">staghunts.com/f/<span id="fl-show">${esc(firm ? firm.slug : "your-firm")}</span></div></div>
-      <div class="span2"><label for="fl-hook">Webhook address <span class="faint">(optional)</span></label><input id="fl-hook" name="webhook_url" maxlength="500" inputmode="url" placeholder="${firm && firm.webhook_host ? `Saved: ${esc(firm.webhook_host)}. Paste a new one to replace it.` : "https://hooks.zapier.com/hooks/catch/…"}">
+      <div class="span2"><label for="fl-hook">Webhook address <span class="faint">(optional)</span></label><input id="fl-hook" name="webhook_url" maxlength="500" inputmode="url" placeholder="${firm && firm.webhook_host ? "Paste a new address to replace the saved one" : "https://hooks.zapier.com/hooks/catch/…"}">
         <div class="hint">In Zapier or Make, start with "Catch hook" (Webhooks), paste its address here, then add a step that creates a contact or deal in your CRM: Affinity, HubSpot, Salesforce, Attio, or a Google Sheet.</div></div>
       <div class="row span2"><button class="btn sm" type="submit">${firm ? "Save" : "Make my link"}</button>${firm && firm.webhook_host ? '<button class="link small" type="button" id="fl-test">Send a test</button><button class="link small faint" type="button" id="fl-unhook">Remove webhook</button>' : ""}${firm ? '<button class="link small faint" type="button" id="fl-del">Turn off link</button>' : ""}</div>
     </form>
   </div>`;
-  box.querySelectorAll("[data-copy]").forEach((b) => (b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast("Copied"); } catch { toast("Select it and copy"); } }));
+  codeBoxes(box);
   $("#fl-slug").oninput = (e) => ($("#fl-show").textContent = e.target.value.trim().toLowerCase() || "your-firm");
   $("#firmform").onsubmit = async (e) => {
     e.preventDefault();
