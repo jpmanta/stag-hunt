@@ -58,6 +58,9 @@ const SECURITY_HEADERS = [
   ["Permissions-Policy", "microphone=(self), camera=(), geolocation=(), payment=(), usb=()"],
 ];
 
+// Sites that may show the apply page inside their own pages (a firm link embedded on the firm's site).
+const EMBED_ORIGINS = ["https://specificknowledgeventures.com", "https://www.specificknowledgeventures.com"];
+
 // Sanctions (Nov 26, Jonathan: follow the strictest rules). Visitors from places under broad US sanctions,
 // plus Russia and Belarus, get a short notice instead of the site. Countries are ISO codes from Cloudflare;
 // regions are the occupied parts of Ukraine that US sanctions cover (Crimea, Sevastopol, Donetsk, Luhansk).
@@ -80,6 +83,12 @@ export default {
     if (res.status === 101 || res.webSocket) return res;   // live-update sockets pass through untouched
     const out = new Response(res.body, res);
     for (const [k, v] of SECURITY_HEADERS) out.headers.set(k, v);
+    // Dec 11 (Jonathan): the apply page may be shown inside a firm's own site, so founders pitch (out loud too)
+    // without leaving it. Only the sites listed in EMBED_ORIGINS, and only the apply page.
+    if (/^\/apply\/?$/.test(new URL(request.url).pathname)) {
+      out.headers.delete("X-Frame-Options");
+      out.headers.set("Content-Security-Policy", `frame-ancestors 'self' ${EMBED_ORIGINS.join(" ")}; base-uri 'self'; object-src 'none'`);
+    }
     return out;
   },
 
@@ -1359,7 +1368,7 @@ async function getApplication(env, me, id) {
   if (!mine && !a.to_me && me.role !== "admin") delete a.founder_email;   // one member reaches out, not twelve
   delete a.firm_user_id;
   // Dec 3: the spoken interview (transcript and recording) is only for the member who took the call, and admins.
-  if (a.interview_id && (mine || me.role === "admin")) a.interview = (await env.DB.prepare("SELECT transcript, duration_secs FROM interviews WHERE id = ?").bind(a.interview_id).first()) || null;
+  if (a.interview_id && (mine || a.to_me || me.role === "admin")) a.interview = (await env.DB.prepare("SELECT transcript, duration_secs FROM interviews WHERE id = ?").bind(a.interview_id).first()) || null;
   else if (a.interview_id) a.pitched_aloud = true;
   // Dec 6: the call the member set up, for the member who took it and admins.
   if (mine || me.role === "admin") a.call = callView(await latestCall(env, id));
@@ -3038,8 +3047,8 @@ async function finishInterview(request, env, id) {
 }
 // Members listen through the site; the recording itself stays with ElevenLabs.
 async function interviewAudio(env, me, appId) {
-  const row = await env.DB.prepare("SELECT i.conversation_id, a.claimed_by, a.min_tier FROM applications a JOIN interviews i ON i.id = a.interview_id WHERE a.id = ?").bind(appId).first();
-  if (!row?.conversation_id || !env.ELEVENLABS_API_KEY || (row.claimed_by !== me.id && me.role !== "admin")) throw new HttpError(404, "not_found", "No recording for this application.");
+  const row = await env.DB.prepare("SELECT i.conversation_id, a.claimed_by, a.min_tier, a.firm_user_id, a.firm_consent_at FROM applications a JOIN interviews i ON i.id = a.interview_id WHERE a.id = ?").bind(appId).first();
+  if (!row?.conversation_id || !env.ELEVENLABS_API_KEY || (row.claimed_by !== me.id && !sentToMe(me, row) && me.role !== "admin")) throw new HttpError(404, "not_found", "No recording for this application.");
   const r = await elFetch(env, `/conversations/${row.conversation_id}/audio`);
   if (!r.ok) throw new HttpError(404, "not_found", "The recording isn't available.");
   return new Response(r.body, { headers: { "Content-Type": r.headers.get("Content-Type") || "audio/mpeg", "Cache-Control": "private, max-age=3600" } });
