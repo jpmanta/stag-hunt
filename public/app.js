@@ -555,7 +555,7 @@ async function viewDealForm(id) {
         ${f("blocker", "What's blocking it?", { req: !id, max: 300, ph: "The one thing standing between them and that goal" })}
       </div></div>
       <div class="panel"><div class="ph"><h3>What's the deal?</h3></div><div class="pb">
-        <div class="grid2">${f("raise_amount", "How much are they raising?", { ph: "$1.5M" })}<div></div></div>
+        <div class="grid2">${f("raise_amount", "How much are they raising?", { ph: "$1.5M" })}${f("room_left", "Room left for the group (optional)", { ph: "$200K, or full", max: 80, hint: "How much of the round is still open to members. Update it as it fills." })}</div>
         <div class="grid3">${f("valuation_cap", "Valuation cap", { ph: "$12M post" })}${f("discount", "Discount", { ph: "20%" })}<div><label for="f-min_tier">Smallest check they take ($)</label><input id="f-min_tier" name="min_tier" required inputmode="decimal" maxlength="20" placeholder="25,000" value="${money(d.min_tier)}"><div class="hint">Members of the deal's hunt see it if their check size is this or more.</div></div></div>
         <div class="grid2">${f("deadline", "When does it close?", { ph: "Nov 30, or rolling", max: 40 })}${hunts.length
           ? `<div><label>Which hunt sees it?</label><div class="huntpick">${hunts.map((h) => `<label><input type="radio" name="home_hunt" value="${h.id}" required ><span>${esc(h.name)}</span></label>`).join("")}</div><div class="hint">Members outside this hunt don't see the deal.</div></div>`
@@ -570,7 +570,7 @@ async function viewDealForm(id) {
         <label class="check"><input type="checkbox" name="round_public" ${d.round_public ? "checked" : ""}>This round is already public (fine to mention outside the group)</label>
       </div></div>
       <div class="panel"><div class="ph"><h3>Deck and materials</h3><span class="small muted">Optional · links only</span></div><div class="pb">
-        <p class="small" style="margin-top:-2px">Paste links the founder shared: a DocSend, Google Drive or Pitch deck, a demo video, a data room. Only share what the founder is OK with the group seeing.</p>
+        <p class="small" style="margin-top:-2px">Paste links the founder shared: a DocSend, Google Drive or Pitch deck, a demo video, a data room. Only share what the founder is OK with the group seeing. Your own notes and research are yours to share or keep.</p>
         <div id="mats"></div>
         <button class="link small" type="button" id="addmat" style="margin-top:12px">+ Add a link</button>
       </div></div>
@@ -592,7 +592,7 @@ async function viewDealForm(id) {
       <div class="msg err"></div>
     </form>`;
   const form = $("#dealform");
-  const LABELS = ["Founder video", "Pitch deck", "Demo", "Data room", "Founder's link", "Memo", "Other"];
+  const LABELS = ["Founder video", "Pitch deck", "Demo", "Data room", "Founder's link", "Memo", "My notes", "Other"];
   const matRow = (m = {}) => {
     const row = document.createElement("div");
     row.className = "matrow";
@@ -946,7 +946,7 @@ async function viewDeal(id, seq) {
           <a class="btn ghost sm" href="#/deals/${d.id}/edit">Edit</a>${state.me.role === "admin" ? '<button class="btn danger sm" id="del">Delete</button>' : ""}</div>` : ""}</div>
     </div>
 
-    <dl class="facts">${fact("Hunt", esc(d.hunt_name))}${fact("Round", esc(d.round_type))}${fact("Raising", esc(d.raise_amount))}${fact(STARTUP_ROUNDS.includes(d.round_type) ? "Valuation cap" : "Key terms", esc(d.valuation_cap))}${fact("Discount", esc(d.discount))}${fact("Min check", esc(d.min_check))}${fact("Closes", esc(d.deadline))}
+    <dl class="facts">${fact("Hunt", esc(d.hunt_name))}${fact("Round", esc(d.round_type))}${fact("Raising", esc(d.raise_amount))}${fact("Room left", esc(d.room_left))}${fact(STARTUP_ROUNDS.includes(d.round_type) ? "Valuation cap" : "Key terms", esc(d.valuation_cap))}${fact("Discount", esc(d.discount))}${fact("Min check", esc(d.min_check))}${fact("Closes", esc(d.deadline))}
       ${fact("Group invested", d.invested_cents ? `${usd(d.invested_cents)} · ${d.investor_count} member${d.investor_count === 1 ? "" : "s"}` : "")}${fact("Round public", d.round_public ? "Yes" : "")}</dl>
 
     ${(() => { let mats = []; try { mats = JSON.parse(d.materials || "[]"); } catch {}
