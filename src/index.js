@@ -529,7 +529,7 @@ async function logout(request, env) {
 async function deleteAccount(env, me) {
   const id = me.id;
   if (me.role === "admin" && !(await env.DB.prepare("SELECT 1 FROM users WHERE role = 'admin' AND status = 'active' AND id != ?").bind(id).first()))
-    bad("You're the only admin. Make someone else an admin first.");
+    bad("You're the only admin, so this account can't be deleted.");
   const hunts = (await env.DB.prepare("SELECT hunt FROM memberships WHERE person = ?").bind(id).all()).results.map((r) => r.hunt);
   const q = (sql, ...a) => env.DB.prepare(sql).bind(...a);
   await env.DB.batch([
@@ -1325,7 +1325,7 @@ async function applyFounder(request, env, ctx) {
   if (startupRaise && (!a.customers || !a.traction || !a.acquisition || !a.competition)) bad("Answer the four questions under Where it is today. \"None yet\" is a fine answer.");
   if (startupRaise && (!a.end_state || !a.flywheel)) bad("Answer the questions under Where it's going.");
   if (!a.next_goal || !a.blocker) bad("Answer what your next goal is and what's blocking it.");
-  if (!a.why_now) bad("Add a line on why now.");
+  if (!a.why_now) bad("Add one line on why now.");
   if (!a.region) bad("Say where it's based.");
   if (startupRaise && (!a.stage || !a.revenue || a.technical == null || a.repeat_founder == null || a.years_in_field == null)) bad("Answer the questions about your team, stage and revenue.");
   // A founder who did the spoken interview doesn't need a video: members hear the recording
@@ -1920,10 +1920,10 @@ async function askOutcomes(env) {
 function outcomeAskMail(env, d) {
   const link = dealLink(d.id), first = firstName(d), hi = first ? `${first}, ` : "";
   return [`How is ${d.company} doing?`,
-    `${hi}you shared ${d.company} in Stag Hunt a while ago. You can say how it's going on the deal page: raised again, on track, struggling or shut down.\n\n${link}`,
+    `${hi}you shared ${d.company} in Stag Hunt a while ago. You can say how it's going on the deal page: broke out, on track, struggling or shut down.\n\n${link}`,
     mailLayout(env.APP_NAME,
       mailKicker(`${escHtml(hi)}a quick question`) + mailTitle(`How is ${escHtml(d.company)} doing?`) +
-      mailPara(`You shared it in Stag Hunt a while ago. You can say how it's going on the deal page: raised again, on track, struggling or shut down.`, 6) +
+      mailPara(`You shared it in Stag Hunt a while ago. You can say how it's going on the deal page: broke out, on track, struggling or shut down.`, 6) +
       mailBtn(link, "Say how it's going"))];
 }
 
@@ -1996,8 +1996,8 @@ function dealFields(b, partial = false) {
     if (!f.company) bad("Company name is required.");
     if (!f.one_liner) bad("Say what the company does.");
     if (!f.round_type) bad("Pick the type of deal.");
-    if (!f.how_found) bad("Say how you came across this deal.");
-    if (!f.why_now) bad("Add a one-line why now.");
+    if (!f.how_found) bad("Say how you know the people behind it.");
+    if (!f.why_now) bad("Add one line on why now.");
     if (!f.min_tier) bad("Add the smallest check the founder takes, like $25,000.");
     if (!f.sector_key) bad("Pick the company's space.");
     const startup = STARTUP_ROUNDS.includes(f.round_type);
@@ -2066,7 +2066,7 @@ async function createDeal(request, env, me, ctx) {
   const fromRec = recId && (await env.DB.prepare("SELECT 1 FROM recordings WHERE id = ? AND member_id = ?").bind(recId, me.id).first()) ? 1 : 0;
   const appId = typeof b.app_id === "string" && /^[0-9a-f-]{36}$/.test(b.app_id) ? b.app_id : null;
   if (appId && !(await env.DB.prepare("SELECT 1 FROM applications WHERE id = ? AND claimed_by = ? AND status = 'claimed'").bind(appId, me.id).first()))
-    bad("Take the call on this application before posting it.");
+    bad("Take the call on this application before sharing it.");
   // The deal's home hunt: always the one the bringer picked, even when they're in only one (Dec 11).
   const mine = (await env.DB.prepare("SELECT hunt FROM memberships WHERE person = ? ORDER BY joined_at, hunt").bind(me.id).all()).results.map((r) => r.hunt);
   const home = mine.includes(b.home_hunt) ? b.home_hunt : null;
@@ -2220,7 +2220,7 @@ async function getDeal(env, me, id) {
 
 async function updateDeal(request, env, me, id) {
   const deal = await loadDeal(env, id);
-  if (deal.poster_id !== me.id && me.role !== "admin") throw new HttpError(403, "forbidden", "Only the poster or an admin can edit this deal.");
+  if (deal.poster_id !== me.id && me.role !== "admin") throw new HttpError(403, "forbidden", "Only the member who shared it or an admin can edit this deal.");
   const b = await readJson(request);
   if (b.status !== undefined && Object.keys(b).length === 1) {
     if (!STATUSES.includes(b.status)) bad("Unknown status.");
@@ -2311,12 +2311,12 @@ async function requestIntro(request, env, me, id) {
   const who = me.name || "A member";
   const link = dealLink(id);
   await sendMail(env, deal.poster_email, `${who} would like an intro to ${deal.company}`,
-    `${who} would like an introduction to the founders of ${deal.company}, the deal you shared on Stag Hunt.${note ? `\n\nTheir note: ${note}` : ""}\n\nOpen the deal to accept or decline. Neither of you gets the other's email address unless you accept.\n\n${link}`,
+    `${who} would like an introduction to the founders of ${deal.company}, the deal you shared on Stag Hunt.${note ? `\n\nTheir note: ${note}` : ""}\n\nOpen the deal to accept or say not now. Neither of you gets the other's email address unless you accept.\n\n${link}`,
     mailLayout(env.APP_NAME,
       mailKicker("Introduction request") + mailTitle(escHtml(deal.company)) +
       mailPara(`${escHtml(who)} would like an introduction to the founders. You shared the deal, so the choice is yours.`, 6) +
       (note ? mailPara(`Their note: ${escHtml(note)}`, 6) : "") +
-      mailNote("Neither of you gets the other's email address unless you accept.") + mailBtn(link, "Accept or decline")));
+      mailNote("Neither of you gets the other's email address unless you accept.") + mailBtn(link, "Open the deal")));
   await notify(env, { type: "changed", what: "deal", id });
   return json({ ok: true });
 }
@@ -2427,11 +2427,11 @@ async function emailLocked(env, dealId, freshIds) {
   for (const p of results) {
     const isNew = freshIds.includes(p.member_id);
     await sendMail(env, p.email, `${deal.company} is a go: ${results.length} members are in`,
-      `${isNew ? "Enough members said they're in, so your promise to invest now counts." : "More members just joined your promise to invest."}\n\n${deal.company}: ${results.length} members, ${money(total)} promised together.\n${list}\n\nYou've given the others your word. Once you've invested, log it on the deal: ${link}`,
+      `${isNew ? "Enough members said they're in, so your pledge to invest now counts." : "More members just joined your pledge to invest."}\n\n${deal.company}: ${results.length} members, ${money(total)} pledged together.\n${list}\n\nYou've given the others your word. Once you've invested, log it on the deal: ${link}`,
       mailLayout(env.APP_NAME,
         mailKicker(isNew ? "Enough members said they're in" : "More members joined") +
         mailTitle(`${escHtml(deal.company)} is a go`) +
-        mailPara(`${results.length} members, ${money(total)} promised together.`, 8) +
+        mailPara(`${results.length} members, ${money(total)} pledged together.`, 8) +
         `<tr><td align="center" style="padding:0 0 16px;font:14px/1.8 Georgia,serif;color:${M_MUTED}">${results.map((r) => `${escHtml(r.name)}: ${money(r.amount_cents)}`).join("<br>")}</td></tr>` +
         mailNote("You've given the others your word. Once you've invested, log it on the deal.", 8) +
         mailBtn(link, "Open the deal"), "", false));
@@ -2749,7 +2749,7 @@ async function aiBudget(env, me, what) {
 }
 async function myRecording(env, me, id) {
   const r = await env.DB.prepare("SELECT * FROM recordings WHERE id = ? AND member_id = ?").bind(id, me.id).first();
-  if (!r) throw new HttpError(404, "not_found", "That recording is gone. Recordings are deleted after 7 days or once the deal is posted.");
+  if (!r) throw new HttpError(404, "not_found", "That recording is gone. Recordings are deleted after 7 days or once the deal is shared.");
   return r;
 }
 async function startRecording(request, env, me) {
@@ -2935,12 +2935,12 @@ async function emailPitchIn(env, r) {
   if (!m) return;
   const who = r.founder || "The founder";
   const link = "https://staghunts.com/app#/record";
-  const text = `${who} recorded a pitch for you. Open it to draft the deal from what they said, check it, and post it to the group.\n\n${link}\n\nOnly you can see the transcript. It's deleted when you post the deal, or after 7 days.`;
+  const text = `${who} recorded a pitch for you. Open it to draft the deal from what they said, check it, and share it with the hunt you pick.\n\n${link}\n\nOnly you can see the transcript. It's deleted when you share the deal, or after 7 days.`;
   await sendMail(env, m.email, `${who}'s pitch is in`, text, mailLayout(env.APP_NAME,
     mailTitle(`${escHtml(who)}'s pitch is in`) +
-    mailPara("Draft the deal from what they said, check it, and post it to the group.") +
+    mailPara("Draft the deal from what they said, check it, and share it with the hunt you pick.") +
     mailBtn(link, "Open the pitch") +
-    mailNote("Only you can see the transcript. It's deleted when you post the deal, or after 7 days.", 0), "", false));
+    mailNote("Only you can see the transcript. It's deleted when you share the deal, or after 7 days.", 0), "", false));
 }
 
 // ---------------------------------------------------------------- the AI interviewer on /apply
