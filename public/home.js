@@ -166,7 +166,7 @@ const css = (name) => getComputedStyle(document.documentElement).getPropertyValu
     name("Take a hare", fg, hareLine, stagLine, false, 10, 0);
     if (!$("out-es")) return;
     $("out-es").textContent = fmt(es); $("out-eh").textContent = fmt(H);
-    $("out-best").textContent = Math.abs(es - H) < 1e-9 ? "Either one" : es > H ? "Hunt the stag" : "Hunt the hare";
+    $("out-best").textContent = Math.abs(es - H) < 1e-9 ? "Either one" : es > H ? "Hunt the stag" : "Take a hare";
   }
 
   /* ---- chart: population dynamics (who's left hunting stag over time) */

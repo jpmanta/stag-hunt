@@ -1356,18 +1356,18 @@ async function applyFounder(request, env, ctx) {
   if (a.firm_user_id) ctx.waitUntil(sendToFirm(env, firm, { id: appId, ...a }).catch((e) => console.error("firm send", e)));
   if (a.firm_user_id) {
     await sendMail(env, a.founder_email, `We got your application: ${a.company}`,
-      `Hi ${a.founder_name.split(" ")[0]},\n\nWe got your application for ${a.company} and sent it to ${firm.name}, as you asked. Only ${firm.name} receives it. If they want to talk, they'll email you directly.\n\nStag Hunt`,
+      `Hi ${a.founder_name.split(" ")[0]},\n\nWe got your application for ${a.company} and sent it to ${firm.name}, as you asked. Only ${firm.name} receives it. If they want to talk, they may email you to set up a call.\n\nStag Hunt`,
       emailShell(env.APP_NAME,
         mailTitle("We got your application") +
-        mailPara(`Hi ${escHtml(a.founder_name.split(" ")[0])}. We got your application for <b>${escHtml(a.company)}</b> and sent it to ${escHtml(firm.name)}, as you asked. Only ${escHtml(firm.name)} receives it. If they want to talk, they'll email you directly.`)));
+        mailPara(`Hi ${escHtml(a.founder_name.split(" ")[0])}. We got your application for <b>${escHtml(a.company)}</b> and sent it to ${escHtml(firm.name)}, as you asked. Only ${escHtml(firm.name)} receives it. If they want to talk, they may email you to set up a call.`)));
     await notify(env, { type: "changed", what: "inbound" });
     return json({ ok: true, firm: firm.name });
   }
   await sendMail(env, a.founder_email, `We got your application: ${a.company}`,
-    `Hi ${a.founder_name.split(" ")[0]},\n\nWe got your application for ${a.company}.${a.firm_user_id ? ` As you asked, we also sent it to ${firm.name}.` : ""} Members whose check size fits your round can now read it. If one of them wants to talk, they'll email you directly.\n\nNo reply doesn't mean the company is bad, only that it didn't fit what members invest in. Stag Hunt doesn't invest; each member decides alone.\n\nStag Hunt`,
+    `Hi ${a.founder_name.split(" ")[0]},\n\nWe got your application for ${a.company}.${a.firm_user_id ? ` As you asked, we also sent it to ${firm.name}.` : ""} Members whose check size fits your round can now read it. If one of them wants to talk, they may email you to set up a call.\n\nNo reply doesn't mean the company is bad, only that it didn't fit what members invest in. Stag Hunt doesn't invest; each member decides alone.\n\nStag Hunt`,
     emailShell(env.APP_NAME,
       mailTitle("We got your application") +
-      mailPara(`Hi ${escHtml(a.founder_name.split(" ")[0])}. We got your application for <b>${escHtml(a.company)}</b>.${a.firm_user_id ? ` As you asked, we also sent it to ${escHtml(firm.name)}.` : ""} Members whose check size fits your round can now read it. If one of them wants to talk, they'll email you directly.`) +
+      mailPara(`Hi ${escHtml(a.founder_name.split(" ")[0])}. We got your application for <b>${escHtml(a.company)}</b>.${a.firm_user_id ? ` As you asked, we also sent it to ${escHtml(firm.name)}.` : ""} Members whose check size fits your round can now read it. If one of them wants to talk, they may email you to set up a call.`) +
       mailNote("No reply doesn't mean the company is bad, only that it didn't fit what members invest in. Stag Hunt doesn't invest; each member decides alone.", 0)));
   await notify(env, { type: "changed", what: "inbound" });
   // Dec 3: admins get an email for every founder application (company and sector only; the rest is in Inbound).
@@ -2059,7 +2059,7 @@ async function createDeal(request, env, me, ctx) {
   if (held) f.invest_url = null;
   if (!f.customers || !f.traction || !f.acquisition || !f.competition) bad("Answer the four questions under Where is it today? \"None yet\" is a fine answer.");
   if (!f.end_state || !f.flywheel || !f.next_goal || !f.blocker) bad("Answer the four questions under Where is it going?");
-  if (b.meets_standard !== true) bad("Confirm the company meets our standard: no gambling, adult content, or cheating.");
+  if (b.meets_standard !== true) bad("Confirm the company meets our standard: no gambling, adult content, or cheating or deceiving people.");
   if (b.investing !== true) bad("Members share only deals they invest in themselves. Confirm you're investing your own money in this round.");
   const s = scoreFields({ ...(b.score || {}), met: true });   // whoever brings a deal knows the founders
   const recId = typeof b.rec_id === "string" && /^[0-9a-f-]{36}$/.test(b.rec_id) ? b.rec_id : null;
