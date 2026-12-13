@@ -45,7 +45,7 @@ It runs as one Cloudflare Worker with a D1 (SQLite) database.
 | Read aloud | `a11y.js` reads only real text in the page. Keep words out of SVGs and out of text built by scripts |
 | Voices | `/api/voices` and `/api/voice` in `src/index.js` |
 | Scheduled jobs | `wrangler.jsonc` (`triggers.crons`) and `scheduled` in `src/index.js`: Monday digest, monthly backup, nightly ledger seal and follow-ups |
-| Secrets | Set with `wrangler secret put`, never in files: `ANTHROPIC_API_KEY`, `AUTH_SECRET`, `ELEVENLABS_API_KEY` (interviewer), `ELEVENLABS_KEY` (read aloud), `GOOGLE_CLIENT_SECRET`, `JONATHAN_VOICE_ID`, `NOTICE_KEY`, `REVIEW_CODE`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `TURNSTILE_SECRET`. Plain settings are in `wrangler.jsonc` |
+| Secrets | Set with `wrangler secret put`, never in files: `ANTHROPIC_API_KEY`, `AUTH_SECRET`, `ELEVENLABS_API_KEY` (interviewer), `ELEVENLABS_KEY` (read aloud), `GOOGLE_CLIENT_SECRET`, `JONATHAN_VOICE_ID`, `REVIEW_CODE`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `TURNSTILE_SECRET`. Plain settings are in `wrangler.jsonc` |
 | Versions | Every page loads a file with the same `?v=` number. Change a file, raise its number on every page; the test checks this |
 
 ### Which page loads which script
