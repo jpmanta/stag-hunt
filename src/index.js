@@ -246,7 +246,7 @@ async function route(request, env, ctx, url) {
   if (!me) throw new HttpError(401, "signed_out", "Please sign in.");
   await withHunts(env, me);
 
-  if (me.role === "observer" && m === "POST" && !/^\/api\/(me(\/(photo|notifications|terms|statement|basics))?|passkey\/register\/(options|verify)|passkeys\/[^/]+\/delete|auth\/logout|me\/(delete|test-email|api-key(\/delete)?|record-link(\/delete)?)|report|members\/[0-9a-z-]{8,40}\/(block|unblock))$/.test(p))
+  if (me.role === "observer" && m === "POST" && !/^\/api\/(me(\/(photo|notifications|terms|statement|basics))?|passkey\/register\/(options|verify)|passkeys\/[^/]+\/delete|auth\/logout|me\/(delete|test-email|api-key(\/delete)?)|report|members\/[0-9a-z-]{8,40}\/(block|unblock))$/.test(p))
     throw new HttpError(403, "observer", "Observers can read but not post.");
   if (m === "GET" && p === "/api/ws") return connectWs(request, env, me);
   if (m === "POST" && p === "/api/me") return updateMe(request, env, me);
@@ -261,9 +261,7 @@ async function route(request, env, ctx, url) {
   if (m === "POST" && p === "/api/me/api-key") return makeApiKey(env, me);
   if (m === "GET" && p === "/api/me/ledger") return myLedger(env, me);
   // Track records are for signed-in members only (Nov 28): the private link anyone could open is switched off.
-  if (m === "GET" && p === "/api/me/record-link") return json({ link: null });
-  if (m === "POST" && p === "/api/me/record-link") throw new HttpError(410, "gone", "Track records stay inside Stag Hunt, for signed-in members only.");
-  if (m === "POST" && p === "/api/me/record-link/delete") { await env.DB.prepare("UPDATE users SET record_link = NULL WHERE id = ?").bind(me.id).run(); return json({ ok: true }); }
+  // Dec 13, 2026: the three record-link addresses are gone too (Jonathan approved). The record_link column stays.
   if (m === "GET" && p === "/api/me/firm") return getMyFirm(env, me);
   if (m === "POST" && p === "/api/me/firm") { if (me.demo) bad("The App Review account is a demo."); return saveMyFirm(request, env, me); }
   if (m === "POST" && p === "/api/me/firm/test") return testMyFirm(env, me);
