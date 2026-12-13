@@ -79,6 +79,7 @@ body.learnpage main.datapage.pricepage .ppair p.pnote{text-align:center!importan
 .pricepage #setup .plan .pprice.pconv{font-size:30px;line-height:1.1}
 .pricepage #setup .plan:last-child .pfor{flex:1}
 .pricepage h2.ph.pmath{margin-top:72px!important}
+.pricepage .pmlist{max-width:620px;margin:18px auto 0;padding:0 0 0 1.3em;text-align:left;font:400 17px/1.6 var(--serif);color:var(--muted)}.pricepage .pmlist li{margin:0 0 12px;padding-left:4px}.pricepage .pmlist li::marker{color:var(--gold);font-size:.9em}.pricepage .pmlist b{font-weight:500;color:var(--fg)}
 main.datapage .mcards .mcard .mwhy.mfine{font-size:14.5px!important;color:var(--muted)!important;max-width:38.7em!important}
 </style>
 
@@ -130,25 +131,11 @@ main.datapage .mcards .mcard .mwhy.mfine{font-size:14.5px!important;color:var(--
   <p class="dsmall">Founders apply free.</p>
 
   <h2 class="ph pmath" id="price-math-h">The math behind the price</h2>
-  <div class="mcards">
-  <article class="mcard">
-    <div class="mk">1. Less than one person&rsquo;s time</div>
-    <div class="mbig"><b>$3,250</b><span class="mto">vs</span><b class="g">$2,500</b></div>
-    <div class="meq">Screening cost = hours per week &times; hourly cost &times; 4.33 weeks</div>
-    <div class="mwhy">Example, not a forecast: someone spending 10 hours a week sorting inbound deals at $75 an hour costs 10 &times; $75 &times; 4.33 = $3,250 a month. Growth does the sorting for $2,500, and your team keeps those hours for deciding.</div>
-  </article>
-  <article class="mcard">
-    <div class="mk">2. Same price per deal, all the way up</div>
-    <div class="mbig"><b class="g">$25</b><span class="mto">per deal</span></div>
-    <div class="meq">$2,500 / 100 included applications = $25 each.</div>
-    <div class="mwhy">Past 100, each extra application is also $25. You never pay more per deal for seeing more deals.</div>
-  </article>
-  <article class="mcard">
-    <div class="mk">3. Try it first</div>
-    <div class="mbig"><b class="g">$0</b></div>
-    <div class="mwhy">Set it up yourself and get up to 10 applications a month free. Upgrade when you want us to run it.</div>
-  </article>
-  </div>
+  <ol class="pmlist">
+    <li><b>Less than one person&rsquo;s time.</b> Someone spending 10 hours a week sorting inbound deals at $75 an hour costs about $3,250 a month (10 &times; $75 &times; 4.33). Growth does the sorting for $2,500, and your team keeps those hours for deciding. An example, not a forecast.</li>
+    <li><b>Same price per deal, all the way up.</b> $2,500 for 100 applications is $25 each, and each one past 100 is also $25.</li>
+    <li><b>Try it first.</b> Set it up yourself for free, with up to 10 applications a month. Upgrade when you want us to run it.</li>
+  </ol>
 </section>
 <div class="psec pmore">
   <form class="pform" id="setup-form" novalidate hidden>
