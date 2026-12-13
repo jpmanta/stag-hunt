@@ -3645,7 +3645,7 @@ const VOICES = [
   { key: "antoni", name: "Antoni, warm", id: "ErXwobaYiN019PkySvjV" },
 ];
 const voiceId = (env, v) => v.id || env[v.env] || "";
-const READABLE = /^\/(|login|account|apply\/|contact\/|terms\/|privacy\/|pitch\/|track\/|learn\/|learn\/[a-z-]+\/)$/;
+const READABLE = /^\/(|login|account|apply\/|contact\/|terms\/|privacy\/|pitch\/|pricing\/|learn\/|learn\/[a-z-]+\/|learn\/[a-z-]+\/[a-z-]+\/)$/;
 const plain = (s) => s.replace(/<(script|style|svg)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ")
   .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&(rsquo|lsquo|#8217|#8216|#39);/g, "'").replace(/&(rdquo|ldquo|quot|#8220|#8221);/g, '"')
   .replace(/&(mdash|ndash|#8212|#8211);/g, "-").replace(/&[a-z#0-9]+;/gi, " ").replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[—–]/g, "-")
@@ -3696,7 +3696,7 @@ const LANGS = new Set(("af am ar ast az ba be bg bn br bs ca ceb cs cy da de el 
   "ta th tl tn tr uk ur uz vi wo xh yi yo zh zu").split(" "));
 // Languages the studio voices can speak (ElevenLabs eleven_multilingual_v2). Others are read in the device's own voice.
 const VOICE_LANGS = new Set("en ja zh de hi fr ko pt it es id nl tr tl pl sv bg ro ar cs el fi hr ms sk da ta uk ru".split(" "));
-const TRANSLATABLE = /^\/(|login|apply\/|contact\/|terms\/|privacy\/|pitch\/|data\/|picks\/|picks\/students\/|learn\/|learn\/[a-z-]+\/|learn\/[a-z-]+\/[a-z-]+\/)$/;
+const TRANSLATABLE = /^\/(|login|apply\/|contact\/|terms\/|privacy\/|pitch\/|pricing\/|learn\/|learn\/[a-z-]+\/|learn\/[a-z-]+\/[a-z-]+\/)$/;
 const corpusCache = new Map();
 const letters = (t) => String(t).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 async function pageCorpus(env, url, page) {
