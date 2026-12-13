@@ -39,9 +39,9 @@ main.datapage .plan .pfor{text-align:left!important;margin:12px 0 0;color:var(--
 .datapage .plan ul{list-style:none;margin:18px 0 0;padding:16px 0 0;border-top:1px solid var(--line);flex:1}
 .datapage .plan li{margin:0 0 10px;padding-left:18px;position:relative;font-size:17px!important}
 .datapage .plan li:before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;background:var(--accent)}
-main.datapage .plan .btn,main.datapage .pform .btn{display:flex;width:100%;box-sizing:border-box;margin:18px 0 0!important;border-radius:10px!important;font:500 19px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;background:var(--panel)!important;color:var(--accent)!important;border:1px solid #B08D3E!important;box-shadow:0 1px 2px rgba(20,36,74,.06)!important;align-items:center;justify-content:center;height:52px;text-decoration:none!important;transition:transform .25s,box-shadow .25s}
-main.datapage .plan .btn:hover,main.datapage .pform .btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,36,74,.10)!important}
-main.datapage .plan .btn:after,main.datapage .plan .btn:before,main.datapage .pform .btn:after,main.datapage .pform .btn:before{display:none!important}
+main.datapage .plan .btn{display:flex;width:100%;box-sizing:border-box;margin:18px 0 0!important;border-radius:10px!important;font:500 19px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;background:var(--panel)!important;color:var(--accent)!important;border:1px solid #B08D3E!important;box-shadow:0 1px 2px rgba(20,36,74,.06)!important;align-items:center;justify-content:center;height:52px;text-decoration:none!important;transition:transform .25s,box-shadow .25s}
+main.datapage .plan .btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,36,74,.10)!important}
+main.datapage .plan .btn:after,main.datapage .plan .btn:before{display:none!important}
 .pricepage .psec{margin:72px auto 0;max-width:1000px;scroll-margin-top:100px}
 .pricepage .psec:first-of-type{margin-top:48px}
 .pricepage .dkick{font:600 12px/1.3 var(--sans)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--oak-dark);text-align:center!important;margin:0 0 6px!important}
@@ -57,19 +57,10 @@ main.datapage.pricepage p.pnote{max-width:660px;margin:0 auto 6px;font-size:17px
 .pricepage .step b{display:block;font:500 22px/1.25 var(--serif);color:var(--fg)}
 .pricepage .step b:before{content:counter(s) ". ";color:var(--oak-dark)}
 .pricepage .step span{display:block;font-size:16px;color:var(--muted);margin-top:4px}
-.pricepage .pform{max-width:560px;margin:32px auto 0;border:1px solid #B08D3E;border-radius:10px;background:var(--panel);padding:24px;text-align:left}
-.pricepage .pform label{display:block;font:500 14px/1.3 var(--sans);color:var(--muted);margin:14px 0 6px}
-.pricepage .pform input,.pricepage .pform select,.pricepage .pform textarea{width:100%;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:10px;padding:10px 14px;font:400 17px var(--serif);background:var(--field,#fff);color:var(--fg);margin:0}
-.pricepage .pform input,.pricepage .pform select{height:48px}
-.pricepage .pform .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pricepage .pform .two label{margin-top:0}
-.pricepage .pmsg{font:400 15px/1.4 var(--serif);color:var(--muted);margin:10px 0 0;text-align:center!important}
-.pricepage .hp{position:absolute;left:-9999px}
-@media(max-width:900px){.datapage .plans,.pricepage .steps{grid-template-columns:1fr;max-width:440px}.pricepage h2.ph{font-size:28px!important}.pricepage .pform .two{grid-template-columns:1fr}.pricepage .pform .two label+input{margin-bottom:6px}}
+@media(max-width:900px){.datapage .plans,.pricepage .steps{grid-template-columns:1fr;max-width:440px}.pricepage h2.ph{font-size:28px!important}}
 
 /* Dec 9 (Jonathan): Free and Deal flow setup side by side */
 /* Dec 13: the two no longer sit side by side, so the .ppair styles went. */
-.pricepage .pmore{margin-top:40px!important}
 /* Dec 13 (Jonathan): three firm plans (Free, Growth, Custom) and the math behind the price. */
 .pricepage #setup .plans{margin-top:28px}
 .pricepage #setup .plan .pprice.pconv{font-size:30px;line-height:1.1}
@@ -153,20 +144,6 @@ main.datapage .mcards .mcard .mwhy.mfine{font-size:14.5px!important;color:var(--
   </article>
   </div>
 </section>
-<div class="psec pmore">
-  <form class="pform" id="setup-form" novalidate hidden>
-    <div class="two"><div><label for="s-name">Name</label><input id="s-name" name="name" required maxlength="80" autocomplete="name"></div>
-    <div><label for="s-email">Email</label><input id="s-email" name="email" type="email" required autocomplete="email"></div></div>
-    <label for="s-tier">You are a</label>
-    <select id="s-tier" name="tier"><option>Family office</option><option>Venture fund</option><option>Private equity firm</option><option>Real estate firm</option><option>Other investment firm</option></select>
-    <label for="s-how">How do deals reach you today?</label>
-    <textarea id="s-how" name="how" required maxlength="2500" rows="4" placeholder="Email, LinkedIn, texts, a spreadsheet, Notion…"></textarea>
-    <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
-    <button class="btn" type="submit">Send</button>
-    <p class="pmsg" role="status" aria-live="polite">Replies come by email.</p>
-  </form>
-</div>
-
 <style>
 /* Dec 8: three plans. Nothing is charged until real data exists: Individual investor reserves (reservations are counted per price; $250 since Dec 10), Family office and Institutional firm book a call. */
 /* Dec 13: the bigger Data plans now say "Email me". */
@@ -406,26 +383,6 @@ html[data-a11y-theme=dark] .hd{--c0:#C3CDE4;--c1:#8E9DC0;--c2:#5E6C8E;--c3:#C494
 </section>
 </section>
 </main>
-<script>
-(function(){
-  // "Get set up" picks the plan in the form.
-  var f=document.getElementById("setup-form"),m=f.querySelector(".pmsg");
-  // The form stays hidden until someone picks a plan.
-  var show=function(){f.hidden=false;};if(location.hash==="#setup-form")show();
-  document.querySelectorAll("[data-tier]").forEach(function(a){a.addEventListener("click",function(){f.tier.value=a.getAttribute("data-tier");show();});});
-  // The request goes to Jonathan by email through the contact form's API.
-  f.addEventListener("submit",function(e){e.preventDefault();
-    var name=f.name.value.trim(),email=f.email.value.trim(),how=f.how.value.trim();
-    if(!name||!/^\S+@\S+\.\S+$/.test(email)){m.textContent="Add your name and a valid email.";return;}
-    if(how.length<5){m.textContent="Tell us how deals reach you today.";return;}
-    m.textContent="Sending…";
-    fetch("/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,email:email,topic:"Deal flow setup: "+f.tier.value,message:"How deals reach them today:\n"+how,website:f.website.value})})
-      .then(function(r){return r.json();}).then(function(d){
-        m.textContent=d.error?(d.message||"Something went wrong."):"Sent. Jonathan will email you to set up a call.";if(!d.error)f.reset();
-      }).catch(function(){m.textContent="Something went wrong. Please try again.";});
-  });
-})();
-</script>
 <script src="/pricing/hunt.js?v=6" defer></script>
 <script>
 (function(){
