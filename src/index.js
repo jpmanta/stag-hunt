@@ -10,6 +10,8 @@ import { rate, NEW_UNDER } from "./rating.js";
 import { play, headToHead, stagOrder, RANK_AT, STAG, streaks, goalFor, seasonStart } from "./game.js";
 import { league } from "./league.js";
 import { paymentStats } from "./payments.js";
+import { withRunway } from "./runway.js";
+import { checkSlug, slugify, checkWebhook, firmPayload, postToWebhook, SAMPLE_APP, cleanDealTypes, interviewVars } from "./firms.js";
 import { CALL_MINUTES, GCAL_SCOPE, CALENDAR_NAME, checkSlots, checkPick, openSlots, when, validZone, eventBody, meetLink, encryptToken, decryptToken } from "./founder-calls.js";
 
 const RP_ID = "staghunts.com";
@@ -30,7 +32,9 @@ const COOKIE = "sh_session";
 const STATUSES = ["reviewing", "founder_call", "invested", "passed", "exited", "dead"];
 // Dec 3: "Reg CF" is no longer offered (Reg CF raises must go through a registered funding portal; lawyer question).
 // Deals that already say "Reg CF" keep it when edited (OLD_ROUND_TYPES).
-const ROUND_TYPES = ["SAFE", "Convertible note", "Priced round", "Other"];
+const ROUND_TYPES = ["SAFE", "Convertible note", "Priced round", "Private equity", "Real estate", "Private credit", "Other"];
+// Dec 10 (Jonathan: "any industry"): only startup rounds must answer the stage and founder questions.
+const STARTUP_ROUNDS = ["SAFE", "Convertible note", "Priced round"];
 // Data collection (Dec 3, migration 0038): fixed lists, so deals and calls can be counted. Keys are stored; labels are shown.
 const SECTORS = { ai: "AI and software", fintech: "Fintech", health: "Health and bio", climate: "Climate and energy", hardware: "Hardware and robotics",
   defense: "Defense and security", consumer: "Consumer", commerce: "Commerce and marketplaces", education: "Education", industrial: "Industrial and logistics",
@@ -54,6 +58,9 @@ const SECURITY_HEADERS = [
   ["Permissions-Policy", "microphone=(self), camera=(), geolocation=(), payment=(), usb=()"],
 ];
 
+// Sites that may show the apply page inside their own pages (a firm link embedded on the firm's site).
+const EMBED_ORIGINS = ["https://specificknowledgeventures.com", "https://www.specificknowledgeventures.com"];
+
 // Sanctions (Nov 26, Jonathan: follow the strictest rules). Visitors from places under broad US sanctions,
 // plus Russia and Belarus, get a short notice instead of the site. Countries are ISO codes from Cloudflare;
 // regions are the occupied parts of Ukraine that US sanctions cover (Crimea, Sevastopol, Donetsk, Luhansk).
@@ -76,6 +83,12 @@ export default {
     if (res.status === 101 || res.webSocket) return res;   // live-update sockets pass through untouched
     const out = new Response(res.body, res);
     for (const [k, v] of SECURITY_HEADERS) out.headers.set(k, v);
+    // Dec 11 (Jonathan): the apply page may be shown inside a firm's own site, so founders pitch (out loud too)
+    // without leaving it. Only the sites listed in EMBED_ORIGINS, and only the apply page.
+    if (/^\/apply\/?$/.test(new URL(request.url).pathname)) {
+      out.headers.delete("X-Frame-Options");
+      out.headers.set("Content-Security-Policy", `frame-ancestors 'self' ${EMBED_ORIGINS.join(" ")}; base-uri 'self'; object-src 'none'`);
+    }
     return out;
   },
 
@@ -98,6 +111,9 @@ async function handle(request, env, ctx) {
   if (url.pathname === "/.well-known/assetlinks.json") return androidSiteFile(env);
   if (!url.pathname.startsWith("/api/")) {
     // An old address that moved goes straight to its new page (see moved.js).
+    // Dec 10: a firm's own apply link opens the founder form with the firm named on it (see firms.js).
+    const fl = url.pathname.match(/^\/f\/([a-z0-9-]{1,40})\/?$/);
+    if (fl) return Response.redirect(`${url.origin}/apply/?firm=${fl[1]}`, 302);
     const moved = movedTo(url.pathname);
     if (moved) return Response.redirect(new URL(moved, url.origin).toString(), 301);
     // A video asked for in parts (Safari and every iPhone do) needs a "206" answer the file store does not give.
@@ -177,7 +193,8 @@ async function route(request, env, ctx, url) {
   // Stag Hunt Weekly ended Dec 9, 2026. The links in emails already sent still get an answer.
   if (m === "GET" && p === "/api/newsletter/confirm") return Response.redirect(`${RP_ORIGIN}/pricing/#data`, 302);
   if ((m === "GET" || m === "POST") && p === "/api/newsletter/unsubscribe") return newsletterUnsubscribe(env, url, m);
-  if (m === "POST" && p === "/api/apply") return applyFounder(request, env);
+  if (m === "POST" && p === "/api/apply") return applyFounder(request, env, ctx);
+  if (m === "GET" && (mt = p.match(/^\/api\/firm-link\/([a-z0-9-]{1,40})$/))) return publicFirmLink(env, mt[1]);
   if (m === "GET" && p === "/api/ledger/fingerprints") return ledgerFingerprints(env);
   if (m === "GET" && p === "/api/paper/record") return paperRecord(request, env);
   if (m === "OPTIONS" && p === "/api/paper/record") return new Response(null, { status: 204, headers: paperCors(request) });
@@ -216,6 +233,14 @@ async function route(request, env, ctx, url) {
     if (key) return myHistory(env, await keyUser(env, key), p.endsWith(".csv") ? "csv" : "json");
   }
 
+  // The deals you can see, read with your personal key (for your own tools and assistants). Header only, so the key
+  // never lands in a link or a log. Same rules as the signed-in list: your hunts, your check size, others' calls hidden
+  // until you make yours.
+  if (m === "GET" && p === "/api/me/deals") {
+    const key = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    if (key) return listDeals(env, await withHunts(env, await keyUser(env, key)));
+  }
+
   // Members only from here
   const me = await currentUser(request, env);
   if (!me) throw new HttpError(401, "signed_out", "Please sign in.");
@@ -239,6 +264,10 @@ async function route(request, env, ctx, url) {
   if (m === "GET" && p === "/api/me/record-link") return json({ link: null });
   if (m === "POST" && p === "/api/me/record-link") throw new HttpError(410, "gone", "Track records stay inside Stag Hunt, for signed-in members only.");
   if (m === "POST" && p === "/api/me/record-link/delete") { await env.DB.prepare("UPDATE users SET record_link = NULL WHERE id = ?").bind(me.id).run(); return json({ ok: true }); }
+  if (m === "GET" && p === "/api/me/firm") return getMyFirm(env, me);
+  if (m === "POST" && p === "/api/me/firm") { if (me.demo) bad("The App Review account is a demo."); return saveMyFirm(request, env, me); }
+  if (m === "POST" && p === "/api/me/firm/test") return testMyFirm(env, me);
+  if (m === "POST" && p === "/api/me/firm/delete") { await env.DB.prepare("DELETE FROM firm_links WHERE user_id = ?").bind(me.id).run(); return json({ ok: true }); }
   if (m === "POST" && p === "/api/me/api-key/delete") { await env.DB.prepare("DELETE FROM api_keys WHERE user_id = ?").bind(me.id).run(); return json({ ok: true }); }
   if (m === "GET" && p === "/api/me/history.csv") return myHistory(env, me, "csv");
   if (m === "POST" && p === "/api/me/delete") return deleteAccount(env, me);
@@ -309,6 +338,11 @@ async function route(request, env, ctx, url) {
     if (m === "GET" && p === "/api/admin/price-test") return priceTestResults(env);
     if (m === "GET" && p === "/api/admin/payments") return paymentStats(env, json);
     if (m === "GET" && p === "/api/admin/visits") return visitStats(env);
+    if (m === "GET" && p === "/api/admin/firms") return adminFirms(env);
+    if (m === "POST" && (mt = p.match(/^\/api\/admin\/firms\/([0-9a-z-]{8,40})\/(approve|revoke)$/))) {
+      await env.DB.prepare("UPDATE firm_links SET approved_at = ? WHERE user_id = ?").bind(mt[2] === "approve" ? now() : null, mt[1]).run();
+      return json({ ok: true });
+    }
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/checkins\/([0-9a-f-]{32,36})$/))) { await env.DB.prepare("INSERT OR IGNORE INTO checkins (member_id, done_at) VALUES (?, ?)").bind(mt[1], now()).run(); return json({ ok: true }); }
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/inbound\/([0-9a-f-]{36})\/delete$/))) { await env.DB.prepare("DELETE FROM applications WHERE id = ? AND status != 'posted'").bind(mt[1]).run(); return json({ ok: true }); }
   }
@@ -538,45 +572,86 @@ async function deleteAccount(env, me) {
 // in shape, and if the reviewer deletes it, the next sign-in makes a fresh one.
 const SAMPLE_HUNT = "5a3e0000-0000-4000-8000-000000000001";
 const SAMPLE_MEMBER = "5a3e0000-0000-4000-8000-000000000002";
+// Dec 10: Apple (2.1) asked for a demo with content from several members, so the sample hunt has five made-up
+// members, six made-up deals and their calls. Every name, company and round here is invented.
+const SAMPLE_PEOPLE = [
+  { id: SAMPLE_MEMBER, name: "Sam Sample" },
+  { id: "5a3e0000-0000-4000-8000-000000000003", name: "Priya Natarajan" },
+  { id: "5a3e0000-0000-4000-8000-000000000004", name: "David Okafor" },
+  { id: "5a3e0000-0000-4000-8000-000000000005", name: "Elena Ruiz" },
+  { id: "5a3e0000-0000-4000-8000-000000000006", name: "Marcus Bell" },
+];
+const [P_SAM, P_PRIYA, P_DAVID, P_ELENA, P_MARCUS] = SAMPLE_PEOPLE.map((p) => p.id);
+const SAMPLE_NOTE = "Sample deal for App Review. Made up: no real company, founder or round.";
 const SAMPLE_DEALS = [
-  { id: "5a3e0000-0000-4000-8000-0000000000d1", company: "Sample: Fieldline Robotics", sector: "Agriculture",
+  { id: "5a3e0000-0000-4000-8000-0000000000d1", by: P_SAM, days: 9, company: "Sample: Fieldline Robotics", sector: "Agriculture",
     one_liner: "Small solar robots that pull weeds on vegetable farms, so growers spray less.", round_type: "SAFE",
     raise_amount: "$1.5M", valuation_cap: "$12M", min_check: "$5,000", min_tier: 5000,
-    how_found: "Sample deal for App Review. Made up: no real company, founder or round.",
     why_now: "Sample text: farm labor is short and growers are paying more for chemicals." },
-  { id: "5a3e0000-0000-4000-8000-0000000000d2", company: "Sample: Harbor Health Records", sector: "Health",
+  { id: "5a3e0000-0000-4000-8000-0000000000d2", by: P_PRIYA, days: 7, company: "Sample: Harbor Health Records", sector: "Health",
     one_liner: "One plain record of a patient's visits that the patient owns and can share with any doctor.", round_type: "Priced round",
     raise_amount: "$3M", valuation_cap: "$20M", min_check: "$10,000", min_tier: 10000,
-    how_found: "Sample deal for App Review. Made up: no real company, founder or round.",
     why_now: "Sample text: new rules make clinics hand records to patients on request." },
-  { id: "5a3e0000-0000-4000-8000-0000000000d3", company: "Sample: Kiln Housing", sector: "Housing",
+  { id: "5a3e0000-0000-4000-8000-0000000000d3", by: P_DAVID, days: 6, company: "Sample: Kiln Housing", sector: "Housing",
     one_liner: "Factory-built starter homes that go up in a week and cost a third less.", round_type: "SAFE",
     raise_amount: "$2M", valuation_cap: "$15M", min_check: "$25,000", min_tier: 25000,
-    how_found: "Sample deal for App Review. Made up: no real company, founder or round.",
     why_now: "Sample text: towns are changing zoning to allow smaller homes." },
+  { id: "5a3e0000-0000-4000-8000-0000000000d4", by: P_ELENA, days: 4, company: "Sample: Quarry Labs", sector: "Climate",
+    one_liner: "Cement that cures with half the carbon and costs the same, made from mine waste.", round_type: "SAFE",
+    raise_amount: "$2.5M", valuation_cap: "$18M", min_check: "$10,000", min_tier: 10000,
+    why_now: "Sample text: builders are starting to pay more for low-carbon concrete." },
+  { id: "5a3e0000-0000-4000-8000-0000000000d5", by: P_MARCUS, days: 2, company: "Sample: Millbrook Robotics", sector: "Manufacturing",
+    one_liner: "Robot arms that small machine shops can set up in an afternoon, no programmer needed.", round_type: "Priced round",
+    raise_amount: "$4M", valuation_cap: "$25M", min_check: "$15,000", min_tier: 15000,
+    why_now: "Sample text: small shops can't hire enough machinists." },
+  { id: "5a3e0000-0000-4000-8000-0000000000d6", by: P_PRIYA, days: 1, company: "Sample: Kestrel Grid", sector: "Energy",
+    one_liner: "Batteries that sit next to factories and sell power back when prices are high.", round_type: "SAFE",
+    raise_amount: "$1M", valuation_cap: "$10M", min_check: "$5,000", min_tier: 5000,
+    why_now: "Sample text: power prices swing more each year." },
+];
+// Made-up calls: [deal, member, yes, why]
+const SAMPLE_CALLS = [
+  [0, P_PRIYA, 1, "Sample call: growers I know would pay for this today."], [0, P_DAVID, 1, "Sample call: simple hardware, clear buyer."],
+  [0, P_ELENA, 0, "Sample call: robots in mud break often; I'd wait for field data."],
+  [1, P_SAM, 1, "Sample call: patients want this and clinics have to allow it."], [1, P_MARCUS, 0, "Sample call: hospitals buy slowly."],
+  [2, P_SAM, 1, "Sample call: cheaper homes sell themselves."], [2, P_PRIYA, 1, "Sample call: the factory is already running."],
+  [2, P_ELENA, 1, "Sample call: zoning is moving their way."],
+  [3, P_DAVID, 1, "Sample call: same price, less carbon is an easy sell."], [3, P_MARCUS, 1, "Sample call: strong founders, real pilots."],
+  [4, P_SAM, 1, "Sample call: every shop owner I asked wants one."], [4, P_ELENA, 0, "Sample call: big players could copy this."],
+  [5, P_DAVID, 1, "Sample call: good timing and a small first check."],
+];
+const SAMPLE_UPDATES = [
+  [0, P_SAM, "Sample update: the founders sent their first-quarter numbers."],
+  [3, P_ELENA, "Sample update: a second builder signed a pilot."],
+  [4, P_MARCUS, "Sample update: the founders added a demo video."],
 ];
 async function ensureReviewAccount(env, email) {
-  const t = now(), q = (sql, ...a) => env.DB.prepare(sql).bind(...a);
+  const t = now(), day = 86400, q = (sql, ...a) => env.DB.prepare(sql).bind(...a);
   const u0 = await env.DB.prepare("SELECT id, status FROM users WHERE email = ?").bind(email).first();
   if (!u0) await insertRow(env, "users", { id: crypto.randomUUID(), email, created_at: t, name: "App Review", role: "observer", status: "active" }).run();
   else if (u0.status !== "active") await q("UPDATE users SET status = 'active' WHERE id = ?", u0.id).run();
   const u = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
   await env.DB.batch([
     q("INSERT OR IGNORE INTO hunts (id, name, created_at) VALUES (?, 'Sample hunt (App Review)', ?)", SAMPLE_HUNT, t),
-    q(`INSERT OR IGNORE INTO users (id, email, created_at, name, role, status, demo, notify_deals, notify_digest, headline, bio)
-       VALUES (?, 'sample-member@example.invalid', ?, 'Sam Sample', 'observer', 'active', 1, 0, 0, 'Made-up member for App Review',
-       'This member is made up, so the reviewer can try Report and Block without touching anyone real.')`, SAMPLE_MEMBER, t),
+    ...SAMPLE_PEOPLE.map((p, i) => q(`INSERT OR IGNORE INTO users (id, email, created_at, name, role, status, demo, notify_deals, notify_digest, headline, bio)
+       VALUES (?, ?, ?, ?, 'observer', 'active', 1, 0, 0, 'Made-up member for App Review',
+       'This member is made up, so the reviewer can try Report and Block without touching anyone real.')`,
+      p.id, i ? `sample-member-${i + 1}@example.invalid` : "sample-member@example.invalid", t, p.name)),
     q("UPDATE users SET role = 'observer', demo = 1, notify_deals = 0, notify_digest = 0, terms_accepted_at = COALESCE(terms_accepted_at, ?) WHERE id = ?", t, u.id),
     q("DELETE FROM memberships WHERE person = ? AND hunt != ?", u.id, SAMPLE_HUNT),
-    q("INSERT OR IGNORE INTO memberships (person, hunt, role, joined_at) VALUES (?, ?, 'lead', ?)", SAMPLE_MEMBER, SAMPLE_HUNT, t),
+    ...SAMPLE_PEOPLE.map((p, i) => q("INSERT OR IGNORE INTO memberships (person, hunt, role, joined_at) VALUES (?, ?, ?, ?)", p.id, SAMPLE_HUNT, i ? "member" : "lead", t)),
     q("INSERT OR IGNORE INTO memberships (person, hunt, role, joined_at) VALUES (?, ?, 'member', ?)", u.id, SAMPLE_HUNT, t),
     ...SAMPLE_DEALS.map((d) => q(`INSERT OR IGNORE INTO deals (id, poster_id, company, sector, one_liner, round_type, raise_amount, valuation_cap,
        min_check, min_tier, how_found, why_now, status, home_hunt, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'reviewing', ?, ?, ?)`,
-      d.id, SAMPLE_MEMBER, d.company, d.sector, d.one_liner, d.round_type, d.raise_amount, d.valuation_cap, d.min_check, d.min_tier,
-      d.how_found, d.why_now, SAMPLE_HUNT, t, t)),
-    q(`INSERT OR IGNORE INTO deal_updates (id, deal_id, member_id, body, created_at)
-       VALUES ('5a3e0000-0000-4000-8000-0000000000e1', ?, ?, 'Sample update: the founders sent their first-quarter numbers.', ?)`, SAMPLE_DEALS[0].id, SAMPLE_MEMBER, t),
+      d.id, d.by, d.company, d.sector, d.one_liner, d.round_type, d.raise_amount, d.valuation_cap, d.min_check, d.min_tier,
+      SAMPLE_NOTE, d.why_now, SAMPLE_HUNT, t - d.days * day, t - d.days * day)),
+    // The first three sample deals predate Dec 10: move them to their new made-up sharers.
+    ...SAMPLE_DEALS.map((d) => q("UPDATE deals SET poster_id = ?, how_found = ? WHERE id = ? AND home_hunt = ?", d.by, SAMPLE_NOTE, d.id, SAMPLE_HUNT)),
+    ...SAMPLE_CALLS.map(([i, m, yes, why]) => q("INSERT OR IGNORE INTO scores (deal_id, member_id, yes, why, updated_at) VALUES (?, ?, ?, ?, ?)",
+      SAMPLE_DEALS[i].id, m, yes, why, t - SAMPLE_DEALS[i].days * day + 3600)),
+    ...SAMPLE_UPDATES.map(([i, m, body], k) => q("INSERT OR IGNORE INTO deal_updates (id, deal_id, member_id, body, created_at) VALUES (?, ?, ?, ?, ?)",
+      `5a3e0000-0000-4000-8000-0000000000e${k + 1}`, SAMPLE_DEALS[i].id, m, body, t - day)),
   ]);
 }
 
@@ -967,16 +1042,14 @@ async function letInWaiting(env) {
   if (results.length) await notify(env, { type: "changed", what: "members" });
 }
 
-// Creates an account (or brings back a past one with the same email) and puts it in the first hunt.
+// Creates an account (or brings back a past one with the same email). It joins no hunt: hunts are groups people
+// choose (Dec 11, Jonathan: a deal goes only to the people the sharer chooses, never to everyone by default).
 async function admit(env, { email, name, role, invitedBy, keepName = false }) {
   const cohort = null;   // no more group labels (Nov 19)
   const existing = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
   if (existing) await env.DB.prepare(`UPDATE users SET status = 'active', name = ${keepName ? "COALESCE(name, ?)" : "?"}, role = ?, invited_by = ?, cohort = ? WHERE id = ?`)
     .bind(name, role, invitedBy, cohort, existing.id).run();
   else await insertRow(env, "users", { id: crypto.randomUUID(), email, created_at: now(), name, role, status: "active", invited_by: invitedBy, cohort }).run();
-  if (role !== "observer") await env.DB.prepare(`INSERT OR IGNORE INTO memberships (person, hunt, role, joined_at)
-    SELECT u.id, (SELECT id FROM hunts ORDER BY created_at, id LIMIT 1), 'member', ?1 FROM users u
-    WHERE u.email = ?2 AND EXISTS (SELECT 1 FROM hunts) AND NOT EXISTS (SELECT 1 FROM memberships m WHERE m.person = u.id)`).bind(now(), email).run();
 }
 
 // ---------------------------------------------------------------- hunts
@@ -1000,15 +1073,50 @@ async function listHunts(env, me) {
   return json({ hunts: mine.results, invites: invites.results });
 }
 
+// A new hunt, optionally with people picked from Hunters (Dec 11: the share form lets someone with no hunt pick
+// who sees their deal). Picked people get an invite, never a membership: joining stays their choice (I8).
 async function createHunt(request, env, me) {
-  const name = huntName((await readJson(request)).name);
+  const b = await readJson(request);
+  const name = huntName(b.name);
+  const picked = Array.isArray(b.invite) ? [...new Set(b.invite.filter((x) => typeof x === "string" && /^[0-9a-f-]{36}$/.test(x) && x !== me.id))].slice(0, INVITES_PER_DAY) : [];
   const id = crypto.randomUUID(), t = now();
   await env.DB.batch([
     env.DB.prepare("INSERT INTO hunts (id, name, created_at) VALUES (?, ?, ?)").bind(id, name, t),
     env.DB.prepare("INSERT INTO memberships (person, hunt, role, joined_at) VALUES (?, ?, 'lead', ?)").bind(me.id, id, t),
   ]);
-  return json({ ok: true, id });
+  let invited = 0;
+  for (const pid of picked) {
+    const them = await env.DB.prepare("SELECT email FROM users WHERE id = ? AND status = 'active' AND role != 'observer' AND COALESCE(demo, 0) = COALESCE(?, 0)").bind(pid, me.demo ? 1 : 0).first();
+    if (!them) continue;
+    if (!(await allow(env, `invite:${me.id}`, INVITES_PER_DAY, 86400))) break;
+    const r = await env.DB.prepare("INSERT OR IGNORE INTO hunt_invites (hunt, email, invited_by, created_at) VALUES (?, ?, ?, ?)").bind(id, them.email, me.id, t).run();
+    if (r.meta.changes) { await sendHuntInvite(env, me, name, them.email); invited++; }
+  }
+  if (invited) await notify(env, { type: "changed", what: "hunts" });
+  return json({ ok: true, id, invited });
 }
+
+async function sendHuntInvite(env, me, huntName, email) {
+  const who = me.name || me.email, link = `${RP_ORIGIN}/app#/hunts`;
+  await sendMail(env, email, `${who} invited you to ${huntName}`,
+    `${who} invited you to join ${huntName}, a hunt on Stag Hunt. Joining is your choice.\n\n${link}`,
+    mailLayout(env.APP_NAME, mailKicker("Hunt invite") + mailTitle(escHtml(huntName)) +
+      mailPara(`${escHtml(who)} invited you to join this hunt. Joining is your choice, and you can leave any time.`, 6) + mailBtn(link, "See the invite")));
+}
+
+// To someone not on Stag Hunt yet: who invited them, to which hunt, and a link that makes their account.
+// After sign-up the app opens Hunts, where the invite waits; joining stays their choice (I8).
+function joinInviteMail(env, me, huntName, email) {
+  const who = me.name || me.email, link = `${RP_ORIGIN}/login?invite=1&email=${encodeURIComponent(email)}`;
+  return [`${who} invited you to ${huntName} on Stag Hunt`,
+    `${who} invited you to join ${huntName}, a hunt on Stag Hunt.\n\nStag Hunt lets investors share the ethical private deals they back, so everyone sees more good ones. No fees. No carry.\n\nMake your free account with this email address, no password needed. The invite will be waiting:\n${link}`,
+    mailLayout(env.APP_NAME, mailKicker("You're invited") + mailTitle(escHtml(huntName)) +
+      mailPara(`${escHtml(who)} invited you to join this hunt on Stag Hunt.`, 6) +
+      mailPara("Stag Hunt lets investors share the ethical private deals they back, so everyone sees more good ones. No fees. No carry.", 6) +
+      mailBtn(link, "Join Stag Hunt") +
+      mailNote("Sign up with this email address, no password needed. The invite will be waiting."), "", false)];
+}
+const sendJoinInvite = (env, me, huntName, email) => sendMail(env, email, ...joinInviteMail(env, me, huntName, email));
 
 async function getHunt(env, me, id) {
   const role = await myRole(env, me, id);
@@ -1051,14 +1159,13 @@ async function huntAction(request, env, me, id, action) {
     if (them && await env.DB.prepare("SELECT 1 FROM memberships WHERE person = ? AND hunt = ?").bind(them.id, id).first()) bad("They're already in this hunt.");
     const r = await env.DB.prepare("INSERT OR IGNORE INTO hunt_invites (hunt, email, invited_by, created_at) VALUES (?, ?, ?, ?)").bind(id, email, me.id, t).run();
     if (them && r.meta.changes) {
-      const who = me.name || me.email, link = `${RP_ORIGIN}/app#/hunts`;
-      await sendMail(env, email, `${who} invited you to ${hunt.name}`,
-        `${who} invited you to join ${hunt.name}, a hunt on Stag Hunt. Joining is your choice.\n\n${link}`,
-        mailLayout(env.APP_NAME, mailKicker("Hunt invite") + mailTitle(escHtml(hunt.name)) +
-          mailPara(`${escHtml(who)} invited you to join this hunt. Joining is your choice, and you can leave any time.`, 6) + mailBtn(link, "See the invite")));
+      await sendHuntInvite(env, me, hunt.name, email);
       await notify(env, { type: "changed", what: "hunts" });
     }
-    return json({ ok: true, member: !!them });
+    // Dec 11 (Jonathan): someone not on Stag Hunt yet gets an email too, asking them to make an account,
+    // with the hunt waiting for them once they do. Inviting the same email again sends it again.
+    const sent = !them && await sendJoinInvite(env, me, hunt.name, email);
+    return json({ ok: true, member: !!them, emailed: !!them ? !!r.meta.changes : sent });
   }
 
   if (action === "join" || action === "decline") {
@@ -1112,7 +1219,7 @@ async function contactUs(request, env) {
 async function dataInterest(request, env) {
   const b = await readJson(request);
   if (b.website) return json({ ok: true });                       // honeypot
-  const variant = b.variant === "50" || b.variant === "100" ? b.variant : null;
+  const variant = ["50", "100", "250"].includes(b.variant) ? b.variant : null;   // Dec 10: 250 is the price shown now
   const event = b.event === "view" || b.event === "reserve" ? b.event : null;
   if (!variant || !event) bad("Something went wrong. Please reload the page.");
   const ip = clientIp(request);
@@ -1182,7 +1289,7 @@ async function priceTestResults(env) {
 // A member takes the call, then posts it as their own deal. Nothing reaches
 // the Deals list without a member behind it.
 
-async function applyFounder(request, env) {
+async function applyFounder(request, env, ctx) {
   const b = await readJson(request);
   if (b.hp) return json({ ok: true });                            // honeypot
   const ip = clientIp(request);
@@ -1202,15 +1309,24 @@ async function applyFounder(request, env) {
     technical: b.technical === "yes" ? 1 : b.technical === "no" ? 0 : null, repeat_founder: b.repeat_founder === "yes" ? 1 : b.repeat_founder === "no" ? 0 : null,
     years_in_field: Number.isInteger(+b.years_in_field) && +b.years_in_field >= 0 && +b.years_in_field <= 60 && String(b.years_in_field).trim() !== "" ? +b.years_in_field : null,
     school: clean(b.school, 120),
+    // Dec 10: the cathedral, then the bricks (migration 0048). Optional; startup rounds only.
+    specific_knowledge: clean(b.specific_knowledge, 600), team: clean(b.team, 400), vision: clean(b.vision, 400), milestones: clean(b.milestones, 400),
+    biggest_risk: clean(b.biggest_risk, 300), burn: clean(b.burn, 80), raised_so_far: clean(b.raised_so_far, 300), round_buys: clean(b.round_buys, 300),
+    price_reason: clean(b.price_reason, 400), committed: clean(b.committed, 300),
   };
+  if (!STARTUP_ROUNDS.includes(b.round_type)) for (const k of STARTUP_DEPTH) a[k] = null;
   if (!a.founder_name || !a.founder_email) bad("Add your name and a valid email.");
-  if (!a.why_you) bad("Say why you're the one to build this.");
-  if (!a.company || !a.one_liner) bad("Add the company name and what it does.");
-  if (!a.customers || !a.traction || !a.acquisition || !a.competition) bad("Answer the four questions under Where it is today. \"None yet\" is a fine answer.");
-  if (!a.end_state || !a.flywheel || !a.next_goal || !a.blocker) bad("Answer the four questions under Where it's going.");
+  // Dec 10: anyone raising private capital can apply. Startup questions are required only for startup rounds.
   if (!a.round_type) bad("Pick how you're raising.");
+  const startupRaise = STARTUP_ROUNDS.includes(a.round_type);
+  if (!a.why_you) bad(startupRaise ? "Say why you're the one to build this." : "Say why you're the right person for this.");
+  if (!a.company || !a.one_liner) bad("Add the name and what it is.");
+  if (startupRaise && (!a.customers || !a.traction || !a.acquisition || !a.competition)) bad("Answer the four questions under Where it is today. \"None yet\" is a fine answer.");
+  if (startupRaise && (!a.end_state || !a.flywheel)) bad("Answer the questions under Where it's going.");
+  if (!a.next_goal || !a.blocker) bad("Answer what your next goal is and what's blocking it.");
   if (!a.why_now) bad("Add a line on why now.");
-  if (!a.stage || !a.region || !a.revenue || a.technical == null || a.repeat_founder == null || a.years_in_field == null) bad("Answer the questions about your team, stage, location and revenue.");
+  if (!a.region) bad("Say where it's based.");
+  if (startupRaise && (!a.stage || !a.revenue || a.technical == null || a.repeat_founder == null || a.years_in_field == null)) bad("Answer the questions about your team, stage and revenue.");
   // A founder who did the spoken interview doesn't need a video: members hear the recording
   const iv = /^[0-9a-f-]{36}$/.test(b.interview_id || "") ? await env.DB.prepare(
     "SELECT id FROM interviews i WHERE id = ? AND transcript IS NOT NULL AND NOT EXISTS (SELECT 1 FROM applications WHERE interview_id = i.id)").bind(b.interview_id).first() : null;
@@ -1223,13 +1339,35 @@ async function applyFounder(request, env) {
   if (dup) return json({ ok: true });                             // already have it
   // Each address gets at most two receipts a day, so the form can't be used to send mail to someone over and over.
   if (!(await allow(env, `apply-to:${a.founder_email}`, 2, 86400))) return json({ error: "rate_limited", message: "We already have applications from this email today. Try again tomorrow." }, 429);
-  await insertRow(env, "applications", { id: crypto.randomUUID(), ...a, created_at: now() }).run();
+  // Dec 10: applied through a firm's link. The application goes to that firm only if the founder ticked the box.
+  const firm = typeof b.firm === "string" && /^[a-z0-9-]{1,40}$/.test(b.firm)
+    ? await env.DB.prepare("SELECT * FROM firm_links WHERE slug = ? AND approved_at IS NOT NULL").bind(b.firm).first() : null;
+  // Dec 11 (Jonathan: "for stag hunt we only do really stag deals"): a firm link sends the application to that firm
+  // alone. It never enters the shared Applications pool; the firm can take the call and share it as their own deal.
+  if (firm && firm.deal_types === "startup" && !STARTUP_ROUNDS.includes(a.round_type))   // a startups-only firm (0050)
+    bad(`${firm.name} backs startups only. Pick SAFE, convertible note or priced round.`);
+  if (firm && b.firm_consent !== true) bad(`Tick the box to send it to ${firm.name}. To reach all Stag Hunt members instead, apply at staghunts.com/apply.`);
+  if (firm) { a.firm_user_id = firm.user_id; a.firm_consent_at = now(); }
+  // end_state and flywheel are NOT NULL in the table (0015) but optional for non-startup rounds since Dec 10.
+  a.end_state ??= ""; a.flywheel ??= "";
+  const appId = crypto.randomUUID();
+  await insertRow(env, "applications", { id: appId, ...a, created_at: now() }).run();
+  if (a.firm_user_id) ctx.waitUntil(sendToFirm(env, firm, { id: appId, ...a }).catch((e) => console.error("firm send", e)));
+  if (a.firm_user_id) {
+    await sendMail(env, a.founder_email, `We got your application: ${a.company}`,
+      `Hi ${a.founder_name.split(" ")[0]},\n\nWe got your application for ${a.company} and sent it to ${firm.name}, as you asked. Only ${firm.name} receives it. If they want to talk, they'll email you directly.\n\nStag Hunt`,
+      emailShell(env.APP_NAME,
+        mailTitle("We got your application") +
+        mailPara(`Hi ${escHtml(a.founder_name.split(" ")[0])}. We got your application for <b>${escHtml(a.company)}</b> and sent it to ${escHtml(firm.name)}, as you asked. Only ${escHtml(firm.name)} receives it. If they want to talk, they'll email you directly.`)));
+    await notify(env, { type: "changed", what: "inbound" });
+    return json({ ok: true, firm: firm.name });
+  }
   await sendMail(env, a.founder_email, `We got your application: ${a.company}`,
-    `Hi ${a.founder_name.split(" ")[0]},\n\nWe got your application for ${a.company}. Members whose check size fits your round can now read it. If one of them wants to talk, they'll email you directly.\n\nIf you don't hear back, it doesn't mean the company is bad. Members only take calls that fit what they invest in. Stag Hunt itself doesn't invest. Each member decides alone, with their own money.\n\nStag Hunt`,
+    `Hi ${a.founder_name.split(" ")[0]},\n\nWe got your application for ${a.company}.${a.firm_user_id ? ` As you asked, we also sent it to ${firm.name}.` : ""} Members whose check size fits your round can now read it. If one of them wants to talk, they'll email you directly.\n\nNo reply doesn't mean the company is bad, only that it didn't fit what members invest in. Stag Hunt doesn't invest; each member decides alone.\n\nStag Hunt`,
     emailShell(env.APP_NAME,
       mailTitle("We got your application") +
-      mailPara(`Hi ${escHtml(a.founder_name.split(" ")[0])}. We got your application for <b>${escHtml(a.company)}</b>. Members whose check size fits your round can now read it. If one of them wants to talk, they'll email you directly.`) +
-      mailNote("If you don't hear back, it doesn't mean the company is bad. Members only take calls that fit what they invest in. Stag Hunt itself doesn't invest. Each member decides alone, with their own money.", 0)));
+      mailPara(`Hi ${escHtml(a.founder_name.split(" ")[0])}. We got your application for <b>${escHtml(a.company)}</b>.${a.firm_user_id ? ` As you asked, we also sent it to ${escHtml(firm.name)}.` : ""} Members whose check size fits your round can now read it. If one of them wants to talk, they'll email you directly.`) +
+      mailNote("No reply doesn't mean the company is bad, only that it didn't fit what members invest in. Stag Hunt doesn't invest; each member decides alone.", 0)));
   await notify(env, { type: "changed", what: "inbound" });
   // Dec 3: admins get an email for every founder application (company and sector only; the rest is in Inbound).
   await emailAdmins(env, `Stag Hunt: founder application from ${a.company}`,
@@ -1244,19 +1382,27 @@ const APP_SQL = `SELECT a.*, COALESCE(u.name, u.email) AS claimer_name FROM appl
 // fits it (I16), and whoever took the call. The App Review demo sees none. Admins can open any, to remove spam.
 // Dec 3 (red team): a checkbox and 30 days are cheap to fake, so applications also need the member to have
 // shared at least one deal of their own. Admins follow their check size as before.
-const seesApp = (me, a) => a.claimed_by === me.id || (!me.demo && cleared(me) && (me.hasShared || me.role === "admin") && (seesAll(me) || a.min_tier == null || a.min_tier <= me.tier));
+// Dec 11 (Jonathan): a founder who ticked the box on a member's firm link sent it to that member, so it is always
+// in their Applications, marked "Sent to you", with the founder's email (the founder agreed to send it).
+// Dec 11: and only to them. A firm-link application stays out of everyone else's pool (admins can still open it by id).
+const sentToMe = (me, a) => !!a.firm_user_id && a.firm_user_id === me.id && !!a.firm_consent_at;
+const seesApp = (me, a) => a.claimed_by === me.id || sentToMe(me, a) || (!a.firm_user_id && !me.demo && cleared(me) && (me.hasShared || me.role === "admin") && (seesAll(me) || a.min_tier == null || a.min_tier <= me.tier));
 async function listInbound(env, me) {
   const { results } = await env.DB.prepare(APP_SQL + " WHERE a.status IN ('open','claimed') ORDER BY a.created_at DESC").all();
   const mine = results.filter((a) => seesApp(me, a));
-  return json({ applications: mine.map(({ founder_email, ...x }) => x), needs_share: !me.hasShared && me.role !== "admin" });
+  const toMe = mine.some((a) => sentToMe(me, a));
+  return json({ applications: mine.map(({ founder_email, firm_user_id, ...x }) => (sentToMe(me, { firm_user_id, ...x }) ? { ...x, founder_email, to_me: true } : x)),
+    needs_share: !me.hasShared && me.role !== "admin" && !toMe });
 }
 async function getApplication(env, me, id) {
   const a = await env.DB.prepare(APP_SQL + " WHERE a.id = ?").bind(id).first();
   if (!a || (!seesApp(me, a) && me.role !== "admin")) throw new HttpError(404, "not_found", "Application not found.");
   const mine = a.claimed_by === me.id;
-  if (!mine && me.role !== "admin") delete a.founder_email;   // one member reaches out, not twelve
+  a.to_me = sentToMe(me, a);
+  if (!mine && !a.to_me && me.role !== "admin") delete a.founder_email;   // one member reaches out, not twelve
+  delete a.firm_user_id;
   // Dec 3: the spoken interview (transcript and recording) is only for the member who took the call, and admins.
-  if (a.interview_id && (mine || me.role === "admin")) a.interview = (await env.DB.prepare("SELECT transcript, duration_secs FROM interviews WHERE id = ?").bind(a.interview_id).first()) || null;
+  if (a.interview_id && (mine || a.to_me || me.role === "admin")) a.interview = (await env.DB.prepare("SELECT transcript, duration_secs FROM interviews WHERE id = ?").bind(a.interview_id).first()) || null;
   else if (a.interview_id) a.pitched_aloud = true;
   // Dec 6: the call the member set up, for the member who took it and admins.
   if (mine || me.role === "admin") a.call = callView(await latestCall(env, id));
@@ -1264,7 +1410,7 @@ async function getApplication(env, me, id) {
   return json({ application: a, mine, calendar_ready });
 }
 async function claimApplication(env, me, id, action) {
-  const a = await env.DB.prepare("SELECT claimed_by, min_tier FROM applications WHERE id = ?").bind(id).first();
+  const a = await env.DB.prepare("SELECT claimed_by, min_tier, firm_user_id, firm_consent_at FROM applications WHERE id = ?").bind(id).first();
   if (!a || (!seesApp(me, a) && me.role !== "admin")) throw new HttpError(404, "not_found", "Application not found.");
   const r = action === "claim"
     ? await env.DB.prepare("UPDATE applications SET status = 'claimed', claimed_by = ?, claimed_at = ? WHERE id = ? AND status = 'open'").bind(me.id, now(), id).run()
@@ -1273,6 +1419,84 @@ async function claimApplication(env, me, id, action) {
   if (action === "release") await endCall(env, await latestCall(env, id), "canceled");   // the founder's link closes and any invite is canceled
   await notify(env, { type: "changed", what: "inbound", id });
   return json({ ok: true });
+}
+
+// ---------------------------------------------------------------- firm links (Dec 10)
+// See src/firms.js. One link per member account; it works once an admin approves it.
+
+async function publicFirmLink(env, slug) {
+  const f = await env.DB.prepare("SELECT name, deal_types FROM firm_links WHERE slug = ? AND approved_at IS NOT NULL").bind(slug).first();
+  if (!f) throw new HttpError(404, "not_found", "That firm link isn't active.");
+  return json({ name: f.name, slug, deal_types: f.deal_types ? f.deal_types.split(",") : [] });
+}
+const firmView = (f) => f && { slug: f.slug, name: f.name, link: `${RP_ORIGIN}/f/${f.slug}`, webhook_host: f.webhook_host, approved: !!f.approved_at,
+  deal_types: f.deal_types ? f.deal_types.split(",") : [], last_sent_at: f.last_sent_at, last_status: f.last_status };
+async function getMyFirm(env, me) {
+  return json({ firm: firmView(await env.DB.prepare("SELECT * FROM firm_links WHERE user_id = ?").bind(me.id).first()) });
+}
+async function saveMyFirm(request, env, me) {
+  const b = await readJson(request);
+  const name = clean(b.name, 80);
+  if (!name) bad("Add your firm's name.");
+  const slug = clean(b.slug, 40) ? String(b.slug).trim().toLowerCase() : slugify(name);
+  const slugErr = checkSlug(slug); if (slugErr) bad(slugErr);
+  const old = await env.DB.prepare("SELECT * FROM firm_links WHERE user_id = ?").bind(me.id).first();
+  const taken = await env.DB.prepare("SELECT user_id FROM firm_links WHERE slug = ?").bind(slug).first();
+  if (taken && taken.user_id !== me.id) bad("That link is taken. Try another.");
+  // The webhook: a new address replaces the old one; "keep" leaves it; empty turns it off (email copies continue).
+  let box = old ? old.webhook_box : null, host = old ? old.webhook_host : null;
+  if (b.webhook_url !== undefined && b.webhook_url !== "keep") {
+    const w = checkWebhook(b.webhook_url); if (w.error) bad(w.error);
+    box = w.url ? await encryptToken(env.AUTH_SECRET, w.url) : null; host = w.host;
+  }
+  // A new name or link needs an admin's look again, so nobody can switch an approved link to pose as someone else.
+  const approved = old && old.name === name && old.slug === slug ? old.approved_at : null;
+  // Dec 11: what the firm invests in. Not part of the identity check, so changing it keeps the approval.
+  const deals = b.deal_types === undefined ? (old ? old.deal_types : null) : cleanDealTypes(b.deal_types);
+  await env.DB.prepare(`INSERT INTO firm_links (user_id, slug, name, webhook_box, webhook_host, approved_at, created_at, updated_at, deal_types) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7, ?8)
+    ON CONFLICT(user_id) DO UPDATE SET slug = ?2, name = ?3, webhook_box = ?4, webhook_host = ?5, approved_at = ?6, updated_at = ?7, deal_types = ?8`)
+    .bind(me.id, slug, name, box, host, approved, now(), deals).run();
+  if (!approved) await emailAdmins(env, `Stag Hunt: firm link to approve, ${name}`,
+    `${me.name || me.email} (${me.email}) set up a firm link for ${name}: ${RP_ORIGIN}/f/${slug}\n\nCheck they really work there, then approve it in Admin: ${RP_ORIGIN}/app#/admin`,
+    mailKicker("Firm link") + mailTitle(escHtml(name)) + mailNote(escHtml(`${me.name || me.email} · ${RP_ORIGIN}/f/${slug}`)) +
+    mailPara("Check they really work there before approving, so nobody can pose as a real firm.") +
+    mailBtn(`${RP_ORIGIN}/app#/admin`, "Open Admin")).catch(() => {});
+  return getMyFirm(env, me);
+}
+async function testMyFirm(env, me) {
+  const f = await env.DB.prepare("SELECT * FROM firm_links WHERE user_id = ?").bind(me.id).first();
+  if (!f || !f.webhook_box) bad("Add a webhook address first.");
+  if (!(await allow(env, `firm-test:${me.id}`, 10, 3600))) bad("That's a lot of tests. Try again in an hour.");
+  const r = await postToWebhook(fetch, await decryptToken(env.AUTH_SECRET, f.webhook_box), { ...firmPayload({ ...SAMPLE_APP, firm_consent_at: now() }, f, now()), test: true });
+  await env.DB.prepare("UPDATE firm_links SET last_status = ? WHERE user_id = ?").bind(`test ${r.status}`, me.id).run();
+  return json({ ok: r.ok, status: r.status });
+}
+// The founder said yes: the webhook (if set) and an email to the person who made the link.
+async function sendToFirm(env, firm, app) {
+  const t = now(), payload = firmPayload(app, firm, t);
+  let status = "email only";
+  if (firm.webhook_box) status = (await postToWebhook(fetch, await decryptToken(env.AUTH_SECRET, firm.webhook_box), payload)).status;
+  const owner = await env.DB.prepare("SELECT email, name FROM users WHERE id = ?").bind(firm.user_id).first();
+  if (owner && owner.email) {
+    const rows = [["Founder", `${payload.founder_name} <${payload.founder_email}>`], ["LinkedIn or site", payload.founder_link], ["Company", payload.company_name],
+      ["Website", payload.company_website], ["What it does", payload.one_liner], ["Space", payload.sector], ["Round", [payload.round_type, payload.raise_amount, payload.valuation_cap].filter(Boolean).join(", ")],
+      ["Smallest check", payload.min_check], ["Closes", payload.deadline], ["Deck", payload.deck_url], ["Video", payload.video_url], ["Why them", payload.why_you], ["Why now", payload.why_now],
+      ["Customers", payload.customers], ["Numbers", payload.traction]].filter(([, v]) => v);
+    await sendMail(env, owner.email, `New founder through your link: ${payload.company_name}`,
+      `${payload.founder_name} applied through ${payload.firm_link} and asked us to send it to ${firm.name}.\n\n` + rows.map(([k, v]) => `${k}: ${v}`).join("\n") + `\n\nWebhook: ${status}.\n\nStag Hunt`,
+      emailShell(env.APP_NAME, mailKicker(`Through your link`) + mailTitle(escHtml(payload.company_name)) +
+        mailPara(`${escHtml(payload.founder_name)} applied through your link and asked us to send it to ${escHtml(firm.name)}.`) +
+        rows.map(([k, v]) => mailNote(`<b>${escHtml(k)}:</b> ${escHtml(v)}`)).join("") + mailNote(`Webhook: ${escHtml(status)}.`, 0))).catch(() => {});
+  }
+  await env.DB.batch([
+    env.DB.prepare("UPDATE applications SET firm_sent_at = ? WHERE id = ?").bind(t, app.id),
+    env.DB.prepare("UPDATE firm_links SET last_sent_at = ?, last_status = ? WHERE user_id = ?").bind(t, status, firm.user_id),
+  ]);
+}
+async function adminFirms(env) {
+  const { results } = await env.DB.prepare(`SELECT f.user_id, f.slug, f.name, f.webhook_host, f.approved_at, f.created_at, f.last_sent_at, f.last_status, u.name AS owner_name, u.email AS owner_email,
+    (SELECT COUNT(*) FROM applications a WHERE a.firm_user_id = f.user_id) AS sent FROM firm_links f LEFT JOIN users u ON u.id = f.user_id ORDER BY f.approved_at IS NOT NULL, f.created_at DESC`).all();
+  return json({ firms: results });
 }
 
 // ---------------------------------------------------------------- founder calls (Dec 6)
@@ -1743,6 +1967,7 @@ function dealFields(b, partial = false) {
     one_liner: clean(b.one_liner, 400),
     round_type: ROUND_TYPES.includes(b.round_type) || OLD_ROUND_TYPES.includes(b.round_type) ? b.round_type : null,
     raise_amount: clean(b.raise_amount, 80),
+    room_left: clean(b.room_left, 80),
     valuation_cap: clean(b.valuation_cap, 80),
     discount: clean(b.discount, 80),
     min_tier: dollars(b.min_tier),
@@ -1769,21 +1994,22 @@ function dealFields(b, partial = false) {
   if (!partial) {
     if (!f.company) bad("Company name is required.");
     if (!f.one_liner) bad("Say what the company does.");
-    if (!f.round_type) bad("Pick the round type.");
+    if (!f.round_type) bad("Pick the type of deal.");
     if (!f.how_found) bad("Say how you came across this deal.");
     if (!f.why_now) bad("Add a one-line why now.");
     if (!f.min_tier) bad("Add the smallest check the founder takes, like $25,000.");
     if (!f.sector_key) bad("Pick the company's space.");
-    if (!f.stage) bad("Pick the company's stage.");
+    const startup = STARTUP_ROUNDS.includes(f.round_type);
+    if (startup && !f.stage) bad("Pick the company's stage.");
     if (!f.region) bad("Pick where the company is based.");
-    if (!f.revenue || f.technical == null || f.repeat_founder == null || f.years_in_field == null) bad("Answer the questions about the founders and revenue.");
+    if (startup && (!f.revenue || f.technical == null || f.repeat_founder == null || f.years_in_field == null)) bad("Answer the questions about the founders and revenue.");
   }
   if (f.sector_key && !f.sector) f.sector = SECTORS[f.sector_key];
   if (f.min_tier) f.min_check = tierLabel(f.min_tier);
   return f;
 }
 
-const MATERIAL_LABELS = ["Founder video", "Pitch deck", "Demo", "Data room", "Founder's link", "Memo", "Other"];
+const MATERIAL_LABELS = ["Founder video", "Pitch deck", "Demo", "Data room", "Founder's link", "Memo", "My notes", "Other"];
 function cleanMaterials(list) {
   if (!Array.isArray(list)) return null;
   const out = [];
@@ -1796,12 +2022,12 @@ function cleanMaterials(list) {
   return out.length ? JSON.stringify(out) : null;
 }
 
-// A member's call on a deal: do you want to meet the team, yes or no, with one line on why,
+// A member's call on a deal: would you invest, yes or no, with one line on why,
 // and whether you've already met them (a yes from someone who has counts for more).
 // The ten questions behind every check are optional: all ten (0-10, total out of 100) or none.
 const SCORE_KEYS = ["team", "problem", "product", "market", "moat", "money", "growth", "retention", "timing", "endgame"];
 function scoreFields(b) {
-  if (b.yes !== true && b.yes !== false) bad("Say yes or no: do you want to meet the team?");
+  if (b.yes !== true && b.yes !== false) bad("Say yes or no: would you invest?");
   if (b.met !== true && b.met !== false) bad("Say whether you've met the founders.");
   const s = { yes: b.yes ? 1 : 0, met: b.met ? 1 : 0, why: clean(b.why, 300), total: null,
     pass_reason: !b.yes && Object.hasOwn(PASS_REASONS, b.pass_reason) ? b.pass_reason : null };
@@ -1840,9 +2066,9 @@ async function createDeal(request, env, me, ctx) {
   const appId = typeof b.app_id === "string" && /^[0-9a-f-]{36}$/.test(b.app_id) ? b.app_id : null;
   if (appId && !(await env.DB.prepare("SELECT 1 FROM applications WHERE id = ? AND claimed_by = ? AND status = 'claimed'").bind(appId, me.id).first()))
     bad("Take the call on this application before posting it.");
-  // The deal's home hunt: the one named, or the bringer's only hunt.
+  // The deal's home hunt: always the one the bringer picked, even when they're in only one (Dec 11).
   const mine = (await env.DB.prepare("SELECT hunt FROM memberships WHERE person = ? ORDER BY joined_at, hunt").bind(me.id).all()).results.map((r) => r.hunt);
-  const home = mine.includes(b.home_hunt) ? b.home_hunt : mine.length === 1 ? mine[0] : null;
+  const home = mine.includes(b.home_hunt) ? b.home_hunt : null;
   if (!home) bad(mine.length ? "Choose which hunt this deal is for." : "Start or join a hunt before sharing a deal.");
   // A day's ceiling per account, so nobody can flood the hunt's inboxes with new-deal emails.
   if (!(await allow(env, `deals:${me.id}`, DEALS_PER_DAY, 86400))) throw new HttpError(429, "rate_limited", `You've shared ${DEALS_PER_DAY} deals today. Share the next one tomorrow.`);
@@ -2492,7 +2718,7 @@ const DRAFT_FIELDS = {
   next_goal: [300, "The next milestone the founder is chasing right now."],
   blocker: [300, "What the founder says stands between them and that next milestone."],
   why_now: [600, "Why the founder says the timing is right now."],
-  round_type: [40, "One of: SAFE, Convertible note, Priced round, Other. Empty if not said."],
+  round_type: [40, "One of: SAFE, Convertible note, Priced round, Private equity, Real estate, Private credit, Other. A fund or anything else is Other. Empty if not said."],
   raise_amount: [80, "How much they're raising, e.g. $1.5M."],
   valuation_cap: [80, "The valuation cap, e.g. $12M post."],
   discount: [80, "The discount, e.g. 20%."],
@@ -2504,6 +2730,7 @@ Rules:
 - If something was not clearly said, return an empty string for it. Never guess or infer.
 - Never give opinions, judgments or ratings of the company, team or market.
 - Keep each answer to one or two short sentences.
+- Write every field in English, whatever language was spoken. Keep names, numbers and currencies exactly as said.
 Fields:
 ${Object.entries(DRAFT_FIELDS).map(([k, [, d]]) => `- ${k}: ${d}`).join("\n")}`;
 
@@ -2601,11 +2828,13 @@ async function extractFields(env, transcript, fields, system, model = CLAUDE_DRA
   catch (e) { if (e instanceof HttpError) throw e; throw new HttpError(502, "ai_failed", "The draft didn't come through. Try again, or fill it in by hand."); }
   return keepSaid(f, fields);
 }
+// Dec 10: answers that mean "not said", in English and the languages the interviewer hears most.
+const NOT_SAID = /^(n\/?a|-+|none|unknown|empty|not (mentioned|stated|said|discussed|specified|given|provided)|no (mencionad[oa]|especificad[oa]|indicad[oa])|desconocid[oa]|ninguno|não (mencionad[oa]|informad[oa]|especificad[oa])|nenhum|desconhecid[oa]|non (mentionn[ée]e?|précisé|indiqué|specificat[oa]|menzionat[oa])|inconnu|aucun|nicht (erwähnt|angegeben|genannt)|unbekannt|keine?|niet (vermeld|genoemd)|onbekend|geen|nessun[oa]?|sconosciut[oa]|未提及|未提到|未说明|不详|无|言及なし|不明|なし|언급\s?없음|알 수 없음|없음|غير مذكور|غير معروف|لا يوجد|не (указан[оа]?|упомянут[оа]?)|неизвестно|нет|belirtilmedi|bilinmiyor|yok|tidak (disebutkan|diketahui)|không (đề cập|rõ)|nie (podano|wspomniano)|brak|उल्लेख नहीं|ज्ञात नहीं|नहीं बताया)[.。]?$/i;
 function keepSaid(f, fields) {
   const got = {};
   for (const [k, [max]] of Object.entries(fields)) {
     const v = typeof f?.[k] === "string" ? f[k].trim() : "";
-    if (!v || /^(n\/?a|none|unknown|not (mentioned|stated|said|discussed|specified)|empty)\.?$/i.test(v)) continue;
+    if (!v || NOT_SAID.test(v)) continue;
     if (k === "round_type" && !ROUND_TYPES.includes(v)) continue;
     got[k] = v.slice(0, max);
   }
@@ -2749,7 +2978,12 @@ async function startInterview(request, env, ctx) {
   const id = crypto.randomUUID();
   await env.DB.prepare("INSERT INTO interviews (id, ip_hash, cost_usd, created_at) VALUES (?, ?, ?, ?)")
     .bind(id, await sha256("iv:" + ip), INTERVIEW_HOLD_USD, now()).run();
-  return json({ id, signed_url });
+  // Dec 11: on a firm's link the interviewer speaks for that firm and skips the raise-type question when the firm
+  // invests in one kind only. The page passes these on; only an approved firm's own name and kinds are used.
+  const slug = new URL(request.url).searchParams.get("firm");
+  const firm = slug && /^[a-z0-9-]{1,40}$/.test(slug)
+    ? await env.DB.prepare("SELECT name, deal_types FROM firm_links WHERE slug = ? AND approved_at IS NOT NULL").bind(slug).first() : null;
+  return json({ id, signed_url, vars: interviewVars(firm) });
 }
 // The first time in a month a founder can't start an interview, the admins get one email,
 // so they know to raise the budget or add ElevenLabs credit (Pay As You Go).
@@ -2774,9 +3008,21 @@ const APPLY_FIELDS = {
   why_you: [600, "Why the founder is the one to build this: what they've lived, built or know, in their words."],
   ...DRAFT_FIELDS,
   heard_from: [200, "How the founder heard about Stag Hunt."],
+  // Dec 10: startup rounds only; empty for other raises.
+  specific_knowledge: [600, "What the founder knows about this problem that most people don't, and where that knowledge came from."],
+  team: [400, "The co-founders, how long they've worked together, and whether everyone is full-time."],
+  vision: [400, "If everything works, what the company looks like in ten years, as the founder describes it."],
+  milestones: [400, "The milestones after the next goal, in order, with dates and what each proves."],
+  biggest_risk: [300, "What the founder says is most likely to kill the company."],
+  burn: [80, "Monthly burn (spend) today, e.g. $40K a month."],
+  raised_so_far: [300, "Money raised to date and from whom."],
+  round_buys: [300, "Which milestone this round gets them to, and months of runway. If runway wasn't said but both the raise amount and monthly burn were, give the raise divided by monthly burn in months, followed by '(estimated)'."],
+  price_reason: [400, "Why they set this price, and what must be true at the next round to justify a higher one."],
+  committed: [300, "Who has committed to this round so far, and how much."],
 };
 delete APPLY_FIELDS.discount;
-const APPLY_SYSTEM = DRAFT_SYSTEM.replace("between an investor and a startup founder", "between an AI interviewer and a startup founder applying for investment").split("\nFields:")[0] + `
+const STARTUP_DEPTH = ["specific_knowledge", "team", "vision", "milestones", "biggest_risk", "burn", "raised_so_far", "round_buys", "price_reason", "committed"];
+const APPLY_SYSTEM = DRAFT_SYSTEM.replace("between an investor and a startup founder", "between an AI interviewer and someone applying to raise private capital (a startup round, private equity, real estate, private credit, a fund or other)").replace("facts about the startup", "facts about the deal").split("\nFields:")[0] + `
 Fields:
 ${Object.entries(APPLY_FIELDS).map(([k, [, d]]) => `- ${k}: ${d}`).join("\n")}`;
 
@@ -2792,7 +3038,7 @@ const FILTER_FIELDS = {
   years_in_field: [3, "How many years the founder has worked in this field, as a whole number."],
   school: [120, "The university the founder went to, only if they named one."],
 };
-const FILTER_SYSTEM = `You read the transcript of an interview with a startup founder. Fill in each field using only what the founder clearly said.
+const FILTER_SYSTEM = `You read the transcript of an interview with someone raising private capital, often a startup founder. Fill in each field using only what they clearly said.
 Use exactly the allowed values. If something was not clearly said, return an empty string. Never guess.
 Fields:
 ${Object.entries(FILTER_FIELDS).map(([k, [, d]]) => `- ${k}: ${d}`).join("\n")}`;
@@ -2835,7 +3081,7 @@ async function finishInterview(request, env, id) {
     bad("We didn't hear enough to fill in your application. You can try again, or use the form.");
   }
   if (!(await allow(env, `iv-draft:${id}`, 3, 86400))) bad("We couldn't fill in your application from the interview. Please use the form.");
-  const fields = await extractFields(env, transcript, APPLY_FIELDS, APPLY_SYSTEM);
+  const fields = withRunway(await extractFields(env, transcript, APPLY_FIELDS, APPLY_SYSTEM));
   Object.assign(fields, await filterAnswers(env, transcript));
   await env.DB.prepare("UPDATE interviews SET transcript = ?, fields = ?, duration_secs = ?, cost_usd = ? WHERE id = ?")
     .bind(transcript.slice(0, REC_LIMIT), JSON.stringify(fields), secs, cost, id).run();
@@ -2843,8 +3089,8 @@ async function finishInterview(request, env, id) {
 }
 // Members listen through the site; the recording itself stays with ElevenLabs.
 async function interviewAudio(env, me, appId) {
-  const row = await env.DB.prepare("SELECT i.conversation_id, a.claimed_by, a.min_tier FROM applications a JOIN interviews i ON i.id = a.interview_id WHERE a.id = ?").bind(appId).first();
-  if (!row?.conversation_id || !env.ELEVENLABS_API_KEY || (row.claimed_by !== me.id && me.role !== "admin")) throw new HttpError(404, "not_found", "No recording for this application.");
+  const row = await env.DB.prepare("SELECT i.conversation_id, a.claimed_by, a.min_tier, a.firm_user_id, a.firm_consent_at FROM applications a JOIN interviews i ON i.id = a.interview_id WHERE a.id = ?").bind(appId).first();
+  if (!row?.conversation_id || !env.ELEVENLABS_API_KEY || (row.claimed_by !== me.id && !sentToMe(me, row) && me.role !== "admin")) throw new HttpError(404, "not_found", "No recording for this application.");
   const r = await elFetch(env, `/conversations/${row.conversation_id}/audio`);
   if (!r.ok) throw new HttpError(404, "not_found", "The recording isn't available.");
   return new Response(r.body, { headers: { "Content-Type": r.headers.get("Content-Type") || "audio/mpeg", "Cache-Control": "private, max-age=3600" } });
@@ -2888,8 +3134,9 @@ const M_SANS = "Inter,-apple-system,'Helvetica Neue',Arial,sans-serif";
 
 function checkerMark(size = 16) {
   const c = size / 2;
-  const sq = (fill) => `<td width="${c}" height="${c}" style="width:${c}px;height:${c}px;padding:0;font-size:0;line-height:0;background:${fill ? M_NAVY : "transparent"}">&nbsp;</td>`;
-  return `<table role="presentation" cellpadding="0" cellspacing="0" style="border:1.5px solid ${M_NAVY};border-collapse:separate"><tr>${sq(1)}${sq(0)}</tr><tr>${sq(0)}${sq(1)}</tr></table>`;
+  // Dec 11: the site's gold mark (ivory square, gold edge, two gold squares), not the old navy one
+  const sq = (fill) => `<td width="${c}" height="${c}" style="width:${c}px;height:${c}px;padding:0;font-size:0;line-height:0;background:${fill ? M_GOLD : M_PAPER}">&nbsp;</td>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="border:1px solid ${M_GOLD};border-collapse:separate;background:${M_PAPER};padding:1.5px"><tr>${sq(1)}${sq(0)}</tr><tr>${sq(0)}${sq(1)}</tr></table>`;
 }
 
 function emailShell(app, inner) {
@@ -3069,7 +3316,7 @@ async function emailNewDeal(env, d) {
 function newDealMail(env, d, u) {
   const link = dealLink(d.id), first = firstName(u);
   return [`New deal: ${d.company}`,
-      `${first ? `${first}, ` : ""}${d.poster} shared a new deal in Stag Hunt.\n\n${d.company}: ${d.one_liner}\nHow they're raising: ${d.round_type}\n\nWant to meet the team? Say yes or no: ${link}`,
+      `${first ? `${first}, ` : ""}${d.poster} shared a new deal in Stag Hunt.\n\n${d.company}: ${d.one_liner}\nHow they're raising: ${d.round_type}\n\nWould you invest? Say yes or no: ${link}`,
       mailLayout(env.APP_NAME,
         mailKicker(`${first ? `${escHtml(first)}, ` : ""}${escHtml(d.poster)} shared a new deal`) + mailTitle(escHtml(d.company)) +
         mailPara(escHtml(d.one_liner), 6) + mailNote(escHtml(d.round_type)) +
@@ -3080,7 +3327,7 @@ function newDealMail(env, d, u) {
 async function sendWeeklyDigest(env) {
   const t = now(), weekAgo = t - 7 * 86400;
   const monthStart = Math.floor(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1) / 1000);
-  const inbound = (await env.DB.prepare("SELECT COUNT(*) AS n FROM applications WHERE status = 'open' AND created_at > ?").bind(weekAgo).first()).n;
+  const inbound = (await env.DB.prepare("SELECT COUNT(*) AS n FROM applications WHERE status = 'open' AND firm_user_id IS NULL AND created_at > ?").bind(weekAgo).first()).n;
   const [newDeals, members, contributors] = await Promise.all([
     env.DB.prepare(`SELECT d.id, d.company, d.one_liner, d.min_tier, d.poster_id, d.home_hunt, COALESCE(u.name,u.email) AS poster
       FROM deals d JOIN users u ON u.id = d.poster_id WHERE d.created_at > ? ORDER BY d.created_at DESC`).bind(weekAgo).all(),
@@ -3299,7 +3546,7 @@ async function sendTestEmails(env, me, sample = false) {
       FROM deals d JOIN users u ON u.id = d.poster_id WHERE d.created_at > ? ORDER BY d.created_at DESC`).bind(weekAgo).all(),
     env.DB.prepare(`SELECT COALESCE(u.name,u.email) AS name, COUNT(*) AS n FROM deals d JOIN users u ON u.id = d.poster_id
       WHERE d.created_at >= ? GROUP BY d.poster_id ORDER BY n DESC`).bind(monthStart).all(),
-    env.DB.prepare("SELECT COUNT(*) AS n FROM applications WHERE status = 'open' AND created_at > ?").bind(weekAgo).first(),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM applications WHERE status = 'open' AND firm_user_id IS NULL AND created_at > ?").bind(weekAgo).first(),
   ]);
   const test = ([subject, text, html]) => [`${sample ? "Sample" : "Test"}: ${subject}`, text, html];
   if (sample) {
@@ -3470,7 +3717,7 @@ async function pageCorpus(env, url, page) {
 const LANG_NAMES = { af: "Afrikaans", am: "Amharic", ar: "Arabic", ast: "Asturian", az: "Azerbaijani", ba: "Bashkir", be: "Belarusian", bg: "Bulgarian", bn: "Bengali", br: "Breton", bs: "Bosnian", ca: "Catalan", ceb: "Cebuano", cs: "Czech", cy: "Welsh", da: "Danish", de: "German", el: "Greek", es: "Spanish", et: "Estonian", fa: "Persian", ff: "Fula", fi: "Finnish", fr: "French", fy: "Frisian", ga: "Irish", gd: "Scottish Gaelic", gl: "Galician", gu: "Gujarati", ha: "Hausa", he: "Hebrew", hi: "Hindi", hr: "Croatian", ht: "Haitian Creole", hu: "Hungarian", hy: "Armenian", id: "Indonesian", ig: "Igbo", ilo: "Ilocano", is: "Icelandic", it: "Italian", ja: "Japanese", jv: "Javanese", ka: "Georgian", kk: "Kazakh", km: "Khmer", kn: "Kannada", ko: "Korean", lb: "Luxembourgish", lg: "Ganda", ln: "Lingala", lo: "Lao", lt: "Lithuanian", lv: "Latvian", mg: "Malagasy", mk: "Macedonian", ml: "Malayalam", mn: "Mongolian", mr: "Marathi", ms: "Malay", my: "Burmese", ne: "Nepali", nl: "Dutch", no: "Norwegian (Bokmal)", oc: "Occitan", or: "Odia", pa: "Punjabi", pl: "Polish", ps: "Pashto", pt: "Portuguese", ro: "Romanian", ru: "Russian", sd: "Sindhi", si: "Sinhala", sk: "Slovak", sl: "Slovenian", so: "Somali", sq: "Albanian", sr: "Serbian (Cyrillic)", su: "Sundanese", sv: "Swedish", sw: "Swahili", ta: "Tamil", th: "Thai", tl: "Tagalog", tn: "Tswana", tr: "Turkish", uk: "Ukrainian", ur: "Urdu", uz: "Uzbek", vi: "Vietnamese", wo: "Wolof", xh: "Xhosa", yi: "Yiddish", yo: "Yoruba", zh: "Simplified Chinese", zu: "Zulu" };
 async function modelTranslate(env, lang, strings) {
   const system = `You translate text from a website into ${LANG_NAMES[lang]}. The input is a JSON array of English strings; reply with {"t": [...]}, ` +
-    `the translations in the same order, exactly one per input string. Keep the name "Stag Hunt" in English. Context: Stag Hunt is a network where investors share startup deals, named after a game from game ` +
+    `the translations in the same order, exactly one per input string. Keep the name "Stag Hunt" in English. Context: Stag Hunt is a network where investors share private deals, named after a game from game ` +
     `theory in which each hunter can catch a hare alone, or all hunters can work together to catch a stag (a male deer). Words like "stag", "hare", ` +
     `"hunt" and "hunter" are these animals and this game: translate them as such, never as the site's name. Keep numbers, prices, dates, emails, ` +
     `web addresses and the arrows or symbols as they are. Keep the meaning exact and never make a statement stronger or weaker: "may" stays "may", ` +

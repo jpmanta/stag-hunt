@@ -26,7 +26,9 @@ async function loadPhotos() {
 }
 const fmt1 = (v) => (v == null ? "–" : (Math.round(v * 10) / 10).toString());
 const STATUS = { reviewing: "Reviewing", founder_call: "Founder call", invested: "Invested", passed: "Passed", exited: "Exited", dead: "Dead" };
-const ROUNDS = ["SAFE", "Convertible note", "Priced round", "Other"];
+const ROUNDS = ["SAFE", "Convertible note", "Priced round", "Private equity", "Real estate", "Private credit", "Other"];
+// Dec 10 (Jonathan: "any industry"): startup rounds get the founder questions; other private deals skip them.
+const STARTUP_ROUNDS = ["SAFE", "Convertible note", "Priced round"];
 // The ten questions behind every check. Each has what a low, middle and high score looks like,
 // so a 7 means the same thing to everyone.
 const CATS = [
@@ -69,13 +71,13 @@ const INVESTOR_TYPES = { angel: "Angel", scout: "Scout", vc: "VC", operator: "Op
 const pick = (name, label, list, val, { req = true, empty = "Choose one", id = "f-" + name } = {}) =>
   `<div><label for="${id}">${label}</label><select id="${id}" name="${name}" ${req ? "required" : ""}><option value="">${empty}</option>${Object.entries(list).map(([k, l]) => `<option value="${k}" ${val === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>`;
 const hiddenPanel = (t) => `<div class="panel"><div class="ph"><h3>${t}</h3></div><div class="pb"><p class="small muted" style="margin:0">Hidden until you make your call, so everyone judges on their own.</p></div></div>`;
-// The group's call: how many want to meet the team
+// The group's call: how many would invest
 const tally = (d) => (d.scores_hidden ? "–" : `${d.yes_count ?? 0}<small>/${d.score_count} yes</small>`);
 function band(d) {
   if (d.scores_hidden) return `<span class="pill">Call to see</span>`;
   if (!d.score_count) return `<span class="pill">No calls yet</span>`;
   const share = d.yes_count / d.score_count;
-  if (share >= 2 / 3) return `<span class="pill hit">Most want to meet them</span>`;
+  if (share >= 2 / 3) return `<span class="pill hit">Most would invest</span>`;
   if (share > 1 / 3) return `<span class="pill prom">Split</span>`;
   return `<span class="pill pass">Most would pass</span>`;
 }
@@ -406,7 +408,7 @@ async function viewDeals(_, seq) {
         <tr class="click" data-id="${d.id}">
           <td><div class="co">${esc(d.company)} ${needsMyCall(d) ? '<span class="pill" title="You haven\'t made your call yet">Your call</span>' : ""}</div><div class="sub">${esc(d.one_liner)}</div></td>
           <td><div>${esc(d.poster_name)}</div><div class="sub">${date(d.created_at)}</div></td>
-          <td><div>${esc(d.round_type)}</div><div class="sub">${esc([d.valuation_cap && "Cap " + d.valuation_cap, d.raise_amount && "Raising " + d.raise_amount].filter(Boolean).join(" · "))}</div></td>
+          <td><div>${esc(d.round_type)}</div><div class="sub">${esc([d.valuation_cap && (STARTUP_ROUNDS.includes(d.round_type) ? "Cap " : "Terms: ") + d.valuation_cap, d.raise_amount && "Raising " + d.raise_amount].filter(Boolean).join(" · "))}</div></td>
           <td class="num"><span class="score">${tally(d)}</span><div class="sub">${d.score_count} call${d.score_count === 1 ? "" : "s"}</div></td>
           <td>${band(d)}</td>
           <td class="num">${d.investor_count}</td>
@@ -422,7 +424,7 @@ async function viewDeals(_, seq) {
 }
 
 // ------------------------------------------------------------ scorecard form
-// Your call on a deal: do you want to meet the team, yes or no, and why, and have you met them already.
+// Your call on a deal: would you invest, yes or no, and why, and have you met them already.
 // Whoever brings the deal knows the founders, so their form skips that question. The ten questions are optional.
 function scorecardHtml(poster = false) {
   return `<div class="scorecard">
@@ -503,7 +505,9 @@ async function viewDealForm(id) {
       materials: JSON.stringify([app.video_url && { label: "Founder video", url: app.video_url }, app.deck_url && { label: "Pitch deck", url: app.deck_url }].filter(Boolean)) };
   }
   const hunts = id ? [] : (await api("/api/hunts")).hunts;
-  if (!id && !hunts.length) throw new Error("Start or join a hunt before sharing a deal. Open Hunts in the menu.");
+  // No hunt yet (Dec 11): pick who sees it from Hunters. That saves a new hunt you lead and invites them;
+  // the deal shows to each person once they join. Nobody sees it by default.
+  const others = !id && !hunts.length ? (await api("/api/members")).members.filter((m) => m.id !== state.me.id) : [];
   const v = $("#view");
   const f = (name, label, opts = {}) => `<div><label for="f-${name}">${label}</label>${opts.area
     ? `<textarea id="f-${name}" name="${name}" ${opts.req ? "required" : ""} maxlength="${opts.max || 1000}" placeholder="${esc(opts.ph || "")}">${esc(d[name] || "")}</textarea>`
@@ -524,16 +528,18 @@ async function viewDealForm(id) {
           <button class="link small" type="button" id="discard-rec">Discard the draft and delete the transcript</button></div>`; })()
       : ""}
       <div class="panel"><div class="ph"><h3>What's the company?</h3></div><div class="pb">
+        <div class="grid2"><div><label for="f-round_type">Type of deal</label><select id="f-round_type" name="round_type" required>
+          ${[...ROUNDS, ...(d.round_type && !ROUNDS.includes(d.round_type) ? [d.round_type] : [])].map((r) => `<option ${d.round_type === r ? "selected" : ""}>${esc(r)}</option>`).join("")}</select></div><div class="hint" style="align-self:end">Startup rounds ask about the founders. Other private deals skip those questions.</div></div>
         <div class="grid2">${f("company", "Company name", { req: true, ph: "Acme Robotics" })}${f("website", "Website (optional)", { ph: "acme.com", max: 300 })}</div>
         ${f("one_liner", "What do they do?", { req: true, max: 400, ph: "Explain it like you would to a friend" })}
         <div class="grid3">${pick("sector_key", "What space are they in?", SECTORS, d.sector_key)}${pick("stage", "What stage?", STAGES, d.stage)}${pick("region", "Where are they based?", REGIONS, d.region)}</div>
         ${f("sector", "In a few words (optional)", { ph: "Payroll for clinics, grid batteries…", max: 80 })}
       </div></div>
-      <div class="panel"><div class="ph"><h3>Who are the founders?</h3></div><div class="pb">
+      <div class="panel su"><div class="ph"><h3>Who are the founders?</h3></div><div class="pb">
         <div class="grid2">${pick("technical", "Is a founder technical?", YES_NO, ynVal(d.technical))}${pick("repeat_founder", "Has a founder started a company before?", YES_NO, ynVal(d.repeat_founder))}</div>
         <div class="grid2">${f("years_in_field", "Years working in this field", { req: true, max: 2, ph: "6" })}${f("school", "University (optional)", { ph: "Where they studied, if anywhere" })}</div>
       </div></div>
-      <div class="panel"><div class="ph"><h3>Where is it today?</h3></div><div class="pb">
+      <div class="panel su"><div class="ph"><h3>Where is it today?</h3></div><div class="pb">
         <p class="small" style="margin-top:-2px">The facts behind the ten questions. Get numbers where you can. "None yet" is a fine answer.</p>
         <div class="grid2">${pick("revenue", "Revenue today", REVENUE, d.revenue)}<div></div></div>
         ${f("customers", "Who pays, and how much?", { area: true, req: !id, max: 400, ph: "Clinics pay $400 a month. Or: no one yet, we start charging in March" })}
@@ -541,7 +547,7 @@ async function viewDealForm(id) {
         ${f("acquisition", "How do they get customers?", { area: true, req: !id, max: 400, ph: "Where the last ten came from, and what each one cost" })}
         ${f("competition", "Who else solves this, and why do they win?", { area: true, req: !id, max: 400, ph: "Include what customers do today instead" })}
       </div></div>
-      <div class="panel"><div class="ph"><h3>Where is it going?</h3></div><div class="pb">
+      <div class="panel su"><div class="ph"><h3>Where is it going?</h3></div><div class="pb">
         <p class="small" style="margin-top:-2px">Ask the founder and use their words. Save your own opinion for your yes or no.</p>
         ${f("end_state", "If they win, what do they own?", { area: true, req: !id, max: 300, ph: "Be specific: every small-business payroll in Latin America" })}
         ${f("flywheel", "What makes growth easier as they grow?", { area: true, req: !id, max: 300, ph: "For example: more drivers mean shorter waits, which bring more riders. \"Not yet\" is a fine answer." })}
@@ -549,24 +555,27 @@ async function viewDealForm(id) {
         ${f("blocker", "What's blocking it?", { req: !id, max: 300, ph: "The one thing standing between them and that goal" })}
       </div></div>
       <div class="panel"><div class="ph"><h3>What's the deal?</h3></div><div class="pb">
-        <div class="grid2"><div><label for="f-round_type">Type of round</label><select id="f-round_type" name="round_type" required>
-          ${[...ROUNDS, ...(d.round_type && !ROUNDS.includes(d.round_type) ? [d.round_type] : [])].map((r) => `<option ${d.round_type === r ? "selected" : ""}>${esc(r)}</option>`).join("")}</select></div>
-          ${f("raise_amount", "How much are they raising?", { ph: "$1.5M" })}</div>
+        <div class="grid2">${f("raise_amount", "How much are they raising?", { ph: "$1.5M" })}${f("room_left", "Room left for the group (optional)", { ph: "$200K, or full", max: 80, hint: "How much of the round is still open to members. Update it as it fills." })}</div>
         <div class="grid3">${f("valuation_cap", "Valuation cap", { ph: "$12M post" })}${f("discount", "Discount", { ph: "20%" })}<div><label for="f-min_tier">Smallest check they take ($)</label><input id="f-min_tier" name="min_tier" required inputmode="decimal" maxlength="20" placeholder="25,000" value="${money(d.min_tier)}"><div class="hint">Members of the deal's hunt see it if their check size is this or more.</div></div></div>
         <div class="grid2">${f("deadline", "When does it close?", { ph: "Nov 30, or rolling", max: 40 })}${hunts.length
-          ? `<div><label>Which hunt sees it?</label><div class="huntpick">${hunts.map((h) => `<label><input type="radio" name="home_hunt" value="${h.id}" required ${hunts.length === 1 ? "checked" : ""}><span>${esc(h.name)}</span></label>`).join("")}</div><div class="hint">Members outside this hunt don't see the deal.</div></div>`
+          ? `<div><label>Which hunt sees it?</label><div class="huntpick">${hunts.map((h) => `<label><input type="radio" name="home_hunt" value="${h.id}" required ><span>${esc(h.name)}</span></label>`).join("")}</div><div class="hint">Members outside this hunt don't see the deal.</div></div>`
           : "<div></div>"}</div>
+        ${!id && !hunts.length ? `<div class="whosees"><label>Who sees it?</label>
+          <div class="hint" style="margin:0 0 8px">Pick people from Hunters. They're saved as a new hunt you lead, and each gets an invite. The deal shows to each person once they join. Nobody else sees it.</div>
+          ${others.length ? `<div class="huntpick">${others.map((m) => `<label><input type="checkbox" name="pick" value="${esc(m.id)}"><span>${esc(m.name || "A member")}</span></label>`).join("")}</div>`
+            : '<div class="small muted">Nobody else is on Stag Hunt yet. You can still share it: it stays in your own hunt until you invite people from Hunts.</div>'}
+          <div style="margin-top:10px;max-width:360px"><label for="f-newhunt">Name the hunt</label><input id="f-newhunt" name="new_hunt" required maxlength="60" placeholder="The Tuesday table"></div></div>` : ""}
         ${f("invest_url", "Where members invest (optional)", { ph: "https://… the company's SAFE signing page, Wefunder page or wire instructions", max: 300, hint: "The founder's own link. Members invest straight with the company; Stag Hunt never touches the money. Share it only if the founder is happy for the group to have it." })}
         <label class="check"><input type="checkbox" name="accredited_only" ${d.accredited_only ? "checked" : ""}>Only open to accredited investors</label>
         <label class="check"><input type="checkbox" name="round_public" ${d.round_public ? "checked" : ""}>This round is already public (fine to mention outside the group)</label>
       </div></div>
       <div class="panel"><div class="ph"><h3>Deck and materials</h3><span class="small muted">Optional · links only</span></div><div class="pb">
-        <p class="small" style="margin-top:-2px">Paste links the founder shared: a DocSend, Google Drive or Pitch deck, a demo video, a data room. Only share what the founder is OK with the group seeing.</p>
+        <p class="small" style="margin-top:-2px">Paste links the founder shared: a DocSend, Google Drive or Pitch deck, a demo video, a data room. Only share what the founder is OK with the group seeing. Your own notes and research are yours to share or keep.</p>
         <div id="mats"></div>
         <button class="link small" type="button" id="addmat" style="margin-top:12px">+ Add a link</button>
       </div></div>
       <div class="panel"><div class="ph"><h3>Why should we care?</h3></div><div class="pb">
-        ${f("how_found", "How do you know the founders?", { area: true, req: true, ph: "e.g. she was my lab partner for two years, and I've watched her ship…", hint: "Early investors back the team. Your name stands behind them, and members who want to meet them will ask you for the intro." })}
+        ${f("how_found", "How do you know the people behind it?", { area: true, req: true, ph: "e.g. she was my lab partner for two years, and I've watched her ship…", hint: "Early investors back the team. Your name stands behind them, and members who want to meet them will ask you for the intro." })}
         ${f("why_now", "Why now?", { req: true, max: 600, ph: "One line on why the timing is right" })}
         ${f("disclosure", "Any connection to the company?", { area: true, max: 600, ph: "None, or e.g. I'm friends with the founder / I advise them", hint: "If you work there, advise them, or already invested, just say so." })}
       </div></div>
@@ -583,7 +592,7 @@ async function viewDealForm(id) {
       <div class="msg err"></div>
     </form>`;
   const form = $("#dealform");
-  const LABELS = ["Founder video", "Pitch deck", "Demo", "Data room", "Founder's link", "Memo", "Other"];
+  const LABELS = ["Founder video", "Pitch deck", "Demo", "Data room", "Founder's link", "Memo", "My notes", "Other"];
   const matRow = (m = {}) => {
     const row = document.createElement("div");
     row.className = "matrow";
@@ -598,6 +607,20 @@ async function viewDealForm(id) {
   $("#addmat").onclick = () => { if ($$("#mats .matrow").length < 6) matRow({ label: "Other" }); };
   const readMats = () => $$("#mats .matrow").map((r) => ({ label: r.querySelector("select").value, url: r.querySelector("input").value.trim() })).filter((m) => m.url);
   if (!id) wireScorecard(form);
+  // Startup-only parts hide, and stop being required, when the deal isn't a startup round.
+  const suParts = [...$$("#dealform .panel.su"), ...["stage", "valuation_cap", "discount"].map((k) => form.elements[k]?.closest("div")).filter(Boolean)];
+  const syncType = () => {
+    const su = STARTUP_ROUNDS.includes(form.elements.round_type.value);
+    for (const el of suParts) {
+      el.hidden = !su;
+      for (const inp of el.querySelectorAll("input,select,textarea")) {
+        if (inp.required) inp.dataset.req = "1";
+        inp.required = su && inp.dataset.req === "1";
+      }
+    }
+  };
+  form.elements.round_type.addEventListener("change", syncType);
+  syncType();
   const fillBtn = $("#fill-rec");
   if (fillBtn) fillBtn.onclick = async () => {
     fillBtn.disabled = true; fillBtn.textContent = "Filling in…";
@@ -628,6 +651,11 @@ async function viewDealForm(id) {
     submitting(form, async () => {
       const o = formData(form);
       o.materials = readMats();
+      if (!id && !hunts.length) {   // make the hunt once, even if the deal itself needs a second try
+        const picks = $$("input[name=pick]:checked", form).map((x) => x.value);
+        if (!form._hunt) form._hunt = (await api("/api/hunts", { name: o.new_hunt, invite: picks })).id;
+        o.home_hunt = form._hunt; delete o.new_hunt; delete o.pick;
+      }
       if (o.materials.some((m) => !/^https:\/\//i.test(m.url) && !/^[\w.-]+\.[a-z]{2,}/i.test(m.url))) throw new Error("One of the links doesn't look right. Paste the full link, starting with https://");
       if (id) { await api("/api/deals/" + id, o); location.hash = "#/deals/" + id; }
       else { const r = await api("/api/deals", { ...o, score: scoreFromForm(o), rec_id: rd ? rd.rec_id : undefined, app_id: app ? app.id : undefined }); sessionStorage.removeItem("recDraft"); location.hash = "#/deals/" + r.id; if (r.held) toast("Shared. Since your account is new, members aren't emailed and the invest link is left off until your 30 days are up."); }
@@ -663,16 +691,19 @@ function inboundCard(a) {
     data-round="${esc(a.round_type || "")}" data-tech="${a.technical ? 1 : 0}" data-repeat="${a.repeat_founder ? 1 : 0}" data-years="${a.years_in_field ?? ""}"
     data-deck="${a.deck_url ? 1 : 0}" data-aloud="${a.interview_id || a.pitched_aloud ? 1 : 0}" data-open="${a.status === "claimed" ? 0 : 1}"><span class="grow"><b>${esc(a.company)}</b> <span class="small muted">${esc(a.one_liner)}</span>
     <span class="small faint" style="display:block;margin-top:2px">${esc(a.founder_name)} · ${esc(a.round_type)}${a.raise_amount ? " · Raising " + esc(a.raise_amount) : ""} · ${ago(a.created_at)}</span>
-    ${facts.length ? `<span class="ib-facts">${facts.map((f) => `<span>${esc(f)}</span>`).join("")}</span>` : ""}</span>
+    ${a.to_me ? '<span class="ib-facts"><span><b>Sent to you</b></span></span>' : ""}${facts.length ? `<span class="ib-facts">${facts.map((f) => `<span>${esc(f)}</span>`).join("")}</span>` : ""}</span>
     ${a.status === "claimed" ? `<span class="pill">${a.claimed_by === state.me.id ? "Your call" : esc(firstName(a.claimer_name)) + " is on it"}</span>` : '<span class="small">Open →</span>'}</a>`;
 }
 const ibSelect = (id, label, opts) => `<label class="ib-sel"><span>${label}</span><select id="${id}"><option value="">Any</option>${Object.entries(opts).map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join("")}</select></label>`;
 const ibToggle = (key, label) => `<button type="button" class="ib-tog" data-key="${key}" aria-pressed="false">${label}</button>`;
 function inboundBody(apps) {
   if (!apps.length) return `<div class="panel">${emptyState("No applications waiting", "Founders apply at staghunts.com/apply. Send the link to anyone worth hearing from.")}</div>`;
-  const by = {}; apps.forEach((a) => (by[sectorFolder(a.sector)] ||= []).push(a));
+  const by = {}; apps.filter((a) => !a.to_me).forEach((a) => (by[sectorFolder(a.sector)] ||= []).push(a));
   const folders = INBOUND_SECTORS.filter((k) => by[k]);
-  return `<div class="ib-search"><input id="ib-q" type="search" placeholder="Search companies, what they do, a sector or a university" aria-label="Search applications" autocomplete="off"></div>
+  // Dec 11: founders who applied through your firm link and asked to send it to you, first.
+  const toMe = apps.filter((a) => a.to_me);
+  const sent = toMe.length ? `<div class="panel" style="margin-bottom:16px"><div class="ph"><h3>Sent to you</h3><span class="small muted">Through your firm link</span></div><div class="list">${toMe.map(inboundCard).join("")}</div></div>` : "";
+  return `${sent}<div class="ib-search"><input id="ib-q" type="search" placeholder="Search companies, what they do, a sector or a university" aria-label="Search applications" autocomplete="off"></div>
     <div class="ib-filters">
       <div class="ib-sels">${ibSelect("ib-stage", "Stage", IB_STAGES)}${ibSelect("ib-region", "Location", IB_REGIONS)}${ibSelect("ib-revenue", "Revenue", IB_REVENUE)}
         ${ibSelect("ib-round", "Raising with", { SAFE: "SAFE", "Convertible note": "Convertible note", "Priced round": "Priced round", Other: "Other" })}
@@ -716,7 +747,7 @@ async function viewInbound(_, seq) {
   }
   $("#view").innerHTML = `
     <div class="pagehead"><div><h1>Founder applications</h1></div><button class="btn ghost" type="button" id="copyapply">Copy the apply link</button></div>
-    <p class="muted" style="max-width:640px;margin-top:-6px">Founders who applied at staghunts.com/apply. Nothing here is a deal yet. If one fits what you'd back, take the call, then post it as your deal for members to say yes or no.</p>
+    <p class="muted" style="max-width:640px;margin-top:-6px">Founders who applied. If one fits, take the call, then post it as your deal.</p>
     ${inboundBody(apps)}`;
   wireInbound();
   $("#copyapply").onclick = async () => { try { await navigator.clipboard.writeText("https://staghunts.com/apply/"); toast("Apply link copied"); } catch { toast("staghunts.com/apply"); } };
@@ -730,19 +761,20 @@ async function viewApplication(id) {
   const fact = (l, val) => (val ? `<div><dt>${l}</dt><dd>${esc(val)}</dd></div>` : "");
   const qa = (l, val) => (val ? `<div><div class="q">${l}</div><div class="prose">${linkify(val)}</div></div>` : "");
   const observer = state.me.role === "observer";
-  const action = a.status === "open"
+  const sentNote = a.to_me && !mine && a.founder_email ? `<div class="notice"><b>${esc(first)} sent this to you</b> through your firm link. You can write to them directly at <a href="mailto:${esc(a.founder_email)}">${esc(a.founder_email)}</a>.</div>` : "";
+  const action = sentNote + (a.status === "open"
     ? (observer ? "" : `<div class="notice"><p style="margin:0 0 10px"><b>Want to take the call?</b> You'll get ${esc(first)}'s email. After you talk, post it as your deal. Others see that you're on it.</p><button class="btn sm" id="claim">I'll take the call</button></div>`)
     : mine
       ? `<div class="notice"><p style="margin:0 0 10px"><b>You're taking this call.</b> Reach ${esc(first)} at <a href="mailto:${esc(a.founder_email)}">${esc(a.founder_email)}</a>. When you've talked, post it as your deal.</p>
           ${callBox(a, first, calendar_ready)}
           <div class="row"><a class="btn sm" href="#/deals/new?from=${a.id}">Share as my deal</a><a class="btn ghost sm" href="mailto:${esc(a.founder_email)}?subject=${encodeURIComponent(a.company + " and Stag Hunt")}">Email ${esc(first)}</a><button class="link small" id="release">Let someone else take it</button></div></div>`
-      : `<div class="notice"><b>${esc(a.claimer_name)}</b> is taking this call. If they post it, it shows up in Deals for members to say yes or no.${state.me.role === "admin" ? ' <button class="link small" id="release">Reopen it</button>' : ""}</div>`;
+      : `<div class="notice"><b>${esc(a.claimer_name)}</b> is taking this call. If they post it, it shows up in Deals for members to say yes or no.${state.me.role === "admin" ? ' <button class="link small" id="release">Reopen it</button>' : ""}</div>`);
   $("#view").innerHTML = `
-    <div class="dealhead"><div><div class="row"><a href="#/inbound" class="small">← Applications</a><span class="pill">Founder applied</span>${a.interview || a.pitched_aloud ? '<span class="pill">Pitched out loud</span>' : ""}${a.accredited_only ? '<span class="pill">Accredited only</span>' : ""}${a.sector ? `<span class="pill">${esc(a.sector)}</span>` : ""}${[IB_STAGES[a.stage], IB_REGIONS[a.region], IB_REVENUE[a.revenue], a.technical ? "Technical founder" : "", a.repeat_founder ? "Started a company before" : "", a.years_in_field != null ? a.years_in_field + " years in the field" : "", a.school].filter(Boolean).map((t) => `<span class="pill">${esc(t)}</span>`).join("")}</div>
+    <div class="dealhead"><div><div class="row"><a href="#/inbound" class="small">← Applications</a><span class="pill">Founder applied</span>${a.to_me ? '<span class="pill">Sent to you</span>' : ""}${a.interview || a.pitched_aloud ? '<span class="pill">Pitched out loud</span>' : ""}${a.accredited_only ? '<span class="pill">Accredited only</span>' : ""}${a.sector ? `<span class="pill">${esc(a.sector)}</span>` : ""}${[IB_STAGES[a.stage], IB_REGIONS[a.region], IB_REVENUE[a.revenue], a.technical ? "Technical founder" : "", a.repeat_founder ? "Started a company before" : "", a.years_in_field != null ? a.years_in_field + " years in the field" : "", a.school].filter(Boolean).map((t) => `<span class="pill">${esc(t)}</span>`).join("")}</div>
       <h1>${esc(a.company)}</h1><div class="one">${esc(a.one_liner)}</div>
       <div class="small faint" style="margin-top:8px">${esc(a.founder_name)} applied ${ago(a.created_at)}${a.website ? ` · <a href="${esc(a.website)}" target="_blank" rel="noopener noreferrer">${esc(bareUrl(a.website))}</a>` : ""}${a.founder_link ? ` · <a href="${esc(a.founder_link)}" target="_blank" rel="noopener noreferrer">${esc(first)}'s profile</a>` : ""}</div></div></div>
     ${action}
-    <dl class="facts">${fact("Round", a.round_type)}${fact("Raising", a.raise_amount)}${fact("Valuation cap", a.valuation_cap)}${fact("Min check", a.min_check)}${fact("Closes", a.deadline)}</dl>
+    <dl class="facts">${fact("Round", a.round_type)}${fact("Raising", a.raise_amount)}${fact(STARTUP_ROUNDS.includes(a.round_type) ? "Valuation cap" : "Key terms", a.valuation_cap)}${fact("Min check", a.min_check)}${fact("Closes", a.deadline)}</dl>
     ${(() => { const m = [["Founder video", a.video_url], ["Pitch deck", a.deck_url]].filter(([, u]) => u);
       return m.length ? `<div class="mats">${m.map(([l, u]) => `<a class="mat" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span class="ml">${l}</span><span class="mu">${esc(bareUrl(u).slice(0, 48))}</span><span class="mx">↗</span></a>`).join("")}</div>` : ""; })()}
     <div class="stack-lg" style="max-width:760px">
@@ -752,8 +784,12 @@ async function viewApplication(id) {
         <p class="small faint" style="margin:10px 0 0">The answers on this page were drafted from this conversation and checked by the founder. The AI never judged the company.</p></div></div>` : ""}
       ${a.customers || a.traction || a.acquisition || a.competition ? `<div class="panel"><div class="ph"><h3>Where it is today</h3><span class="small muted">In the founder's words</span></div><div class="pb qa">
         ${qa("Who pays", a.customers)}${qa("The numbers so far", a.traction)}${qa("How they get customers", a.acquisition)}${qa("Competition", a.competition)}</div></div>` : ""}
+      ${a.specific_knowledge || a.team ? `<div class="panel"><div class="ph"><h3>The founders</h3><span class="small muted">In the founder's words</span></div><div class="pb qa">
+        ${qa("What they know that most people don't", a.specific_knowledge)}${qa("The team", a.team)}</div></div>` : ""}
       <div class="panel"><div class="ph"><h3>Where it's going</h3><span class="small muted">In the founder's words</span></div><div class="pb qa">
-        ${qa("If they win, they own", a.end_state)}${qa("How growth builds", a.flywheel)}${qa("Next goal", a.next_goal)}${qa("Blocking it", a.blocker)}</div></div>
+        ${qa("In ten years", a.vision)}${qa("If they win, they own", a.end_state)}${qa("How growth builds", a.flywheel)}${qa("Next goal", a.next_goal)}${qa("After that", a.milestones)}${qa("Blocking it", a.blocker)}${qa("Biggest risk, in their words", a.biggest_risk)}</div></div>
+      ${a.burn || a.raised_so_far || a.round_buys || a.price_reason || a.committed ? `<div class="panel"><div class="ph"><h3>The round</h3><span class="small muted">In the founder's words</span></div><div class="pb qa">
+        ${qa("Monthly burn", a.burn)}${qa("Raised before", a.raised_so_far)}${qa("This round gets them to", a.round_buys)}${qa("Why this price", a.price_reason)}${qa("Committed so far", a.committed)}</div></div>` : ""}
       <div class="panel"><div class="pb qa">${qa("Why " + esc(first), a.why_you)}${qa("Why now", a.why_now)}${qa("Heard about us from", a.heard_from)}</div></div>
       ${state.me.role === "admin" ? '<div><button class="btn danger sm" id="remove">Remove application</button></div>' : ""}
     </div>`;
@@ -910,7 +946,7 @@ async function viewDeal(id, seq) {
           <a class="btn ghost sm" href="#/deals/${d.id}/edit">Edit</a>${state.me.role === "admin" ? '<button class="btn danger sm" id="del">Delete</button>' : ""}</div>` : ""}</div>
     </div>
 
-    <dl class="facts">${fact("Hunt", esc(d.hunt_name))}${fact("Round", esc(d.round_type))}${fact("Raising", esc(d.raise_amount))}${fact("Valuation cap", esc(d.valuation_cap))}${fact("Discount", esc(d.discount))}${fact("Min check", esc(d.min_check))}${fact("Closes", esc(d.deadline))}
+    <dl class="facts">${fact("Hunt", esc(d.hunt_name))}${fact("Round", esc(d.round_type))}${fact("Raising", esc(d.raise_amount))}${fact("Room left", esc(d.room_left))}${fact(STARTUP_ROUNDS.includes(d.round_type) ? "Valuation cap" : "Key terms", esc(d.valuation_cap))}${fact("Discount", esc(d.discount))}${fact("Min check", esc(d.min_check))}${fact("Closes", esc(d.deadline))}
       ${fact("Group invested", d.invested_cents ? `${usd(d.invested_cents)} · ${d.investor_count} member${d.investor_count === 1 ? "" : "s"}` : "")}${fact("Round public", d.round_public ? "Yes" : "")}</dl>
 
     ${(() => { let mats = []; try { mats = JSON.parse(d.materials || "[]"); } catch {}
@@ -936,7 +972,7 @@ async function viewDeal(id, seq) {
         : state.me.role === "observer" ? ""
         : brought ? `<div class="panel" id="score"><div class="ph"><h3>Your deal</h3></div><div class="pb"><div class="small muted">You brought it, so you don't make a call. Everyone else's calls stay independent of yours.</div></div></div>`
         : !["reviewing", "founder_call"].includes(d.status) ? `<div class="panel" id="score"><div class="ph"><h3>Calls are closed</h3></div><div class="pb"><div class="small muted">This deal has left review. Calls close then, so every call on the record was made before anyone knew how it turned out.</div></div></div>`
-        : `<div class="panel" id="score"><div class="ph"><h3>Want to meet the team?</h3><a href="#/help" class="small helplink">How calls work</a></div><div class="pb">
+        : `<div class="panel" id="score"><div class="ph"><h3>Would you invest?</h3><a href="#/help" class="small helplink">How calls work</a></div><div class="pb">
           <form id="scoreform">${scorecardHtml()}<button class="btn block" type="submit">Submit my call</button><div class="msg err"></div></form></div></div>`}
 
         ${d.scores_hidden ? hiddenPanel("Everyone's calls") : ""}<div class="panel" ${d.scores_hidden ? "hidden" : ""}><div class="ph"><h3>Everyone's calls</h3>${scores.length ? `<span class="small muted">${d.yes_count} of ${scores.length} said yes${(() => { const m = scores.filter((s) => s.yes && s.met).length; return d.yes_count ? ` · ${m} of them met the team` : ""; })()}</span>` : ""}</div><div class="pb who">${scores.length ? scores.map((s) => `
@@ -971,7 +1007,7 @@ async function viewDeal(id, seq) {
         <div class="feed" style="margin-top:12px">${updates.length ? updates.map((u) => `<div class="u"><div class="small faint"><b style="color:var(--fg)">${esc(u.name)}</b> · ${ago(u.created_at)}${u.member_id !== state.me.id ? ` · ${reportBtn("update", u.id, d.id, u.member_id, u.name)}` : ""}</div><div class="prose" style="font-size:15px">${linkify(u.body)}</div></div>`).join("") : '<div class="small muted">No updates yet.</div>'}</div>
       </div></div>
     </div>
-    ${!mine && state.me.role !== "observer" ? `<div class="callbar" id="callbar" aria-hidden="true"><span>Want to meet the team?</span><button type="button" data-pick="yes">Yes</button><button type="button" data-pick="no">No</button></div>` : ""}`;
+    ${!mine && state.me.role !== "observer" ? `<div class="callbar" id="callbar" aria-hidden="true"><span>Would you invest?</span><button type="button" data-pick="yes">Yes</button><button type="button" data-pick="no">No</button></div>` : ""}`;
 
   $("#askintro")?.addEventListener("click", async (e) => {
     e.target.disabled = true;
@@ -1082,7 +1118,7 @@ function huntPanel(d, pl, myInv) {
           ${lockedMe || brought ? "" : `<div><label>When</label><select name="need_others">${needOpts.map(([k, l]) => `<option value="${k}" ${(mine ? mine.need_others : 2) === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>`}</div>
         <div class="row" style="margin-top:12px"><button class="btn sm" type="submit">${mine ? "Save" : brought ? "Set my check" : "Promise"}</button>${mine && !lockedMe ? '<button class="btn ghost sm" type="button" id="unpledge">Withdraw</button>' : ""}</div>
         <div class="msg err"></div></form></details>`;
-  return `<div class="panel" id="hunt"><div class="ph"><h3>The hunt</h3></div><div class="pb stack">
+  return `<div class="panel" id="hunt"><div class="ph"><h3>Pledges</h3></div><div class="pb stack">
     ${!pl.locked.length && !pl.waiting && !closed ? `<p class="small muted" style="margin:0">${brought ? "You brought this deal, so you set your check first and the group fills the rest. Then the others say what they'd put in <i>if enough others join</i>." : "Say what you'd put in <i>if enough others join</i>. Nobody sees names or amounts until a group locks in. Once it locks, everyone in it has promised the others."} By default, three in is a go.</p>` : ""}
     ${status}${first}${waiting}${mineLine}${form}
     ${closed && !pl.locked.length && !pl.waiting ? '<div class="small muted">This deal is closed.</div>' : ""}
@@ -1179,7 +1215,7 @@ function tryRound(root) {
     let html = `<div class="small faint" style="margin:10px 0">A practice round with made-up companies. Nothing is saved. Your practice rating: <b>${rating}</b></div>`;
     html += deals.filter((d) => d.call !== null).map(card).join("");
     if (cur) html += `<div class="trycard now"><div class="small faint">Deal ${done + 1} of 3, shared by another member</div><div style="margin-top:4px"><b>${esc(cur.name)}</b> <span class="muted small">${esc(cur.line)}</span></div>
-      <div style="margin:10px 0 4px">Want to meet the team?</div><div class="row" style="gap:8px"><button class="btn sm" data-c="1">Yes</button><button class="btn ghost sm" data-c="0">No</button></div></div>`;
+      <div style="margin:10px 0 4px">Would you invest?</div><div class="row" style="gap:8px"><button class="btn sm" data-c="1">Yes</button><button class="btn ghost sm" data-c="0">No</button></div></div>`;
     else {
       const mine = deals.map((d) => d.out), theirs = [outcome(), outcome()];
       let w = 0, dr = 0, l = 0; for (const a of mine) for (const b of theirs) { const x = rank(a) - rank(b); if (x > 0) w++; else if (x < 0) l++; else dr++; }
@@ -1515,7 +1551,7 @@ async function viewHistory(_, seq) {
     `<li><b>${t}</b><span class="small muted">${why}</span></li>`).join("")}</ol></div></div>` : "";
   const welcome = `<div class="panel hstart"><div class="pb">
       <h2>Your record builds itself</h2>
-      <p>Every deal you bring, every yes or no, and every check you write lands here. Over time it shows what you back, how often you are right, and how you compare with the group.</p>
+      <p>Every deal you bring, call you make and check you write lands here.</p>
       <ol class="hsteps">
         <li><b>Bring a deal</b><span>A company whose founders you can vouch for.</span></li>
         <li><b>Make your call</b><span>Yes or no on other members' deals, with one line on why.</span></li>
@@ -1540,8 +1576,8 @@ async function viewHistory(_, seq) {
     </div>
     ${deals.length ? `<div class="panel" style="margin-top:24px"><div class="ph"><h3>Every deal</h3><div class="cfilter">${tabs.map(([k, l, list], i) => `<a href="#" data-ht="${k}" class="${i ? "" : "on"}">${l} ${list.length}</a>`).join("")}</div></div>
       <div class="pb" style="overflow-x:auto"><table class="mtable"><thead><tr><th>Date</th><th>Company</th><th>You</th><th>Members</th><th>Your check</th><th>Now</th></tr></thead><tbody id="hrows">${rows(deals)}</tbody></table></div></div>` : ""}
-    ${deals.length ? `<div class="panel" style="margin-top:24px" id="sharetrack"></div>
-    <div class="panel" style="margin-top:24px" id="apikey"></div>` : ""}`;
+    ${deals.length ? `<div class="panel" style="margin-top:24px" id="sharetrack"></div>` : ""}
+    <div class="panel" style="margin-top:24px" id="apikey"></div>`;
   $$("[data-ht]").forEach((a) => (a.onclick = (e) => {
     e.preventDefault();
     $$("[data-ht]").forEach((b) => b.classList.toggle("on", b === a));
@@ -1561,25 +1597,49 @@ function shareTrackPanel() {
   </div>`;
 }
 
+// A labeled box for a link, key or line of code (Dec 11). A personal key shows as dots (the key's own box has Show);
+// Copy always copies the real thing. YOUR_KEY is marked so it's clear what to swap in.
+const KEY_RE = /shk_[A-Za-z0-9_-]+/g;
+function codeBox(label, value, extra = "") {
+  const v = String(value), secret = /shk_[A-Za-z0-9_-]+/.test(v);
+  const mark = (masked) => esc(v).replace(KEY_RE, (k) => `<span class="ck">${masked ? `shk_${"•".repeat(10)}${k.slice(-4)}` : k}</span>`)
+    .replace(/YOUR_KEY/g, '<span class="ck slot">YOUR_KEY</span>');
+  return `<div class="cbox"><div class="cbox-h"><span class="cbox-l">${label}</span><span class="cbox-a">${/^shk_[A-Za-z0-9_-]+$/.test(v) ? '<button class="cbtn" type="button" data-show aria-pressed="false">Show</button>' : ""}<button class="cbtn" type="button" data-copy="${esc(v)}">Copy</button></span></div>
+    <code>${secret ? `<span class="m">${mark(true)}</span><span class="p">${mark(false)}</span>` : mark(false)}</code>${extra}</div>`;
+}
+function codeBoxes(box) {
+  box.querySelectorAll(".cbox [data-copy]").forEach((b) => (b.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(b.dataset.copy);
+      b.textContent = "Copied"; b.classList.add("done");
+      setTimeout(() => { b.textContent = "Copy"; b.classList.remove("done"); }, 1600);
+    } catch { toast("Select it and copy"); }
+  }));
+  box.querySelectorAll(".cbox [data-show]").forEach((b) => (b.onclick = () => {
+    const open = b.closest(".cbox").classList.toggle("open");
+    b.textContent = open ? "Hide" : "Show"; b.setAttribute("aria-pressed", String(open));
+  }));
+}
+
 // A read-only key so your record flows into Excel, Google Sheets or your own tools
 async function apiKeyPanel(fresh) {
   const box = $("#apikey"); if (!box) return;
   const { key } = fresh ? { key: null } : await api("/api/me/api-key");
   const base = location.origin + "/api/me/history";
   const k = fresh || "YOUR_KEY";
-  const code = (t) => `<div class="keyline"><code>${esc(t)}</code><button class="link small" type="button" data-copy="${esc(t)}">Copy</button></div>`;
-  box.innerHTML = `<div class="ph"><h3>Connect your own tools</h3><span class="small muted">Read-only. It can only read this page.</span></div><div class="pb stack">
-    ${fresh ? `<div class="notice"><b>Your key.</b> Copy it now. It won't be shown again.${code(fresh)}</div>`
+  box.innerHTML = `<div class="ph"><h3>Connect your own tools</h3><span class="small muted">Read-only. It can read this page and the deals you can see, nothing else.</span></div><div class="pb stack">
+    ${fresh ? `<div class="notice"><b>Your new key.</b> Copy it now. It won't be shown again.${codeBox("<b>Personal key</b>", fresh)}</div>`
       : key ? `<div class="small muted">Key ending in <b>${esc(key.last4)}</b>, made ${date(key.created_at)}. ${key.last_used_at ? `Last used ${ago(key.last_used_at)}.` : "Not used yet."}</div>`
       : '<div class="small muted">Make a key to pull your record into a spreadsheet that updates itself.</div>'}
-    ${fresh || key ? `<div class="small"><b>Google Sheets</b>: paste into a cell</div>${code(`=IMPORTDATA("${base}.csv?key=${k}")`)}
-      <div class="small"><b>Excel</b>: Data, then From Web, and paste</div>${code(`${base}.csv?key=${k}`)}
-      <div class="small faint">Google Sheets refreshes about once an hour. In Excel, press Refresh to pull the latest.</div>
-      <div class="small"><b>Your own code</b></div>${code(`curl -H "Authorization: Bearer ${k}" ${base}`)}` : ""}
+    ${fresh || key ? `${fresh ? "" : '<div class="small muted">Swap <span class="ck slot">YOUR_KEY</span> below for your key.</div>'}
+      ${codeBox("<b>Google Sheets</b> · paste into a cell", `=IMPORTDATA("${base}.csv?key=${k}")`)}
+      ${codeBox("<b>Excel</b> · Data, then From Web, and paste", `${base}.csv?key=${k}`, '<div class="small faint">Google Sheets refreshes about once an hour. In Excel, press Refresh to pull the latest.</div>')}
+      ${codeBox("<b>Your own code</b>", `curl -H "Authorization: Bearer ${k}" ${base}`)}
+      ${codeBox("<b>The deals you can see</b>", `curl -H "Authorization: Bearer ${k}" ${location.origin}/api/me/deals`)}` : ""}
     <div class="row"><button class="btn sm" type="button" id="keymake">${key || fresh ? "Make a new key" : "Make a key"}</button>${key || fresh ? '<button class="link small" type="button" id="keydel">Turn off</button>' : ""}</div>
-    ${key || fresh ? '<div class="small faint">Anyone with the key can read your record, so keep it like a password. A new key turns the old one off.</div>' : ""}
+    ${key || fresh ? '<div class="small faint">Anyone with the key can read your record and the deals you see, so keep it like a password. A new key turns the old one off.</div>' : ""}
   </div>`;
-  box.querySelectorAll("[data-copy]").forEach((b) => (b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast("Copied"); } catch { toast("Select it and copy"); } }));
+  codeBoxes(box);
   $("#keymake").onclick = async () => {
     if ((key || fresh) && !await ask("Make a new key? The old one stops working, so update anything that uses it.")) return;
     const r = await api("/api/me/api-key", {}); apiKeyPanel(r.key);
@@ -1591,33 +1651,125 @@ async function apiKeyPanel(fresh) {
 // ------------------------------------------------------------ hunts
 // A hunt is a group that shares deals. One account can be in many.
 async function viewHunts(_, seq) {
-  const { hunts, invites } = await api("/api/hunts");
+  // Dec 11 (Jonathan): Hunters lists everyone on Stag Hunt so you can see who's doing it. It is a list, not a
+  // group: nobody is put in a hunt by default, and a deal goes only to the hunt its bringer picks.
+  const [{ hunts, invites }, { members: hunters }] = await Promise.all([api("/api/hunts"), api("/api/members")]);
   if (seq !== renderSeq) return;
   const people = (n) => `${n} member${n === 1 ? "" : "s"}`;
+  let n = 0; const step = (t, d) => `<li><span class="mk num">${++n}</span><span class="grow"><b>${t}</b><span>${d}</span></span></li>`;
   $("#view").innerHTML = `
-    <div class="pagehead"><div><h1>Hunts</h1></div></div>
+    <div class="pagehead"><div><h1>Hunts</h1><div class="small muted">A hunt is a small group you choose. A deal you share goes only to the hunt you pick.</div></div><button type="button" class="btn ghost sm" id="tourbtn">Take the tour</button></div>
     <div class="two">
       <div class="stack-lg">
         ${invites.length ? `<div class="panel"><div class="ph"><h3>Invites</h3></div><div class="list">${invites.map((i) => `
           <div style="display:block"><div class="row between"><b>${esc(i.name)}</b><span class="small faint">${people(i.members)} · from ${esc(i.invited_by)}</span></div>
             <div class="row" style="margin-top:8px"><button class="btn sm" data-join="${i.id}">Join</button><button class="btn ghost sm" data-decline="${i.id}">Decline</button></div></div>`).join("")}</div></div>` : ""}
-        <div class="panel"><div class="ph"><h3>Your hunts</h3></div><div class="list">${hunts.length ? hunts.map((h) => `
+        <div class="panel" id="yourhunts"><div class="ph"><h3>Your hunts</h3></div><div class="list">${hunts.length ? hunts.map((h) => `
           <a href="#/hunts/${h.id}"><span class="grow"><b>${esc(h.name)}</b> ${h.role === "lead" ? '<span class="pill">Lead</span>' : ""}</span>
             <span class="small faint">${people(h.members)} · ${h.deals} deal${h.deals === 1 ? "" : "s"}</span></a>`).join("")
-          : emptyState("No hunts yet", "Start one with the people you already trade deals with, or accept an invite.")}</div></div>
+          : emptyState("No hunts yet", "Start one with the people you already trade deals with, or accept an invite. Until you're in a hunt, nobody else sees the deals you bring.",
+            `<button class="btn sm" type="button" id="gostart" style="margin-top:14px">Start a hunt</button>`)}</div></div>
+        <div class="panel" id="hunterspanel"><div class="ph"><h3>Hunters</h3><span class="small faint">${hunters.length} on Stag Hunt</span></div>
+          <p class="small muted" style="margin:0;padding:0 18px 10px">Everyone on Stag Hunt. This is a list, not a group, and it sees no deals. To share with someone, start a hunt and invite them.</p>
+          <div class="list">${hunters.map((m) => `
+          <a href="#/members/${esc(m.id)}">${avatar(m.name, m.id)}<span class="grow"><b>${esc(m.name || "A member")}</b>${m.headline ? `<div class="small faint">${esc(m.headline)}</div>` : ""}</span></a>`).join("")}</div></div>
       </div>
-      <div class="panel"><div class="ph"><h3>Start a hunt</h3></div><div class="pb">
-        <form id="huntform"><label>Name</label><input name="name" required maxlength="60" placeholder="The Tuesday table">
-          <button class="btn block" type="submit">Start the hunt</button><div class="msg err"></div></form>
-        <p class="small" style="margin-top:12px">A hunt is a group that shares deals. Start one with the people you already trade deals with, then invite them.</p>
-        <p class="small muted">A deal is seen only by the hunt it's shared in. Not ready to share one yet? Start a hunt of your own, log the deal there, and invite people when the founder is ready.</p></div></div>
+      <div class="stack-lg">
+        <div class="panel" id="startpanel"><div class="ph"><h3>Start a hunt</h3></div><div class="pb">
+          <form id="huntform"><label>Name</label><input name="name" required maxlength="60" placeholder="The Tuesday table">
+            <button class="btn block" type="submit">Start the hunt</button><div class="msg err"></div></form>
+          <p class="small muted" style="margin-top:12px">You lead it. You can be in as many hunts as you like.</p></div></div>
+        <div class="panel" id="guidepanel"><div class="ph"><h3>How to start your own hunt</h3></div>
+          <ol class="steps">
+            ${step("Pick your people", "The investors you already trade deals with and trust. A hunt works best small.")}
+            ${step("Name it", "Type a name above and start it. As the lead, you can rename it any time.")}
+            ${step("Invite them by email", "Open the hunt and add their emails. Joining is their choice. Someone not on Stag Hunt yet finds the invite waiting when they sign up. Anyone in the hunt can invite.")}
+            ${step("Share a deal", "On Share a deal, pick this hunt under Which hunt sees it? Only its members see the deal and get the email about it.")}
+            ${step("Make your calls", "Each member says yes or no on their own. You see the others' calls only after you make yours.")}
+          </ol>
+          <p class="small faint" style="margin:0;padding:4px 18px 16px">Anyone can leave a hunt at any time. Their record and the deals they brought stay theirs.</p></div>
+      </div>
     </div>`;
   const hf = $("#huntform");
   hf.addEventListener("submit", (e) => { e.preventDefault(); submitting(hf, async () => { const r = await api("/api/hunts", formData(hf)); location.hash = "#/hunts/" + r.id; }); });
+  if ($("#gostart")) $("#gostart").onclick = () => { $("#startpanel").scrollIntoView({ behavior: "smooth", block: "center" }); hf.elements.name.focus({ preventScroll: true }); };
   const act = (sel, key, verb, done) => $$(sel).forEach((b) => (b.onclick = async () => { await api(`/api/hunts/${b.dataset[key]}/${verb}`, {}); toast(done); router(); }));
   act("[data-join]", "join", "join", "You're in");
   act("[data-decline]", "decline", "decline", "Invite declined");
+  $("#tourbtn").onclick = () => startTour(HUNT_TOUR, "sh_tour_hunts");
+  // The tour waits while an invite is open, so the invite is the first thing a new account sees
+  let seen = true; try { seen = !!localStorage.getItem("sh_tour_hunts"); } catch {}
+  if (!seen && !hunts.length && !invites.length) setTimeout(() => { if (seq === renderSeq) startTour(HUNT_TOUR, "sh_tour_hunts"); }, 400);
   live(router, (ev) => ev.what === "hunts");
+}
+
+// ------------------------------------------------------------ hunts tour (Dec 11)
+// Jonathan: a new account landing on Hunts gets a thorough walkthrough with a pointer that moves to each part.
+// Runs once on its own (localStorage sh_tour_hunts), can be skipped, and "Take the tour" replays it.
+const HUNT_TOUR = [
+  { at: "#view .pagehead > div", t: "Welcome to Hunts", d: "A hunt is a small group of investors you choose. Deals move only inside hunts, never to everyone. This takes about a minute." },
+  { at: "#yourhunts", t: "Your hunts", d: "The groups you started or joined. A new account starts with none: nobody is put in a group for you." },
+  { at: "#hunterspanel", t: "Hunters", d: "Everyone on Stag Hunt, so you can see who's here. It's a list, not a group. It never sees your deals." },
+  { at: "#huntform input[name=name]", box: "#startpanel", t: "Start a hunt", d: "Type a name, like The Tuesday table, and press Start the hunt. You lead it, and you can rename it later." },
+  { at: "#guidepanel", t: "Invite your people", d: "Open your hunt and invite people by email. Joining is each person's choice, and anyone can leave any time. These steps stay here for later." },
+  { at: "nav a[href='#/deals/new'], .tabbar a[href='#/deals/new']", t: "Share a deal", d: "When you share a deal, you pick which hunt sees it. Nothing is picked for you. No hunt yet? Pick people from Hunters right on the form." },
+  { at: "#tourbtn", t: "That's the tour", d: "Take it again any time with this button." },
+];
+
+function startTour(steps, key) {
+  if (document.querySelector(".tour")) return;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const o = document.createElement("div");
+  o.className = "tour"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-labelledby", "tour-t");
+  o.innerHTML = `<div class="tour-spot"></div>
+    <svg class="tour-ptr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5l15 9.2-6.6 1.4 3.9 7-2.9 1.6-3.9-7.1-4.9 4.4z"/></svg>
+    <div class="tour-card"><div class="tour-n small faint"></div><h3 id="tour-t"></h3><p></p>
+      <div class="row between"><button type="button" class="link small" data-k="skip">Skip tour</button>
+        <span class="row"><button type="button" class="btn ghost sm" data-k="back">Back</button><button type="button" class="btn sm" data-k="next">Next</button></span></div></div>`;
+  document.body.appendChild(o);
+  const spot = o.querySelector(".tour-spot"), ptr = o.querySelector(".tour-ptr"), card = o.querySelector(".tour-card");
+  const shown = steps.filter((s) => s.at.split(",").some((q) => { const e = document.querySelector(q.trim()); return e && e.offsetParent; }));
+  let i = 0, el = null;
+  const find = (q) => q.split(",").map((s) => document.querySelector(s.trim())).find((e) => e && e.offsetParent);
+  const place = () => {
+    if (!el) return;
+    const s = shown[i], box = (s.box && find(s.box)) || el, b = box.getBoundingClientRect(), pad = 8;
+    // A box taller than the room left beside the card is lit from its top down, with the card under it
+    const room = innerHeight - card.offsetHeight - 44;
+    const r = { left: b.left, right: b.right, width: b.width, top: b.top, bottom: Math.min(b.bottom, Math.max(b.top + 80, room)) };
+    r.height = r.bottom - r.top;
+    Object.assign(spot.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
+    const t = el.getBoundingClientRect();
+    const px = t.left + Math.min(t.width / 2, 60), py = t.top + Math.min(t.height / 2, 28);
+    ptr.style.transform = `translate(${px}px, ${py}px)`;
+    const cw = card.offsetWidth, ch = card.offsetHeight, vw = innerWidth, vh = innerHeight, gap = 16;
+    let top = r.bottom + pad + gap;
+    if (top + ch > vh - 12) top = r.top - pad - gap - ch;
+    if (top < 12) top = Math.min(vh - ch - 12, Math.max(12, r.top + 24));
+    let left = Math.max(12, Math.min(vw - cw - 12, r.left));
+    if (r.width > vw * 0.5 && top > r.top && top < r.bottom) left = Math.max(12, Math.min(vw - cw - 12, r.right - cw - 24));
+    Object.assign(card.style, { top: top + "px", left: left + "px" });
+  };
+  const show = () => {
+    const s = shown[i]; el = find(s.at);
+    card.querySelector(".tour-n").textContent = `${i + 1} of ${shown.length}`;
+    card.querySelector("h3").textContent = s.t; card.querySelector("p").textContent = s.d;
+    card.querySelector("[data-k=back]").hidden = i === 0;
+    card.querySelector("[data-k=next]").textContent = i === shown.length - 1 ? "Done" : "Next";
+    const tgt = s.box && find(s.box) || el;
+    tgt.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: tgt.offsetHeight > innerHeight * 0.45 ? "start" : "center" });
+    ptr.classList.remove("tap");
+    setTimeout(() => { place(); if (!calm) setTimeout(() => { ptr.classList.add("tap"); }, 650); }, calm ? 0 : 380);
+    card.querySelector("[data-k=next]").focus({ preventScroll: true });
+  };
+  const end = () => { try { localStorage.setItem(key, "1"); } catch {} removeEventListener("resize", place); removeEventListener("scroll", place, true); removeEventListener("keydown", keys); o.remove(); };
+  const go = (d) => { if (i + d >= shown.length) return end(); i = Math.max(0, i + d); show(); };
+  const keys = (e) => { if (e.key === "Escape") end(); else if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); };
+  o.addEventListener("click", (e) => { const k = e.target.closest("[data-k]")?.dataset.k; if (k === "skip") end(); else if (k === "next") go(1); else if (k === "back") go(-1); });
+  addEventListener("resize", place); addEventListener("scroll", place, true); addEventListener("keydown", keys);
+  if (!shown.length) return end();
+  ptr.style.transform = `translate(${innerWidth / 2}px, ${innerHeight / 2}px)`;
+  requestAnimationFrame(show);
 }
 
 async function viewHunt(id, seq) {
@@ -1636,13 +1788,18 @@ async function viewHunt(id, seq) {
           <button class="btn block" type="submit">Invite</button><div class="msg err"></div></form>
         <p class="small" style="margin-top:12px">Joining is their choice. Anyone in the hunt can invite.</p>
         ${invites.length ? `<div class="who" style="margin-top:12px">${invites.map((i) => `<div class="w row between"><span>${esc(i.name || i.email)}${i.name ? "" : ' <i class="faint">not on Stag Hunt yet</i>'}</span>
-          <button class="link small" data-uninvite="${esc(i.email)}">Remove</button></div>`).join("")}</div>` : ""}</div></div>
+          <span class="row">${i.name ? "" : `<button class="link small" data-resend="${esc(i.email)}">Send again</button>`}<button class="link small" data-uninvite="${esc(i.email)}">Remove</button></span></div>`).join("")}</div>` : ""}</div></div>
     </div>`;
   const inv = $("#invform");
   inv.addEventListener("submit", (e) => { e.preventDefault(); submitting(inv, async () => {
     const r = await api(`/api/hunts/${id}/invite`, formData(inv));
-    toast(r.member ? "Invite sent" : "They aren't on Stag Hunt yet. The invite will be waiting when they join."); router(); }); });
+    toast(r.member ? "Invite sent"
+      : r.emailed ? "Invite sent. They aren't on Stag Hunt yet, so we emailed them a link to join."
+      : "They aren't on Stag Hunt yet. The invite email didn't go through, so try again in a minute."); router(); }); });
   $$("[data-uninvite]").forEach((b) => (b.onclick = async () => { await api(`/api/hunts/${id}/uninvite`, { email: b.dataset.uninvite }); router(); }));
+  $$("[data-resend]").forEach((b) => (b.onclick = async () => { b.disabled = true;
+    try { const r = await api(`/api/hunts/${id}/invite`, { email: b.dataset.resend }); toast(r.emailed ? "Sent again" : "That didn't go through. Try again in a minute."); }
+    catch (err) { toast(err.message || "That didn't go through."); b.disabled = false; } }));
   if (lead) $("#rename").onclick = async () => { const name = await askText("Hunt name", hunt.name); if (name && name.trim()) { await api("/api/hunts/" + id, { name }); router(); } };
   $("#leave").onclick = async () => {
     if (!(await ask(`Leave ${hunt.name}? Your record and the deals you brought stay yours.`))) return;
@@ -1750,7 +1907,7 @@ function wirePayments() {
 
 async function viewAdmin(_, seq) {
   if (state.me.role !== "admin") throw new Error("Admins only.");
-  const [{ members }, pt, pay] = await Promise.all([api("/api/members"), api("/api/admin/price-test").catch(() => ({ prices: [] })), api("/api/admin/payments").catch(() => null)]);
+  const [{ members }, pt, pay, fl] = await Promise.all([api("/api/members"), api("/api/admin/price-test").catch(() => ({ prices: [] })), api("/api/admin/payments").catch(() => null), api("/api/admin/firms").catch(() => ({ firms: [] }))]);
   if (seq !== renderSeq) return;
   // Dec 3: Stag Hunt Data price test. Each /data visitor sees one price at random; reservations are free and take no money.
   const pct = (x) => (x == null ? "–" : (100 * x).toFixed(1) + "%"), usd = (x) => (x == null ? "–" : "$" + x.toFixed(2));
@@ -1758,12 +1915,18 @@ async function viewAdmin(_, seq) {
       ${pt.prices.length ? `<table style="width:100%;border-collapse:collapse"><thead><tr class="small muted"><th style="text-align:left">Price a month</th><th style="text-align:right">Visitors</th><th style="text-align:right">Reserved</th><th style="text-align:right">Rate</th><th style="text-align:right">$ per visitor</th></tr></thead><tbody>
         ${pt.prices.map((r) => `<tr><td>$${r.price}</td><td style="text-align:right">${r.views}</td><td style="text-align:right">${r.reservations}</td><td style="text-align:right">${pct(r.reserve_rate)}</td><td style="text-align:right">${usd(r.dollars_per_view)}</td></tr>`).join("")}</tbody></table>`
         : '<div class="small muted">No visitors yet.</div>'}
-      <p class="small faint" style="margin-top:10px">Solo angel only. Each visitor sees $50 or $100 at random. Trust the gap only after about 1,000 visitors per price. Family fund reservations and Venture firm bookings come by email and calendar.</p>
+      <p class="small faint" style="margin-top:10px">Individual investor plan only. Since Dec 10 everyone sees $250; the 50 and 100 rows are from earlier. Trust the gap only after about 1,000 visitors per price. Family office and Institutional firm bookings come by email and calendar.</p>
     </div></div>`;
   $("#view").innerHTML = `
     <div class="pagehead"><div><h1>Manage members</h1></div></div>
     ${paymentsPanel(pay)}
     ${pricing}
+    <div class="panel"><div class="ph"><h3>Firm links</h3></div><div class="pb stack">
+      ${fl.firms.length ? fl.firms.map((f) => `<div class="setrow"><span><b>${esc(f.name)}</b> <span class="small faint">staghunts.com/f/${esc(f.slug)} · ${esc(f.owner_name || "")} ${esc(f.owner_email || "")} · ${f.sent} sent${f.webhook_host ? " · webhook " + esc(f.webhook_host) : ""}</span></span>
+        <button class="link small" type="button" data-firm="${esc(f.user_id)}" data-act="${f.approved_at ? "revoke" : "approve"}">${f.approved_at ? "Turn off" : "Approve"}</button></div>`).join("")
+        : '<div class="small muted">No firm links yet.</div>'}
+      <div class="small faint">Approve only after checking the person really works at that firm.</div>
+    </div></div>
     <div class="panel cohortpanel"><div class="pb">
       <div class="ctitle">Open to everyone</div>
       <div class="small muted" style="margin-top:4px">Anyone can make an account. Check sizes decide who sees which deal, and hunts are how members group themselves. Removing someone signs them out everywhere and keeps them out; their past deals and calls stay.</div>
@@ -1783,6 +1946,7 @@ async function viewAdmin(_, seq) {
       <div class="empty" id="mnone" hidden>No one matches that search.</div>
     </div>`;
   wirePayments();
+  $$("[data-firm]").forEach((b) => (b.onclick = async () => { await api(`/api/admin/firms/${b.dataset.firm}/${b.dataset.act}`, {}); toast(b.dataset.act === "approve" ? "Approved" : "Turned off"); router(); }));
   $("#msearch").oninput = (e) => { const q = e.target.value.trim().toLowerCase(); let n = 0;
     $$(".mrow").forEach((r) => { const hit = !q || r.dataset.q.includes(q); r.hidden = !hit; n += hit; }); $("#mnone").hidden = n > 0; };
   $$("[data-remove]").forEach((b) => (b.onclick = async () => { if (await ask(`Remove ${b.dataset.name} from Stag Hunt? They'll be signed out immediately.`)) await api("/api/admin/members/" + b.dataset.remove, { status: "removed" }); }));
@@ -1834,7 +1998,9 @@ async function viewProfile() {
       <div class="setrow"><span class="small faint">${esc(me.email)}</span><button class="link small" type="button" id="logout">Sign out</button></div>
       <div class="setrow"><span class="small faint">Questions, a problem, or something to report?</span><span class="row"><a class="link small" href="/contact/">Contact support</a><a class="link small" href="/terms/">Terms</a></span></div>
       <div class="setrow"><span class="small faint">Delete your account and everything in it</span><button class="link small" type="button" id="delacct">Delete account</button></div>
-    </div></div>`;
+    </div></div>
+    ${me.demo ? "" : '<div class="panel settings" style="max-width:720px;margin-top:28px" id="firmpanel"></div>'}`;
+  firmPanel();
 
   // photo: resize to a 320px square JPEG in the browser, then upload
   $("#ph-file").onchange = async (e) => {
@@ -1886,6 +2052,43 @@ async function viewProfile() {
     if (!(await ask("Delete your Stag Hunt account now? Your profile, calls, investments, notes and sign-ins are deleted right away, and this can't be undone. Deals you brought stay for your hunt, shown as from a former member."))) return;
     await api("/api/me/delete", {}); toast("Your account is deleted."); setTimeout(() => location.replace("/"), 900);
   };
+}
+
+// ------------------------------------------------------------ firm link (Dec 10)
+// A fund or family office gets its own apply link. Founders who tick the box are sent to the firm's webhook
+// (any CRM, through Zapier or Make) and by email. It works once an admin has approved it.
+async function firmPanel() {
+  const box = $("#firmpanel"); if (!box) return;
+  const { firm } = await api("/api/me/firm");
+  box.innerHTML = `<div class="ph"><h3>Firm link</h3><span class="small muted">For investment firms. Free.</span></div><div class="pb stack">
+    <div class="small muted">Founders apply through your own link. Those who tick the box to send it to you go straight into your CRM through a webhook, and to your inbox. Nothing else is sent: no member deals, and nothing the founder didn't type.</div>
+    ${firm ? codeBox(`<b>Your firm link</b> · <span class="cstat ${firm.approved ? "on" : ""}">${firm.approved ? "Live" : "Waiting for approval"}</span>`, firm.link,
+      `<div class="small muted">${firm.approved ? "" : "We check you work at the firm, so nobody can pose as one. Usually within a day."}${firm.last_sent_at ? ` Last sent ${ago(firm.last_sent_at)}.` : ""}</div>`) : ""}
+    ${firm && firm.webhook_host ? `<div class="cbox"><div class="cbox-h"><span class="cbox-l"><b>Webhook</b> · saved and hidden${firm.last_status ? ` · last result: ${esc(firm.last_status)}` : ""}</span></div><code>https://${esc(firm.webhook_host)}/<span class="ck">${"•".repeat(10)}</span></code></div>` : ""}
+    <form id="firmform" class="pgrid">
+      <div><label for="fl-name">Firm name</label><input id="fl-name" name="name" maxlength="80" required value="${esc(firm ? firm.name : "")}" placeholder="Acme Ventures"></div>
+      <div><label for="fl-slug">Link</label><input id="fl-slug" name="slug" maxlength="40" value="${esc(firm ? firm.slug : "")}" placeholder="acme-ventures"><div class="hint">staghunts.com/f/<span id="fl-show">${esc(firm ? firm.slug : "your-firm")}</span></div></div>
+      <div class="span2"><label>What you invest in</label><div class="row" style="flex-wrap:wrap;gap:6px 16px">${[["startup", "Startups"], ["Private equity", "Private equity"], ["Real estate", "Real estate"], ["Private credit", "Private credit"], ["Other", "Funds and other"]].map(([v, l]) => `<label class="check"><input type="checkbox" name="fl-kind" value="${v}" ${firm && firm.deal_types && firm.deal_types.includes(v) ? "checked" : ""}>${l}</label>`).join("")}</div><div class="hint">The AI interviewer on your link asks only about these. Tick one and it skips "what are you raising for?". None ticked means any private raise.</div></div>
+      <div class="span2"><label for="fl-hook">Webhook address <span class="faint">(optional)</span></label><input id="fl-hook" name="webhook_url" maxlength="500" inputmode="url" placeholder="${firm && firm.webhook_host ? "Paste a new address to replace the saved one" : "https://hooks.zapier.com/hooks/catch/…"}">
+        <div class="hint">In Zapier or Make, start with "Catch hook" (Webhooks), paste its address here, then add a step that creates a contact or deal in your CRM: Affinity, HubSpot, Salesforce, Attio, or a Google Sheet.</div></div>
+      <div class="row span2"><button class="btn sm" type="submit">${firm ? "Save" : "Make my link"}</button>${firm && firm.webhook_host ? '<button class="link small" type="button" id="fl-test">Send a test</button><button class="link small faint" type="button" id="fl-unhook">Remove webhook</button>' : ""}${firm ? '<button class="link small faint" type="button" id="fl-del">Turn off link</button>' : ""}</div>
+    </form>
+  </div>`;
+  codeBoxes(box);
+  $("#fl-slug").oninput = (e) => ($("#fl-show").textContent = e.target.value.trim().toLowerCase() || "your-firm");
+  $("#firmform").onsubmit = async (e) => {
+    e.preventDefault();
+    const hook = $("#fl-hook").value.trim();
+    try { await api("/api/me/firm", { name: $("#fl-name").value, slug: $("#fl-slug").value, webhook_url: hook || "keep", deal_types: [...document.querySelectorAll('input[name="fl-kind"]:checked')].map((x) => x.value) }); toast("Firm link saved"); firmPanel(); }
+    catch (err) { toast(err.message); }
+  };
+  $("#fl-test")?.addEventListener("click", async (e) => {
+    e.target.disabled = true;
+    try { const r = await api("/api/me/firm/test", {}); toast(r.ok ? "Test sent. Check your Zap or scenario." : `The webhook ${r.status}.`); firmPanel(); }
+    catch (err) { toast(err.message); e.target.disabled = false; }
+  });
+  $("#fl-unhook")?.addEventListener("click", async () => { if (!(await ask("Remove the webhook? Founders will still reach you by email."))) return; await api("/api/me/firm", { name: firm.name, slug: firm.slug, webhook_url: "" }); firmPanel(); });
+  $("#fl-del")?.addEventListener("click", async () => { if (!(await ask("Turn off your firm link? Founders who open it will just see the normal form."))) return; await api("/api/me/firm/delete", {}); firmPanel(); });
 }
 
 // ------------------------------------------------------------ text boxes: fit to their text, and voice dictation
@@ -2040,12 +2243,12 @@ document.addEventListener("toggle", fitAll, true);   // textareas inside <detail
 const HELP = [
   { q: "What is the Midas List?", a: "A ranking of members by the deals they shared first. Every deal is sealed with the date it was shared. When a company you shared becomes a unicorn, worth $1 billion or more, you own that call. People are ranked by the share of their deals that went well, once 10 have a known outcome. It also shows this season's standings, hunt against hunt, and your head-to-head record. Only you and people in your hunts see it.", go: "#/stags", at: "#view h1", btn: "Show me the Midas List" },
   { q: "Why can't I see any deals?", a: "Deals show to members who have made an investor statement saying they're accredited. New accounts see deals 30 days after the statement. You only see deals whose smallest check is at or below your check size, and only deals shared in a hunt you're in.", go: "#/profile", at: "[data-statement]", btn: "Show me my statement" },
-  { q: "How do I make a call on a deal?", a: "Open a deal from Home or Deals. Under Want to meet the team, pick Yes or No, say whether you've met the founders, and write one line on why. Then submit.", go: "#/deals", at: "tr[data-id], .list a, .empty .btn", btn: "Show me the deals" },
+  { q: "How do I make a call on a deal?", a: "Open a deal from Home or Deals. Under Would you invest?, pick Yes or No, say whether you've met the founders, and write one line on why. Then submit.", go: "#/deals", at: "tr[data-id], .list a, .empty .btn", btn: "Show me the deals" },
   { q: "Can I change my call?", a: "No. A call locks once you submit it, so everyone's first read stays their own. You see the others' calls only after you make yours." },
   { q: "How do I meet the founders?", a: "On the deal page, below your call, use the button that asks the member who brought the deal for an intro. They see your name and note, not your email address. If they accept, you each get the other's.", go: "#/deals", at: "tr[data-id], .list a", btn: "Show me the deals" },
   { q: "How do I invest?", a: "If the company shared its own invest link, the deal page has an Invest button. You invest straight with the company. Stag Hunt never holds or moves money. If there's no button, ask the member who brought the deal." },
-  { q: "How do I share a deal?", a: "Make your investor statement first. Then click Share a deal and fill in what the company does, its space, stage and where it is based, where it is today, and the round. It goes to your hunt.", go: "#/deals/new", at: "#view form input, #view form textarea", btn: "Show me" },
-  { q: "What is a hunt?", a: "A group that shares deals. You start in the first hunt. You can start your own and invite people by email; joining and leaving are always each person's choice.", go: "#/hunts", at: "#huntform input[name=name]", btn: "Show me" },
+  { q: "How do I share a deal?", a: "Make your investor statement first. Then click Share a deal and fill in what the company does, its space, stage and where it is based, where it is today, and the round. It goes only to the hunt you pick.", go: "#/deals/new", at: "#view form input, #view form textarea", btn: "Show me" },
+  { q: "What is a hunt?", a: "A small group you choose that shares deals. Nobody is put in one for you: start your own and invite people by email, or accept an invite. Joining and leaving are always each person's choice. Hunters, on the same page, lists everyone on Stag Hunt.", go: "#/hunts", at: "#huntform input[name=name]", btn: "Show me" },
   { q: "How do I change my check size?", a: "In your profile, under How you invest. You see deals that take a check that size or smaller. Leave it empty to see every check size.", go: "#/profile", at: "#pf-tier", btn: "Show me" },
   { q: "How do I change my emails?", a: "In your profile, under Sign-in and email, you choose whether to get new-deal emails and the Monday digest.", go: "#/profile", at: "#n-deals", btn: "Show me" },
   { q: "What does Your record show?", a: "Every deal you bring, every call you make, and every check you log. When outcomes are known, it can show how your calls turned out.", go: "#/history", at: "#view h1", btn: "Show me" },
@@ -2178,7 +2381,7 @@ function dealGate() {
   const when = me.deals_open_at && new Date(me.deals_open_at * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric" });
   const msg = me.accredited == null ? `<b>Fill in your investor statement to see deals.</b> It takes a minute. <button class="link" type="button" data-statement>Start</button>`
     : me.accredited === "none" ? `<b>Deals are only for accredited investors.</b> You can still bring deals, start hunts and build your profile. If that changes, ${again}.`
-    : `<b>Deals open for you on ${when}.</b> New accounts wait 30 days after their statement, which keeps founders' rounds private. You can bring deals and start hunts now. <a href="/learn/how-it-works/#i-decide" target="_blank" rel="noopener">While you wait, try a sample call</a> on a made-up deal.`;
+    : `<b>Deals open for you on ${when}.</b> You can bring deals and start hunts now, or <a href="/learn/how-it-works/#i-decide" target="_blank" rel="noopener">try a sample call</a>.`;
   return `<div class="notice nudge">${msg}</div>`;
 }
 document.addEventListener("click", async (e) => { if (e.target.closest("[data-statement]") && await showStatement(true)) router(); });
@@ -2189,7 +2392,10 @@ document.addEventListener("click", async (e) => { if (e.target.closest("[data-st
   if (!r.ok) { location.replace("/login"); return; }
   state.me = (await r.json()).user;
   document.body.classList.toggle("observer", state.me.role === "observer");
+  const isNew = !state.me.demo && state.me.accredited == null && !state.me.terms_accepted_at;
   if (!state.me.demo && (state.me.accredited == null || !state.me.terms_accepted_at)) await showStatement();
+  // Someone who signed up from a hunt invite lands on Hunts, where the invite waits for their yes or no
+  if (isNew && !location.hash.replace(/^#\/?/, "")) { try { if ((await api("/api/hunts")).invites.length) location.hash = "#/hunts"; } catch {} }
   $("#app").hidden = false;
   renderMe();
   $("#menu").onclick = () => $("#app").classList.toggle("menu");
