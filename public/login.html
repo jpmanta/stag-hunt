@@ -13,7 +13,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="Sign in · Stag Hunt"><meta property="og:description" content="Sign in to Stag Hunt, or join free with your email."><meta property="og:url" content="https://staghunts.com/login"><meta property="og:image" content="https://staghunts.com/og.png?v=5"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Sign in to Stag Hunt, or join free with your email.">
 <link rel="stylesheet" href="/fonts/web.css?v=2">
-<link rel="stylesheet" href="/style.css?v=1798200030"><link rel="stylesheet" href="/a11y.css?v=1798200006"><script src="/a11y.js?v=1797800011"></script>
+<link rel="stylesheet" href="/style.css?v=1798200030"><link rel="stylesheet" href="/a11y.css?v=1798200006"><script src="/a11y.js?v=1798400001"></script>
 <style>
 /* Dec 3: no navy buttons (Jonathan). Sign-in card matches the homepage cards: white, rounded, thin gold line, everything centered, plain-case buttons. */
 .pub .card.auth{border-radius:12px!important;border:1px solid #B08D3E;background:var(--panel);box-shadow:0 1px 2px rgba(20,36,74,.06),0 14px 34px rgba(20,36,74,.07);padding:40px 36px 34px;text-align:center}
@@ -123,7 +123,7 @@ async function sendCode() {
   if (r.ok) { $("sent-to").textContent = email; $("step-email").hidden = true; $("step-code").hidden = false; $("code").value = ""; $("code").focus(); return; }
   const m = r.data.error === "invalid_email" ? "That doesn't look like an email address."
           : r.data.error === "too_soon" ? "Please wait " + r.data.retry_after + "s before requesting another code."
-          : r.data.message || "Something went wrong. Please try again.";
+          : r.data.message || "Something went wrong. Try again in a moment.";
   ($("step-code").hidden ? $("msg1") : $("msg2")).textContent = m;
 }
 $("step-email").addEventListener("submit", e => { e.preventDefault(); email = $("email").value.trim(); sendCode(); });
@@ -151,7 +151,7 @@ if (!/StagHuntApp/.test(navigator.userAgent)) fetch("/api/auth/config").then(r =
 })();
 </script>
 <script src="/webauthn.js?v=1"></script>
-<script src="/passkey.js?v=3"></script>
+<script src="/passkey.js?v=4"></script>
 <script>
 // Face ID / Touch ID. On a device that has it set up, it's the main button.
 // Elsewhere, the device can still offer it in the email field's suggestions.

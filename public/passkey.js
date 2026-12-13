@@ -16,7 +16,7 @@
   const post = async (path, body) => {
     const r = await fetch(path, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw Object.assign(new Error(d.message || "Something went wrong. Please try again."), { code: d.error });
+    if (!r.ok) throw Object.assign(new Error(d.message || "Something went wrong. Try again in a moment."), { code: d.error });
     return d;
   };
 
@@ -48,7 +48,7 @@
     try { response = await W.startRegistration({ optionsJSON: o.options }); }
     catch (e) {
       if (e && e.name === "InvalidStateError") { mark(); return; }   // already set up on this device
-      throw new Error("Set-up was cancelled.");
+      throw new Error("Setup was canceled.");
     }
     await post("/api/passkey/register/verify", { challengeId: o.challengeId, response });
     mark();

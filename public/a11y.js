@@ -132,7 +132,7 @@
       note.hidden = cloudLangs.includes(curLang());
       note.textContent = "Studio voices speak about 30 languages. This one is read in your device's own voice.";
     }
-    if (inApp && !sel.nextElementSibling?.classList.contains("hint")) sel.insertAdjacentHTML("afterend", '<p class="hint">In the app, pages are read in your device&rsquo;s own voice, so deals never leave it.</p>');
+    if (inApp && !sel.nextElementSibling?.classList.contains("hint")) sel.insertAdjacentHTML("afterend", '<p class="hint">In the app, pages are read in your device's own voice, so deals never leave it.</p>');
   }
 
   // ---------- Reading aloud ----------

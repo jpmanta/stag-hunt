@@ -1,7 +1,7 @@
 {
   "name": "Stag Hunt",
   "short_name": "Stag Hunt",
-  "description": "Stag Hunt lets investors share the ethical private deals they back, so everyone sees more good ones.",
+  "description": "Stag Hunt lets investors share the ethical private deals they back, so everyone can see more good ones.",
   "start_url": "/app",
   "scope": "/",
   "display": "standalone",

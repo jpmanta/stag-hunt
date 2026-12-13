@@ -1109,10 +1109,10 @@ async function sendHuntInvite(env, me, huntName, email) {
 function joinInviteMail(env, me, huntName, email) {
   const who = me.name || me.email, link = `${RP_ORIGIN}/login?invite=1&email=${encodeURIComponent(email)}`;
   return [`${who} invited you to ${huntName} on Stag Hunt`,
-    `${who} invited you to join ${huntName}, a hunt on Stag Hunt.\n\nStag Hunt lets investors share the ethical private deals they back, so everyone sees more good ones. No fees. No carry.\n\nMake your free account with this email address, no password needed. The invite will be waiting:\n${link}`,
+    `${who} invited you to join ${huntName}, a hunt on Stag Hunt.\n\nStag Hunt lets investors share the ethical private deals they back, so everyone can see more good ones. No fees. No carry.\n\nMake your free account with this email address, no password needed. The invite will be waiting:\n${link}`,
     mailLayout(env.APP_NAME, mailKicker("You're invited") + mailTitle(escHtml(huntName)) +
       mailPara(`${escHtml(who)} invited you to join this hunt on Stag Hunt.`, 6) +
-      mailPara("Stag Hunt lets investors share the ethical private deals they back, so everyone sees more good ones. No fees. No carry.", 6) +
+      mailPara("Stag Hunt lets investors share the ethical private deals they back, so everyone can see more good ones. No fees. No carry.", 6) +
       mailBtn(link, "Join Stag Hunt") +
       mailNote("Sign up with this email address, no password needed. The invite will be waiting."), "", false)];
 }
