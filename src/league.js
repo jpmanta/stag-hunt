@@ -9,9 +9,9 @@
 //
 // Awards are honors only: a mark on the page. No prizes and no money (claude/stag-list.md).
 import { rate, START, K } from "./rating.js";
-import { seasonStart, STAG, RANK_AT } from "./game.js";
+import { seasonStart, isStag, RANK_AT } from "./game.js";
 
-export const RANK = { unicorn: 4, breakout: 3, on_track: 2, struggling: 1, dead: 0 };
+export const RANK = { black_swan: 6, white_swan: 5, unicorn: 4, breakout: 3, on_track: 2, struggling: 1, dead: 0 };
 export const CALLS_FOR_AWARD = 3;   // calls with an outcome in the season before a member can win Caller of the Season
 const expected = (a, b) => 1 / (1 + 10 ** ((b - a) / 400));
 const yearOf = (t) => seasonStart(t).year;
@@ -70,7 +70,7 @@ export function league({ deals, calls = [], now }) {
       if (y < current) get(best).wins.push(y);
     }
     // Stag of the Season: whoever shared a deal that became a unicorn this season.
-    for (const h of ids) for (const d of s.get(h)) if (d.outcome === STAG) awards.push({ season: y, final: y < current, award: "Stag of the Season", member: d.poster, hunt: h, deal: d.id });
+    for (const h of ids) for (const d of s.get(h)) if (isStag(d.outcome)) awards.push({ season: y, final: y < current, award: "Stag of the Season", member: d.poster, hunt: h, deal: d.id });
   }
   // Caller of the Season: the biggest call-rating gain from outcomes known that season, with enough calls.
   const seasons = new Set([...bySeason.keys(), ...calls.filter((c) => c.outcome).map((c) => yearOf(c.at ?? 0))]);
