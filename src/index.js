@@ -1212,6 +1212,7 @@ async function contactUs(request, env) {
 
 // ---------------------------------------------------------------- Stag Hunt Data price test (Dec 3, 2026)
 // The Data section of /pricing/ (#data) counts views and reservations. The $50 / $100 test is paused (Dec 9): the page shows $50 unless its link has ?price=100.
+// Dec 10: the page shows $250, and dataInterest accepts 250 too. A ?price=50 or ?price=100 link still shows and records that older price.
 // Dec 3: moved from $25 / $50 to $50 / $100. The first test's rows stay in price_test; this one is price_test_2.
 // It stores only counts: which price was shown, and whether someone reserved a spot. No money moves.
 // A reservation's email goes to the admins by email and is never stored. Results: GET /api/admin/price-test.
