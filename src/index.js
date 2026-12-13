@@ -1048,7 +1048,8 @@ async function admit(env, { email, name, role, invitedBy, keepName = false }) {
   const existing = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
   if (existing) await env.DB.prepare(`UPDATE users SET status = 'active', name = ${keepName ? "COALESCE(name, ?)" : "?"}, role = ?, invited_by = ?, cohort = ? WHERE id = ?`)
     .bind(name, role, invitedBy, cohort, existing.id).run();
-  else await insertRow(env, "users", { id: crypto.randomUUID(), email, created_at: now(), name, role, status: "active", invited_by: invitedBy, cohort }).run();
+  // Dec 13, 2026: a new account no longer writes the empty group label; the column is left empty, as before.
+  else await insertRow(env, "users", { id: crypto.randomUUID(), email, created_at: now(), name, role, status: "active", invited_by: invitedBy }).run();
 }
 
 // ---------------------------------------------------------------- hunts
