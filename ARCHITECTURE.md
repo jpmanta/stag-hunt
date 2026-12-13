@@ -120,5 +120,6 @@ Also: whether showing members how another member's shared deals performed (Trust
     email carries no address; accept emails each the other's; decline tells the requester and shares nothing (I19).
     Requests are capped at 20 a day per member.
   - The public track-record link (/track, /api/track) answers not found, and new links can't be made (I20). Members can
+  - Dec 13, 2026: /track now redirects to /app#/history (Your record, sign-in needed), and /api/track is gone (Jonathan approved).
     still download their own record (I13).
   - Not built yet: Trust, step two. Known gap against the principle: the Invest button and pledges, waiting on the lawyer.

@@ -224,7 +224,6 @@ async function route(request, env, ctx, url) {
   // It always answers 200, so a visitor who isn't signed in gets no failed request in their browser.
   if (m === "GET" && p === "/api/signed-in") return json({ in: !!(await currentUser(request, env)) });
 
-
   // Your record, read with a personal key instead of a sign-in (for Excel, Google Sheets, scripts)
   if (m === "GET" && (p === "/api/me/history" || p === "/api/me/history.csv")) {
     const key = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "") || url.searchParams.get("key");
