@@ -43,14 +43,14 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
 <p class="crest"><span>Chapter IV</span></p><h1 class="learn-h1">Raising Capital</h1>
 <p class="asub">You're part of the tribe, not the prey. Pitch once to investors who fit, for a startup round or any other private raise.</p>
 <div class="steps3">
-<div class="st"><div class="n">1</div><h3 aria-level="2">Apply</h3><p>About 15 minutes, typed or out loud.</p></div>
+<div class="st"><div class="n">1</div><h3 aria-level="2">Apply</h3><p>About 10 minutes, typed or out loud.</p></div>
 <div class="st"><div class="n">2</div><h3 aria-level="2">A call</h3><p>A member whose check size fits reads it and may call you.</p></div>
 <div class="st"><div class="n">3</div><h3 aria-level="2">The hunt</h3><p>If they share it with their hunt, its members say yes or no, each alone.</p></div>
 </div>
 <p class="stnote">Members can read it only if they say they're accredited, have shared a deal of their own and their check size fits. Free to apply. No fees on deals.</p>
 <section class="aprep talk" id="talk" hidden>
 <p class="aprep-h">Or just talk</p>
-<p id="tintro">Pitch out loud to our AI interviewer in 10 to 15 minutes. It fills in the form, and you check it before sending. No video needed.</p>
+<p id="tintro">Pitch out loud to our AI interviewer in about 10 minutes. It fills in the form, and you check it before sending. No video needed.</p>
 <div class="talkrow"><button class="btn" id="talkgo" type="button">Start your interview</button><span class="talknow" hidden><span class="tdot"></span><span id="tstate">Connecting</span></span></div>
 <p class="ahint" id="tnote">Uses your microphone. By starting, you agree to be recorded. If you send your application, members whose check size fits can read it. Only the member who takes your call can listen to it. <a href="/privacy/">How we handle it</a></p>
 </section>
@@ -173,7 +173,7 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
     document.querySelectorAll("[data-firm]").forEach((el) => (el.textContent = d.name));
     document.getElementById("firmbox").hidden = false; document.getElementById("firmconsent").hidden = false;
     const tn = document.getElementById("tnote");
-    if (tn) tn.innerHTML = "About fifteen minutes, out loud. It fills in your pitch, and you check it before sending. By starting, you agree to be recorded. Only " + d.name.replace(/[<>&"]/g, "") + " hears it and reads it. <a href=\"/privacy/\" target=\"_blank\" rel=\"noopener\">How we handle it</a>";
+    if (tn) tn.innerHTML = "About ten minutes, out loud. It fills in your pitch, and you check it before sending. By starting, you agree to be recorded. Only " + d.name.replace(/[<>&"]/g, "") + " hears it and reads it. <a href=\"/privacy/\" target=\"_blank\" rel=\"noopener\">How we handle it</a>";
   }).catch(() => {});
 })();
 // Dec 11: inside a firm's site, keep the frame as tall as the page.
