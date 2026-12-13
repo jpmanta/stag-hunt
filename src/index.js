@@ -946,6 +946,7 @@ async function addRatings(env, me, members) {
 // The Stag List and the game around it (src/game.js; Stag Hunt project doc claude/stag-list.md). Dec 8, Jonathan.
 // Members only (I20): each person sees themselves and the people they share a hunt with, like the rating.
 // Company names show only for deals the viewer could open anyway (fitsSql); other hunts' names stay hidden.
+// Dec 13, 2026: hunt names do show, to every member (Jonathan, Dec 8; see the league part below).
 // It never changes which deals anyone sees, who hears about a deal, or what order deals come in.
 async function gameBoard(env, me) {
   if (me.role === "observer" && !me.demo) throw new HttpError(404, "not_found", "Not found.");

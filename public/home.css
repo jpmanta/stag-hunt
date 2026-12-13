@@ -491,7 +491,6 @@ body.learnpage main :is(p,li,dd,td) :is(b,strong){font-weight:600!important}
    Page title: same size on every page. Section heading: same size on every page. */
 .learnpage .article.chapter > .sec:not(:first-child) h2,
 .learnpage .group-solo .cohortlook > h2,
-.learnpage .group-solo .compare > h2,
 .learnpage .group-solo .clrow .cl-h,
 .learnpage .group-solo .cl-tog,
 .learnpage main form h2{font-family:var(--serif)!important;font-size:clamp(26px,3.4vw,32px)!important;font-weight:500!important;font-style:normal!important;line-height:1.25!important;letter-spacing:-.005em}
@@ -523,20 +522,6 @@ body.learnpage .article dl.spec dt{margin:0;font:600 17.5px/1.4 var(--serif)!imp
 .learnpage .article dl.spec dd b{font-weight:600}
 @media(max-width:600px){.learnpage .article dl.spec>div{grid-template-columns:1fr;gap:2px}body.learnpage .article dl.spec dt{text-align:left}}
 
-/* "How it's different": Stag Hunt next to every common kind of investing.
-   The table is wider than the reading column, so it breaks out to the page width and scrolls inside itself on phones. */
-.compare{margin:44px 0 8px}
-.compare h2{margin:0 0 10px}
-.cmpwrap{position:relative;left:50%;transform:translateX(-50%);width:min(1080px,calc(100vw - 32px));overflow-x:auto;-webkit-overflow-scrolling:touch;margin:20px 0 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.cmp{width:100%;min-width:860px;border-collapse:collapse;font:400 14px/1.45 var(--sans);color:var(--muted)}
-.cmp th,.cmp td{text-align:left;vertical-align:top;padding:12px 12px;border:0;border-bottom:1px solid var(--line);white-space:normal;background:none}
-.cmp tbody tr:last-child th,.cmp tbody tr:last-child td{border-bottom:0}
-body.learnpage main .cmp thead th{font:500 11px/1.4 var(--mono)!important;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:14px;background:var(--bg)}
-body.learnpage main .cmp tbody th{font:500 16px/1.3 var(--serif)!important;text-transform:none;letter-spacing:0;color:var(--fg);width:150px;background:var(--bg);position:sticky;left:0;z-index:1}
-body.learnpage main .cmp td{font-size:14px!important;letter-spacing:0!important;word-spacing:normal}
-.cmp tr.us th,.cmp tr.us td{color:var(--fg);background:color-mix(in srgb,var(--fg) 6%,var(--bg))!important}
-body.learnpage main .cmp tr.us th{font-weight:700!important}
-@media(max-width:700px){body.learnpage main .cmp tbody th{width:118px;font-size:15px!important}}
 
 /* Contact: the intro and the form share one centered column under the title (Nov 15) */
 body.learnpage main.contactpage>p:not(.crest){max-width:620px;margin-left:auto!important;margin-right:auto!important;text-align:center!important}
@@ -633,8 +618,6 @@ main.narrow{position:relative}
   .marg{position:absolute;top:0;bottom:0;left:calc(100% + 40px);width:230px;margin:0;padding:0;border:0}
   .marg .in{position:sticky;top:104px;padding:4px 0 4px 20px;border-left:1px solid var(--line)}
   .marg .q{font-size:17px}
-  /* With quotes in the right margin, wide tables open out to the left and stop short of them */
-  main:has(.marg) .cmpwrap{--w:min(1080px,100% + 20px + (min(100vw, 1440px) - 100%) / 2 - 16px);left:auto;transform:none;width:var(--w);margin-left:calc(100% + 20px - var(--w))}
 }
 .marg .belief{font:400 13.5px/1.55 var(--sans);color:var(--muted);padding-top:16px;border-top:1px solid var(--line)}
 
@@ -645,16 +628,7 @@ body.learnpage main.applypage .talk .talkrow+.ahint{margin:22px auto 0!important
 body.learnpage main.applypage .aprep.talk{padding-bottom:26px!important}
 
 /* Comparison table, trimmed (Nov 26): stays inside the reading column, four short columns, more air */
-.cmpwrap,main:has(.marg) .cmpwrap{position:static;left:auto;transform:none;width:auto;margin:28px 0 12px;overflow-x:auto;border-top:0;border-bottom:0}
-.cmp{min-width:0}
-.cmp th,.cmp td{padding:16px 14px 16px 0}
-body.learnpage main .cmp thead th{padding-bottom:12px;border-bottom:1px solid var(--line)}
-body.learnpage main .cmp tbody th{width:auto;white-space:nowrap;padding-right:24px}
-body.learnpage main .cmp td{font-size:15px!important}
-.cmp tr.us th,.cmp tr.us td{background:none!important}
-.cmp tr.us th:first-child{box-shadow:inset 3px 0 0 var(--oak);padding-left:12px}
-.cmp tbody th{padding-left:12px}
-@media(max-width:700px){.cmp{min-width:560px}body.learnpage main .cmp tbody th{white-space:normal}}
+/* Dec 13: the comparison table has left the site, so its styles went. */
 
 /* The Game: each of the four outcomes reads as the situation, then what each hunter eats. */
 body.learnpage dl.spec.outcomes>div{grid-template-columns:1fr!important;gap:4px!important;padding:14px 0!important;text-align:left!important}

@@ -70,7 +70,7 @@ It runs as one Cloudflare Worker with a D1 (SQLite) database.
 | `public/i18n.js` | loaded by `a11y.js` on the public pages |
 | `public/rec-worklet.js` | loaded by `recorder.js` |
 
-`public/webauthn.js` is a copy of the library `@simplewebauthn/browser` 13.3.0, for passkey (Face ID / Touch ID) sign-in.
+`public/webauthn.js` is a copy of the library `@simplewebauthn/browser` 13.3.0, for passkey (Face ID / Touch ID) sign-in. Copyright (c) 2020 Matthew Miller, MIT License.
 
 ## What is not here
 

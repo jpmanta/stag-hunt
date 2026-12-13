@@ -1,5 +1,7 @@
 # Stag Hunt core
 
+Dec 13, 2026: not in use. Since Dec 7 the site sends drafting straight to Claude; the plan below is kept for reference.
+
 Stag Hunt's agents and workflows, built on [Mastra](https://mastra.ai) and hosted on the Mastra platform.
 The live site in the folder above keeps serving members until each flow moves here and is checked.
 

@@ -14,8 +14,8 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <meta name="description" content="Everything Stag Hunt costs, on one page.">
 <link rel="stylesheet" href="/fonts/web.css?v=2">
 <link rel="stylesheet" href="/style.css?v=1798200030"><link rel="stylesheet" href="/a11y.css?v=1798200006"><script src="/a11y.js?v=1798400001"></script>
-<link rel="stylesheet" href="/home.css?v=1798300018"><link rel="stylesheet" href="/polish.css?v=9"><script src="/polish.js?v=3" defer></script>
-<style>.easy details{display:inline}.easy summary{display:inline;cursor:pointer;color:var(--accent);text-decoration:underline;text-decoration-color:var(--gold-line);text-underline-offset:3px}.easy details[open]{display:block;margin-top:6px;font-size:.95em;color:var(--muted)}.whyprice{display:block;margin-top:4px;font-size:.92em;color:var(--muted)}</style>
+<link rel="stylesheet" href="/home.css?v=1798400001"><link rel="stylesheet" href="/polish.css?v=9"><script src="/polish.js?v=3" defer></script>
+<style>.easy details{display:inline}.easy summary{display:inline;cursor:pointer;color:var(--accent);text-decoration:underline;text-decoration-color:var(--gold-line);text-underline-offset:3px}.easy details[open]{display:block;margin-top:6px;font-size:.95em;color:var(--muted)}</style>
 </head>
 <body class="home learnpage">
 <header><div class="in">
@@ -68,12 +68,8 @@ main.datapage.pricepage p.pnote{max-width:660px;margin:0 auto 6px;font-size:17px
 @media(max-width:900px){.datapage .plans,.pricepage .steps{grid-template-columns:1fr;max-width:440px}.pricepage h2.ph{font-size:28px!important}.pricepage .pform .two{grid-template-columns:1fr}.pricepage .pform .two label+input{margin-bottom:6px}}
 
 /* Dec 9 (Jonathan): Free and Deal flow setup side by side */
-.pricepage .ppair{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;column-gap:40px;max-width:1000px;margin:48px auto 0}
-.pricepage .ppair>.psec{display:grid;grid-row:span 3;grid-template-rows:subgrid;margin:0!important;align-content:start}
-.pricepage .ppair .plan.one{margin:24px auto 0;width:100%;max-width:440px;align-self:stretch}
+/* Dec 13: the two no longer sit side by side, so the .ppair styles went. */
 .pricepage .pmore{margin-top:40px!important}
-body.learnpage main.datapage.pricepage .ppair p.pnote{text-align:center!important;margin:14px auto 0!important}
-@media(max-width:900px){.pricepage .ppair{grid-template-columns:1fr;grid-template-rows:none;row-gap:64px}.pricepage .ppair>.psec{display:block}.pricepage .ppair .pgap{display:none}}
 /* Dec 13 (Jonathan): three firm plans (Free, Growth, Custom) and the math behind the price. */
 .pricepage #setup .plans{margin-top:28px}
 .pricepage #setup .plan .pprice.pconv{font-size:30px;line-height:1.1}
@@ -173,6 +169,7 @@ main.datapage .mcards .mcard .mwhy.mfine{font-size:14.5px!important;color:var(--
 
 <style>
 /* Dec 8: three plans. Nothing is charged until real data exists: Individual investor reserves (reservations are counted per price; $250 since Dec 10), Family office and Institutional firm book a call. */
+/* Dec 13: the bigger Data plans now say "Email me". */
 
 .datapage .dhead{max-width:640px;margin:0 auto;text-align:center}
 .datapage .dhead p{text-align:left}
