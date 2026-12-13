@@ -341,7 +341,7 @@ async function viewHome(_, seq) {
     step(!!me.tier, "Your check size", me.tier ? "Done. You'll see deals that fit it." : "So you only see deals you could invest in.", '<a class="btn sm ghost" href="#/profile">Set it</a>'),
     step(dealsOpen(), "Deals open", dealsOpen() ? "You're in." : me.accredited === "none" ? "Deals are for accredited investors. You can still bring deals and start hunts." : `On ${dealsOpenOn()}. The 30-day wait keeps founders' rounds private.`),
   ] : [];
-  const startCard = starting ? `<div class="panel startcard"><div class="ph"><h3>Getting started</h3><span class="small muted"><a href="#/help" class="helplink">Need help?</a> · ${steps.filter((x) => x.startsWith('<li class="done"')).length} of ${steps.length} done</span></div><div class="wtvid"><video controls preload="none" playsinline poster="/learn/how-it-works/walkthrough-investors.jpg?v=dec7f" src="/learn/how-it-works/walkthrough-investors.mp4?v=dec7f"><track kind="captions" srclang="en" label="English" src="/learn/how-it-works/walkthrough-investors.vtt?v=dec7f"></video><p class="small muted">A short walkthrough of how to use Stag Hunt.</p></div><ol class="steps">${steps.join("")}</ol></div>` : "";
+  const startCard = starting ? `<div class="panel startcard"><div class="ph"><h3>Getting started</h3><span class="small muted"><a href="#/help" class="helplink">Need help?</a> · ${steps.filter((x) => x.startsWith('<li class="done"')).length} of ${steps.length} done</span></div>${walkthroughVideo()}<ol class="steps">${steps.join("")}</ol></div>` : "";
   const nudges = [
     ...(n.locked_open || []).map((d) => `<div class="notice nudge"><b>You're locked in on ${esc(d.company)}.</b> <a href="#/deals/${d.id}#hunt">Log your investment</a> when it's done.</div>`),
     ...(n.look_back || []).map((d) => `<div class="notice nudge">It's been six months since <b>${esc(d.company)}</b>. <a href="#/deals/${d.id}#lookback">How did it turn out?</a></div>`),
@@ -2263,7 +2263,7 @@ async function viewHelp() {
     ${groups.map(([t, ids]) => `<section class="helpgroup"><div class="helplabel">${t}</div><div class="panel helplist">${ids.map(row).join("")}</div></section>`).join("")}
     <p class="small muted helpnone" hidden>Nothing matches. Try another word, or <a href="/contact/">contact support</a>.</p>
     <div class="helpmore">
-      <a class="panel" href="/learn/how-it-works/walkthrough-investors.mp4?v=dec7f" target="_blank" rel="noopener"><b>Prefer to watch?</b><span>A short walkthrough of the whole app.</span></a>
+      <a class="panel" href="/learn/how-it-works/walkthrough-investors.mp4?v=dec13" target="_blank" rel="noopener"><b>Prefer to watch?</b><span>A short walkthrough of the whole app.</span></a>
       <a class="panel" href="/contact/"><b>Still stuck?</b><span>Send us a note through Contact support.</span></a>
     </div></div>`;
   const q = $("#helpq"), items = $$(".helpq");
@@ -2358,6 +2358,7 @@ function showStatement(canClose = false) {
         const when = state.me.deals_open_at && new Date(state.me.deals_open_at * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric" });
         done.innerHTML = `<div class="tag">You're in</div>
           <h2>Welcome, ${esc(state.me.name.split(" ")[0])}.</h2>
+          ${walkthroughVideo("metadata", true)}
           <p class="stlead">${dealsOpen() ? "Deals are open to you now." : state.me.accredited === "none"
             ? "You can bring deals, start a hunt and build your record. Deals from other members are for accredited investors."
             : `Deals open for you on <b>${when}</b>. The 30-day wait keeps founders' rounds private and lawful.`}</p>
@@ -2370,6 +2371,9 @@ function showStatement(canClose = false) {
   });
 }
 // One quiet empty state everywhere: a short serif line, one sentence, at most one next step.
+// Dec 13: the members' walkthrough, one copy for the Getting started card and the "You're in" screen (Jonathan: the first thing a new account sees).
+const WT = "/learn/how-it-works/walkthrough-investors", WT_V = "dec13";
+const walkthroughVideo = (pre = "none", flush = false) => `<div class="wtvid"${flush ? ' style="padding:0;margin:4px 0 18px"' : ""}><video controls preload="${pre}" playsinline poster="${WT}.jpg?v=${WT_V}" src="${WT}.mp4?v=${WT_V}"><track kind="captions" srclang="en" label="English" src="${WT}.vtt?v=${WT_V}"></video><p class="small muted">A short walkthrough of how to use Stag Hunt.</p></div>`;
 const emptyState = (title, line = "", action = "") => `<div class="empty"><div class="et">${title}</div>${line ? `<p>${line}</p>` : ""}${action}</div>`;
 const dealsOpenOn = () => state.me.deals_open_at ? new Date(state.me.deals_open_at * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric" }) : "";
 const noDealsYet = (observer) => dealsOpen() ? emptyState("No deals yet", "When a member meets a founder worth backing, it shows up here.", observer ? "" : '<a class="btn sm" href="#/deals/new">Share the first one</a>')
