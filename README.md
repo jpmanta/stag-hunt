@@ -65,7 +65,6 @@ It runs as one Cloudflare Worker with a D1 (SQLite) database.
 | `public/recorder.js` | `/app`, `/pitch/` |
 | `public/season-earth.js` | `/apply/`, `/learn/how-it-works/`, `/learn/the-game/`, `/learn/the-group/`, `/learn/the-group/rules/`, `/learn/the-proof/`, `/learn/why-groups-settle/` |
 | `public/season-mini.js` | `/apply/`, `/learn/how-it-works/`, `/learn/the-game/`, `/learn/the-group/`, `/learn/the-group/rules/`, `/learn/the-proof/`, `/learn/why-groups-settle/` |
-| `public/track/track.js` | `/track/` |
 | `public/webauthn.js` | `/app`, `/login` |
 | `public/i18n.js` | loaded by `a11y.js` on the public pages |
 | `public/rec-worklet.js` | loaded by `recorder.js` |

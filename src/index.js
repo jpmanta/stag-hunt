@@ -224,7 +224,6 @@ async function route(request, env, ctx, url) {
   // It always answers 200, so a visitor who isn't signed in gets no failed request in their browser.
   if (m === "GET" && p === "/api/signed-in") return json({ in: !!(await currentUser(request, env)) });
 
-  if (m === "GET" && (mt = p.match(/^\/api\/track\/([A-Za-z0-9_-]{43})$/))) return publicTrack(env, mt[1]);
 
   // Your record, read with a personal key instead of a sign-in (for Excel, Google Sheets, scripts)
   if (m === "GET" && (p === "/api/me/history" || p === "/api/me/history.csv")) {
@@ -3430,12 +3429,6 @@ async function myHistory(env, me, format = "json") {
   return json({ joined: me.created_at, deals, group });
 }
 
-// A track record you choose to share: every call is dated and locked before anyone knows the outcome.
-// Company names, terms and money stay inside Stag Hunt; only sectors, calls and outcomes show.
-// Switched off (Nov 28): a member's record is shown only to signed-in members, never on a page anyone can open.
-async function publicTrack() {
-  throw new HttpError(404, "not_found", "Track records are now shown only to signed-in members of Stag Hunt.");
-}
 // Personal key: shown once, stored only as a hash, and a new one replaces the old
 async function makeApiKey(env, me) {
   if (!(await allow(env, `api-key:${me.id}`, 10, 86400))) throw new HttpError(429, "rate_limited", "You've made several keys today. Try again tomorrow.");
