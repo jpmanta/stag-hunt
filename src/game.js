@@ -9,6 +9,9 @@
 import { rate, GOOD, NEW_UNDER, START } from "./rating.js";
 
 export const STAG = "unicorn";             // a company worth $1B or more, with a public source
+// Dec 13 (Jonathan): milestone awards, like YouTube play buttons. A stag is $1B, a white swan $10B, a black swan $100B.
+export const SWANS = { unicorn: "Stag", white_swan: "White Swan", black_swan: "Black Swan" };
+export const isStag = (o) => Object.hasOwn(SWANS, o);
 export const RANK_AT = NEW_UNDER;          // known outcomes before a member or hunt is ranked
 // Titles on the call rating, like chess. Only once a member has RANK_AT calls with an outcome. Names and lines are easy to change.
 export const TITLES = [[1800, "Grandmaster"], [1600, "Master"], [1400, "Expert"]];
@@ -47,10 +50,10 @@ export function play({ calls, deals, now }) {
     if (!d.outcome) continue;
     const x = get(d.poster); x.shared++;
     if (good(d.outcome)) x.shared_good++;
-    if (d.outcome === STAG) { x.stags++; x.first.push(d.id); if (EARLY.includes(d.stage)) x.earliest++; }
+    if (isStag(d.outcome)) { x.stags++; x.first.push(d.id); if (EARLY.includes(d.stage)) x.earliest++; }
     if (d.hunt) {
       if (!hunts.has(d.hunt)) hunts.set(d.hunt, { n: 0, good: 0, stags: 0 });
-      const h = hunts.get(d.hunt); h.n++; if (good(d.outcome)) h.good++; if (d.outcome === STAG) h.stags++;
+      const h = hunts.get(d.hunt); h.n++; if (good(d.outcome)) h.good++; if (isStag(d.outcome)) h.stags++;
     }
   }
   // Contrarian: a yes when most of the others said no (at least two others called), and it went well.

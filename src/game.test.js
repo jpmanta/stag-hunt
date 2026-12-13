@@ -88,3 +88,13 @@ test("goal is one deal a month each", () => {
   assert.equal(goalFor(3), 36);
   assert.equal(goalFor(0), 12);
 });
+
+test("a white swan and a black swan earn the sharer a plaque and count as good", () => {
+  const deals = [{ id: "w", poster: "s", hunt: "h", outcome: "white_swan", at: 1, stage: "seed" },
+    { id: "b", poster: "s", hunt: "h", outcome: "black_swan", at: 2, stage: "seed" }];
+  const { members, hunts } = play({ calls: [call("w", "a", 1, "white_swan"), call("w", "c", 0, "white_swan")], deals, now: JAN1_2027 });
+  assert.deepEqual(members.get("s").first, ["w", "b"]);
+  assert.equal(members.get("s").shared_good, 2);
+  assert.deepEqual(hunts.get("h"), { n: 2, good: 2, stags: 2 });
+  assert.ok(members.get("a").rating > members.get("c").rating);
+});
