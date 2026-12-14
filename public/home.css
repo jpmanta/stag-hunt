@@ -550,10 +550,16 @@ body.learnpage main details.why p{margin:6px 0 4px!important;padding-left:12px;b
 .applypage .talkrow{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
 /* Dec 14: the status is a quiet pill with a five-bar voice wave. While connecting or filling in, the bars breathe in turn;
    during the call the page sets --v on each bar from the real sound, gold while listening, navy while the interviewer speaks. */
-.applypage .talknow{display:inline-flex;align-items:center;gap:12px;min-width:150px;min-height:48px;align-self:stretch;padding:0 20px 0 16px;box-sizing:border-box;
-  border:1px solid #B08D3E;border-radius:10px;background:var(--panel);font:500 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;
-  color:var(--gold-ink);transition:color .35s,border-color .35s,box-shadow .35s;animation:tin .45s cubic-bezier(.2,.8,.2,1) both}
-.applypage .talknow[data-mode="speaking"]{color:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 7%,transparent)}
+.applypage .talknow{display:inline-flex;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;
+  border:1px solid #B08D3E;border-radius:10px;background:var(--panel);font:500 19px/1.2 var(--serif);letter-spacing:0;text-transform:none;
+  color:var(--gold-ink);transition:color .35s;animation:tin .45s cubic-bezier(.2,.8,.2,1) both}
+/* Dec 14 (Jonathan: "make the button better formatted and look the same"): the button and the status are twins,
+   same width, height, line, corners and type; only the wave and word turn navy while the interviewer speaks. */
+.applypage .talkrow:not(#_){display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:max-content;max-width:100%;margin-left:auto;margin-right:auto}
+.applypage .talkrow #talkgo:not(#_),.applypage .talkrow .talknow{margin:0!important;min-width:200px;height:56px;padding:0 24px!important;white-space:nowrap}
+.applypage .talknow[data-mode="speaking"]{color:var(--accent)}
+body.learnpage main.applypage #talk #tintro,body.learnpage main.applypage #talk #tnote{text-align:center!important}
+@media(max-width:480px){.applypage .talkrow #talkgo:not(#_),.applypage .talkrow .talknow{min-width:0;padding:0 14px!important}}
 .applypage .twave{display:inline-flex;align-items:center;gap:3px;height:22px}
 .applypage .twave i{display:block;width:3px;height:22px;border-radius:2px;background:var(--gold);transform-origin:center;
   transform:scaleY(calc(.18 + var(--v,0) * .82));transition:background .35s;animation:twave 1.2s ease-in-out infinite}
