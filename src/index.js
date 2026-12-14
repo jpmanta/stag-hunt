@@ -14,7 +14,7 @@ import { league } from "./league.js";
 import { paymentStats } from "./payments.js";
 import { DATA_TIERS, createDataCheckout, dataLockEvent, tierPrice } from "./data-lock.js";
 import { withRunway } from "./runway.js";
-import { checkSlug, slugify, checkWebhook, firmPayload, postToWebhook, SAMPLE_APP, cleanDealTypes, interviewVars } from "./firms.js";
+import { checkSlug, slugify, checkWebhook, firmPayload, postToWebhook, SAMPLE_APP, cleanDealTypes, interviewVars, priorSummary, againOpener } from "./firms.js";
 import { CALL_MINUTES, GCAL_SCOPE, CALENDAR_NAME, checkSlots, checkPick, openSlots, when, validZone, eventBody, meetLink, encryptToken, decryptToken } from "./founder-calls.js";
 
 const RP_ID = "staghunts.com";
@@ -3197,7 +3197,14 @@ async function startInterview(request, env, ctx) {
   const slug = new URL(request.url).searchParams.get("firm");
   const firm = slug && /^[a-z0-9-]{1,40}$/.test(slug)
     ? await env.DB.prepare("SELECT name, deal_types FROM firm_links WHERE slug = ? AND approved_at IS NOT NULL").bind(slug).first() : null;
-  return json({ id, signed_url, token: token || null, vars: interviewVars(firm) });
+  const vars = interviewVars(firm);
+  // Dec 14 (Jonathan: "make the interviewer ask only what's changed"): applying again, the interviewer gets a short
+  // summary of the founder's last application, opens with "welcome back" and asks only what has changed.
+  const again = new URL(request.url).searchParams.get("again");
+  const prev = !firm && again && /^[0-9a-f-]{36}$/.test(again)
+    ? await env.DB.prepare("SELECT * FROM applications WHERE id = ? AND founder_email = ?").bind(again, await founderEmail(request, env)).first() : null;
+  if (prev) { vars.prior = priorSummary(prev); vars.opener = againOpener(prev); }
+  return json({ id, signed_url, token: token || null, vars });
 }
 // The first time in a month a founder can't start an interview, the admins get one email,
 // so they know to raise the budget or add ElevenLabs credit (Pay As You Go).
@@ -3297,6 +3304,10 @@ async function finishInterview(request, env, id) {
   if (!(await allow(env, `iv-draft:${id}`, 3, 86400))) bad("We couldn't fill in your application from the interview. Please use the form.");
   const fields = withRunway(await extractFields(env, transcript, APPLY_FIELDS, APPLY_SYSTEM));
   Object.assign(fields, await filterAnswers(env, transcript));
+  // Dec 14: applying again, the call is about what's changed, so that answer is drafted too. The rest of the form
+  // already holds their last answers; only what they said fills over it (the page skips blanks).
+  if (b.again) Object.assign(fields, await extractFields(env, transcript, { what_changed: [800, "What has changed since the founder's last application, in their words: customers, revenue, team, product, the round. Two to four sentences."] },
+    "You read a founder's interview and write down only what they said. Never invent anything. If they said nothing about a field, return an empty string.", CLAUDE_QUICK));
   await env.DB.prepare("UPDATE interviews SET transcript = ?, fields = ?, duration_secs = ?, cost_usd = ? WHERE id = ?")
     .bind(transcript.slice(0, REC_LIMIT), JSON.stringify(fields), secs, cost, id).run();
   return json({ fields });

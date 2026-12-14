@@ -175,7 +175,7 @@ document.addEventListener("sh-pass", async () => {
   async function finish(cid) {
     go.disabled = true; now.hidden = false; delete now.dataset.mode; st.textContent = "Filling in your form"; say("This takes about half a minute.");
     for (let i = 0; i < 30; i++) {
-      const r = await fetch(`/api/interview/${ivId}/finish`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ conversation_id: cid }) });
+      const r = await fetch(`/api/interview/${ivId}/finish`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ conversation_id: cid, again: /[?&]again=[0-9a-f-]{36}/.test(location.search) }) });
       const d = await r.json().catch(() => ({}));
       if (r.status === 202) { await new Promise((ok) => setTimeout(ok, 3000)); continue; }
       if (!r.ok) { idle("Try again"); return say(d.message || "Something went wrong. The form below works the same.", true); }
@@ -188,7 +188,8 @@ document.addEventListener("sh-pass", async () => {
     go.disabled = true; now.hidden = false; st.textContent = "Connecting"; say("Allow the microphone when your browser asks.");
     try {
       const fs = new URLSearchParams(location.search).get("firm");   // Dec 11: the interviewer speaks for the firm
-      const r = await fetch("/api/interview" + (fs && /^[a-z0-9-]{1,40}$/.test(fs) ? "?firm=" + fs : ""), { method: "POST", headers: { "X-Founder-Pass": window.shPass || "" } });
+      const ag = new URLSearchParams(location.search).get("again");   // Dec 14: applying again, the interviewer asks what's changed
+      const r = await fetch("/api/interview" + (fs && /^[a-z0-9-]{1,40}$/.test(fs) ? "?firm=" + fs : ag && /^[0-9a-f-]{36}$/.test(ag) ? "?again=" + ag : ""), { method: "POST", headers: { "X-Founder-Pass": window.shPass || "" } });
       if (r.status === 401) { window.shNeedEmail(); throw new Error("Confirm your email first."); }
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.message || "The interviewer isn't available. The form below works the same.");
