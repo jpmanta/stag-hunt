@@ -2309,7 +2309,7 @@ async function viewHelp() {
     ${groups.map(([t, ids]) => `<section class="helpgroup"><div class="helplabel">${t}</div><div class="panel helplist">${ids.map(row).join("")}</div></section>`).join("")}
     <p class="small muted helpnone" hidden>Nothing matches. Try another word, or <a href="/contact/">contact support</a>.</p>
     <div class="helpmore">
-      <a class="panel" href="/learn/how-it-works/walkthrough-investors.mp4?v=dec13e" target="_blank" rel="noopener"><b>Prefer to watch?</b><span>A short walkthrough of the whole app.</span></a>
+      <a class="panel" href="/learn/how-it-works/walkthrough-investors.mp4?v=dec13f" target="_blank" rel="noopener"><b>Prefer to watch?</b><span>A short walkthrough of the whole app.</span></a>
       <a class="panel" href="/contact/"><b>Still stuck?</b><span>Send us a note through Contact support.</span></a>
     </div></div>`;
   const q = $("#helpq"), items = $$(".helpq");
@@ -2418,7 +2418,7 @@ function showStatement(canClose = false) {
 }
 // One quiet empty state everywhere: a short serif line, one sentence, at most one next step.
 // Dec 13: the members' walkthrough, one copy for the Getting started card and the "You're in" screen (Jonathan: the first thing a new account sees).
-const WT = "/learn/how-it-works/walkthrough-investors", WT_V = "dec13e";
+const WT = "/learn/how-it-works/walkthrough-investors", WT_V = "dec13f";
 const walkthroughVideo = (pre = "none", flush = false) => `<div class="wtvid"${flush ? ' style="padding:0;margin:4px 0 18px"' : ""}><video controls preload="${pre}" playsinline poster="${WT}.jpg?v=${WT_V}" src="${WT}.mp4?v=${WT_V}"><track kind="captions" srclang="en" label="English" src="${WT}.vtt?v=${WT_V}"></video><p class="small muted">A short walkthrough of how to use Stag Hunt.</p></div>`;
 const emptyState = (title, line = "", action = "") => `<div class="empty"><div class="et">${title}</div>${line ? `<p>${line}</p>` : ""}${action}</div>`;
 const dealsOpenOn = () => state.me.deals_open_at ? new Date(state.me.deals_open_at * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric" }) : "";
