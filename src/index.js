@@ -10,6 +10,7 @@ import { rate, NEW_UNDER, GOOD } from "./rating.js";
 import { play, headToHead, stagOrder, RANK_AT, isStag, streaks, goalFor, seasonStart } from "./game.js";
 import { league } from "./league.js";
 import { paymentStats } from "./payments.js";
+import { DATA_TIERS, createDataCheckout, dataLockEvent, tierPrice } from "./data-lock.js";
 import { withRunway } from "./runway.js";
 import { checkSlug, slugify, checkWebhook, firmPayload, postToWebhook, SAMPLE_APP, cleanDealTypes, interviewVars } from "./firms.js";
 import { CALL_MINUTES, GCAL_SCOPE, CALENDAR_NAME, checkSlots, checkPick, openSlots, when, validZone, eventBody, meetLink, seal, unseal } from "./calls.js";
@@ -189,6 +190,7 @@ async function route(request, env, ctx, url) {
   if (m === "POST" && p === "/api/auth/logout") return logout(request, env);
   if (m === "POST" && p === "/api/contact") return contactUs(request, env);
   if (m === "POST" && p === "/api/data-interest") return dataInterest(request, env);
+  if (m === "POST" && p === "/api/data-checkout") return dataCheckout(request, env, url);
   if (m === "POST" && p === "/api/stripe/webhook") return stripeWebhook(request, env);
   // Stag Hunt Weekly ended Dec 9, 2026. The links in emails already sent still get an answer.
   if (m === "GET" && p === "/api/newsletter/confirm") return Response.redirect(`${RP_ORIGIN}/pricing/#data`, 302);
@@ -336,6 +338,7 @@ async function route(request, env, ctx, url) {
     if (m === "GET" && p === "/api/admin/growth") return growth(env);
     if (m === "GET" && p === "/api/admin/calendar/connect") return calendarStart(env);
     if (m === "GET" && p === "/api/admin/price-test") return priceTestResults(env);
+    if (m === "GET" && p === "/api/admin/data-locks") return adminDataLocks(env);
     if (m === "GET" && p === "/api/admin/payments") return paymentStats(env, json);
     if (m === "GET" && p === "/api/admin/visits") return visitStats(env);
     if (m === "GET" && p === "/api/admin/firms") return adminFirms(env);
@@ -1252,8 +1255,8 @@ async function newsletterUnsubscribe(env, url, method) {
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 
-// Stripe calls this address after a payment. No payment turns anything on today, so a real call
-// (one carrying Stripe's signature) is acknowledged and nothing else happens.
+// Stripe calls this address after a payment. Since Dec 14, 2026 a paid Data first month is saved in
+// data_locks and the admins get an email; a full refund marks it refunded. Every other event is acknowledged and ignored.
 // Needs the secret STRIPE_WEBHOOK_SECRET (the endpoint's signing secret, whsec_...).
 async function stripeVerify(body, header, secret) {
   if (!header || !secret) return false;
@@ -1271,7 +1274,49 @@ async function stripeWebhook(request, env) {
   const signed = await stripeVerify(body, request.headers.get("stripe-signature"), String(env.STRIPE_WEBHOOK_SECRET || "").trim());
   if (!signed) return json({ error: "bad_signature" }, 400);
   let ev; try { ev = JSON.parse(body); } catch { return json({ error: "bad_json" }, 400); }
+  const d = dataLockEvent(ev);
+  if (d && d.paid) {
+    const x = d.paid;
+    const r = await env.DB.prepare("INSERT OR IGNORE INTO data_locks (session_id, email, tier, amount, currency, payment_intent, customer, livemode, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(x.session_id, x.email, x.tier, x.amount, x.currency || "usd", x.payment_intent, x.customer, x.livemode ? 1 : 0, now()).run();
+    if (r.meta && r.meta.changes) {
+      const t = DATA_TIERS[x.tier].name, paid = "$" + (x.amount / 100).toLocaleString("en-US"), test = x.livemode ? "" : " (test mode)";
+      await emailAdmins(env, `Stag Hunt Data: ${t} paid ${paid}${test}`,
+        `${x.email} paid ${paid} for their first month of Stag Hunt Data (${t}, ${tierPrice(x.tier)} a month)${test}.\n\nMonthly billing starts when Data opens. Full refund any time before then. Refund in Stripe.`,
+        mailKicker(`Stag Hunt Data · ${escHtml(t)}${test}`) + mailTitle(`First month paid: ${paid}`) + mailNote(escHtml(x.email)) +
+        mailBtn(`mailto:${encodeURIComponent(x.email)}`, "Reply"));
+    }
+    return json({ ok: true, saved: "data_lock" });
+  }
+  if (d && d.refunded) {
+    await env.DB.prepare("UPDATE data_locks SET refunded_at = COALESCE(refunded_at, ?) WHERE payment_intent = ?").bind(now(), d.refunded).run();
+    return json({ ok: true, saved: "refund" });
+  }
   return json({ ok: true, ignored: ev.type });
+}
+
+// Pay today to keep today's price (Dec 14, 2026). Sends the visitor to Stripe Checkout for their tier's first month.
+async function dataCheckout(request, env, url) {
+  const b = await readJson(request);
+  if (b.website) return json({ ok: true });                       // honeypot
+  const tier = Object.hasOwn(DATA_TIERS, b.tier) ? b.tier : null;
+  if (!tier) bad("Pick a plan.");
+  const email = normalizeEmail(b.email);
+  if (!email) bad("Add a valid email.");
+  if (!(await allow(env, `datapay:${clientIp(request)}`, 10, 3600))) return json({ error: "rate_limited", message: "Too many tries from here. Please try again later." }, 429);
+  const key = String(env.STRIPE_CHECKOUT_KEY || "").trim();
+  if (!key) return json({ error: "not_ready", message: "Payments aren't switched on yet. Email jonathan@staghunts.com and he'll hold your price." }, 503);
+  try {
+    return json({ url: await createDataCheckout(key, { tier, email, origin: url.origin }) });
+  } catch (e) {
+    console.error("data checkout", e && e.message);
+    return json({ error: "stripe_error", message: "Stripe didn't answer. Please try again in a minute." }, 502);
+  }
+}
+
+async function adminDataLocks(env) {
+  const { results } = await env.DB.prepare("SELECT session_id, email, tier, amount, payment_intent, livemode, created_at, refunded_at FROM data_locks ORDER BY created_at DESC LIMIT 500").all();
+  return json({ locks: results.map((r) => ({ ...r, tier_name: DATA_TIERS[r.tier] ? DATA_TIERS[r.tier].name : r.tier, livemode: !!r.livemode })) });
 }
 
 async function priceTestResults(env) {
