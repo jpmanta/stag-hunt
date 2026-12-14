@@ -1348,14 +1348,19 @@ async function founderCode(request, env) {
   if (!(await allow(env, `fcode-ip:${ip}`, 6, 3600))) return json({ error: "rate_limited", message: "Too many codes from here. Try again in an hour." }, 429);
   if (!(await allow(env, `fcode:${email}`, 4, 86400))) return json({ error: "rate_limited", message: "We've sent this email several codes today. Use the newest one, or try again tomorrow." }, 429);
   const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000)), id = crypto.randomUUID();
+  // Dec 14 (Jonathan: "can we make these clickable"): the email also carries a button back to the page the founder
+  // came from. The code rides in the part after #, which browsers never send to any server, and is used up on first use.
+  const back = typeof b.back === "string" && /^\/apply\/(\?firm=[a-z0-9-]{1,40})?$/.test(b.back) ? b.back : "/apply/";
+  const link = `${RP_ORIGIN}${back}#fc=${id}.${code}`;
   await env.DB.prepare("INSERT INTO founder_codes (id, email, code_hash, created_at) VALUES (?, ?, ?, ?)")
     .bind(id, email, await sha256(env.AUTH_SECRET + ":founder:" + id + ":" + code), now()).run();
   await sendMail(env, email, `Your Stag Hunt code: ${code}`,
-    `Your code to apply on Stag Hunt is ${code}. It works for 30 minutes.\n\nIf you didn't ask for it, ignore this email.\n\nStag Hunt`,
+    `Your code to apply on Stag Hunt is ${code}. It works for 30 minutes.\n\nOr continue here: ${link}\n\nIf you didn't ask for it, ignore this email.\n\nStag Hunt`,
     emailShell(env.APP_NAME,
       mailTitle("Your code") +
-      mailPara("Type this code on the page to start your application. It works for 30 minutes.") +
-      `<tr><td align="center" style="padding:6px 0 18px;font:600 34px/1.2 Georgia,serif;letter-spacing:.2em;color:#14244A">${code}</td></tr>` +
+      mailPara("Tap the button to continue your application, or type this code on the page. It works for 30 minutes.") +
+      mailBtn(link, "Continue your application") +
+      `<tr><td align="center" style="padding:14px 0 18px;font:600 34px/1.2 Georgia,serif;letter-spacing:.2em;color:#14244A">${code}</td></tr>` +
       mailNote("If you didn't ask for it, ignore this email.", 0)));
   return json({ id });
 }
