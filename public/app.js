@@ -1640,7 +1640,7 @@ function shareTrackPanel() {
   const box = $("#sharetrack"); if (!box) return;
   box.innerHTML = `<div class="ph"><h3>Your record is sealed</h3></div><div class="pb stack">
     <div class="small muted">Your track record is shown only to signed-in members of Stag Hunt.</div>
-    <div class="small muted">Every call you make is sealed into a chained record that nobody, Stag Hunt included, can change without it showing. <a href="/api/me/ledger" download>Download your record</a> and check it any time with the <a href="https://github.com/jpmanta/stag-hunt/blob/main/scripts/verify-record.mjs" target="_blank" rel="noopener">public checker</a>.</div>
+    <div class="small muted">Every call you make is sealed into a chained record that nobody, Stag Hunt included, can change without it showing. <a href="/api/me/ledger" download>Download your record</a> and check it any time with the <a href="/verify-record.mjs" download>public checker</a> (run it with Node 18 or newer).</div>
   </div>`;
 }
 
@@ -1954,7 +1954,7 @@ function wirePayments() {
 
 async function viewAdmin(_, seq) {
   if (state.me.role !== "admin") throw new Error("Admins only.");
-  const [{ members }, pt, pay, fl] = await Promise.all([api("/api/members"), api("/api/admin/price-test").catch(() => ({ prices: [] })), api("/api/admin/payments").catch(() => null), api("/api/admin/firms").catch(() => ({ firms: [] }))]);
+  const [{ members }, pt, pay, fl, dl] = await Promise.all([api("/api/members"), api("/api/admin/price-test").catch(() => ({ prices: [] })), api("/api/admin/payments").catch(() => null), api("/api/admin/firms").catch(() => ({ firms: [] })), api("/api/admin/data-locks").catch(() => ({ locks: [] }))]);
   if (seq !== renderSeq) return;
   // Dec 3: Stag Hunt Data price test. Each /data visitor sees one price at random; reservations are free and take no money.
   // Dec 10: one price for everyone, $250 on Pricing. A ?price= link counts no view, but a reservation made there still counts at its price.
@@ -1963,7 +1963,12 @@ async function viewAdmin(_, seq) {
       ${pt.prices.length ? `<table style="width:100%;border-collapse:collapse"><thead><tr class="small muted"><th style="text-align:left">Price a month</th><th style="text-align:right">Visitors</th><th style="text-align:right">Reserved</th><th style="text-align:right">Rate</th><th style="text-align:right">$ per visitor</th></tr></thead><tbody>
         ${pt.prices.map((r) => `<tr><td>$${r.price}</td><td style="text-align:right">${r.views}</td><td style="text-align:right">${r.reservations}</td><td style="text-align:right">${pct(r.reserve_rate)}</td><td style="text-align:right">${usd(r.dollars_per_view)}</td></tr>`).join("")}</tbody></table>`
         : '<div class="small muted">No visitors yet.</div>'}
-      <p class="small faint" style="margin-top:10px">Individual investor plan only. Since Dec 10 everyone sees $250. The 50 and 100 rows are from earlier, plus any reservation made through a ?price=50 or ?price=100 link. Trust the gap only after about 1,000 visitors per price. Family office and Institutional firm bookings come by email and calendar.</p>
+      <p class="small faint" style="margin-top:10px">Individual investor plan only. Since Dec 10 everyone sees $250; the 50 and 100 rows are from earlier. "Reserved" counts free reservations, which ended Dec 14.</p>
+      <h4 style="margin:22px 0 8px">First months paid <span class="faint">${dl.locks.filter((l) => !l.refunded_at).length}</span></h4>
+      ${dl.locks.length ? `<div class="tw"><table style="width:100%;border-collapse:collapse"><thead><tr class="small muted"><th style="text-align:left">Date</th><th style="text-align:left">Who</th><th style="text-align:left">Plan</th><th style="text-align:right">Paid</th><th style="text-align:right">Status</th></tr></thead><tbody>
+        ${dl.locks.map((l) => `<tr><td>${esc(new Date(l.created_at * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }))}</td><td>${esc(l.email)}</td><td>${esc(l.tier_name)}</td><td style="text-align:right">$${(l.amount / 100).toLocaleString("en-US")}</td><td style="text-align:right">${l.refunded_at ? "Refunded" : "Paid"}${l.livemode ? "" : ' <span class="pill">Test</span>'}</td></tr>`).join("")}</tbody></table></div>`
+        : '<div class="small muted">Nobody has paid yet.</div>'}
+      <p class="small faint" style="margin-top:10px">Pay today to keep today's price: the first month is charged now, monthly billing starts when Data opens, full refund any time before then. Refund in Stripe.</p>
     </div></div>`;
   $("#view").innerHTML = `
     <div class="pagehead"><div><h1>Manage members</h1></div></div>

@@ -2,6 +2,11 @@
 // Public pages can be read by ElevenLabs voices (/api/voice); the members' app uses only the device's own voice,
 // so deals and calls never leave the device.
 "use strict";
+// Dec 14: Chrome cancels a page cross-fade when the reader scrolls or resizes mid-change, and reports it as an error.
+// The page is fine either way, so the cancelled fade is caught here.
+for (const ev of ["pageswap", "pagereveal"]) addEventListener(ev, (e) => {
+  const t = e.viewTransition; if (t) for (const p of [t.ready, t.finished, t.updateCallbackDone]) if (p) p.catch(() => {});
+});
 (function () {
   const KEY = "sh-a11y", root = document.documentElement;
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -27,7 +32,7 @@
 
   const inApp = location.pathname === "/app" || location.pathname.startsWith("/app/");
   // Dec 7: public pages can be shown in other languages (i18n.js). The members' app stays out of it.
-  if (!inApp) { const s = document.createElement("script"); s.src = "/i18n.js?v=5"; document.head.appendChild(s); }
+  if (!inApp) { const s = document.createElement("script"); s.src = "/i18n.js?v=6"; document.head.appendChild(s); }
   const curLang = () => window.SHi18n?.lang() || "en";
   const changed = () => Object.keys(prefs).some((k) => k !== "voice" && k !== "rate" && k !== "lang" && prefs[k] !== undefined && prefs[k] !== DEFAULTS[k] && prefs[k] !== false);
 

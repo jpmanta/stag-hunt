@@ -8,8 +8,7 @@
      4. The two doors                        then: Motion, and the three-step row on For Founders */
 
 /* 1. Pages cross-fade into each other (browsers that support it; others just load as before) */
-@view-transition{navigation:auto}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.4s;animation-timing-function:cubic-bezier(.22,.61,.36,1)}
+/* Dec 14: the cross-fade itself is set once, in style.css */
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 html[data-a11y-calm]::view-transition-group(*),html[data-a11y-calm]::view-transition-old(*),html[data-a11y-calm]::view-transition-new(*){animation:none!important}
 

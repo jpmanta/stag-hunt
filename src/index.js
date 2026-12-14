@@ -10,6 +10,7 @@ import { rate, NEW_UNDER, GOOD } from "./rating.js";
 import { play, headToHead, stagOrder, RANK_AT, isStag, streaks, goalFor, seasonStart } from "./game.js";
 import { league } from "./league.js";
 import { paymentStats } from "./payments.js";
+import { DATA_TIERS, createDataCheckout, dataLockEvent, tierPrice } from "./data-lock.js";
 import { withRunway } from "./runway.js";
 import { checkSlug, slugify, checkWebhook, firmPayload, postToWebhook, SAMPLE_APP, cleanDealTypes, interviewVars } from "./firms.js";
 import { CALL_MINUTES, GCAL_SCOPE, CALENDAR_NAME, checkSlots, checkPick, openSlots, when, validZone, eventBody, meetLink, encryptToken, decryptToken } from "./founder-calls.js";
@@ -49,12 +50,15 @@ const REVENUE_BANDS = { none: "No revenue yet", under_10k: "Under $10K a month",
 
 // Sent with every page and API answer: HTTPS only, no framing by other sites, no MIME guessing,
 // no full URLs leaked to other sites, and only this site may use the microphone.
+// Dec 14: scripts may come only from this site (and its own inline scripts), the ElevenLabs voice client on jsDelivr
+// (apply page) and Cloudflare's sign-up check. blob: and wasm let the voice client run its audio worklets.
+const SCRIPT_SRC = "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://challenges.cloudflare.com https://static.cloudflareinsights.com";
 const SECURITY_HEADERS = [
   ["Strict-Transport-Security", "max-age=31536000; includeSubDomains"],
   ["X-Content-Type-Options", "nosniff"],
   ["Referrer-Policy", "strict-origin-when-cross-origin"],
   ["X-Frame-Options", "SAMEORIGIN"],
-  ["Content-Security-Policy", "frame-ancestors 'self'; base-uri 'self'; object-src 'none'"],
+  ["Content-Security-Policy", `frame-ancestors 'self'; base-uri 'self'; object-src 'none'; ${SCRIPT_SRC}`],
   ["Permissions-Policy", "microphone=(self), camera=(), geolocation=(), payment=(), usb=()"],
 ];
 
@@ -87,7 +91,7 @@ export default {
     // without leaving it. Only the sites listed in EMBED_ORIGINS, and only the apply page.
     if (/^\/apply\/?$/.test(new URL(request.url).pathname)) {
       out.headers.delete("X-Frame-Options");
-      out.headers.set("Content-Security-Policy", `frame-ancestors 'self' ${EMBED_ORIGINS.join(" ")}; base-uri 'self'; object-src 'none'`);
+      out.headers.set("Content-Security-Policy", `frame-ancestors 'self' ${EMBED_ORIGINS.join(" ")}; base-uri 'self'; object-src 'none'; ${SCRIPT_SRC}`);
     }
     return out;
   },
@@ -189,6 +193,7 @@ async function route(request, env, ctx, url) {
   if (m === "POST" && p === "/api/auth/logout") return logout(request, env);
   if (m === "POST" && p === "/api/contact") return contactUs(request, env);
   if (m === "POST" && p === "/api/data-interest") return dataInterest(request, env);
+  if (m === "POST" && p === "/api/data-checkout") return dataCheckout(request, env, url);
   if (m === "POST" && p === "/api/stripe/webhook") return stripeWebhook(request, env);
   // Stag Hunt Weekly ended Dec 9, 2026. The links in emails already sent still get an answer.
   if (m === "GET" && p === "/api/newsletter/confirm") return Response.redirect(`${RP_ORIGIN}/pricing/#data`, 302);
@@ -331,6 +336,7 @@ async function route(request, env, ctx, url) {
     if (m === "GET" && p === "/api/admin/growth") return growth(env);
     if (m === "GET" && p === "/api/admin/calendar/connect") return calendarStart(env);
     if (m === "GET" && p === "/api/admin/price-test") return priceTestResults(env);
+    if (m === "GET" && p === "/api/admin/data-locks") return adminDataLocks(env);
     if (m === "GET" && p === "/api/admin/payments") return paymentStats(env, json);
     if (m === "GET" && p === "/api/admin/visits") return visitStats(env);
     if (m === "GET" && p === "/api/admin/firms") return adminFirms(env);
@@ -1250,8 +1256,8 @@ async function newsletterUnsubscribe(env, url, method) {
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 
-// Stripe calls this address after a payment. No payment turns anything on today, so a real call
-// (one carrying Stripe's signature) is acknowledged and nothing else happens.
+// Stripe calls this address after a payment. Since Dec 14, 2026 a paid Data first month is saved in
+// data_locks and the admins get an email; a full refund marks it refunded. Every other event is acknowledged and ignored.
 // Needs the secret STRIPE_WEBHOOK_SECRET (the endpoint's signing secret, whsec_...).
 async function stripeVerify(body, header, secret) {
   if (!header || !secret) return false;
@@ -1269,7 +1275,49 @@ async function stripeWebhook(request, env) {
   const signed = await stripeVerify(body, request.headers.get("stripe-signature"), String(env.STRIPE_WEBHOOK_SECRET || "").trim());
   if (!signed) return json({ error: "bad_signature" }, 400);
   let ev; try { ev = JSON.parse(body); } catch { return json({ error: "bad_json" }, 400); }
+  const d = dataLockEvent(ev);
+  if (d && d.paid) {
+    const x = d.paid;
+    const r = await env.DB.prepare("INSERT OR IGNORE INTO data_locks (session_id, email, tier, amount, currency, payment_intent, customer, livemode, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(x.session_id, x.email, x.tier, x.amount, x.currency || "usd", x.payment_intent, x.customer, x.livemode ? 1 : 0, now()).run();
+    if (r.meta && r.meta.changes) {
+      const t = DATA_TIERS[x.tier].name, paid = "$" + (x.amount / 100).toLocaleString("en-US"), test = x.livemode ? "" : " (test mode)";
+      await emailAdmins(env, `Stag Hunt Data: ${t} paid ${paid}${test}`,
+        `${x.email} paid ${paid} for their first month of Stag Hunt Data (${t}, ${tierPrice(x.tier)} a month)${test}.\n\nMonthly billing starts when Data opens. Full refund any time before then. Refund in Stripe.`,
+        mailKicker(`Stag Hunt Data · ${escHtml(t)}${test}`) + mailTitle(`First month paid: ${paid}`) + mailNote(escHtml(x.email)) +
+        mailBtn(`mailto:${encodeURIComponent(x.email)}`, "Reply"));
+    }
+    return json({ ok: true, saved: "data_lock" });
+  }
+  if (d && d.refunded) {
+    await env.DB.prepare("UPDATE data_locks SET refunded_at = COALESCE(refunded_at, ?) WHERE payment_intent = ?").bind(now(), d.refunded).run();
+    return json({ ok: true, saved: "refund" });
+  }
   return json({ ok: true, ignored: ev.type });
+}
+
+// Pay today to keep today's price (Dec 14, 2026). Sends the visitor to Stripe Checkout for their tier's first month.
+async function dataCheckout(request, env, url) {
+  const b = await readJson(request);
+  if (b.website) return json({ ok: true });                       // honeypot
+  const tier = Object.hasOwn(DATA_TIERS, b.tier) ? b.tier : null;
+  if (!tier) bad("Pick a plan.");
+  const email = normalizeEmail(b.email);
+  if (!email) bad("Add a valid email.");
+  if (!(await allow(env, `datapay:${clientIp(request)}`, 10, 3600))) return json({ error: "rate_limited", message: "Too many tries from here. Please try again later." }, 429);
+  const key = String(env.STRIPE_CHECKOUT_KEY || "").trim();
+  if (!key) return json({ error: "not_ready", message: "Payments aren't switched on yet. Email jonathan@staghunts.com and he'll hold your price." }, 503);
+  try {
+    return json({ url: await createDataCheckout(key, { tier, email, origin: url.origin }) });
+  } catch (e) {
+    console.error("data checkout", e && e.message);
+    return json({ error: "stripe_error", message: "Stripe didn't answer. Please try again in a minute." }, 502);
+  }
+}
+
+async function adminDataLocks(env) {
+  const { results } = await env.DB.prepare("SELECT session_id, email, tier, amount, payment_intent, livemode, created_at, refunded_at FROM data_locks ORDER BY created_at DESC LIMIT 500").all();
+  return json({ locks: results.map((r) => ({ ...r, tier_name: DATA_TIERS[r.tier] ? DATA_TIERS[r.tier].name : r.tier, livemode: !!r.livemode })) });
 }
 
 async function priceTestResults(env) {
@@ -2161,7 +2209,7 @@ async function sealLedger(env) {
 // Public: the chain's daily fingerprints. They reveal nothing about anyone's calls.
 async function ledgerFingerprints(env) {
   const { results } = await env.DB.prepare("SELECT day, seq, hash FROM ledger_heads ORDER BY day").all();
-  return json({ about: "Daily fingerprints of the Stag Hunt record. See github.com/jpmanta/stag-hunt, scripts/verify-record.mjs.", fingerprints: results });
+  return json({ about: "Daily fingerprints of the Stag Hunt record. Check it with staghunts.com/verify-record.mjs.", fingerprints: results });
 }
 
 // Your record, provably intact: your own entries in full, plus the whole chain as hashes only.
@@ -2171,7 +2219,7 @@ async function myLedger(env, me) {
     env.DB.prepare("SELECT seq, kind, body FROM ledger WHERE member_id = ? ORDER BY seq").bind(me.id).all(),
     env.DB.prepare("SELECT day, seq, hash FROM ledger_heads ORDER BY day").all(),
   ]);
-  const file = { about: "Your Stag Hunt record. Check it with scripts/verify-record.mjs from github.com/jpmanta/stag-hunt.",
+  const file = { about: "Your Stag Hunt record. Check it with staghunts.com/verify-record.mjs.",
     downloaded_at: new Date().toISOString(), mine: mine.results, chain: chain.results, fingerprints: heads.results };
   return new Response(JSON.stringify(file, null, 1), { headers: { "content-type": "application/json; charset=utf-8",
     "content-disposition": `attachment; filename="stag-hunt-record-${new Date().toISOString().slice(0, 10)}.json"`, "cache-control": "no-store" } });
@@ -3662,7 +3710,7 @@ async function speak(request, env, url) {
   const corpus = plain((await Promise.all(pages.map((r) => (r.ok ? r.text() : "")))).join(" "));
   if (!corpus.replace(/\s/g, "").includes(plain(text).replace(/\s/g, ""))) return json({ error: "not_on_page" }, 403);   // spacing between tags varies, words don't
   const ip = clientIp(request);
-  if (!(await allow(env, `voice:${ip}`, 80, 86400)) || !(await allow(env, "voice:all", 1500, 86400))) return json({ error: "rate_limited" }, 429);
+  if (!(await allow(env, `voice:${ip}`, 80, 86400)) || !(await allow(env, "voice:all", 300, 86400))) return json({ error: "rate_limited" }, 429);
   // In another language the English text (checked above) is translated the same way the page is, then spoken.
   const say = lang ? (await translateStrings(env, lang, [text]))[0] : text;
   if (!say) return json({ error: "voice_failed" }, 502);

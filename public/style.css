@@ -1006,7 +1006,7 @@ p,li,dd,blockquote,figcaption{text-wrap:pretty}
 h1,h2,h3{text-wrap:balance}
 ::selection{background:rgba(184,154,94,.32);color:inherit}
 @view-transition{navigation:auto}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.28s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s;animation-timing-function:cubic-bezier(.22,.61,.36,1)}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 
 /* Dec 7 (Jonathan: the blue buttons become the new gold): a chosen Yes/No and a ticked statement line are gold, like the hunt picker */
