@@ -163,7 +163,11 @@ const agent = {
     asr: { keywords: ["Stag Hunt","Jonathan Manta","SAFE","EBITDA","Y Combinator","pre-seed","Series A","cap rate","NOI","LTV","IRR","MOIC","carry","LP","GP"] },
     conversation: { max_duration_seconds: MAX_MINUTES * 60 + GRACE_SECONDS },
     // Wait for the applicant to finish; the Dec 5 call cut itself off in 16 of 37 turns
-    turn: { turn_eagerness: "patient", turn_timeout: 10, speculative_turn: false, silence_end_call_timeout: 45 },
+    // Dec 14 (Jonathan's test call: it stopped mid-question 6 times on noise heard as speech): ignore voices and
+    // sounds that aren't the speaker, and keep talking through "mm-hmm", "yeah", "okay".
+    turn: { turn_eagerness: "patient", turn_timeout: 10, speculative_turn: false, silence_end_call_timeout: 45,
+      interruption_ignore_term_languages: ["en"], merge_with_default_ignore_terms: true },
+    vad: { background_voice_detection: true },
   },
   platform_settings: {
     auth: { enable_auth: true }, // only staghunts.com can start a conversation

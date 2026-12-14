@@ -3017,8 +3017,12 @@ async function startInterview(request, env, ctx) {
   const ip = clientIp(request);
   if (!(await interviewAvailable(env))) return json({ error: "unavailable", message: "The interviewer is resting for now. The form below works the same." }, 503);
   if (!(await allow(env, `interview:${ip}`, 2, 3600))) return json({ error: "rate_limited", message: "You've started two interviews in the last hour. Use the form below, or try again later." }, 429);
-  const r = await elFetch(env, `/conversation/get-signed-url?agent_id=${encodeURIComponent(env.INTERVIEW_AGENT_ID)}`);
+  // Dec 14: a WebRTC token too (Jonathan's test call: the interviewer stopped mid-question when it heard its own
+  // voice and room noise as speech). WebRTC has far stronger echo cancellation; the signed link stays as fallback.
+  const agent = encodeURIComponent(env.INTERVIEW_AGENT_ID);
+  const [r, t] = await Promise.all([elFetch(env, `/conversation/get-signed-url?agent_id=${agent}`), elFetch(env, `/conversation/token?agent_id=${agent}`)]);
   const { signed_url } = r.ok ? await r.json() : {};
+  const { token } = t.ok ? await t.json().catch(() => ({})) : {};
   if (!signed_url) ctx.waitUntil(interviewAlert(env, "elevenlabs"));
   if (!signed_url) return json({ error: "unavailable", message: "The interviewer isn't answering right now. The form below works the same." }, 503);
   const id = crypto.randomUUID();
@@ -3029,7 +3033,7 @@ async function startInterview(request, env, ctx) {
   const slug = new URL(request.url).searchParams.get("firm");
   const firm = slug && /^[a-z0-9-]{1,40}$/.test(slug)
     ? await env.DB.prepare("SELECT name, deal_types FROM firm_links WHERE slug = ? AND approved_at IS NOT NULL").bind(slug).first() : null;
-  return json({ id, signed_url, vars: interviewVars(firm) });
+  return json({ id, signed_url, token: token || null, vars: interviewVars(firm) });
 }
 // The first time in a month a founder can't start an interview, the admins get one email,
 // so they know to raise the budget or add ElevenLabs credit (Pay As You Go).
