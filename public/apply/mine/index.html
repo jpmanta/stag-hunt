@@ -76,6 +76,7 @@ html:not(.gated) #gate { display: none !important; }
 <p class="ahint" id="g-msg" role="status"></p>
 </section>
 <script src="/apply/gate.js?v=1"></script>
+<script src="/moons.js?v=1"></script>
 <section id="mine" aria-live="polite">
 <p class="mine-who">Signed in as <span id="m-email"></span> · <button type="button" id="m-out">Use another email</button></p>
 <div id="m-list"><p class="mempty">Loading…</p></div>
@@ -106,10 +107,10 @@ html:not(.gated) #gate { display: none !important; }
   };
   let next = "";
   const notes = (a) => a.notes.length ? `<div class="mnotes"><span class="mlab">Your notes</span>${a.notes.map((n) => `<p><span class="sm">${day(n.created_at)}</span> ${esc(n.body)}</p>`).join("")}</div>` : "";
-  const card = (a) => `<article class="mapp" data-id="${esc(a.id)}"><div class="mseason">${esc(a.season)}</div><h2>${esc(a.company)}</h2><p class="one">${esc(a.one_liner)}</p>` +
+  const card = (a) => `<article class="mapp" data-id="${esc(a.id)}"><div class="mseason">${shMoon(a.season) || esc(a.season)}</div><h2>${esc(a.company)}</h2><p class="one">${esc(a.one_liner)}</p>` +
     (a.what_changed ? `<p class="mchanged"><span class="mlab">What's changed</span>${esc(a.what_changed)}</p>` : "") +
     `<ol class="mtrack">${a.status === "replaced" ? `<li class="done"><b>Sent</b><span class="sm">${day(a.created_at)}. You applied again in a later season.</span></li>` : steps(a)}</ol>` + notes(a) +
-    (a.again ? `<p class="magain"><a class="btn" href="/apply/?again=${esc(a.id)}">Apply for ${esc(next)}</a><span class="sm">Your answers are filled in. Just add what's changed.</span></p>` : "") +
+    (a.again ? `<p class="magain"><a class="btn" href="/apply/?again=${esc(a.id)}">Apply for the ${esc(shMoonName(next))}</a><span class="sm">Your answers are filled in. Just add what's changed.</span></p>` : "") +
     (a.status === "replaced" ? "" :
     a.status === "posted" ? "" : `<div class="macts mmain"><button class="btn" type="button" data-act="edit">Update</button><button class="quiet" type="button" data-act="note">Add a note</button><button class="quiet" type="button" data-act="withdraw">Withdraw</button></div>
     <form class="mnote" novalidate><label for="m-note-${esc(a.id)}">A short note for members</label><textarea id="m-note-${esc(a.id)}" name="body" rows="2" maxlength="600" placeholder="Signed our first hospital. Hired a head of sales."></textarea>
