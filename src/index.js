@@ -1412,7 +1412,7 @@ async function ownApp(request, env, id) {
   if (!email) return { res: NEED_EMAIL() };
   const a = await env.DB.prepare("SELECT a.*, i.conversation_id FROM applications a LEFT JOIN interviews i ON i.id = a.interview_id WHERE a.id = ? AND a.founder_email = ?").bind(id, email).first();
   if (!a) throw new HttpError(404, "not_found", "We couldn't find that application.");
-  if (a.status === "posted") bad("A member has shared this as their deal, so it can't change here. You can reach them by replying to their email.");
+  if (a.status === "posted") bad("A member has shared this as their deal, so it can't change here.");
   return { a };
 }
 
