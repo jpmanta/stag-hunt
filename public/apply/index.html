@@ -31,6 +31,14 @@ html.embed.hideform #aform { display: none; }
 html.embed.hideform .typeit { display: block; text-align: center; margin: 4px 0 0; }
 html.embed main.applypage { padding-top: 8px; padding-bottom: 8px; }
 .embedfoot { display: none; }
+/* Dec 14: the email door. While gated, only the door shows; afterwards the door is gone. */
+html.gated #talk, html.gated .typeit, html.gated .ready, html.gated #aform { display: none !important; }
+html:not(.gated) #gate { display: none !important; }
+.gate .gaterow { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+.gate .gaterow input { flex: 1 1 240px; max-width: 320px; height: 52px; box-sizing: border-box; margin: 0 !important; }
+.gate .gaterow .btn { margin: 0 !important; height: 52px; min-width: 140px; }
+.gate #g-intro, .gate #g-msg { text-align: center !important; }
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 html.embed .embedfoot { display: block; text-align: center; font-size: .85em; opacity: .7; margin: 24px 0 8px; }
 </style>
 </head>
@@ -49,6 +57,45 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
 <div class="st"><div class="n">3</div><h3 aria-level="2">The hunt</h3><p>If they share it with their hunt, its members say yes or no, each alone.</p></div>
 </div>
 <p class="stnote">Members can read it only if they say they're accredited, have shared a deal of their own and their check size fits. Free to apply. No fees on deals.</p>
+<section class="aprep gate" id="gate">
+<p class="aprep-h">First, your email</p>
+<p id="g-intro">We'll send you a 6-digit code. It keeps fake applications out, and it's where a member may reach you.</p>
+<form class="gaterow" id="g-a" novalidate><label class="vh" for="g-email">Email</label><input id="g-email" type="email" autocomplete="email" maxlength="254" placeholder="you@company.com" required><button class="btn" type="submit">Send code</button></form>
+<form class="gaterow" id="g-b" hidden novalidate><label class="vh" for="g-code">6-digit code</label><input id="g-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" required><button class="btn" type="submit">Continue</button></form>
+<p class="ahint" id="g-msg" role="status"></p>
+</section>
+<script>
+/* Dec 14 (Jonathan: "you have to be a member to even use Y Combinator, right?"): the interview and the form open only
+   after the founder confirms their email with a 6-digit code. The signed pass lives on this device for 30 days and is
+   sent as X-Founder-Pass; the server checks it (src/founder-pass.js). */
+(function () {
+  const KEY = "sh_fpass", root = document.documentElement, msg = document.getElementById("g-msg");
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+  const open = (p) => {
+    window.shPass = p.pass; root.classList.remove("gated");
+    const em = document.getElementById("a-founder_email"); if (em) { em.value = p.email; em.readOnly = true; }
+  };
+  window.shNeedEmail = () => { try { localStorage.removeItem(KEY); } catch (e) {} window.shPass = null; root.classList.add("gated"); document.getElementById("gate").scrollIntoView({ block: "center" }); };
+  if (saved && saved.pass) document.addEventListener("DOMContentLoaded", () => open(saved)); else root.classList.add("gated");
+  let id = null;
+  const post = async (url, body) => { const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.message || "Something went wrong. Please try again."); return d; };
+  const say = (t, err) => { msg.textContent = t; msg.className = "ahint" + (err ? " err" : ""); };
+  document.getElementById("g-a").addEventListener("submit", async (e) => {
+    e.preventDefault(); const btn = e.target.querySelector("button"), email = document.getElementById("g-email").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say("Add a valid email.", true);
+    btn.disabled = true; say("Sending…");
+    try { id = (await post("/api/founder/code", { email })).id; document.getElementById("g-b").hidden = false; say("Check your inbox for the code. It works for 30 minutes."); document.getElementById("g-code").focus(); }
+    catch (err) { say(err.message, true); } finally { btn.disabled = false; }
+  });
+  document.getElementById("g-b").addEventListener("submit", async (e) => {
+    e.preventDefault(); const btn = e.target.querySelector("button");
+    btn.disabled = true; say("Checking…");
+    try { const d = await post("/api/founder/verify", { id, code: document.getElementById("g-code").value });
+      try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (x) {} say(""); open(d); }
+    catch (err) { say(err.message, true); } finally { btn.disabled = false; }
+  });
+})();
+</script>
 <section class="aprep talk" id="talk" hidden>
 <p class="aprep-h">Or just talk</p>
 <p id="tintro">Pitch out loud to our AI interviewer in about 10 minutes. It fills in the form, and you check it before sending. No video needed.</p>
@@ -144,7 +191,8 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
     go.disabled = true; now.hidden = false; st.textContent = "Connecting"; say("Allow the microphone when your browser asks.");
     try {
       const fs = new URLSearchParams(location.search).get("firm");   // Dec 11: the interviewer speaks for the firm
-      const r = await fetch("/api/interview" + (fs && /^[a-z0-9-]{1,40}$/.test(fs) ? "?firm=" + fs : ""), { method: "POST" });
+      const r = await fetch("/api/interview" + (fs && /^[a-z0-9-]{1,40}$/.test(fs) ? "?firm=" + fs : ""), { method: "POST", headers: { "X-Founder-Pass": window.shPass || "" } });
+      if (r.status === 401) { window.shNeedEmail(); throw new Error("Confirm your email first."); }
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.message || "The interviewer isn't available. The form below works the same.");
       ivId = d.id;
@@ -225,7 +273,8 @@ document.getElementById("aform").addEventListener("submit", async (e) => {
   delete body.firm_consent; if (window.shFirm) { body.firm = window.shFirm; body.firm_consent = f.firm_consent.checked; }
   btn.disabled = true; out.textContent = "Sending…"; out.className = "cmsg";
   try {
-    const r = await fetch("/api/apply", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const r = await fetch("/api/apply", { method: "POST", headers: { "Content-Type": "application/json", "X-Founder-Pass": window.shPass || "" }, body: JSON.stringify(body) });
+    if (r.status === 401) { window.shNeedEmail(); throw new Error("Confirm your email first, then press Send again."); }
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.message || "That didn't send. Please try again.");
     f.outerHTML = d.firm ? '<div class="adone"><h2>Sent.</h2><p></p></div>' : '<div class="adone"><h2>Sent.</h2><p>Check your inbox for a confirmation. If a member wants to talk, they may email you to set up a call.</p></div>';

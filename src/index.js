@@ -1,5 +1,6 @@
 // Stag Hunt: a new way to invest, on Cloudflare Workers + D1 + Durable Objects + Email Service.
 export { Hub } from "./hub.js";
+import { makePass, readPass } from "./founder-pass.js";
 import { generateRegistrationOptions, verifyRegistrationResponse, generateAuthenticationOptions, verifyAuthenticationResponse } from "@simplewebauthn/server";
 import { isoBase64URL } from "@simplewebauthn/server/helpers";
 import { videoPart } from "./video-part.js";
@@ -198,8 +199,9 @@ async function route(request, env, ctx, url) {
   // Stag Hunt Weekly ended Dec 9, 2026. The links in emails already sent still get an answer.
   if (m === "GET" && p === "/api/newsletter/confirm") return Response.redirect(`${RP_ORIGIN}/pricing/#data`, 302);
   if ((m === "GET" || m === "POST") && p === "/api/newsletter/unsubscribe") return newsletterUnsubscribe(env, url, m);
+  if (m === "POST" && p === "/api/founder/code") return founderCode(request, env);
+  if (m === "POST" && p === "/api/founder/verify") return founderVerify(request, env);
   if (m === "POST" && p === "/api/apply") return applyFounder(request, env, ctx);
-  if (m === "POST" && p === "/api/apply/verify") return verifyApplication(request, env, ctx);
   if (m === "GET" && (mt = p.match(/^\/api\/firm-link\/([a-z0-9-]{1,40})$/))) return publicFirmLink(env, mt[1]);
   if (m === "GET" && p === "/api/ledger/fingerprints") return ledgerFingerprints(env);
   if (m === "GET" && p === "/api/paper/record") return paperRecord(request, env);
@@ -1336,9 +1338,47 @@ async function priceTestResults(env) {
 // A member takes the call, then posts it as their own deal. Nothing reaches
 // the Deals list without a member behind it.
 
+// Dec 14: the founder's confirmed email, from the pass the page got by typing the emailed code (src/founder-pass.js).
+const founderEmail = (request, env) => readPass(env.AUTH_SECRET, request.headers.get("x-founder-pass"), now());
+const NEED_EMAIL = () => json({ error: "need_email", message: "Confirm your email first. We'll send you a 6-digit code." }, 401);
+
+async function founderCode(request, env) {
+  const b = await readJson(request), email = normalizeEmail(b.email), ip = clientIp(request);
+  if (!email) bad("Add a valid email.");
+  if (!(await allow(env, `fcode-ip:${ip}`, 6, 3600))) return json({ error: "rate_limited", message: "Too many codes from here. Try again in an hour." }, 429);
+  if (!(await allow(env, `fcode:${email}`, 4, 86400))) return json({ error: "rate_limited", message: "We've sent this email several codes today. Use the newest one, or try again tomorrow." }, 429);
+  const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000)), id = crypto.randomUUID();
+  await env.DB.prepare("INSERT INTO founder_codes (id, email, code_hash, created_at) VALUES (?, ?, ?, ?)")
+    .bind(id, email, await sha256(env.AUTH_SECRET + ":founder:" + id + ":" + code), now()).run();
+  await sendMail(env, email, `Your Stag Hunt code: ${code}`,
+    `Your code to apply on Stag Hunt is ${code}. It works for 30 minutes.\n\nIf you didn't ask for it, ignore this email.\n\nStag Hunt`,
+    emailShell(env.APP_NAME,
+      mailTitle("Your code") +
+      mailPara("Type this code on the page to start your application. It works for 30 minutes.") +
+      `<tr><td align="center" style="padding:6px 0 18px;font:600 34px/1.2 Georgia,serif;letter-spacing:.2em;color:#14244A">${code}</td></tr>` +
+      mailNote("If you didn't ask for it, ignore this email.", 0)));
+  return json({ id });
+}
+
+async function founderVerify(request, env) {
+  const b = await readJson(request);
+  const id = /^[0-9a-f-]{36}$/.test(b.id || "") ? b.id : null, code = String(b.code || "").replace(/\D/g, "");
+  if (!id || code.length !== 6) bad("Type the 6-digit code from the email.");
+  const row = await env.DB.prepare("SELECT * FROM founder_codes WHERE id = ? AND created_at > ?").bind(id, now() - 1800).first();
+  if (!row) return json({ error: "expired", message: "That code has expired. Ask for a new one." }, 410);
+  const tried = await env.DB.prepare("UPDATE founder_codes SET tries = tries + 1 WHERE id = ? AND tries < 5 RETURNING tries").bind(id).first();
+  if (!tried) { await env.DB.prepare("DELETE FROM founder_codes WHERE id = ?").bind(id).run(); return json({ error: "expired", message: "Too many tries. Ask for a new code." }, 410); }
+  if (row.code_hash !== await sha256(env.AUTH_SECRET + ":founder:" + id + ":" + code)) return json({ error: "bad_code", message: "That code doesn't match. Check the email and try again." }, 400);
+  await env.DB.prepare("DELETE FROM founder_codes WHERE id = ?").bind(id).run();
+  return json({ pass: await makePass(env.AUTH_SECRET, row.email, now()), email: row.email });
+}
+
 async function applyFounder(request, env, ctx) {
   const b = await readJson(request);
   if (b.hp) return json({ ok: true });                            // honeypot
+  const passEmail = await founderEmail(request, env);
+  if (!passEmail) return NEED_EMAIL();
+  b.founder_email = passEmail;                                    // the confirmed address, whatever the form says
   const ip = clientIp(request);
   if (!(await allow(env, `apply:${ip}`, 3, 3600))) return json({ error: "rate_limited", message: "Too many applications from here. Try again in an hour." }, 429);
   const a = {
@@ -1385,7 +1425,7 @@ async function applyFounder(request, env, ctx) {
   const dup = await env.DB.prepare("SELECT 1 FROM applications WHERE founder_email = ? AND lower(company) = lower(?) AND created_at > ?").bind(a.founder_email, a.company, now() - 30 * 86400).first();
   if (dup) return json({ ok: true });                             // already have it
   // Each address gets at most two receipts a day, so the form can't be used to send mail to someone over and over.
-  if (!(await allow(env, `apply-to:${a.founder_email}`, 3, 86400))) return json({ error: "rate_limited", message: "We already have applications from this email today. Try again tomorrow." }, 429);
+  if (!(await allow(env, `apply-to:${a.founder_email}`, 2, 86400))) return json({ error: "rate_limited", message: "We already have applications from this email today. Try again tomorrow." }, 429);
   // Dec 10: applied through a firm's link. The application goes to that firm only if the founder ticked the box.
   const firm = typeof b.firm === "string" && /^[a-z0-9-]{1,40}$/.test(b.firm)
     ? await env.DB.prepare("SELECT * FROM firm_links WHERE slug = ? AND approved_at IS NOT NULL").bind(b.firm).first() : null;
@@ -1397,40 +1437,6 @@ async function applyFounder(request, env, ctx) {
   if (firm) { a.firm_user_id = firm.user_id; a.firm_consent_at = now(); }
   // end_state and flywheel are NOT NULL in the table (0015) but optional for non-startup rounds since Dec 10.
   a.end_state ??= ""; a.flywheel ??= "";
-  // Dec 14 (Jonathan: fake pitches are "a cybersecurity threat"): nothing reaches members or a firm until the founder
-  // types the 6-digit code we email them (migration 0053). verifyApplication finishes the job.
-  const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000)), pid = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO pending_applications (id, email, body, code_hash, created_at) VALUES (?, ?, ?, ?, ?)")
-    .bind(pid, a.founder_email, JSON.stringify({ a, firm: firm ? firm.slug : null }), await sha256(env.AUTH_SECRET + ":apply:" + pid + ":" + code), now()).run();
-  await sendMail(env, a.founder_email, `Your code: ${code}`,
-    `Hi ${a.founder_name.split(" ")[0]},\n\nYour code to send your application for ${a.company} is ${code}. It works for 30 minutes.\n\nIf you didn't apply, ignore this email and nothing is sent.\n\nStag Hunt`,
-    emailShell(env.APP_NAME,
-      mailTitle("Confirm your email") +
-      mailPara(`Hi ${escHtml(a.founder_name.split(" ")[0])}. Type this code on the page to send your application for <b>${escHtml(a.company)}</b>. It works for 30 minutes.`) +
-      `<tr><td align="center" style="padding:6px 0 18px;font:600 34px/1.2 Georgia,serif;letter-spacing:.2em;color:#14244A">${code}</td></tr>` +
-      mailNote("If you didn't apply, ignore this email and nothing is sent.", 0)));
-  return json({ verify: true, id: pid });
-}
-
-// Dec 14: the founder typed the emailed code. Five tries, 30 minutes; then the application is sent as before.
-async function verifyApplication(request, env, ctx) {
-  const b = await readJson(request);
-  const pid = /^[0-9a-f-]{36}$/.test(b.id || "") ? b.id : null, code = String(b.code || "").replace(/\D/g, "");
-  if (!pid || code.length !== 6) bad("Type the 6-digit code from the email.");
-  const row = await env.DB.prepare("SELECT * FROM pending_applications WHERE id = ? AND created_at > ?").bind(pid, now() - 1800).first();
-  if (!row) return json({ error: "expired", message: "That code has expired. Press Send again for a new one." }, 410);
-  const tried = await env.DB.prepare("UPDATE pending_applications SET tries = tries + 1 WHERE id = ? AND tries < 5 RETURNING tries").bind(pid).first();
-  if (!tried) { await env.DB.prepare("DELETE FROM pending_applications WHERE id = ?").bind(pid).run(); return json({ error: "expired", message: "Too many tries. Press Send again for a new code." }, 410); }
-  if (row.code_hash !== await sha256(env.AUTH_SECRET + ":apply:" + pid + ":" + code)) return json({ error: "bad_code", message: "That code doesn't match. Check the email and try again." }, 400);
-  const gone = await env.DB.prepare("DELETE FROM pending_applications WHERE id = ? RETURNING id").bind(pid).first();
-  if (!gone) return json({ ok: true });                           // a second click while the first was finishing
-  const { a, firm: slug } = JSON.parse(row.body);
-  const firm = slug ? await env.DB.prepare("SELECT * FROM firm_links WHERE slug = ? AND approved_at IS NOT NULL").bind(slug).first() : null;
-  if (slug && !firm) return json({ error: "firm_gone", message: "That firm's link is no longer open. Apply at staghunts.com/apply to reach all members." }, 410);
-  // Checked again: the interview or the same company may have been sent from another tab meanwhile.
-  if (a.interview_id && await env.DB.prepare("SELECT 1 FROM applications WHERE interview_id = ?").bind(a.interview_id).first()) a.interview_id = null;
-  const dup = await env.DB.prepare("SELECT 1 FROM applications WHERE founder_email = ? AND lower(company) = lower(?) AND created_at > ?").bind(a.founder_email, a.company, now() - 30 * 86400).first();
-  if (dup) return json({ ok: true, firm: firm ? firm.name : undefined });
   const appId = crypto.randomUUID();
   await insertRow(env, "applications", { id: appId, ...a, created_at: now() }).run();
   if (a.firm_user_id) ctx.waitUntil(sendToFirm(env, firm, { id: appId, ...a }).catch((e) => console.error("firm send", e)));
@@ -2717,7 +2723,7 @@ async function cleanup(env) {
   try { await purgeFounderData(env, t); } catch (e) { console.log("purgeFounderData", e && e.message); }
   await env.DB.batch([
     env.DB.prepare("DELETE FROM login_codes WHERE expires_at < ?").bind(t),
-    env.DB.prepare("DELETE FROM pending_applications WHERE created_at < ?").bind(t - 86400),
+    env.DB.prepare("DELETE FROM founder_codes WHERE created_at < ?").bind(t - 86400),
     env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(t),
     env.DB.prepare("DELETE FROM rate_limits WHERE expires_at < ?").bind(t),
     env.DB.prepare("DELETE FROM page_views WHERE day < ?").bind(new Date((t - 400 * 86400) * 1000).toISOString().slice(0, 10)),
@@ -3058,6 +3064,7 @@ async function interviewAvailable(env) {
 }
 async function startInterview(request, env, ctx) {
   const ip = clientIp(request);
+  if (!(await founderEmail(request, env))) return NEED_EMAIL();   // Dec 14: no interview (or credits spent) without a confirmed email
   if (!(await interviewAvailable(env))) return json({ error: "unavailable", message: "The interviewer is resting for now. The form below works the same." }, 503);
   if (!(await allow(env, `interview:${ip}`, 2, 3600))) return json({ error: "rate_limited", message: "You've started two interviews in the last hour. Use the form below, or try again later." }, 429);
   // Dec 14: a WebRTC token too (Jonathan's test call: the interviewer stopped mid-question when it heard its own
