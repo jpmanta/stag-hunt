@@ -2,6 +2,11 @@
 // Public pages can be read by ElevenLabs voices (/api/voice); the members' app uses only the device's own voice,
 // so deals and calls never leave the device.
 "use strict";
+// Dec 14: Chrome cancels a page cross-fade when the reader scrolls or resizes mid-change, and reports it as an error.
+// The page is fine either way, so the cancelled fade is caught here.
+for (const ev of ["pageswap", "pagereveal"]) addEventListener(ev, (e) => {
+  const t = e.viewTransition; if (t) for (const p of [t.ready, t.finished, t.updateCallbackDone]) if (p) p.catch(() => {});
+});
 (function () {
   const KEY = "sh-a11y", root = document.documentElement;
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };

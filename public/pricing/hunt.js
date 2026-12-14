@@ -191,7 +191,7 @@ function wheelInit(){const P=(r,a)=>{a=a*Math.PI/180;return[(200+r*Math.sin(a)).
   h+='<g id="hdHand"><path class="hd-hand"/></g>';SEAS.forEach((n,k)=>{const[x,y]=P(196,k*90);h+=`<text class="hd-wl" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle">${cap(n)}</text>`});
   h+='<text class="hd-wc1" x="200" y="190" text-anchor="middle" id="hdW1"></text><text class="hd-wc2" x="200" y="211" text-anchor="middle" id="hdW2"></text><text class="hd-wc3" x="200" y="238" text-anchor="middle" id="hdW3"></text>';
   $("hdWheel").innerHTML=h;$("hdWheel").querySelectorAll(".hd-seg").forEach(p=>p.addEventListener("click",()=>{stop();go(+p.dataset.q)}))}
-function wheel(){const mx=Math.max(...cnt.map((_,q)=>tot(q)));
+function wheel(){if(!$("hdHand"))return;/* Dec 14: the wheel can be asked to redraw before wheelInit has built it */const mx=Math.max(...cnt.map((_,q)=>tot(q)));
   $("hdWheel").querySelectorAll(".hd-seg").forEach(p=>{const q=+p.dataset.q;p.style.fillOpacity=q>st.q?.05:(.14+.86*tot(q)/mx).toFixed(2);p.classList.toggle("on",q===st.q)});
   const y=Math.floor(st.q/4);$("hdHand").firstChild.setAttribute("d",wheelInit.arc(74+y*33+33,74+y*33+38,-43.5,43.5));$("hdHand").style.transform=`rotate(${st.spin}deg)`;
   $("hdW1").textContent=cap(SEAS[st.q%4]);$("hdW2").textContent="Year "+(y+1);$("hdW3").textContent=fmt(tot(st.q))+" deals"}

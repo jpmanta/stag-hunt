@@ -50,12 +50,15 @@ const REVENUE_BANDS = { none: "No revenue yet", under_10k: "Under $10K a month",
 
 // Sent with every page and API answer: HTTPS only, no framing by other sites, no MIME guessing,
 // no full URLs leaked to other sites, and only this site may use the microphone.
+// Dec 14: scripts may come only from this site (and its own inline scripts), the ElevenLabs voice client on jsDelivr
+// (apply page) and Cloudflare's sign-up check. blob: and wasm let the voice client run its audio worklets.
+const SCRIPT_SRC = "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://challenges.cloudflare.com https://static.cloudflareinsights.com";
 const SECURITY_HEADERS = [
   ["Strict-Transport-Security", "max-age=31536000; includeSubDomains"],
   ["X-Content-Type-Options", "nosniff"],
   ["Referrer-Policy", "strict-origin-when-cross-origin"],
   ["X-Frame-Options", "SAMEORIGIN"],
-  ["Content-Security-Policy", "frame-ancestors 'self'; base-uri 'self'; object-src 'none'"],
+  ["Content-Security-Policy", `frame-ancestors 'self'; base-uri 'self'; object-src 'none'; ${SCRIPT_SRC}`],
   ["Permissions-Policy", "microphone=(self), camera=(), geolocation=(), payment=(), usb=()"],
 ];
 
@@ -88,7 +91,7 @@ export default {
     // without leaving it. Only the sites listed in EMBED_ORIGINS, and only the apply page.
     if (/^\/apply\/?$/.test(new URL(request.url).pathname)) {
       out.headers.delete("X-Frame-Options");
-      out.headers.set("Content-Security-Policy", `frame-ancestors 'self' ${EMBED_ORIGINS.join(" ")}; base-uri 'self'; object-src 'none'`);
+      out.headers.set("Content-Security-Policy", `frame-ancestors 'self' ${EMBED_ORIGINS.join(" ")}; base-uri 'self'; object-src 'none'; ${SCRIPT_SRC}`);
     }
     return out;
   },
@@ -3715,7 +3718,7 @@ async function speak(request, env, url) {
   const corpus = plain((await Promise.all(pages.map((r) => (r.ok ? r.text() : "")))).join(" "));
   if (!corpus.replace(/\s/g, "").includes(plain(text).replace(/\s/g, ""))) return json({ error: "not_on_page" }, 403);   // spacing between tags varies, words don't
   const ip = clientIp(request);
-  if (!(await allow(env, `voice:${ip}`, 80, 86400)) || !(await allow(env, "voice:all", 1500, 86400))) return json({ error: "rate_limited" }, 429);
+  if (!(await allow(env, `voice:${ip}`, 80, 86400)) || !(await allow(env, "voice:all", 300, 86400))) return json({ error: "rate_limited" }, 429);
   // In another language the English text (checked above) is translated the same way the page is, then spoken.
   const say = lang ? (await translateStrings(env, lang, [text]))[0] : text;
   if (!say) return json({ error: "voice_failed" }, 502);
