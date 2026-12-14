@@ -207,6 +207,8 @@ async function route(request, env, ctx, url) {
   if (m === "POST" && (mt = p.match(/^\/api\/founder\/apps\/([0-9a-f-]{36})\/note$/))) return founderNote(request, env, mt[1]);
   if (m === "POST" && (mt = p.match(/^\/api\/founder\/apps\/([0-9a-f-]{36})$/))) return founderEditApp(request, env, mt[1]);
   if (m === "POST" && (mt = p.match(/^\/api\/founder\/apps\/([0-9a-f-]{36})\/withdraw$/))) return founderWithdraw(request, env, mt[1]);
+  if (m === "POST" && (mt = p.match(/^\/api\/founder\/apps\/([0-9a-f-]{36})\/cofounders$/))) return addCofounder(request, env, mt[1]);
+  if (m === "POST" && (mt = p.match(/^\/api\/founder\/apps\/([0-9a-f-]{36})\/cofounders\/remove$/))) return removeCofounder(request, env, mt[1]);
   if (m === "POST" && p === "/api/apply") return applyFounder(request, env, ctx);
   if (m === "GET" && (mt = p.match(/^\/api\/firm-link\/([a-z0-9-]{1,40})$/))) return publicFirmLink(env, mt[1]);
   if (m === "GET" && p === "/api/ledger/fingerprints") return ledgerFingerprints(env);
@@ -354,7 +356,7 @@ async function route(request, env, ctx, url) {
       return json({ ok: true });
     }
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/checkins\/([0-9a-f-]{32,36})$/))) { await env.DB.prepare("INSERT OR IGNORE INTO checkins (member_id, done_at) VALUES (?, ?)").bind(mt[1], now()).run(); return json({ ok: true }); }
-    if (m === "POST" && (mt = p.match(/^\/api\/admin\/inbound\/([0-9a-f-]{36})\/delete$/))) { await env.DB.prepare("DELETE FROM applications WHERE id = ? AND status != 'posted'").bind(mt[1]).run(); return json({ ok: true }); }
+    if (m === "POST" && (mt = p.match(/^\/api\/admin\/inbound\/([0-9a-f-]{36})\/delete$/))) { await env.DB.batch([env.DB.prepare("DELETE FROM app_founders WHERE application_id = ? AND application_id IN (SELECT id FROM applications WHERE status != 'posted')").bind(mt[1]), env.DB.prepare("DELETE FROM applications WHERE id = ? AND status != 'posted'").bind(mt[1])]); return json({ ok: true }); }
   }
   throw new HttpError(404, "not_found", "Not found.");
 }
@@ -1393,14 +1395,18 @@ const FOUNDER_EDIT = { website: "url", deck_url: "url", video_url: "url", one_li
 async function founderApps(request, env) {
   const email = await founderEmail(request, env);
   if (!email) return NEED_EMAIL();
-  const { results } = await env.DB.prepare(`SELECT a.id, a.company, a.one_liner, a.website, a.deck_url, a.video_url, a.raise_amount, a.valuation_cap,
+  // Dec 14: a co-founder who signs in here has joined; from now on members see their name on the application.
+  await env.DB.prepare("UPDATE app_founders SET joined_at = ? WHERE email = ? AND joined_at IS NULL").bind(now(), email).run();
+  const { results } = await env.DB.prepare(`SELECT a.id, a.company, a.founder_name, a.founder_email = ? AS lead,
+      (SELECT json_group_array(json_object('name', f.name, 'email', f.email, 'joined', f.joined_at IS NOT NULL)) FROM app_founders f WHERE f.application_id = a.id) AS team, a.one_liner, a.website, a.deck_url, a.video_url, a.raise_amount, a.valuation_cap,
       a.min_check, a.deadline, a.status, a.created_at, a.firm_user_id IS NOT NULL AS firm, a.season, a.prev_id, a.what_changed,
       (SELECT json_group_array(json_object('body', u.body, 'created_at', u.created_at)) FROM (SELECT body, created_at FROM app_updates WHERE application_id = a.id ORDER BY created_at) u) AS notes,
       (SELECT json_object('status', c.status, 'starts_at', c.starts_at, 'meet_url', c.meet_url, 'token', c.token)
          FROM founder_calls c WHERE c.application_id = a.id AND c.status IN ('offered','booked','other_times') ORDER BY c.created_at DESC LIMIT 1) AS call
-    FROM applications a WHERE a.founder_email = ? ORDER BY a.created_at DESC LIMIT 50`).bind(email).all();
+    FROM applications a WHERE (a.founder_email = ? OR a.id IN (SELECT application_id FROM app_founders WHERE email = ?)) ORDER BY a.created_at DESC LIMIT 50`).bind(email, email, email).all();
   const season = seasonOf(now()), apps = results.map((a) => ({ ...a, season: a.season || seasonOf(a.created_at), firm: !!a.firm,
-    call: a.call ? JSON.parse(a.call) : null, notes: JSON.parse(a.notes || "[]") }));
+    call: a.call ? JSON.parse(a.call) : null, notes: JSON.parse(a.notes || "[]"), lead: !!a.lead,
+    team: JSON.parse(a.team || "[]").map((t) => ({ ...t, joined: !!t.joined, you: t.email === email })) }));
   // A company can apply again once the season has turned; only its newest application offers it.
   const seen = new Set();
   for (const a of apps) { const k = a.company.toLowerCase(); a.again = !seen.has(k) && !a.firm && a.season !== season && a.status !== "posted"; seen.add(k); }
@@ -1410,10 +1416,10 @@ async function founderApps(request, env) {
 async function ownApp(request, env, id) {
   const email = await founderEmail(request, env);
   if (!email) return { res: NEED_EMAIL() };
-  const a = await env.DB.prepare("SELECT a.*, i.conversation_id FROM applications a LEFT JOIN interviews i ON i.id = a.interview_id WHERE a.id = ? AND a.founder_email = ?").bind(id, email).first();
+  const a = await env.DB.prepare("SELECT a.*, i.conversation_id FROM applications a LEFT JOIN interviews i ON i.id = a.interview_id WHERE a.id = ? AND (a.founder_email = ? OR a.id IN (SELECT application_id FROM app_founders WHERE email = ?))").bind(id, email, email).first();
   if (!a) throw new HttpError(404, "not_found", "We couldn't find that application.");
   if (a.status === "posted") bad("A member has shared this as their deal, so it can't change here.");
-  return { a };
+  return { a, email, lead: a.founder_email === email };
 }
 
 async function founderEditApp(request, env, id) {
@@ -1438,7 +1444,7 @@ async function founderEditApp(request, env, id) {
 async function founderAppFull(request, env, id) {
   const email = await founderEmail(request, env);
   if (!email) return NEED_EMAIL();
-  const a = await env.DB.prepare("SELECT * FROM applications WHERE id = ? AND founder_email = ?").bind(id, email).first();
+  const a = await env.DB.prepare("SELECT a.* FROM applications a WHERE a.id = ? AND (a.founder_email = ? OR a.id IN (SELECT application_id FROM app_founders WHERE email = ?))").bind(id, email, email).first();
   if (!a) throw new HttpError(404, "not_found", "We couldn't find that application.");
   for (const k of ["claimed_by", "claimed_at", "deal_id", "status", "interview_id", "firm_user_id", "firm_consent_at", "min_tier", "created_at", "season", "prev_id", "what_changed", "founder_email"]) delete a[k];
   for (const k of ["technical", "repeat_founder"]) a[k] = a[k] === 1 ? "yes" : a[k] === 0 ? "no" : "";   // the form's yes/no picks
@@ -1456,8 +1462,47 @@ async function founderNote(request, env, id) {
   return json({ ok: true });
 }
 
+// Dec 14 (Jonathan: "Co-founders first"; YC asks for every founder): anyone on the team can add a co-founder by email.
+// The co-founder gets one email and joins by confirming their address on My applications, like the founder did.
+// Members see a co-founder's name only once they've joined, so nobody can be listed on a company without knowing.
+const MAX_COFOUNDERS = 5;
+async function addCofounder(request, env, id) {
+  const { a, res, email } = await ownApp(request, env, id); if (res) return res;
+  const b = await readJson(request), name = clean(b.name, 80), to = normalizeEmail(b.email);
+  if (!name || !to) bad("Add their name and a valid email.");
+  if (to === a.founder_email || to === email) bad("That email is already on this application.");
+  const n = await env.DB.prepare("SELECT count(*) AS n, sum(email = ?) AS here FROM app_founders WHERE application_id = ?").bind(to, id).first();
+  if (n.here) bad("They're already on this application.");
+  if (n.n >= MAX_COFOUNDERS) bad(`An application can list up to ${MAX_COFOUNDERS} co-founders.`);
+  if (!(await allow(env, `cofound:${email}`, 10, 86400))) bad("That's plenty of invitations for today. Add more tomorrow.", "rate_limited");
+  if (!(await allow(env, `cofound-to:${to}`, 3, 86400))) bad("We've already emailed that address today. Try again tomorrow.", "rate_limited");
+  await env.DB.prepare("INSERT INTO app_founders (application_id, email, name, added_by, added_at) VALUES (?, ?, ?, ?, ?)").bind(id, to, name, email, now()).run();
+  const who = (a.founder_email === email ? a.founder_name : (await env.DB.prepare("SELECT name FROM app_founders WHERE application_id = ? AND email = ?").bind(id, email).first())?.name) || "A co-founder";
+  const link = `${RP_ORIGIN}/apply/mine/`;
+  await sendMail(env, to, `${who} added you to ${a.company} on Stag Hunt`,
+    `Hi ${name.split(" ")[0]},\n\n${who} added you as a co-founder on ${a.company}'s application to Stag Hunt. Confirm your email to see it and update it together. Once you do, members who read it can see you're on the team.\n\n${link}\n\nIf you don't know ${who}, ignore this email and you won't be listed.\n\nStag Hunt`,
+    emailShell(env.APP_NAME,
+      mailTitle(`You're on the team at ${escHtml(a.company)}`) +
+      mailPara(`${escHtml(who)} added you as a co-founder on ${escHtml(a.company)}'s application to Stag Hunt. Confirm your email to see it and update it together. Once you do, members who read it can see you're on the team.`) +
+      mailBtn(link, "See the application") +
+      mailNote(`If you don't know ${escHtml(who)}, ignore this email and you won't be listed.`, 0)));
+  return json({ ok: true });
+}
+
+// The founder who sent it can take anyone off; a co-founder can take themselves off.
+async function removeCofounder(request, env, id) {
+  const { a, res, email, lead } = await ownApp(request, env, id); if (res) return res;
+  const who = normalizeEmail((await readJson(request)).email);
+  if (!who) bad("Pick who to remove.");
+  if (!lead && who !== email) bad(`Only ${a.founder_name}, who sent it, can remove other co-founders.`);
+  await env.DB.prepare("DELETE FROM app_founders WHERE application_id = ? AND email = ?").bind(id, who).run();
+  await notify(env, { type: "changed", what: "inbound", id });
+  return json({ ok: true });
+}
+
 async function founderWithdraw(request, env, id) {
-  const { a, res } = await ownApp(request, env, id); if (res) return res;
+  const { a, res, lead } = await ownApp(request, env, id); if (res) return res;
+  if (!lead) bad(`Only ${a.founder_name}, who sent it, can withdraw it.`);
   const booked = await env.DB.prepare("SELECT id FROM founder_calls WHERE application_id = ? AND status IN ('booking','booked')").bind(id).first();
   if (booked) bad("You have a call booked for this one. Cancel the call first, from the call page, then withdraw.");
   if (a.conversation_id) await elDeleteConv(env, a.conversation_id).catch(() => {});
@@ -1465,6 +1510,7 @@ async function founderWithdraw(request, env, id) {
     env.DB.prepare("UPDATE founder_calls SET status = 'canceled', updated_at = ? WHERE application_id = ? AND status IN ('offered','other_times')").bind(now(), id),
     ...(a.interview_id ? [env.DB.prepare("UPDATE interviews SET transcript = NULL, fields = NULL, ip_hash = NULL, conversation_id = NULL WHERE id = ?").bind(a.interview_id)] : []),
     env.DB.prepare("DELETE FROM app_updates WHERE application_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM app_founders WHERE application_id = ?").bind(id),
     env.DB.prepare("DELETE FROM applications WHERE id = ?").bind(id),
   ]);
   await notify(env, { type: "changed", what: "inbound", id });
@@ -1522,12 +1568,12 @@ async function applyFounder(request, env, ctx) {
   if (b.meets_standard !== true) bad("Confirm the company meets our standard.");
   // Dec 14: one application per company per Hunting Season (src/season.js), like a YC batch but with no deadline.
   a.season = seasonOf(now());
-  const dup = await env.DB.prepare("SELECT 1 FROM applications WHERE founder_email = ? AND lower(company) = lower(?) AND status != 'replaced' AND (season = ? OR (season IS NULL AND created_at > ?))")
-    .bind(a.founder_email, a.company, a.season, now() - 90 * 86400).first();
+  const dup = await env.DB.prepare(`SELECT 1 FROM applications a WHERE (a.founder_email = ? OR a.id IN (SELECT application_id FROM app_founders WHERE email = ?)) AND lower(a.company) = lower(?) AND a.status != 'replaced' AND (a.season = ? OR (a.season IS NULL AND a.created_at > ?))`)
+    .bind(a.founder_email, a.founder_email, a.company, a.season, now() - 90 * 86400).first();
   if (dup) bad(`You've already applied with ${a.company} this season. You can update it or add a note from your applications page, or apply again next season.`, "already_applied");
   // Applying again: the earlier application must be this founder's, and they say what's changed since.
   const prev = typeof b.prev_id === "string" && /^[0-9a-f-]{36}$/.test(b.prev_id)
-    ? await env.DB.prepare("SELECT id, status FROM applications WHERE id = ? AND founder_email = ?").bind(b.prev_id, a.founder_email).first() : null;
+    ? await env.DB.prepare("SELECT a.id, a.status, a.founder_name, a.founder_email FROM applications a WHERE a.id = ? AND (a.founder_email = ? OR a.id IN (SELECT application_id FROM app_founders WHERE email = ?))").bind(b.prev_id, a.founder_email, a.founder_email).first() : null;
   if (prev) { a.prev_id = prev.id; a.what_changed = clean(b.what_changed, 800); if (!a.what_changed) bad("Add what's changed since last time."); }
   // Each address gets at most two receipts a day, so the form can't be used to send mail to someone over and over.
   if (!(await allow(env, `apply-to:${a.founder_email}`, 2, 86400))) return json({ error: "rate_limited", message: "We already have applications from this email today. Try again tomorrow." }, 429);
@@ -1546,6 +1592,11 @@ async function applyFounder(request, env, ctx) {
   await insertRow(env, "applications", { id: appId, ...a, created_at: now() }).run();
   // The new season's application takes the earlier one's place in the pool, unless a member is already talking to them.
   if (prev && prev.status === "open") await env.DB.prepare("UPDATE applications SET status = 'replaced' WHERE id = ? AND status = 'open'").bind(prev.id).run();
+  // Applying again keeps the team: last season's joined co-founders, and last season's lead if someone else sends it now.
+  if (prev) await env.DB.batch([
+    env.DB.prepare("INSERT OR IGNORE INTO app_founders (application_id, email, name, added_by, added_at, joined_at) SELECT ?, email, name, added_by, ?, joined_at FROM app_founders WHERE application_id = ? AND joined_at IS NOT NULL AND email != ?").bind(appId, now(), prev.id, a.founder_email),
+    ...(prev.founder_email !== a.founder_email ? [env.DB.prepare("INSERT OR IGNORE INTO app_founders (application_id, email, name, added_by, added_at, joined_at) VALUES (?, ?, ?, ?, ?, ?)").bind(appId, prev.founder_email, prev.founder_name, a.founder_email, now(), now())] : []),
+  ]);
   if (a.firm_user_id) ctx.waitUntil(sendToFirm(env, firm, { id: appId, ...a }).catch((e) => console.error("firm send", e)));
   if (a.firm_user_id) {
     await sendMail(env, a.founder_email, `We got your application: ${a.company}`,
@@ -1605,6 +1656,7 @@ async function getApplication(env, me, id) {
   const before = a.prev_id ? await env.DB.prepare("SELECT season, created_at FROM applications WHERE id = ?").bind(a.prev_id).first() : null;
   if (before) a.prev_season = before.season || seasonOf(before.created_at);
   a.notes = (await env.DB.prepare("SELECT body, created_at FROM app_updates WHERE application_id = ? ORDER BY created_at").bind(id).all()).results;
+  a.cofounders = (await env.DB.prepare("SELECT name FROM app_founders WHERE application_id = ? AND joined_at IS NOT NULL ORDER BY added_at").bind(id).all()).results.map((r) => r.name);
   a.to_me = sentToMe(me, a);
   if (!mine && !a.to_me && me.role !== "admin") delete a.founder_email;   // one member reaches out, not twelve
   delete a.firm_user_id;
@@ -2867,7 +2919,7 @@ async function purgeFounderData(env, t) {
       AND NOT EXISTS (SELECT 1 FROM deals d WHERE d.application_id = a.id) LIMIT 40`).bind(t - APP_KEEP_DAYS * 86400).all()).results;
   for (const a of old) {
     if (!(await elDelete(a.conversation_id))) continue;
-    const ops = [env.DB.prepare("DELETE FROM app_updates WHERE application_id = ?").bind(a.id), env.DB.prepare("DELETE FROM applications WHERE id = ?").bind(a.id)];
+    const ops = [env.DB.prepare("DELETE FROM app_updates WHERE application_id = ?").bind(a.id), env.DB.prepare("DELETE FROM app_founders WHERE application_id = ?").bind(a.id), env.DB.prepare("DELETE FROM applications WHERE id = ?").bind(a.id)];
     if (a.interview_id) ops.unshift(clear(a.interview_id));
     await env.DB.batch(ops);
   }
@@ -3202,7 +3254,7 @@ async function startInterview(request, env, ctx) {
   // summary of the founder's last application, opens with "welcome back" and asks only what has changed.
   const again = new URL(request.url).searchParams.get("again");
   const prev = !firm && again && /^[0-9a-f-]{36}$/.test(again)
-    ? await env.DB.prepare("SELECT * FROM applications WHERE id = ? AND founder_email = ?").bind(again, await founderEmail(request, env)).first() : null;
+    ? await (async (e) => env.DB.prepare("SELECT a.* FROM applications a WHERE a.id = ? AND (a.founder_email = ? OR a.id IN (SELECT application_id FROM app_founders WHERE email = ?))").bind(again, e, e).first())(await founderEmail(request, env)) : null;
   if (prev) { vars.prior = priorSummary(prev); vars.opener = againOpener(prev); }
   return json({ id, signed_url, token: token || null, vars });
 }

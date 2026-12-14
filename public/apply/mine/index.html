@@ -36,7 +36,7 @@ html:not(.gated) #gate { display: none !important; }
 .mtrack .sm { display: block; color: var(--faint); font-size: .92em; }
 .macts { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
 .macts .btn { margin: 0 !important; }
-.macts .quiet { background: none; border: 0; padding: 0 4px; font: inherit; color: var(--faint); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.macts .quiet, .mteam .quiet { background: none; border: 0; padding: 0 4px; font: inherit; color: var(--faint); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .medit { display: none; margin-top: 16px; }
 .mapp.editing .medit { display: block; }
 .medit label { display: block; margin: 12px 0 6px; }
@@ -58,6 +58,17 @@ html:not(.gated) #gate { display: none !important; }
 .mask { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--gold-line, #D8BE86); }
 .mapp.asking .mask { display: block; }
 .mapp.asking .mmain, .mapp.editing .mmain { display: none; }
+.mteam { margin: 0 0 16px; }
+.mteam ul { list-style: none; margin: 0; padding: 0; }
+.mteam li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin: 0 0 4px; }
+.mteam li .sm { color: var(--faint); font-size: .9em; }
+.mteam li .quiet { margin-left: auto; font-size: .9em; }
+.madd { display: none; margin-top: 16px; }
+.mapp.adding .madd { display: block; }
+.mapp.adding .mmain { display: none; }
+.madd label { display: block; margin: 12px 0 6px; }
+.madd label:first-of-type { margin-top: 0; }
+.madd input { width: 100%; box-sizing: border-box; }
 </style>
 </head>
 <body class="home learnpage">
@@ -106,13 +117,25 @@ html:not(.gated) #gate { display: none !important; }
     return s.join("");
   };
   let next = "";
+  // Dec 14 (Jonathan: "Co-founders first"): the team. Invited co-founders join by confirming their email here.
+  const team = (a) => {
+    const open = a.status !== "posted" && a.status !== "replaced";
+    const rows = [`<li><span>${esc(a.founder_name)}</span><span class="sm">${a.lead ? "You · " : ""}sent it</span></li>`].concat(a.team.map((t) =>
+      `<li><span>${esc(t.name)}</span><span class="sm">${t.you ? "You · " : ""}${t.joined ? "Co-founder" : "Invited"}</span>` +
+      (open && (a.lead || t.you) ? `<button class="quiet" type="button" data-act="drop" data-email="${esc(t.email)}">${t.you ? "Leave" : "Remove"}</button>` : "") + `</li>`));
+    return `<div class="mteam"><span class="mlab">Team</span><ul>${rows.join("")}</ul></div>`;
+  };
   const notes = (a) => a.notes.length ? `<div class="mnotes"><span class="mlab">Your notes</span>${a.notes.map((n) => `<p><span class="sm">${day(n.created_at)}</span> ${esc(n.body)}</p>`).join("")}</div>` : "";
   const card = (a) => `<article class="mapp" data-id="${esc(a.id)}"><div class="mseason">${shMoon(a.season) || esc(a.season)}</div><h2>${esc(a.company)}</h2><p class="one">${esc(a.one_liner)}</p>` +
     (a.what_changed ? `<p class="mchanged"><span class="mlab">What's changed</span>${esc(a.what_changed)}</p>` : "") +
-    `<ol class="mtrack">${a.status === "replaced" ? `<li class="done"><b>Sent</b><span class="sm">${day(a.created_at)}. You applied again in a later season.</span></li>` : steps(a)}</ol>` + notes(a) +
+    `<ol class="mtrack">${a.status === "replaced" ? `<li class="done"><b>Sent</b><span class="sm">${day(a.created_at)}. You applied again in a later season.</span></li>` : steps(a)}</ol>` + team(a) + notes(a) +
     (a.again ? `<p class="magain"><a class="btn" href="/apply/?again=${esc(a.id)}">Apply for the ${esc(shMoonName(next))}</a><span class="sm">Your answers are filled in. Just add what's changed.</span></p>` : "") +
     (a.status === "replaced" ? "" :
-    a.status === "posted" ? "" : `<div class="macts mmain"><button class="btn" type="button" data-act="edit">Update</button><button class="quiet" type="button" data-act="note">Add a note</button><button class="quiet" type="button" data-act="withdraw">Withdraw</button></div>
+    a.status === "posted" ? "" : `<div class="macts mmain"><button class="btn" type="button" data-act="edit">Update</button><button class="quiet" type="button" data-act="note">Add a note</button><button class="quiet" type="button" data-act="add">Add a co-founder</button>${a.lead ? `<button class="quiet" type="button" data-act="withdraw">Withdraw</button>` : ""}</div>
+    <form class="madd" novalidate><label for="m-cn-${esc(a.id)}">Co-founder's name</label><input id="m-cn-${esc(a.id)}" name="name" maxlength="80" autocomplete="off">
+    <label for="m-ce-${esc(a.id)}">Their email</label><input id="m-ce-${esc(a.id)}" name="email" type="email" maxlength="254" autocomplete="off" placeholder="name@company.com">
+    <p class="ahint">We'll email them once. They join by confirming their email here, and members see their name only after that.</p>
+    <div class="macts"><button class="btn" type="submit">Send invitation</button><button class="quiet" type="button" data-act="cancel">Cancel</button></div><p class="ahint" role="status"></p></form>
     <form class="mnote" novalidate><label for="m-note-${esc(a.id)}">A short note for members</label><textarea id="m-note-${esc(a.id)}" name="body" rows="2" maxlength="600" placeholder="Signed our first hospital. Hired a head of sales."></textarea>
     <div class="macts"><button class="btn" type="submit">Post note</button><button class="quiet" type="button" data-act="cancel">Cancel</button></div><p class="ahint" role="status"></p></form>
     <div class="mask"><p>Withdraw this application? Members will no longer see it, and it's deleted for good.</p><div class="macts"><button class="btn" type="button" data-act="sure">Yes, withdraw</button><button class="quiet" type="button" data-act="keep">Keep it</button></div><p class="ahint" role="status"></p></div>
@@ -126,7 +149,9 @@ html:not(.gated) #gate { display: none !important; }
   list.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-act]"); if (!b) return; const art = b.closest(".mapp"), id = art.dataset.id;
     if (b.dataset.act === "edit") { art.classList.add("editing"); art.querySelector(".medit textarea, .medit input").focus(); }
-    if (b.dataset.act === "cancel") art.classList.remove("editing", "noting");
+    if (b.dataset.act === "cancel") art.classList.remove("editing", "noting", "adding");
+    if (b.dataset.act === "add") { art.classList.add("adding"); art.querySelector(".madd input").focus(); }
+    if (b.dataset.act === "drop") { b.disabled = true; try { await api(`/api/founder/apps/${id}/cofounders/remove`, { email: b.dataset.email }); await load(); } catch (x) { b.disabled = false; b.textContent = x.message; } }
     if (b.dataset.act === "note") { art.classList.add("noting"); art.querySelector(".mnote textarea").focus(); }
     if (b.dataset.act === "withdraw") art.classList.add("asking");
     if (b.dataset.act === "keep") art.classList.remove("asking");
@@ -138,7 +163,7 @@ html:not(.gated) #gate { display: none !important; }
   list.addEventListener("submit", async (e) => {
     e.preventDefault(); const f = e.target, msg = f.querySelector(".ahint"), btn = f.querySelector("[type=submit]"), id = f.closest(".mapp").dataset.id;
     const body = Object.fromEntries(new FormData(f)); btn.disabled = true; msg.textContent = "Saving…";
-    try { await api(f.classList.contains("mnote") ? `/api/founder/apps/${id}/note` : `/api/founder/apps/${id}`, body); await load(); } catch (x) { msg.textContent = x.message; msg.className = "ahint err"; } finally { btn.disabled = false; }
+    try { await api(f.classList.contains("mnote") ? `/api/founder/apps/${id}/note` : f.classList.contains("madd") ? `/api/founder/apps/${id}/cofounders` : `/api/founder/apps/${id}`, body); await load(); } catch (x) { msg.textContent = x.message; msg.className = "ahint err"; } finally { btn.disabled = false; }
   });
   document.getElementById("m-out").addEventListener("click", () => window.shNeedEmail());
   document.addEventListener("sh-pass", load);
