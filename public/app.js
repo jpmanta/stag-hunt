@@ -179,7 +179,8 @@ function connect(attempt = 0) {
 
 // ------------------------------------------------------------ shell
 const ICONS = {
-  stag: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+  // Dec 13, 7:15 PM (Jonathan: "make the swan list not have a star but a Swan"). Neck and beak are named so they can move (style.css, icon motion).
+  swan: '<path class="i-beak" d="M2.8 7.4 5.3 6"/><path class="i-neck" d="M5.3 6c.8-2 3.9-2.1 4.4.2.5 2.4-2.7 4-2.7 7 0 1 .3 1.8.8 2.4"/><path d="M3.6 14.8c1 3.4 4.3 5.4 8.4 5.4 5 0 8.4-3 9.2-8.6-2.9 1.9-6.3 2.5-9.9 1.7"/>',
   home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',
   deals: '<path d="M4 6h16M4 12h16M4 18h10"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -202,7 +203,7 @@ function renderNav() {
   const cur = currentPath();
   const items = [
     ["#/", "home", "Home"], ["#/deals", "deals", "Deals"], ["#/deals/new", "plus", "Share a deal"], ["#/inbound", "inbox", "Applications"],
-    "-", ["#/history", "chart", "Your record"], ["#/stags", "stag", "Swan List"], ["#/members", "members", "Members"], ["#/hunts", "hunts", "Hunts"],
+    "-", ["#/history", "chart", "Your record"], ["#/stags", "swan", "Swan List"], ["#/members", "members", "Members"], ["#/hunts", "hunts", "Hunts"],
   ];
   if (state.me.role === "admin") items.push(["#/admin", "admin", "Admin"]);
   $("#nav").innerHTML = items.map((it) => {
@@ -2311,7 +2312,7 @@ async function viewHelp() {
     ${groups.map(([t, ids]) => `<section class="helpgroup"><div class="helplabel">${t}</div><div class="panel helplist">${ids.map(row).join("")}</div></section>`).join("")}
     <p class="small muted helpnone" hidden>Nothing matches. Try another word, or <a href="/contact/">contact support</a>.</p>
     <div class="helpmore">
-      <a class="panel" href="/learn/how-it-works/walkthrough-investors.mp4?v=dec13f" target="_blank" rel="noopener"><b>Prefer to watch?</b><span>A short walkthrough of the whole app.</span></a>
+      <a class="panel" href="/learn/how-it-works/walkthrough-investors.mp4?v=dec13g" target="_blank" rel="noopener"><b>Prefer to watch?</b><span>A short walkthrough of the whole app.</span></a>
       <a class="panel" href="/contact/"><b>Still stuck?</b><span>Send us a note through Contact support.</span></a>
     </div></div>`;
   const q = $("#helpq"), items = $$(".helpq");
@@ -2420,7 +2421,7 @@ function showStatement(canClose = false) {
 }
 // One quiet empty state everywhere: a short serif line, one sentence, at most one next step.
 // Dec 13: the members' walkthrough, one copy for the Getting started card and the "You're in" screen (Jonathan: the first thing a new account sees).
-const WT = "/learn/how-it-works/walkthrough-investors", WT_V = "dec13f";
+const WT = "/learn/how-it-works/walkthrough-investors", WT_V = "dec13g";
 const walkthroughVideo = (pre = "none", flush = false) => `<div class="wtvid"${flush ? ' style="padding:0;margin:4px 0 18px"' : ""}><video controls preload="${pre}" playsinline poster="${WT}.jpg?v=${WT_V}" src="${WT}.mp4?v=${WT_V}"><track kind="captions" srclang="en" label="English" src="${WT}.vtt?v=${WT_V}"></video><p class="small muted">A short walkthrough of how to use Stag Hunt.</p></div>`;
 const emptyState = (title, line = "", action = "") => `<div class="empty"><div class="et">${title}</div>${line ? `<p>${line}</p>` : ""}${action}</div>`;
 const dealsOpenOn = () => state.me.deals_open_at ? new Date(state.me.deals_open_at * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric" }) : "";

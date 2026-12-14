@@ -1147,3 +1147,16 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:1;wid
 /* Dec 11: the Reset button under the sliders on the Learn pages, in the gold-line look (it was boxy navy capitals) */
 body.learnpage .tool .btn.ghost:not(#_):not(#__){border-radius:10px!important;border:1px solid var(--line-strong)!important;background:var(--panel)!important;color:var(--muted)!important;font:500 16px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;padding:7px 16px!important;box-shadow:none!important;transition:border-color .15s,color .15s,transform .15s}
 body.learnpage .tool .btn.ghost:not(#_):not(#__):hover{border-color:var(--gold-line)!important;color:var(--accent)!important;transform:translateY(-1px)}
+
+/* Dec 13, 7:20 PM, icon motion (Jonathan: "make it also have an animation", "make all the emojis have an animation";
+   then asked for it calm: slow, small, soft, no bounce or spin). On hover, focus or tap: the swan glides a couple of pixels
+   and lifts its neck; every other icon eases up one pixel and back. 2.4 to 3.2 s, ease-in-out. Off with reduced motion. */
+svg .i-neck,svg .i-beak{transform-box:fill-box;transform-origin:70% 100%}
+@media (prefers-reduced-motion:no-preference){
+  :is(a,button):is(:hover,:focus-visible,:active) svg{animation:i-ease 2.4s ease-in-out}
+  :is(a,button):is(:hover,:focus-visible,:active) svg:has(.i-neck){animation:i-glide 3.2s ease-in-out}
+  :is(a,button):is(:hover,:focus-visible,:active) svg :is(.i-neck,.i-beak){animation:i-lift-neck 3.2s ease-in-out}
+}
+@keyframes i-ease{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+@keyframes i-glide{0%,100%{transform:translateX(0)}50%{transform:translateX(-2px)}}
+@keyframes i-lift-neck{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
