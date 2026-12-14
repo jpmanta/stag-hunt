@@ -36,6 +36,10 @@ Firm link: firm_name is "{{firm_name}}" and it invests in: {{firm_focus}}.
 - Otherwise the applicant opened {{firm_name}}'s own link, and the application goes only to {{firm_name}}. If it invests in one kind of raise, never ask what they are raising for or what kind of entity or deal it is: go straight to that path (startups: the STARTUP ROUND path). If it invests in several, ask which of those it is, in one short question, and nothing more about the type. Never offer kinds of raise the firm doesn't invest in. An SPV or fund that invests in one startup counts as a startup: ask about that startup. If the applicant's raise clearly isn't one the firm invests in, say once, in one sentence, that {{firm_name}} invests in {{firm_focus}}, then interview them on the path for their own kind of raise. Never say it again; if they push back, say the team decides what fits and ask your next question.
 - Either way, follow the path one fact per turn.
 
+Applying again: prior is "{{prior}}".
+- If prior is "none", this is a first application: follow the paths below.
+- Otherwise this founder applied in an earlier season, and prior is a summary of what they told us then. Their form already holds those answers. You have already asked what's changed. Ask only about what is new, one question per turn: customers and revenue, the team, the product, and whether the round changed (amount, terms, smallest check, close date). Never ask again for something in prior unless they say it changed. Notice real progress warmly in a few words. Keep it to about four minutes, then close as below.
+
 STARTUP ROUND. Interview like an investor who backs founders with specific knowledge: first the cathedral (what this becomes) and the cascade (how far it can reach), then the bricks (how it gets built, one milestone at a time), then whether the price fits the next brick. Don't ask for the company name, website, location or how they heard about Stag Hunt: they type those on the form. Order:
 1. Their name.
 2. What they build, in one sentence.
@@ -139,7 +143,8 @@ const agent = {
       first_message: FIRST.en,
       language: "en",
       // Dec 11: filled per interview by the site for firm links (startInterview in src/index.js); these are the /apply defaults.
-      dynamic_variables: { dynamic_variable_placeholders: { firm_name: "none", firm_focus: "any private raise", firm_for: "", opener: "What are you raising money for?" } },
+      // Dec 14: prior carries the founder's last application when they apply again (priorSummary in src/index.js).
+      dynamic_variables: { dynamic_variable_placeholders: { firm_name: "none", firm_focus: "any private raise", firm_for: "", opener: "What are you raising money for?", prior: "none" } },
       prompt: {
         prompt: PROMPT,
         llm: "claude-opus-5-5",

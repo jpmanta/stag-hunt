@@ -102,7 +102,8 @@ export function cleanDealTypes(v) {
 }
 // What the AI interviewer is told for one interview. Without a firm, the /apply defaults (same as the agent's placeholders).
 export function interviewVars(firm) {
-  if (!firm) return { firm_name: "none", firm_focus: "any private raise", firm_for: "", opener: "What are you raising money for?" };
+  // prior: a short summary of the founder's last application when they apply again (Dec 14), else "none".
+  if (!firm) return { firm_name: "none", firm_focus: "any private raise", firm_for: "", opener: "What are you raising money for?", prior: "none" };
   const kinds = firm.deal_types ? firm.deal_types.split(",").filter((k) => Object.hasOwn(DEAL_KINDS, k)) : [];
   const name = String(firm.name).replace(/[{}<>\n\r]/g, " ").trim().slice(0, 80);
   const focus = kinds.length ? kinds.map((k) => DEAL_KINDS[k]).join(", ").replace(/, ([^,]*)$/, " and $1") + " only" : "any private raise";
@@ -110,5 +111,15 @@ export function interviewVars(firm) {
   const opener = kinds.length === 1 && kinds[0] === "startup" ? "What are you building?"
     : kinds.length === 1 ? "Tell me about what you're raising for."
     : kinds.length ? "Is it " + kinds.map((k) => DEAL_ASK[k]).join(", ").replace(/, ([^,]*)$/, " or $1") + "?" : "What are you raising money for?";
-  return { firm_name: name, firm_focus: focus, firm_for: ` for ${name}`, opener };
+  return { firm_name: name, firm_focus: focus, firm_for: ` for ${name}`, opener, prior: "none" };
 }
+
+// What the interviewer knows about a founder's last application. Plain words only: braces and markup are dropped.
+export const speakable = (t) => String(t || "").replace(/[{}<>\n\r]+/g, " ").replace(/\s+/g, " ").trim();
+export function priorSummary(a) {
+  const parts = [["Company", a.company], ["What it does", a.one_liner], ["Raising", [a.round_type, a.raise_amount, a.valuation_cap].filter(Boolean).join(", ")],
+    ["Customers", a.customers], ["Numbers", a.traction], ["Next goal", a.next_goal], ["Blocking it", a.blocker], ["Team", a.team]];
+  return parts.filter(([, v]) => v).map(([k, v]) => `${k}: ${speakable(v).slice(0, 220).replace(/[.\s]+$/, "")}`).join(". ").slice(0, 1400);
+}
+
+export const againOpener = (a) => `Welcome back. Last time you told us about ${speakable(a.company)}. What's changed since then?`;

@@ -57,8 +57,19 @@ test("interview vars: startup-only firm skips the raise question", () => {
   assert.equal(v.opener, "What are you building?");
   assert.equal(v.firm_for, " for Specific Knowledge Ventures");
   assert.equal(interviewVars(null).firm_name, "none");
+  assert.equal(interviewVars(null).prior, "none");
   assert.equal(interviewVars({ name: "X {{y}}", deal_types: "startup,Real estate" }).firm_focus, "startups and real estate only");
   assert.ok(!interviewVars({ name: "X {{y}}", deal_types: null }).firm_name.includes("{"));
   assert.equal(interviewVars({ name: "Two Rivers", deal_types: "startup,Real estate" }).opener, "Is it a startup or a real estate deal?");
   assert.equal(interviewVars({ name: "Y", deal_types: "startup,Real estate,Private credit" }).opener, "Is it a startup, a real estate deal or private credit?");
+});
+
+import { priorSummary, againOpener } from "./firms.js";
+test("applying again: the interviewer gets a plain summary and a welcome back", () => {
+  const a = { company: "Acme {{x}}", one_liner: "Robots for farms.", round_type: "SAFE", raise_amount: "$1M", traction: "3 pilots", customers: null };
+  const s = priorSummary(a);
+  assert.ok(s.startsWith("Company: Acme x. What it does: Robots for farms. Raising: SAFE, $1M"));
+  assert.ok(!s.includes("{") && !s.includes("Customers"));
+  assert.equal(againOpener(a), "Welcome back. Last time you told us about Acme x. What's changed since then?");
+  assert.ok(priorSummary({ company: "A", traction: "x".repeat(5000) }).length <= 1400);
 });
