@@ -128,10 +128,11 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.message || "The interviewer isn't available. The form below works the same.");
       ivId = d.id;
-      const { Conversation } = await import("https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.32.1/+esm");
+      const { Conversation } = await import("https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.42.1/+esm");
       let cid = null, closed = false;
-      conv = await Conversation.startSession({
-        signedUrl: d.signed_url,
+      // Dec 14: WebRTC first (stronger echo cancellation and noise removal, so the interviewer stops less when it
+      // hears itself or the room); the older websocket link if WebRTC can't connect.
+      const opts = {
         dynamicVariables: d.vars || undefined,
         // Dec 11: the interviewer can't hang up (a stray hang-up cut 1 in 25 interviews short). After its closing line it
         // calls this, and the page points to I'm done. Anything the founder says next puts the usual line back.
@@ -140,8 +141,13 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
         onConnect: ({ conversationId }) => { cid = conversationId; },
         onModeChange: ({ mode }) => { st.textContent = mode === "speaking" ? "Speaking" : "Listening"; now.dataset.mode = mode; },
         onError: (m) => say(typeof m === "string" ? m : "The connection dropped.", true),
-        onDisconnect: () => { const id = cid || (conv && conv.getId()); conv = null; if (id) finish(id); else idle("Start your interview"); },
-      });
+        onDisconnect: () => { if (!conv) return; const id = cid || conv.getId(); conv = null; if (id) finish(id); else idle("Start your interview"); },
+      };
+      const viaSocket = () => Conversation.startSession({ ...opts, signedUrl: d.signed_url });
+      if (d.token) {
+        try { conv = await Conversation.startSession({ ...opts, conversationToken: d.token, connectionType: "webrtc" }); }
+        catch (e) { if (/permission|denied|notallowed/i.test(e.name + e.message)) throw e; cid = null; conv = await viaSocket(); }
+      } else conv = await viaSocket();
       cid = cid || conv.getId();
       go.disabled = false; go.textContent = "I'm done"; st.textContent = "Listening";
       say("Speak naturally. Tap I'm done whenever you've finished.");
