@@ -98,7 +98,7 @@ html:not(.gated) #gate { display: none !important; }
   const steps = (a) => {
     const s = [`<li class="done"><b>Sent</b><span class="sm">${day(a.created_at)}. ${a.firm ? "The firm you chose has it." : "Members whose check size fits your round can see it."}</span></li>`];
     const c = a.call;
-    if (a.status === "claimed" || a.status === "posted" || c) s.push(`<li class="done"><b>A member wants to talk</b><span class="sm">They took your call. Check your email for their message.</span></li>`);
+    if (a.status === "claimed" || a.status === "posted" || c) s.push(`<li class="done"><b>A member wants to talk</b><span class="sm">They took your call and may email you times to talk.</span></li>`);
     if (c && c.status === "offered") s.push(`<li><b>Pick a time</b><span class="sm"><a href="/call/#${esc(c.token)}">Choose one of the times they offered</a></span></li>`);
     if (c && c.status === "other_times") s.push(`<li><b>New times asked for</b><span class="sm">The member has your note and may send other times.</span></li>`);
     if (c && c.status === "booked") s.push(`<li class="done"><b>Call booked</b><span class="sm">${when(c.starts_at)}${c.meet_url ? ` · <a href="${esc(c.meet_url)}" rel="noopener">Join the call</a>` : ""} · <a href="/call/#${esc(c.token)}">Change or cancel</a></span></li>`);
