@@ -14,7 +14,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <meta name="description" content="Raising private capital? Apply, and Stag Hunt members whose check size fits may read it and take the call.">
 <link rel="stylesheet" href="/fonts/web.css?v=3">
 <link rel="stylesheet" href="/style.css?v=1798500001"><link rel="stylesheet" href="/a11y.css?v=1798500001"><script src="/a11y.js?v=1798500001"></script>
-<link rel="stylesheet" href="/home.css?v=1798500001"><link rel="stylesheet" href="/polish.css?v=10"><script src="/polish.js?v=3" defer></script>
+<link rel="stylesheet" href="/home.css?v=1798500002"><link rel="stylesheet" href="/polish.css?v=10"><script src="/polish.js?v=3" defer></script>
 <script>/* Dec 11: shown inside a firm's own site (?embed=1): no Stag Hunt header, intro or footer, and the frame
    tells the firm's page how tall it is, so it never scrolls inside itself. */
 if (new URLSearchParams(location.search).get("embed") === "1" && window.parent !== window) document.documentElement.classList.add("embed", "hideform");</script>
@@ -51,7 +51,7 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
 <section class="aprep talk" id="talk" hidden>
 <p class="aprep-h">Or just talk</p>
 <p id="tintro">Pitch out loud to our AI interviewer in about 10 minutes. It fills in the form, and you check it before sending. No video needed.</p>
-<div class="talkrow"><button class="btn" id="talkgo" type="button">Start your interview</button><span class="talknow" hidden><span class="tdot"></span><span id="tstate">Connecting</span></span></div>
+<div class="talkrow"><button class="btn" id="talkgo" type="button">Start your interview</button><span class="talknow" hidden><span class="twave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="tstate">Connecting</span></span></div>
 <p class="ahint" id="tnote">Uses your microphone. By starting, you agree to be recorded. If you send your application, members whose check size fits can read it. Only the member who takes your call can listen to it. <a href="/privacy/">How we handle it</a></p>
 </section>
 <p class="typeit"><button type="button" class="link" id="typeit">Prefer to type? Use the form</button></p>
@@ -100,7 +100,26 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
   fetch("/api/interview").then((r) => r.json()).then((d) => { if (d.available && navigator.mediaDevices) { if (box.dataset.was != null) box.dataset.was = "0"; else box.hidden = false; } else showForm(); }).catch(showForm);
   let conv = null, ivId = null;
   const say = (t, err) => { note.textContent = t; note.className = "ahint" + (err ? " err" : ""); };
-  const idle = (label) => { conv = null; now.hidden = true; go.disabled = false; go.textContent = label; };
+  const idle = (label) => { conv = null; now.hidden = true; delete now.dataset.mode; go.disabled = false; go.textContent = label; };
+  // Dec 14: the wave follows the real sound, the interviewer's voice while it speaks and the founder's while it listens.
+  const bars = [...now.querySelectorAll(".twave i")], shape = [0.55, 0.85, 1, 0.8, 0.6];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let lvl = bars.map(() => 0);
+  function wave() {
+    if (!conv) { bars.forEach((b) => b.style.removeProperty("--v")); return; }
+    if (!calm.matches) {
+      const speaking = now.dataset.mode === "speaking";
+      let v = 0; try { v = speaking ? conv.getOutputVolume() : conv.getInputVolume(); } catch (e) {}
+      v = Math.min(1, Math.sqrt(v || 0) * 1.6);
+      const t = performance.now() / 1000;
+      bars.forEach((b, i) => {
+        const target = v * shape[i] * (0.75 + 0.25 * Math.sin(t * 9 + i * 1.7));
+        lvl[i] += (target - lvl[i]) * (target > lvl[i] ? 0.45 : 0.15);
+        b.style.setProperty("--v", lvl[i].toFixed(3));
+      });
+    }
+    requestAnimationFrame(wave);
+  }
   const fill = (fields) => {
     for (const [k, v] of Object.entries(fields)) { const el = f.elements[k]; if (!el || !v) continue; if (k === "round_type") { if (![...el.options].some((o) => o.value === v)) el.add(new Option(v, v)); el.value = v; if (window.shSyncKind) window.shSyncKind(); } else if (!el.value.trim()) el.value = v; }
     f.elements.interview_id.value = ivId; showForm();
@@ -109,7 +128,7 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
     (f.elements.founder_email || f).focus();
   };
   async function finish(cid) {
-    go.disabled = true; now.hidden = false; st.textContent = "Filling in your form"; say("This takes about half a minute.");
+    go.disabled = true; now.hidden = false; delete now.dataset.mode; st.textContent = "Filling in your form"; say("This takes about half a minute.");
     for (let i = 0; i < 30; i++) {
       const r = await fetch(`/api/interview/${ivId}/finish`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ conversation_id: cid }) });
       const d = await r.json().catch(() => ({}));
@@ -149,7 +168,7 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
         catch (e) { if (/permission|denied|notallowed/i.test(e.name + e.message)) throw e; cid = null; conv = await viaSocket(); }
       } else conv = await viaSocket();
       cid = cid || conv.getId();
-      go.disabled = false; go.textContent = "I'm done"; st.textContent = "Listening";
+      go.disabled = false; go.textContent = "I'm done"; st.textContent = "Listening"; now.dataset.mode = "listening"; wave();
       say("Speak naturally. Tap I'm done whenever you've finished.");
     } catch (e) {
       const mic = /permission|denied|notallowed/i.test(e.name + e.message);
