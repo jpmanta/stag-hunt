@@ -2163,7 +2163,7 @@ async function sealLedger(env) {
 // Public: the chain's daily fingerprints. They reveal nothing about anyone's calls.
 async function ledgerFingerprints(env) {
   const { results } = await env.DB.prepare("SELECT day, seq, hash FROM ledger_heads ORDER BY day").all();
-  return json({ about: "Daily fingerprints of the Stag Hunt record. See github.com/jpmanta/stag-hunt, scripts/verify-record.mjs.", fingerprints: results });
+  return json({ about: "Daily fingerprints of the Stag Hunt record. Check it with staghunts.com/verify-record.mjs.", fingerprints: results });
 }
 
 // Your record, provably intact: your own entries in full, plus the whole chain as hashes only.
@@ -2173,7 +2173,7 @@ async function myLedger(env, me) {
     env.DB.prepare("SELECT seq, kind, body FROM ledger WHERE member_id = ? ORDER BY seq").bind(me.id).all(),
     env.DB.prepare("SELECT day, seq, hash FROM ledger_heads ORDER BY day").all(),
   ]);
-  const file = { about: "Your Stag Hunt record. Check it with scripts/verify-record.mjs from github.com/jpmanta/stag-hunt.",
+  const file = { about: "Your Stag Hunt record. Check it with staghunts.com/verify-record.mjs.",
     downloaded_at: new Date().toISOString(), mine: mine.results, chain: chain.results, fingerprints: heads.results };
   return new Response(JSON.stringify(file, null, 1), { headers: { "content-type": "application/json; charset=utf-8",
     "content-disposition": `attachment; filename="stag-hunt-record-${new Date().toISOString().slice(0, 10)}.json"`, "cache-control": "no-store" } });
