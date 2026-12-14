@@ -84,9 +84,21 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
     e.preventDefault(); const btn = e.target.querySelector("button"), email = document.getElementById("g-email").value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say("Add a valid email.", true);
     btn.disabled = true; say("Sending…");
-    try { id = (await post("/api/founder/code", { email })).id; document.getElementById("g-b").hidden = false; say("Check your inbox for the code. It works for 30 minutes."); document.getElementById("g-code").focus(); }
+    const fs = new URLSearchParams(location.search).get("firm");
+    try { id = (await post("/api/founder/code", { email, back: "/apply/" + (fs && /^[a-z0-9-]{1,40}$/.test(fs) ? "?firm=" + fs : "") })).id; document.getElementById("g-b").hidden = false; say("Check your inbox for the code. It works for 30 minutes."); document.getElementById("g-code").focus(); }
     catch (err) { say(err.message, true); } finally { btn.disabled = false; }
   });
+  // Dec 14: the email's button lands here with #fc=<id>.<code>; it is checked at once and wiped from the address bar.
+  const fc = /^#fc=([0-9a-f-]{36})\.(\d{6})$/.exec(location.hash);
+  if (fc) {
+    history.replaceState(null, "", location.pathname + location.search);
+    post("/api/founder/verify", { id: fc[1], code: fc[2] }).then((d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (x) {} if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => open(d)); else open(d); })
+      .catch((err) => { if (!window.shPass) say(err.message + " You can also type your email again below.", true); });
+  }
+  // Dec 14 (Jonathan: "like iMessage, it can auto fill"): the box asks for a one-time code (autocomplete), so iPhones
+  // and Macs offer the code from Mail above the keyboard; once six digits are in, it continues by itself.
+  const codeBox = document.getElementById("g-code");
+  codeBox.addEventListener("input", () => { codeBox.value = codeBox.value.replace(/\D/g, "").slice(0, 6); if (codeBox.value.length === 6) document.getElementById("g-b").requestSubmit(); });
   document.getElementById("g-b").addEventListener("submit", async (e) => {
     e.preventDefault(); const btn = e.target.querySelector("button");
     btn.disabled = true; say("Checking…");
