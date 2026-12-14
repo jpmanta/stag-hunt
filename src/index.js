@@ -201,6 +201,9 @@ async function route(request, env, ctx, url) {
   if ((m === "GET" || m === "POST") && p === "/api/newsletter/unsubscribe") return newsletterUnsubscribe(env, url, m);
   if (m === "POST" && p === "/api/founder/code") return founderCode(request, env);
   if (m === "POST" && p === "/api/founder/verify") return founderVerify(request, env);
+  if (m === "GET" && p === "/api/founder/apps") return founderApps(request, env);
+  if (m === "POST" && (mt = p.match(/^\/api\/founder\/apps\/([0-9a-f-]{36})$/))) return founderEditApp(request, env, mt[1]);
+  if (m === "POST" && (mt = p.match(/^\/api\/founder\/apps\/([0-9a-f-]{36})\/withdraw$/))) return founderWithdraw(request, env, mt[1]);
   if (m === "POST" && p === "/api/apply") return applyFounder(request, env, ctx);
   if (m === "GET" && (mt = p.match(/^\/api\/firm-link\/([a-z0-9-]{1,40})$/))) return publicFirmLink(env, mt[1]);
   if (m === "GET" && p === "/api/ledger/fingerprints") return ledgerFingerprints(env);
@@ -1350,7 +1353,7 @@ async function founderCode(request, env) {
   const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000)), id = crypto.randomUUID();
   // Dec 14 (Jonathan: "can we make these clickable"): the email also carries a button back to the page the founder
   // came from. The code rides in the part after #, which browsers never send to any server, and is used up on first use.
-  const back = typeof b.back === "string" && /^\/apply\/(\?firm=[a-z0-9-]{1,40})?$/.test(b.back) ? b.back : "/apply/";
+  const back = typeof b.back === "string" && /^\/apply\/(mine\/|\?firm=[a-z0-9-]{1,40})?$/.test(b.back) ? b.back : "/apply/";
   const link = `${RP_ORIGIN}${back}#fc=${id}.${code}`;
   await env.DB.prepare("INSERT INTO founder_codes (id, email, code_hash, created_at) VALUES (?, ?, ?, ?)")
     .bind(id, email, await sha256(env.AUTH_SECRET + ":founder:" + id + ":" + code), now()).run();
@@ -1376,6 +1379,64 @@ async function founderVerify(request, env) {
   if (row.code_hash !== await sha256(env.AUTH_SECRET + ":founder:" + id + ":" + code)) return json({ error: "bad_code", message: "That code doesn't match. Check the email and try again." }, 400);
   await env.DB.prepare("DELETE FROM founder_codes WHERE id = ?").bind(id).run();
   return json({ pass: await makePass(env.AUTH_SECRET, row.email, now()), email: row.email });
+}
+
+// Dec 14 (Jonathan: "build all that stuff into the portal", "as low-friction as possible"): My applications.
+// A founder signed in with the email code sees only their own applications, and only good news: sent, a member
+// wants to talk, a call booked, shared with a hunt. No counts of who opened it. They can update links and round
+// terms, or withdraw.
+const FOUNDER_EDIT = { website: "url", deck_url: "url", video_url: "url", one_liner: 400, raise_amount: 80, valuation_cap: 80, min_check: 80, deadline: 40 };
+
+async function founderApps(request, env) {
+  const email = await founderEmail(request, env);
+  if (!email) return NEED_EMAIL();
+  const { results } = await env.DB.prepare(`SELECT a.id, a.company, a.one_liner, a.website, a.deck_url, a.video_url, a.raise_amount, a.valuation_cap,
+      a.min_check, a.deadline, a.status, a.created_at, a.firm_user_id IS NOT NULL AS firm,
+      (SELECT json_object('status', c.status, 'starts_at', c.starts_at, 'meet_url', c.meet_url, 'token', c.token)
+         FROM founder_calls c WHERE c.application_id = a.id AND c.status IN ('offered','booked','other_times') ORDER BY c.created_at DESC LIMIT 1) AS call
+    FROM applications a WHERE a.founder_email = ? ORDER BY a.created_at DESC LIMIT 50`).bind(email).all();
+  return json({ email, apps: results.map((a) => ({ ...a, firm: !!a.firm, call: a.call ? JSON.parse(a.call) : null })) });
+}
+
+async function ownApp(request, env, id) {
+  const email = await founderEmail(request, env);
+  if (!email) return { res: NEED_EMAIL() };
+  const a = await env.DB.prepare("SELECT a.*, i.conversation_id FROM applications a LEFT JOIN interviews i ON i.id = a.interview_id WHERE a.id = ? AND a.founder_email = ?").bind(id, email).first();
+  if (!a) throw new HttpError(404, "not_found", "We couldn't find that application.");
+  if (a.status === "posted") bad("A member has shared this as their deal, so it can't change here. You can reach them by replying to their email.");
+  return { a };
+}
+
+async function founderEditApp(request, env, id) {
+  const { a, res } = await ownApp(request, env, id); if (res) return res;
+  const b = await readJson(request), set = [], vals = [];
+  for (const [k, rule] of Object.entries(FOUNDER_EDIT)) {
+    if (!(k in b)) continue;
+    const v = rule === "url" ? cleanUrl(b[k]) : clean(b[k], rule);
+    if (rule === "url" && v && !/^https:\/\//i.test(v)) bad("Links should start with https://");
+    if (k === "one_liner" && !v) bad("Add what the company does.");
+    if (k === "video_url" && !v && !a.interview_id) bad("Add a link to your one-minute video.");
+    set.push(`${k} = ?`); vals.push(v);
+  }
+  if ("min_check" in b) { set.push("min_tier = ?"); vals.push(tierFromCheck(clean(b.min_check, 80))); }
+  if (!set.length) bad("Nothing to change.");
+  await env.DB.prepare(`UPDATE applications SET ${set.join(", ")} WHERE id = ?`).bind(...vals, id).run();
+  await notify(env, { type: "changed", what: "inbound", id });
+  return json({ ok: true });
+}
+
+async function founderWithdraw(request, env, id) {
+  const { a, res } = await ownApp(request, env, id); if (res) return res;
+  const booked = await env.DB.prepare("SELECT id FROM founder_calls WHERE application_id = ? AND status IN ('booking','booked')").bind(id).first();
+  if (booked) bad("You have a call booked for this one. Cancel the call first, from the call page, then withdraw.");
+  if (a.conversation_id) await elDeleteConv(env, a.conversation_id).catch(() => {});
+  await env.DB.batch([
+    env.DB.prepare("UPDATE founder_calls SET status = 'canceled', updated_at = ? WHERE application_id = ? AND status IN ('offered','other_times')").bind(now(), id),
+    ...(a.interview_id ? [env.DB.prepare("UPDATE interviews SET transcript = NULL, fields = NULL, ip_hash = NULL, conversation_id = NULL WHERE id = ?").bind(a.interview_id)] : []),
+    env.DB.prepare("DELETE FROM applications WHERE id = ?").bind(id),
+  ]);
+  await notify(env, { type: "changed", what: "inbound", id });
+  return json({ ok: true });
 }
 
 async function applyFounder(request, env, ctx) {
@@ -1455,10 +1516,11 @@ async function applyFounder(request, env, ctx) {
     return json({ ok: true, firm: firm.name });
   }
   await sendMail(env, a.founder_email, `We got your application: ${a.company}`,
-    `Hi ${a.founder_name.split(" ")[0]},\n\nWe got your application for ${a.company}.${a.firm_user_id ? ` As you asked, we also sent it to ${firm.name}.` : ""} Members whose check size fits your round can now read it. If one of them wants to talk, they may email you to set up a call.\n\nNo reply doesn't mean the company is bad, only that it didn't fit what members invest in. Stag Hunt doesn't invest; each member decides alone.\n\nStag Hunt`,
+    `Hi ${a.founder_name.split(" ")[0]},\n\nWe got your application for ${a.company}.${a.firm_user_id ? ` As you asked, we also sent it to ${firm.name}.` : ""} Members whose check size fits your round can now read it. If one of them wants to talk, they may email you to set up a call.\n\nSee it, update it or withdraw it any time: ${RP_ORIGIN}/apply/mine/\n\nNo reply doesn't mean the company is bad, only that it didn't fit what members invest in. Stag Hunt doesn't invest; each member decides alone.\n\nStag Hunt`,
     emailShell(env.APP_NAME,
       mailTitle("We got your application") +
       mailPara(`Hi ${escHtml(a.founder_name.split(" ")[0])}. We got your application for <b>${escHtml(a.company)}</b>.${a.firm_user_id ? ` As you asked, we also sent it to ${escHtml(firm.name)}.` : ""} Members whose check size fits your round can now read it. If one of them wants to talk, they may email you to set up a call.`) +
+      mailBtn(`${RP_ORIGIN}/apply/mine/`, "See your application") +
       mailNote("No reply doesn't mean the company is bad, only that it didn't fit what members invest in. Stag Hunt doesn't invest; each member decides alone.", 0)));
   await notify(env, { type: "changed", what: "inbound" });
   // Dec 3: admins get an email for every founder application (company and sector; the rest is in Inbound).
@@ -2742,12 +2804,13 @@ async function cleanup(env) {
 // A spoken interview that never became an application: after REC_KEEP_DAYS its recording is deleted at
 // ElevenLabs, and our transcript, drafted answers and IP hash are cleared (the row stays for the cost count).
 // An application no member took within APP_KEEP_DAYS is deleted, with its interview, here and at ElevenLabs.
+async function elDeleteConv(env, cid) {
+  if (!cid || !env.ELEVENLABS_API_KEY) return true;
+  const r = await fetch(EL_API + "/conversations/" + encodeURIComponent(cid), { method: "DELETE", headers: { "xi-api-key": env.ELEVENLABS_API_KEY } });
+  return r.ok || r.status === 404;
+}
 async function purgeFounderData(env, t) {
-  const elDelete = async (cid) => {
-    if (!cid || !env.ELEVENLABS_API_KEY) return true;
-    const r = await fetch(EL_API + "/conversations/" + encodeURIComponent(cid), { method: "DELETE", headers: { "xi-api-key": env.ELEVENLABS_API_KEY } });
-    return r.ok || r.status === 404;
-  };
+  const elDelete = (cid) => elDeleteConv(env, cid);
   const clear = (id) => env.DB.prepare("UPDATE interviews SET transcript = NULL, fields = NULL, ip_hash = NULL, conversation_id = NULL WHERE id = ?").bind(id);
   const unsent = (await env.DB.prepare(`SELECT id, conversation_id FROM interviews
       WHERE created_at < ? AND (transcript IS NOT NULL OR fields IS NOT NULL OR ip_hash IS NOT NULL OR conversation_id IS NOT NULL)
