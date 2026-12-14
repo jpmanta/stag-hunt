@@ -37,7 +37,8 @@ html:not(.gated) #gate { display: none !important; }
 .gate .gaterow { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
 .gate .gaterow input { flex: 1 1 240px; max-width: 320px; height: 52px; box-sizing: border-box; margin: 0 !important; }
 .gate .gaterow .btn { margin: 0 !important; height: 52px; min-width: 140px; }
-.gate #g-intro, .gate #g-msg { text-align: center !important; }
+.gate #g-intro, .gate #g-msg, .gate .g-mine { text-align: center !important; }
+.gate .g-mine { margin: 6px 0 0; font-size: .92em; }
 .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 html.embed .embedfoot { display: block; text-align: center; font-size: .85em; opacity: .7; margin: 24px 0 8px; }
 </style>
@@ -63,51 +64,10 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
 <form class="gaterow" id="g-a" novalidate><label class="vh" for="g-email">Email</label><input id="g-email" type="email" autocomplete="email" maxlength="254" placeholder="you@company.com" required><button class="btn" type="submit">Send code</button></form>
 <form class="gaterow" id="g-b" hidden novalidate><label class="vh" for="g-code">6-digit code</label><input id="g-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" required><button class="btn" type="submit">Continue</button></form>
 <p class="ahint" id="g-msg" role="status"></p>
+<p class="g-mine"><a href="/apply/mine/">Already applied? See your applications</a></p>
 </section>
-<script>
-/* Dec 14 (Jonathan: "you have to be a member to even use Y Combinator, right?"): the interview and the form open only
-   after the founder confirms their email with a 6-digit code. The signed pass lives on this device for 30 days and is
-   sent as X-Founder-Pass; the server checks it (src/founder-pass.js). */
-(function () {
-  const KEY = "sh_fpass", root = document.documentElement, msg = document.getElementById("g-msg");
-  let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
-  const open = (p) => {
-    window.shPass = p.pass; root.classList.remove("gated");
-    const em = document.getElementById("a-founder_email"); if (em) { em.value = p.email; em.readOnly = true; }
-  };
-  window.shNeedEmail = () => { try { localStorage.removeItem(KEY); } catch (e) {} window.shPass = null; root.classList.add("gated"); document.getElementById("gate").scrollIntoView({ block: "center" }); };
-  if (saved && saved.pass) document.addEventListener("DOMContentLoaded", () => open(saved)); else root.classList.add("gated");
-  let id = null;
-  const post = async (url, body) => { const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.message || "Something went wrong. Please try again."); return d; };
-  const say = (t, err) => { msg.textContent = t; msg.className = "ahint" + (err ? " err" : ""); };
-  document.getElementById("g-a").addEventListener("submit", async (e) => {
-    e.preventDefault(); const btn = e.target.querySelector("button"), email = document.getElementById("g-email").value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say("Add a valid email.", true);
-    btn.disabled = true; say("Sending…");
-    const fs = new URLSearchParams(location.search).get("firm");
-    try { id = (await post("/api/founder/code", { email, back: "/apply/" + (fs && /^[a-z0-9-]{1,40}$/.test(fs) ? "?firm=" + fs : "") })).id; document.getElementById("g-b").hidden = false; say("Check your inbox for the code. It works for 30 minutes."); document.getElementById("g-code").focus(); }
-    catch (err) { say(err.message, true); } finally { btn.disabled = false; }
-  });
-  // Dec 14: the email's button lands here with #fc=<id>.<code>; it is checked at once and wiped from the address bar.
-  const fc = /^#fc=([0-9a-f-]{36})\.(\d{6})$/.exec(location.hash);
-  if (fc) {
-    history.replaceState(null, "", location.pathname + location.search);
-    post("/api/founder/verify", { id: fc[1], code: fc[2] }).then((d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (x) {} if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => open(d)); else open(d); })
-      .catch((err) => { if (!window.shPass) say(err.message + " You can also type your email again below.", true); });
-  }
-  // Dec 14 (Jonathan: "like iMessage, it can auto fill"): the box asks for a one-time code (autocomplete), so iPhones
-  // and Macs offer the code from Mail above the keyboard; once six digits are in, it continues by itself.
-  const codeBox = document.getElementById("g-code");
-  codeBox.addEventListener("input", () => { codeBox.value = codeBox.value.replace(/\D/g, "").slice(0, 6); if (codeBox.value.length === 6) document.getElementById("g-b").requestSubmit(); });
-  document.getElementById("g-b").addEventListener("submit", async (e) => {
-    e.preventDefault(); const btn = e.target.querySelector("button");
-    btn.disabled = true; say("Checking…");
-    try { const d = await post("/api/founder/verify", { id, code: document.getElementById("g-code").value });
-      try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (x) {} say(""); open(d); }
-    catch (err) { say(err.message, true); } finally { btn.disabled = false; }
-  });
-})();
-</script>
+<script src="/apply/gate.js?v=1"></script>
+<script>document.addEventListener("sh-pass", (e) => { const fill = () => { const em = document.getElementById("a-founder_email"); if (em) { em.value = e.detail.email; em.readOnly = true; } }; document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", fill) : fill(); });</script>
 <section class="aprep talk" id="talk" hidden>
 <p class="aprep-h">Or just talk</p>
 <p id="tintro">Pitch out loud to our AI interviewer in about 10 minutes. It fills in the form, and you check it before sending. No video needed.</p>
@@ -289,7 +249,7 @@ document.getElementById("aform").addEventListener("submit", async (e) => {
     if (r.status === 401) { window.shNeedEmail(); throw new Error("Confirm your email first, then press Send again."); }
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.message || "That didn't send. Please try again.");
-    f.outerHTML = d.firm ? '<div class="adone"><h2>Sent.</h2><p></p></div>' : '<div class="adone"><h2>Sent.</h2><p>Check your inbox for a confirmation. If a member wants to talk, they may email you to set up a call.</p></div>';
+    f.outerHTML = d.firm ? '<div class="adone"><h2>Sent.</h2><p></p></div>' : '<div class="adone"><h2>Sent.</h2><p>Check your inbox for a confirmation. If a member wants to talk, they may email you to set up a call.</p><p><a class="btn" href="/apply/mine/">See your application</a></p></div>';
     if (d.firm) document.querySelector(".adone p").textContent = "Check your inbox for a confirmation. If " + d.firm + " wants to talk, they may email you to set up a call.";
     window.scrollTo(0, 0);
   } catch (err) { out.textContent = err.message; out.className = "cmsg err"; btn.disabled = false; }
