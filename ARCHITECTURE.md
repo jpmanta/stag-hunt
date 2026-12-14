@@ -108,6 +108,7 @@ Also: whether showing members how another member's shared deals performed (Trust
   digest skip deals from people the reader blocked, the same as the app.
 - Retired tables, kept only as history and never read: cohorts, nominations, objections. join_requests is read only
   by the nightly job, to close old requests.
+  - Dec 13, 2026: a read-only count found no open join requests, so that nightly read can go in a later cleanup.
 - The live site has no deals or calls yet, so the ledger is empty and no fingerprint has been sealed. The first
   one is sealed the night after the first call.
 - Trust, step one, live Nov 28 (migration 0033, src/trust.js with tests):
