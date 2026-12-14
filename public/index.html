@@ -458,6 +458,9 @@ body.landing{display:block}
 .landing .lmotto-sm{font:italic 400 clamp(18px,1.6vw,22px)/1.4 var(--serif);color:var(--muted);text-align:center;margin:-12px auto 14px}
 .landing .ltag{margin-top:22px!important}
 .landing .leth{font-style:italic;color:var(--gold-ink)}</style>
+<style>/* Dec 14: the hero line now sits straight above the cards, so it carries their gap; on phones and tablets the Data link grows to fit its text instead of clipping it */
+.landing .ltag{margin-bottom:40px!important}
+@media(max-width:880px){.landing .vp-data a{height:auto!important;overflow:visible!important}}</style>
 </head>
 <body class="home landing">
 <div id="home">
@@ -466,19 +469,18 @@ body.landing{display:block}
   <nav class="toc"><a href="/learn/how-it-works/">How it works</a><a href="/learn/the-group/">Why Stag Hunt</a><a href="/#firms">For firms</a><a href="/apply/">Raising capital</a><a href="/pricing/">Pricing</a></nav>
   <div class="hbtns"><a class="btn ghost sm" data-signin href="/login">Sign in</a></div>
 </div></header>
+<!-- Dec 14 (Jonathan chose "Three equal cards" and "Headline + one line"): investors, founders, firms, all the same weight; the build line moved to How Stag Hunt makes money. -->
 <main class="land">
   <div class="lgrid">
     <div class="ltext">
       <p class="lkick"><span class="wm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width=".9"/><rect x="4" y="4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.4" y="12.4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.7" y="4.3" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/><rect x="4.3" y="12.7" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/></svg><span>Stag <em>Hunt</em></span></span></p>
       <p class="lmotto-sm">Alone, we catch hares. Together, we catch the stag.</p>
       <h1 class="lhead lbrand lmotto">Too many pitches. <span class="two">Not enough signal.</span></h1>
-      <p class="lhead ltag">Every deal here is one another investor is putting their own money into. You make your call before you see anyone else&rsquo;s.</p>
-      <p class="lwhat vp-what">No fees. No carry.</p>
-      <p class="lsub vp-sub">Members back companies that build, not extract.</p>
+      <p class="lhead ltag">Members share only deals they say they are investing in themselves. You make your call before you see anyone else&rsquo;s.</p>
       <div class="doors">
-        <a class="door door-main" href="/pricing/#setup"><span class="k">Deal flow setup</span><span class="t"><span class="ln">Organize your deal flow.</span></span><span class="dprice">Free. Your own deal link, sent straight into your CRM. For investment firms.</span><span class="go">Set it up free</span></a>
         <a class="door" href="/login"><span class="k">For investors</span><span class="t"><span class="ln">See what other investors back.</span></span><span class="go">Join free</span></a>
         <a class="door" href="/apply/"><span class="k">Raising capital</span><span class="t"><span class="ln">Pitch once to investors who fit.</span></span><span class="go">Apply free</span></a>
+        <a class="door" href="/pricing/#setup"><span class="k">For investment firms</span><span class="t"><span class="ln">Organize your deal flow.</span></span><span class="go">Set it up free</span></a>
       </div>
       <p class="vp-data"><a href="/pricing/#data"><svg class="vbars" viewBox="0 0 22 16" aria-hidden="true" focusable="false"><rect x="1" y="12" width="3.4" height="4"/><rect x="6.5" y="9" width="3.4" height="7"/><rect x="12" y="6" width="3.4" height="10"/><rect x="17.5" y="2" width="3.4" height="14"/></svg><span class="vk">Stag Hunt Data</span><span class="vt">See where investors put their own money. Lock in today&rsquo;s price.</span></a></p>
       
@@ -533,6 +535,7 @@ body.landing{display:block}
       </section>
       <section class="htruth" id="money" aria-labelledby="htmoney-h">
         <h2 class="htmoney" id="htmoney-h">How Stag Hunt makes money</h2>
+        <p class="htp">Members back companies that build, not extract.</p>
         <p class="htp">No fees from deals or companies. Two optional paid things: <a href="/pricing/#setup">deal flow setup</a>, $2,500/month billed annually, if we set up and run your deal flow for you (free if your team does it), and <a href="/pricing/#data">Stag Hunt Data</a> (not open yet). <a href="/privacy/">How the data stays anonymous &rarr;</a></p>
         <div class="hfounder"><img src="/jonathan.webp?v=3" alt="Jonathan Manta" width="88" height="88" loading="lazy" decoding="async">
         <h2 class="htmoney">Started by Jonathan Manta</h2>
