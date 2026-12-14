@@ -23,15 +23,15 @@
     "bindings": [{ "name": "HUB", "class_name": "Hub" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }],
-  // Cloudflare Email Service (sender must be on the onboarded domain)
-  // Workers AI: transcribes recorded founder calls and drafts the deal
+  // Workers AI: turns recordings (member calls and pitch links) into text with Whisper. Drafts and translation use Claude.
   "ai": { "binding": "AI" },
+  // Cloudflare Email Service (sender must be on the onboarded domain)
   "send_email": [
     { "name": "EMAIL", "allowed_sender_addresses": ["login@staghunts.com"] }
   ],
   "vars": {
     "APP_NAME": "Stag Hunt",
-    // Call rating (src/rating.js) and the Stag List (src/game.js). Turned on Dec 8, 2026 by Jonathan.
+    // Call rating (src/rating.js): "on" adds ratings to the Members list. The Stag List (src/game.js) shows them either way. Turned on Dec 8, 2026 by Jonathan.
     "RATINGS": "on",
     "MAIL_FROM": "login@staghunts.com",
     "GOOGLE_CLIENT_ID": "795415665596-dom1la3kfqa6o9blhumhmlnl0qgeujmp.apps.googleusercontent.com",
@@ -54,7 +54,7 @@
     { "pattern": "www.staghunts.com", "custom_domain": true }
   ],
   "workers_dev": false,
-  // Weekly digest (Mondays ~9am ET) and monthly backup (1st of the month)
+  // Weekly digest (Mondays 13:07 UTC), monthly backup (1st, 14:17 UTC), nightly jobs (04:23 UTC). See scheduled() in src/index.js.
   "triggers": { "crons": ["7 13 * * 1", "17 14 1 * *", "23 4 * * *"] },
   "observability": { "enabled": true }
 }

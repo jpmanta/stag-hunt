@@ -13,7 +13,7 @@ import { paymentStats } from "./payments.js";
 import { DATA_TIERS, createDataCheckout, dataLockEvent, tierPrice } from "./data-lock.js";
 import { withRunway } from "./runway.js";
 import { checkSlug, slugify, checkWebhook, firmPayload, postToWebhook, SAMPLE_APP, cleanDealTypes, interviewVars } from "./firms.js";
-import { CALL_MINUTES, GCAL_SCOPE, CALENDAR_NAME, checkSlots, checkPick, openSlots, when, validZone, eventBody, meetLink, seal, unseal } from "./calls.js";
+import { CALL_MINUTES, GCAL_SCOPE, CALENDAR_NAME, checkSlots, checkPick, openSlots, when, validZone, eventBody, meetLink, encryptToken, decryptToken } from "./founder-calls.js";
 
 const RP_ID = "staghunts.com";
 const RP_ORIGIN = "https://staghunts.com";
@@ -96,7 +96,7 @@ export default {
     return out;
   },
 
-  // Scheduled jobs: weekly digest (Mondays) and monthly backup (1st of the month)
+  // Scheduled jobs: every run cleans up; Mondays the weekly digest; the 1st the monthly backup; nightly the ledger seal, old join requests and follow-up emails.
   async scheduled(event, env, ctx) {
     ctx.waitUntil(cleanup(env));
     if (event.cron === "7 13 * * 1") ctx.waitUntil(sendWeeklyDigest(env));
@@ -227,10 +227,7 @@ async function route(request, env, ctx, url) {
   }
   // "Am I signed in?", asked by every public page to pick between "Member sign in" and "Open Stag Hunt".
   // It always answers 200, so a visitor who isn't signed in gets no failed request in their browser.
-  if (m === "POST" && p === "/api/notice/terms") return termsNotice(request, env);
   if (m === "GET" && p === "/api/signed-in") return json({ in: !!(await currentUser(request, env)) });
-
-  if (m === "GET" && (mt = p.match(/^\/api\/track\/([A-Za-z0-9_-]{43})$/))) return publicTrack(env, mt[1]);
 
   // Your record, read with a personal key instead of a sign-in (for Excel, Google Sheets, scripts)
   if (m === "GET" && (p === "/api/me/history" || p === "/api/me/history.csv")) {
@@ -251,7 +248,7 @@ async function route(request, env, ctx, url) {
   if (!me) throw new HttpError(401, "signed_out", "Please sign in.");
   await withHunts(env, me);
 
-  if (me.role === "observer" && m === "POST" && !/^\/api\/(me(\/(photo|notifications|terms|statement|basics))?|passkey\/register\/(options|verify)|passkeys\/[^/]+\/delete|auth\/logout|me\/(delete|test-email|api-key(\/delete)?|record-link(\/delete)?)|report|members\/[0-9a-z-]{8,40}\/(block|unblock))$/.test(p))
+  if (me.role === "observer" && m === "POST" && !/^\/api\/(me(\/(photo|notifications|terms|statement|basics))?|passkey\/register\/(options|verify)|passkeys\/[^/]+\/delete|auth\/logout|me\/(delete|test-email|api-key(\/delete)?)|report|members\/[0-9a-z-]{8,40}\/(block|unblock))$/.test(p))
     throw new HttpError(403, "observer", "Observers can read but not post.");
   if (m === "GET" && p === "/api/ws") return connectWs(request, env, me);
   if (m === "POST" && p === "/api/me") return updateMe(request, env, me);
@@ -266,9 +263,7 @@ async function route(request, env, ctx, url) {
   if (m === "POST" && p === "/api/me/api-key") return makeApiKey(env, me);
   if (m === "GET" && p === "/api/me/ledger") return myLedger(env, me);
   // Track records are for signed-in members only (Nov 28): the private link anyone could open is switched off.
-  if (m === "GET" && p === "/api/me/record-link") return json({ link: null });
-  if (m === "POST" && p === "/api/me/record-link") throw new HttpError(410, "gone", "Track records stay inside Stag Hunt, for signed-in members only.");
-  if (m === "POST" && p === "/api/me/record-link/delete") { await env.DB.prepare("UPDATE users SET record_link = NULL WHERE id = ?").bind(me.id).run(); return json({ ok: true }); }
+  // Dec 13, 2026: the three record-link addresses are gone too (Jonathan approved). The record_link column stays.
   if (m === "GET" && p === "/api/me/firm") return getMyFirm(env, me);
   if (m === "POST" && p === "/api/me/firm") { if (me.demo) bad("The App Review account is a demo."); return saveMyFirm(request, env, me); }
   if (m === "POST" && p === "/api/me/firm/test") return testMyFirm(env, me);
@@ -535,7 +530,7 @@ async function logout(request, env) {
 async function deleteAccount(env, me) {
   const id = me.id;
   if (me.role === "admin" && !(await env.DB.prepare("SELECT 1 FROM users WHERE role = 'admin' AND status = 'active' AND id != ?").bind(id).first()))
-    bad("You're the only admin. Make someone else an admin first.");
+    bad("You're the only admin, so this account can't be deleted.");
   const hunts = (await env.DB.prepare("SELECT hunt FROM memberships WHERE person = ?").bind(id).all()).results.map((r) => r.hunt);
   const q = (sql, ...a) => env.DB.prepare(sql).bind(...a);
   await env.DB.batch([
@@ -928,7 +923,7 @@ async function listMembers(env, me) {
   return json({ members: shown });
 }
 
-// Call rating (src/rating.js). Off until env.RATINGS = "on": it waits for the lawyer (question 12).
+// Call rating (src/rating.js). Added to /api/members only while env.RATINGS = "on" (on since Dec 8, 2026). See lawyer question 12.
 // Built only from yes/no calls on deals with a confirmed outcome; no dollar amounts. Each person sees their own
 // rating and the ratings of people they share a hunt with, nobody else's (I7, I20). It never changes which deals
 // anyone sees, who hears about a deal, or what order deals come in, and it is never shown on a deal.
@@ -952,6 +947,7 @@ async function addRatings(env, me, members) {
 // The Stag List and the game around it (src/game.js; Stag Hunt project doc claude/stag-list.md). Dec 8, Jonathan.
 // Members only (I20): each person sees themselves and the people they share a hunt with, like the rating.
 // Company names show only for deals the viewer could open anyway (fitsSql); other hunts' names stay hidden.
+// Dec 13, 2026: hunt names do show, to every member (Jonathan, Dec 8; see the league part below).
 // It never changes which deals anyone sees, who hears about a deal, or what order deals come in.
 async function gameBoard(env, me) {
   if (me.role === "observer" && !me.demo) throw new HttpError(404, "not_found", "Not found.");
@@ -1055,7 +1051,8 @@ async function admit(env, { email, name, role, invitedBy, keepName = false }) {
   const existing = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
   if (existing) await env.DB.prepare(`UPDATE users SET status = 'active', name = ${keepName ? "COALESCE(name, ?)" : "?"}, role = ?, invited_by = ?, cohort = ? WHERE id = ?`)
     .bind(name, role, invitedBy, cohort, existing.id).run();
-  else await insertRow(env, "users", { id: crypto.randomUUID(), email, created_at: now(), name, role, status: "active", invited_by: invitedBy, cohort }).run();
+  // Dec 13, 2026: a new account no longer writes the empty group label; the column is left empty, as before.
+  else await insertRow(env, "users", { id: crypto.randomUUID(), email, created_at: now(), name, role, status: "active", invited_by: invitedBy }).run();
 }
 
 // ---------------------------------------------------------------- hunts
@@ -1115,10 +1112,10 @@ async function sendHuntInvite(env, me, huntName, email) {
 function joinInviteMail(env, me, huntName, email) {
   const who = me.name || me.email, link = `${RP_ORIGIN}/login?invite=1&email=${encodeURIComponent(email)}`;
   return [`${who} invited you to ${huntName} on Stag Hunt`,
-    `${who} invited you to join ${huntName}, a hunt on Stag Hunt.\n\nStag Hunt lets investors share the ethical private deals they back, so everyone sees more good ones. No fees. No carry.\n\nMake your free account with this email address, no password needed. The invite will be waiting:\n${link}`,
+    `${who} invited you to join ${huntName}, a hunt on Stag Hunt.\n\nStag Hunt lets investors share the ethical private deals they back, so everyone can see more good ones. No fees. No carry.\n\nMake your free account with this email address, no password needed. The invite will be waiting:\n${link}`,
     mailLayout(env.APP_NAME, mailKicker("You're invited") + mailTitle(escHtml(huntName)) +
       mailPara(`${escHtml(who)} invited you to join this hunt on Stag Hunt.`, 6) +
-      mailPara("Stag Hunt lets investors share the ethical private deals they back, so everyone sees more good ones. No fees. No carry.", 6) +
+      mailPara("Stag Hunt lets investors share the ethical private deals they back, so everyone can see more good ones. No fees. No carry.", 6) +
       mailBtn(link, "Join Stag Hunt") +
       mailNote("Sign up with this email address, no password needed. The invite will be waiting."), "", false)];
 }
@@ -1217,7 +1214,8 @@ async function contactUs(request, env) {
 }
 
 // ---------------------------------------------------------------- Stag Hunt Data price test (Dec 3, 2026)
-// /data shows each visitor $50 or $100 a month at random (50/50) and keeps the same price for them.
+// The Data section of /pricing/ (#data) counts views and reservations. The $50 / $100 test is paused (Dec 9): the page shows $50 unless its link has ?price=100.
+// Dec 10: the page shows $250, and dataInterest accepts 250 too. A ?price=50 or ?price=100 link still shows and records that older price.
 // Dec 3: moved from $25 / $50 to $50 / $100. The first test's rows stay in price_test; this one is price_test_2.
 // It stores only counts: which price was shown, and whether someone reserved a spot. No money moves.
 // A reservation's email goes to the admins by email and is never stored. Results: GET /api/admin/price-test.
@@ -1372,7 +1370,7 @@ async function applyFounder(request, env, ctx) {
   if (startupRaise && (!a.customers || !a.traction || !a.acquisition || !a.competition)) bad("Answer the four questions under Where it is today. \"None yet\" is a fine answer.");
   if (startupRaise && (!a.end_state || !a.flywheel)) bad("Answer the questions under Where it's going.");
   if (!a.next_goal || !a.blocker) bad("Answer what your next goal is and what's blocking it.");
-  if (!a.why_now) bad("Add a line on why now.");
+  if (!a.why_now) bad("Add one line on why now.");
   if (!a.region) bad("Say where it's based.");
   if (startupRaise && (!a.stage || !a.revenue || a.technical == null || a.repeat_founder == null || a.years_in_field == null)) bad("Answer the questions about your team, stage and revenue.");
   // A founder who did the spoken interview doesn't need a video: members hear the recording
@@ -1403,18 +1401,18 @@ async function applyFounder(request, env, ctx) {
   if (a.firm_user_id) ctx.waitUntil(sendToFirm(env, firm, { id: appId, ...a }).catch((e) => console.error("firm send", e)));
   if (a.firm_user_id) {
     await sendMail(env, a.founder_email, `We got your application: ${a.company}`,
-      `Hi ${a.founder_name.split(" ")[0]},\n\nWe got your application for ${a.company} and sent it to ${firm.name}, as you asked. Only ${firm.name} receives it. If they want to talk, they'll email you directly.\n\nStag Hunt`,
+      `Hi ${a.founder_name.split(" ")[0]},\n\nWe got your application for ${a.company} and sent it to ${firm.name}, as you asked. Only ${firm.name} receives it. If they want to talk, they may email you to set up a call.\n\nStag Hunt`,
       emailShell(env.APP_NAME,
         mailTitle("We got your application") +
-        mailPara(`Hi ${escHtml(a.founder_name.split(" ")[0])}. We got your application for <b>${escHtml(a.company)}</b> and sent it to ${escHtml(firm.name)}, as you asked. Only ${escHtml(firm.name)} receives it. If they want to talk, they'll email you directly.`)));
+        mailPara(`Hi ${escHtml(a.founder_name.split(" ")[0])}. We got your application for <b>${escHtml(a.company)}</b> and sent it to ${escHtml(firm.name)}, as you asked. Only ${escHtml(firm.name)} receives it. If they want to talk, they may email you to set up a call.`)));
     await notify(env, { type: "changed", what: "inbound" });
     return json({ ok: true, firm: firm.name });
   }
   await sendMail(env, a.founder_email, `We got your application: ${a.company}`,
-    `Hi ${a.founder_name.split(" ")[0]},\n\nWe got your application for ${a.company}.${a.firm_user_id ? ` As you asked, we also sent it to ${firm.name}.` : ""} Members whose check size fits your round can now read it. If one of them wants to talk, they'll email you directly.\n\nNo reply doesn't mean the company is bad, only that it didn't fit what members invest in. Stag Hunt doesn't invest; each member decides alone.\n\nStag Hunt`,
+    `Hi ${a.founder_name.split(" ")[0]},\n\nWe got your application for ${a.company}.${a.firm_user_id ? ` As you asked, we also sent it to ${firm.name}.` : ""} Members whose check size fits your round can now read it. If one of them wants to talk, they may email you to set up a call.\n\nNo reply doesn't mean the company is bad, only that it didn't fit what members invest in. Stag Hunt doesn't invest; each member decides alone.\n\nStag Hunt`,
     emailShell(env.APP_NAME,
       mailTitle("We got your application") +
-      mailPara(`Hi ${escHtml(a.founder_name.split(" ")[0])}. We got your application for <b>${escHtml(a.company)}</b>.${a.firm_user_id ? ` As you asked, we also sent it to ${escHtml(firm.name)}.` : ""} Members whose check size fits your round can now read it. If one of them wants to talk, they'll email you directly.`) +
+      mailPara(`Hi ${escHtml(a.founder_name.split(" ")[0])}. We got your application for <b>${escHtml(a.company)}</b>.${a.firm_user_id ? ` As you asked, we also sent it to ${escHtml(firm.name)}.` : ""} Members whose check size fits your round can now read it. If one of them wants to talk, they may email you to set up a call.`) +
       mailNote("No reply doesn't mean the company is bad, only that it didn't fit what members invest in. Stag Hunt doesn't invest; each member decides alone.", 0)));
   await notify(env, { type: "changed", what: "inbound" });
   // Dec 3: admins get an email for every founder application (company and sector only; the rest is in Inbound).
@@ -1495,7 +1493,7 @@ async function saveMyFirm(request, env, me) {
   let box = old ? old.webhook_box : null, host = old ? old.webhook_host : null;
   if (b.webhook_url !== undefined && b.webhook_url !== "keep") {
     const w = checkWebhook(b.webhook_url); if (w.error) bad(w.error);
-    box = w.url ? await seal(env.AUTH_SECRET, w.url) : null; host = w.host;
+    box = w.url ? await encryptToken(env.AUTH_SECRET, w.url) : null; host = w.host;
   }
   // A new name or link needs an admin's look again, so nobody can switch an approved link to pose as someone else.
   const approved = old && old.name === name && old.slug === slug ? old.approved_at : null;
@@ -1515,7 +1513,7 @@ async function testMyFirm(env, me) {
   const f = await env.DB.prepare("SELECT * FROM firm_links WHERE user_id = ?").bind(me.id).first();
   if (!f || !f.webhook_box) bad("Add a webhook address first.");
   if (!(await allow(env, `firm-test:${me.id}`, 10, 3600))) bad("That's a lot of tests. Try again in an hour.");
-  const r = await postToWebhook(fetch, await unseal(env.AUTH_SECRET, f.webhook_box), { ...firmPayload({ ...SAMPLE_APP, firm_consent_at: now() }, f, now()), test: true });
+  const r = await postToWebhook(fetch, await decryptToken(env.AUTH_SECRET, f.webhook_box), { ...firmPayload({ ...SAMPLE_APP, firm_consent_at: now() }, f, now()), test: true });
   await env.DB.prepare("UPDATE firm_links SET last_status = ? WHERE user_id = ?").bind(`test ${r.status}`, me.id).run();
   return json({ ok: r.ok, status: r.status });
 }
@@ -1523,7 +1521,7 @@ async function testMyFirm(env, me) {
 async function sendToFirm(env, firm, app) {
   const t = now(), payload = firmPayload(app, firm, t);
   let status = "email only";
-  if (firm.webhook_box) status = (await postToWebhook(fetch, await unseal(env.AUTH_SECRET, firm.webhook_box), payload)).status;
+  if (firm.webhook_box) status = (await postToWebhook(fetch, await decryptToken(env.AUTH_SECRET, firm.webhook_box), payload)).status;
   const owner = await env.DB.prepare("SELECT email, name FROM users WHERE id = ?").bind(firm.user_id).first();
   if (owner && owner.email) {
     const rows = [["Founder", `${payload.founder_name} <${payload.founder_email}>`], ["LinkedIn or site", payload.founder_link], ["Company", payload.company_name],
@@ -1552,7 +1550,7 @@ async function adminFirms(env) {
 // (/call/#<token>), and Stag Hunt's own "Stag Hunt calls" Google calendar makes the event with a Meet link
 // and invites both of them. Google sends the invites, the reminders and any cancellation.
 // One Google account is connected once by an admin (/api/admin/calendar/connect). Its refresh token is
-// kept encrypted with AUTH_SECRET (src/calls.js), so the monthly backup never holds a usable token.
+// kept encrypted with AUTH_SECRET (src/founder-calls.js), so the monthly backup never holds a usable token.
 
 const ACTIVE_CALL = ["offered", "booking", "booked"];
 const appLink = (id) => `${RP_ORIGIN}/app#/inbound/${id}`;
@@ -1570,7 +1568,7 @@ async function gcal(env, method, path, body) {
   if (!gcalCache || gcalCache.until < Date.now() || gcalCache.box !== row.refresh_box) {
     const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID.trim(), client_secret: String(env.GOOGLE_CLIENT_SECRET).trim(),
-        refresh_token: await unseal(env.AUTH_SECRET, row.refresh_box), grant_type: "refresh_token" }) });
+        refresh_token: await decryptToken(env.AUTH_SECRET, row.refresh_box), grant_type: "refresh_token" }) });
     const tok = await r.json().catch(() => ({}));
     if (!r.ok || !tok.access_token) { console.error("gcal token", r.status, tok.error); throw new HttpError(502, "calendar_failed", "Google Calendar didn't answer. Try again in a moment."); }
     gcalCache = { token: tok.access_token, until: Date.now() + (Number(tok.expires_in) || 3600) * 1000 - 120000, box: row.refresh_box };
@@ -1627,7 +1625,7 @@ async function calendarCallback(request, env, url) {
     await env.DB.prepare(`INSERT INTO calendar_link (id, email, calendar_id, refresh_box, connected_by, connected_at) VALUES (1, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET email = excluded.email, calendar_id = excluded.calendar_id, refresh_box = excluded.refresh_box,
         connected_by = excluded.connected_by, connected_at = excluded.connected_at`)
-      .bind(email, calendarId, await seal(env.AUTH_SECRET, tok.refresh_token), me.id, now()).run();
+      .bind(email, calendarId, await encryptToken(env.AUTH_SECRET, tok.refresh_token), me.id, now()).run();
     gcalCache = null;
     return done(true);
   } catch (e) { console.error("calendar connect", e && e.message); return done(false); }
@@ -1967,10 +1965,10 @@ async function askOutcomes(env) {
 function outcomeAskMail(env, d) {
   const link = dealLink(d.id), first = firstName(d), hi = first ? `${first}, ` : "";
   return [`How is ${d.company} doing?`,
-    `${hi}you shared ${d.company} in Stag Hunt a while ago. You can say how it's going on the deal page: raised again, on track, struggling or shut down.\n\n${link}`,
+    `${hi}you shared ${d.company} in Stag Hunt a while ago. You can say how it's going on the deal page: broke out, on track, struggling or shut down.\n\n${link}`,
     mailLayout(env.APP_NAME,
       mailKicker(`${escHtml(hi)}a quick question`) + mailTitle(`How is ${escHtml(d.company)} doing?`) +
-      mailPara(`You shared it in Stag Hunt a while ago. You can say how it's going on the deal page: raised again, on track, struggling or shut down.`, 6) +
+      mailPara(`You shared it in Stag Hunt a while ago. You can say how it's going on the deal page: broke out, on track, struggling or shut down.`, 6) +
       mailBtn(link, "Say how it's going"))];
 }
 
@@ -2043,8 +2041,8 @@ function dealFields(b, partial = false) {
     if (!f.company) bad("Company name is required.");
     if (!f.one_liner) bad("Say what the company does.");
     if (!f.round_type) bad("Pick the type of deal.");
-    if (!f.how_found) bad("Say how you came across this deal.");
-    if (!f.why_now) bad("Add a one-line why now.");
+    if (!f.how_found) bad("Say how you know the people behind it.");
+    if (!f.why_now) bad("Add one line on why now.");
     if (!f.min_tier) bad("Add the smallest check the founder takes, like $25,000.");
     if (!f.sector_key) bad("Pick the company's space.");
     const startup = STARTUP_ROUNDS.includes(f.round_type);
@@ -2106,14 +2104,14 @@ async function createDeal(request, env, me, ctx) {
   if (held) f.invest_url = null;
   if (!f.customers || !f.traction || !f.acquisition || !f.competition) bad("Answer the four questions under Where is it today? \"None yet\" is a fine answer.");
   if (!f.end_state || !f.flywheel || !f.next_goal || !f.blocker) bad("Answer the four questions under Where is it going?");
-  if (b.meets_standard !== true) bad("Confirm the company meets our standard: no gambling, adult content, or cheating.");
+  if (b.meets_standard !== true) bad("Confirm the company meets our standard: no gambling, adult content, or cheating or deceiving people.");
   if (b.investing !== true) bad("Members share only deals they invest in themselves. Confirm you're investing your own money in this round.");
   const s = scoreFields({ ...(b.score || {}), met: true });   // whoever brings a deal knows the founders
   const recId = typeof b.rec_id === "string" && /^[0-9a-f-]{36}$/.test(b.rec_id) ? b.rec_id : null;
   const fromRec = recId && (await env.DB.prepare("SELECT 1 FROM recordings WHERE id = ? AND member_id = ?").bind(recId, me.id).first()) ? 1 : 0;
   const appId = typeof b.app_id === "string" && /^[0-9a-f-]{36}$/.test(b.app_id) ? b.app_id : null;
   if (appId && !(await env.DB.prepare("SELECT 1 FROM applications WHERE id = ? AND claimed_by = ? AND status = 'claimed'").bind(appId, me.id).first()))
-    bad("Take the call on this application before posting it.");
+    bad("Take the call on this application before sharing it.");
   // The deal's home hunt: always the one the bringer picked, even when they're in only one (Dec 11).
   const mine = (await env.DB.prepare("SELECT hunt FROM memberships WHERE person = ? ORDER BY joined_at, hunt").bind(me.id).all()).results.map((r) => r.hunt);
   const home = mine.includes(b.home_hunt) ? b.home_hunt : null;
@@ -2134,7 +2132,7 @@ async function createDeal(request, env, me, ctx) {
   if (fromRec) await deleteRecording(env, me, recId); // the transcript goes once the deal is posted
   const name = me.name || me.email;
   // The live notice follows the same rule as the new-deal email (I16): the deal's hunt, cleared, at this check size,
-  // and not anyone who blocked the bringer. The bringer's own open apps hear it too.
+  // and not anyone who blocked the bringer. The bringer is always on the list, so their own open apps hear it too.
   const inHome = (await env.DB.prepare(`SELECT id FROM users WHERE status = 'active' AND (id = ?1 OR ((tier IS NULL OR ?2 IS NULL OR tier >= ?2) AND ${clearedSql()}
     AND id IN (SELECT person FROM memberships WHERE hunt = ?3) AND id NOT IN (SELECT user_id FROM blocks WHERE blocked_id = ?1)))`).bind(me.id, f.min_tier, home).all()).results.map((r) => r.id);
   if (held) return json({ ok: true, id, held: true });
@@ -2267,7 +2265,7 @@ async function getDeal(env, me, id) {
 
 async function updateDeal(request, env, me, id) {
   const deal = await loadDeal(env, id);
-  if (deal.poster_id !== me.id && me.role !== "admin") throw new HttpError(403, "forbidden", "Only the poster or an admin can edit this deal.");
+  if (deal.poster_id !== me.id && me.role !== "admin") throw new HttpError(403, "forbidden", "Only the member who shared it or an admin can edit this deal.");
   const b = await readJson(request);
   if (b.status !== undefined && Object.keys(b).length === 1) {
     if (!STATUSES.includes(b.status)) bad("Unknown status.");
@@ -2358,12 +2356,12 @@ async function requestIntro(request, env, me, id) {
   const who = me.name || "A member";
   const link = dealLink(id);
   await sendMail(env, deal.poster_email, `${who} would like an intro to ${deal.company}`,
-    `${who} would like an introduction to the founders of ${deal.company}, the deal you shared on Stag Hunt.${note ? `\n\nTheir note: ${note}` : ""}\n\nOpen the deal to accept or decline. Neither of you gets the other's email address unless you accept.\n\n${link}`,
+    `${who} would like an introduction to the founders of ${deal.company}, the deal you shared on Stag Hunt.${note ? `\n\nTheir note: ${note}` : ""}\n\nOpen the deal to accept or say not now. Neither of you gets the other's email address unless you accept.\n\n${link}`,
     mailLayout(env.APP_NAME,
       mailKicker("Introduction request") + mailTitle(escHtml(deal.company)) +
       mailPara(`${escHtml(who)} would like an introduction to the founders. You shared the deal, so the choice is yours.`, 6) +
       (note ? mailPara(`Their note: ${escHtml(note)}`, 6) : "") +
-      mailNote("Neither of you gets the other's email address unless you accept.") + mailBtn(link, "Accept or decline")));
+      mailNote("Neither of you gets the other's email address unless you accept.") + mailBtn(link, "Open the deal")));
   await notify(env, { type: "changed", what: "deal", id });
   return json({ ok: true });
 }
@@ -2474,11 +2472,11 @@ async function emailLocked(env, dealId, freshIds) {
   for (const p of results) {
     const isNew = freshIds.includes(p.member_id);
     await sendMail(env, p.email, `${deal.company} is a go: ${results.length} members are in`,
-      `${isNew ? "Enough members said they're in, so your promise to invest now counts." : "More members just joined your promise to invest."}\n\n${deal.company}: ${results.length} members, ${money(total)} promised together.\n${list}\n\nYou've given the others your word. Once you've invested, log it on the deal: ${link}`,
+      `${isNew ? "Enough members said they're in, so your pledge to invest now counts." : "More members just joined your pledge to invest."}\n\n${deal.company}: ${results.length} members, ${money(total)} pledged together.\n${list}\n\nYou've given the others your word. Once you've invested, log it on the deal: ${link}`,
       mailLayout(env.APP_NAME,
         mailKicker(isNew ? "Enough members said they're in" : "More members joined") +
         mailTitle(`${escHtml(deal.company)} is a go`) +
-        mailPara(`${results.length} members, ${money(total)} promised together.`, 8) +
+        mailPara(`${results.length} members, ${money(total)} pledged together.`, 8) +
         `<tr><td align="center" style="padding:0 0 16px;font:14px/1.8 Georgia,serif;color:${M_MUTED}">${results.map((r) => `${escHtml(r.name)}: ${money(r.amount_cents)}`).join("<br>")}</td></tr>` +
         mailNote("You've given the others your word. Once you've invested, log it on the deal.", 8) +
         mailBtn(link, "Open the deal"), "", false));
@@ -2745,7 +2743,7 @@ async function sha256(s) { const d = await crypto.subtle.digest("SHA-256", new T
 function timingSafeEqual(a, b) { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
 function getCookie(request, name) { const m = (request.headers.get("Cookie") || "").match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`)); return m ? m[1] : null; }
 
-// ---------------------------------------------------------------- recorded founder calls
+// ---------------------------------------------------------------- recordings (/api/rec): a member records a call with a founder
 // Audio is never stored. Each minute arrives as a small WAV, is transcribed
 // right away, and only the text is kept: visible only to the member who
 // recorded it, deleted when the deal is posted or after REC_KEEP_DAYS.
@@ -2796,7 +2794,7 @@ async function aiBudget(env, me, what) {
 }
 async function myRecording(env, me, id) {
   const r = await env.DB.prepare("SELECT * FROM recordings WHERE id = ? AND member_id = ?").bind(id, me.id).first();
-  if (!r) throw new HttpError(404, "not_found", "That recording is gone. Recordings are deleted after 7 days or once the deal is posted.");
+  if (!r) throw new HttpError(404, "not_found", "That recording is gone. Recordings are deleted after 7 days or once the deal is shared.");
   return r;
 }
 async function startRecording(request, env, me) {
@@ -2982,15 +2980,15 @@ async function emailPitchIn(env, r) {
   if (!m) return;
   const who = r.founder || "The founder";
   const link = "https://staghunts.com/app#/record";
-  const text = `${who} recorded a pitch for you. Open it to draft the deal from what they said, check it, and post it to the group.\n\n${link}\n\nOnly you can see the transcript. It's deleted when you post the deal, or after 7 days.`;
+  const text = `${who} recorded a pitch for you. Open it to draft the deal from what they said, check it, and share it with the hunt you pick.\n\n${link}\n\nOnly you can see the transcript. It's deleted when you share the deal, or after 7 days.`;
   await sendMail(env, m.email, `${who}'s pitch is in`, text, mailLayout(env.APP_NAME,
     mailTitle(`${escHtml(who)}'s pitch is in`) +
-    mailPara("Draft the deal from what they said, check it, and post it to the group.") +
+    mailPara("Draft the deal from what they said, check it, and share it with the hunt you pick.") +
     mailBtn(link, "Open the pitch") +
-    mailNote("Only you can see the transcript. It's deleted when you post the deal, or after 7 days.", 0), "", false));
+    mailNote("Only you can see the transcript. It's deleted when you share the deal, or after 7 days.", 0), "", false));
 }
 
-// ---------------------------------------------------------------- spoken pitch interviews
+// ---------------------------------------------------------------- the AI interviewer on /apply
 // A founder can pitch out loud to an AI interviewer (ElevenLabs) instead of typing.
 // It drafts their application from the conversation; they check it and send it like
 // any other. The AI never judges the company: members still decide, each alone.
@@ -3478,12 +3476,6 @@ async function myHistory(env, me, format = "json") {
   return json({ joined: me.created_at, deals, group });
 }
 
-// A track record you choose to share: every call is dated and locked before anyone knows the outcome.
-// Company names, terms and money stay inside Stag Hunt; only sectors, calls and outcomes show.
-// Switched off (Nov 28): a member's record is shown only to signed-in members, never on a page anyone can open.
-async function publicTrack() {
-  throw new HttpError(404, "not_found", "Track records are now shown only to signed-in members of Stag Hunt.");
-}
 // Personal key: shown once, stored only as a hash, and a new one replaces the old
 async function makeApiKey(env, me) {
   if (!(await allow(env, `api-key:${me.id}`, 10, 86400))) throw new HttpError(429, "rate_limited", "You've made several keys today. Try again tomorrow.");
@@ -3691,7 +3683,7 @@ const VOICES = [
   { key: "antoni", name: "Antoni, warm", id: "ErXwobaYiN019PkySvjV" },
 ];
 const voiceId = (env, v) => v.id || env[v.env] || "";
-const READABLE = /^\/(|login|account|apply\/|contact\/|terms\/|privacy\/|pitch\/|track\/|learn\/|learn\/[a-z-]+\/)$/;
+const READABLE = /^\/(|login|account|apply\/|contact\/|terms\/|privacy\/|pitch\/|pricing\/|learn\/|learn\/[a-z-]+\/|learn\/[a-z-]+\/[a-z-]+\/)$/;
 const plain = (s) => s.replace(/<(script|style|svg)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ")
   .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&(rsquo|lsquo|#8217|#8216|#39);/g, "'").replace(/&(rdquo|ldquo|quot|#8220|#8221);/g, '"')
   .replace(/&(mdash|ndash|#8212|#8211);/g, "-").replace(/&[a-z#0-9]+;/gi, " ").replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[—–]/g, "-")
@@ -3735,14 +3727,14 @@ async function speak(request, env, url) {
 // ------------------------------------------------------------ translation (public pages only)
 // Dec 7 (Jonathan: "make the entire site translatable in every language", "read out loud in any language").
 // Reading help can show a public page in about 100 languages. The page sends its English strings; only strings
-// really found on that page (or the scripts it loads) are translated, by Workers AI (Cloudflare keeps
-// no data), once per language, and kept in the translations table. Nothing from the members' app is sent.
+// really found on that page (or the scripts it loads) are translated, by Claude (claudeJson with CLAUDE_QUICK),
+// once per language, and kept in the translations table. Nothing from the members' app is sent.
 const LANGS = new Set(("af am ar ast az ba be bg bn br bs ca ceb cs cy da de el es et fa ff fi fr fy ga gd gl gu ha he hi hr ht hu hy id ig " +
   "ilo is it ja jv ka kk km kn ko lb lg ln lo lt lv mg mk ml mn mr ms my ne nl no oc or pa pl ps pt ro ru sd si sk sl so sq sr su sv sw " +
   "ta th tl tn tr uk ur uz vi wo xh yi yo zh zu").split(" "));
 // Languages the studio voices can speak (ElevenLabs eleven_multilingual_v2). Others are read in the device's own voice.
 const VOICE_LANGS = new Set("en ja zh de hi fr ko pt it es id nl tr tl pl sv bg ro ar cs el fi hr ms sk da ta uk ru".split(" "));
-const TRANSLATABLE = /^\/(|login|apply\/|contact\/|terms\/|privacy\/|pitch\/|data\/|picks\/|picks\/students\/|learn\/|learn\/[a-z-]+\/|learn\/[a-z-]+\/[a-z-]+\/)$/;
+const TRANSLATABLE = /^\/(|login|apply\/|contact\/|terms\/|privacy\/|pitch\/|pricing\/|learn\/|learn\/[a-z-]+\/|learn\/[a-z-]+\/[a-z-]+\/)$/;
 const corpusCache = new Map();
 const letters = (t) => String(t).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 async function pageCorpus(env, url, page) {
@@ -3760,9 +3752,9 @@ async function pageCorpus(env, url, page) {
   return c;
 }
 // Every language goes to Claude (Dec 7, Jonathan: only Claude; before that DeepSeek V4.1 on Workers AI. Llama 3.3 and
-// m2m100 got the stag and hare wrong in tests). It is told to keep "may" as "may" (Nov 24 wording rule), 30 strings per
+// m2m100 got the stag and hare wrong in tests). It is told to keep "may" as "may" (Nov 24 wording rule), 60 strings per
 // call. Sentences with links or bold words come as one string with numbered tags, so the grammar holds together.
-const LANG_NAMES = { af: "Afrikaans", am: "Amharic", ar: "Arabic", ast: "Asturian", az: "Azerbaijani", ba: "Bashkir", be: "Belarusian", bg: "Bulgarian", bn: "Bengali", br: "Breton", bs: "Bosnian", ca: "Catalan", ceb: "Cebuano", cs: "Czech", cy: "Welsh", da: "Danish", de: "German", el: "Greek", es: "Spanish", et: "Estonian", fa: "Persian", ff: "Fula", fi: "Finnish", fr: "French", fy: "Frisian", ga: "Irish", gd: "Scottish Gaelic", gl: "Galician", gu: "Gujarati", ha: "Hausa", he: "Hebrew", hi: "Hindi", hr: "Croatian", ht: "Haitian Creole", hu: "Hungarian", hy: "Armenian", id: "Indonesian", ig: "Igbo", ilo: "Ilocano", is: "Icelandic", it: "Italian", ja: "Japanese", jv: "Javanese", ka: "Georgian", kk: "Kazakh", km: "Khmer", kn: "Kannada", ko: "Korean", lb: "Luxembourgish", lg: "Ganda", ln: "Lingala", lo: "Lao", lt: "Lithuanian", lv: "Latvian", mg: "Malagasy", mk: "Macedonian", ml: "Malayalam", mn: "Mongolian", mr: "Marathi", ms: "Malay", my: "Burmese", ne: "Nepali", nl: "Dutch", no: "Norwegian", oc: "Occitan", or: "Odia", pa: "Punjabi", pl: "Polish", ps: "Pashto", pt: "Portuguese", ro: "Romanian", ru: "Russian", sd: "Sindhi", si: "Sinhala", sk: "Slovak", sl: "Slovenian", so: "Somali", sq: "Albanian", sr: "Serbian", su: "Sundanese", sv: "Swedish", sw: "Swahili", ta: "Tamil", th: "Thai", tl: "Tagalog", tn: "Tswana", tr: "Turkish", uk: "Ukrainian", ur: "Urdu", uz: "Uzbek", vi: "Vietnamese", wo: "Wolof", xh: "Xhosa", yi: "Yiddish", yo: "Yoruba", zh: "Chinese", zu: "Zulu", zh: "Simplified Chinese", sr: "Serbian (Cyrillic)", no: "Norwegian (Bokmal)" };
+const LANG_NAMES = { af: "Afrikaans", am: "Amharic", ar: "Arabic", ast: "Asturian", az: "Azerbaijani", ba: "Bashkir", be: "Belarusian", bg: "Bulgarian", bn: "Bengali", br: "Breton", bs: "Bosnian", ca: "Catalan", ceb: "Cebuano", cs: "Czech", cy: "Welsh", da: "Danish", de: "German", el: "Greek", es: "Spanish", et: "Estonian", fa: "Persian", ff: "Fula", fi: "Finnish", fr: "French", fy: "Frisian", ga: "Irish", gd: "Scottish Gaelic", gl: "Galician", gu: "Gujarati", ha: "Hausa", he: "Hebrew", hi: "Hindi", hr: "Croatian", ht: "Haitian Creole", hu: "Hungarian", hy: "Armenian", id: "Indonesian", ig: "Igbo", ilo: "Ilocano", is: "Icelandic", it: "Italian", ja: "Japanese", jv: "Javanese", ka: "Georgian", kk: "Kazakh", km: "Khmer", kn: "Kannada", ko: "Korean", lb: "Luxembourgish", lg: "Ganda", ln: "Lingala", lo: "Lao", lt: "Lithuanian", lv: "Latvian", mg: "Malagasy", mk: "Macedonian", ml: "Malayalam", mn: "Mongolian", mr: "Marathi", ms: "Malay", my: "Burmese", ne: "Nepali", nl: "Dutch", no: "Norwegian (Bokmal)", oc: "Occitan", or: "Odia", pa: "Punjabi", pl: "Polish", ps: "Pashto", pt: "Portuguese", ro: "Romanian", ru: "Russian", sd: "Sindhi", si: "Sinhala", sk: "Slovak", sl: "Slovenian", so: "Somali", sq: "Albanian", sr: "Serbian (Cyrillic)", su: "Sundanese", sv: "Swedish", sw: "Swahili", ta: "Tamil", th: "Thai", tl: "Tagalog", tn: "Tswana", tr: "Turkish", uk: "Ukrainian", ur: "Urdu", uz: "Uzbek", vi: "Vietnamese", wo: "Wolof", xh: "Xhosa", yi: "Yiddish", yo: "Yoruba", zh: "Simplified Chinese", zu: "Zulu" };
 async function modelTranslate(env, lang, strings) {
   const system = `You translate text from a website into ${LANG_NAMES[lang]}. The input is a JSON array of English strings; reply with {"t": [...]}, ` +
     `the translations in the same order, exactly one per input string. Keep the name "Stag Hunt" in English. Context: Stag Hunt is a network where investors share private deals, named after a game from game ` +
@@ -3774,7 +3766,6 @@ async function modelTranslate(env, lang, strings) {
     `checkboxes): keep every tag exactly once, with the same number, around the words that match, reordering them only if the grammar needs it. ` +
     `Plain, warm, everyday wording.`;
   try {
-    // The model allows a set number of calls a minute per account (error 3021). When it's busy, wait and ask again.
     // When Claude is busy (429 or 529), wait and ask again.
     let r;
     for (let wait = 1500; ; wait *= 2) {
@@ -3922,46 +3913,4 @@ async function paperRecord(request, env) {
   return out;
 }
 
-// Nov 28: tell members the Terms and Privacy Policy changed, as the Terms promise. Runs only while the secret
-// NOTICE_KEY is set (it is removed after the send). {to:"test"} sends one copy to each admin; {to:"all"} sends to
-// every active real account, at most once each (the rate_limits row is the record that it went).
-const TERMS_NOTICE = "2026-11-28";
-async function termsNotice(request, env) {
-  const key = request.headers.get("x-notice-key") || "";
-  if (!env.NOTICE_KEY || !timingSafeEqual(await sha256(key), await sha256(env.NOTICE_KEY))) throw new HttpError(404, "not_found", "Not found.");
-  const to = (await request.json().catch(() => ({}))).to;
-  if (to !== "test" && to !== "all") throw new HttpError(400, "bad_request", "to must be test or all.");
-  const { results } = await env.DB.prepare(`SELECT id, email, name FROM users WHERE status = 'active' AND demo = 0 AND role != 'observer'
-    ${to === "test" ? "AND role = 'admin'" : ""}`).all();
-  let sent = 0, skipped = 0, failed = 0;
-  for (const u of results) {
-    if (to === "all" && !(await allow(env, `notice:${TERMS_NOTICE}:${u.id}`, 1, 400 * 86400))) { skipped++; continue; }
-    const [subject, text, html] = termsNoticeMail(env, u);
-    if (await sendMail(env, u.email, to === "test" ? `Test: ${subject}` : subject, text, html)) sent++; else failed++;
-  }
-  return json({ ok: true, sent, skipped, failed });
-}
-
-function termsNoticeMail(env, u) {
-  const first = firstName(u), base = "https://staghunts.com";
-  const points = [
-    ["Share only deals you invest in.", "When you share a deal, you say in writing that you're investing your own money in that round, or already have."],
-    ["Shared deals are sealed.", "The main facts and date are kept as they were when shared. You can still fix a mistake, and the fix shows on the deal."],
-    ["Introductions need both people's yes.", "The member who shared a deal sees your name and note, not your email address. Only if they accept do you each get the other's address."],
-    ["Track records stay with members.", "They are never shown on public pages."],
-    ["Standard protections.", "The Terms now include the clauses most websites have: Massachusetts law, a limit on liability, and how disputes are handled."],
-  ];
-  const text = `${first ? `Hi ${first},` : "Hi,"}\n\nWe've updated Stag Hunt's Terms of Service and Privacy Policy to match how the site now works. The main changes:\n\n`
-    + points.map(([b, r]) => `- ${b} ${r}`).join("\n")
-    + `\n\nNothing changes in how your information is used. Stag Hunt still never sells it, never shows it publicly, and takes no fees.\n\nTerms: ${base}/terms/\nPrivacy: ${base}/privacy/\n\nIf you keep using Stag Hunt, the new Terms apply. Questions? Write to us at ${base}/contact/\n\nJonathan`;
-  const html = mailLayout(env.APP_NAME,
-    mailKicker(first ? `${escHtml(first)}, a short note` : "A short note") + mailTitle("Our Terms and Privacy Policy have changed") +
-    mailPara("We've updated them to match how Stag Hunt now works.") +
-    points.map(([b, r]) => mailPara(`<b>${escHtml(b)}</b> ${escHtml(r)}`, 10)).join("") +
-    mailPara("Nothing changes in how your information is used. Stag Hunt still never sells it, never shows it publicly, and takes no fees.") +
-    mailBtn(`${base}/terms/`, "Read the Terms") +
-    mailNote(`<a href="${base}/privacy/" style="color:inherit">Privacy Policy</a> &middot; <a href="${base}/contact/" style="color:inherit">Questions</a>`, 4) +
-    mailNote("If you keep using Stag Hunt, the new Terms apply.", 0),
-    "", false);
-  return ["Stag Hunt's Terms and Privacy Policy have changed", text, html];
-}
+// Dec 13, 2026: the Nov 28 Terms email (/api/notice/terms) is gone (Jonathan approved). Whether the Dec 10 Terms need a notice is for him and the lawyer.

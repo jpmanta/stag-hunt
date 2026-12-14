@@ -1,6 +1,6 @@
 // Call rating (Nov 29): a chess-style (Elo) rating of each member's yes/no calls, built only from deals
 // with a confirmed outcome. Pure functions, so the tests can check them without a database.
-// Off until env.RATINGS = "on": it waits for the lawyer (question 12).
+// The Members list shows it only while env.RATINGS = "on" (on since Dec 8, 2026). See lawyer question 12.
 //
 // How it moves: on each deal, every pair of members who called it differently plays one game.
 // The one whose call matched the outcome wins. Beating a higher-rated member earns more.

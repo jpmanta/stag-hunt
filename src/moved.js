@@ -19,6 +19,7 @@ const MOVED = {
   "/picks": "/pricing/#data",            // Dec 9, 2026: Stag Hunt Weekly retired (its pages are on branch keep-the-weekly-2026-12-09)
   "/picks/sample": "/pricing/#data",
   "/picks/students": "/pricing/#data",
+  "/track": "/app#/history",            // Dec 13, 2026: the public track record page is retired; Your record is in the app (sign-in needed)
 };
 
 // Where an old address went, or null if it never moved.

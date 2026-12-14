@@ -108,6 +108,7 @@ Also: whether showing members how another member's shared deals performed (Trust
   digest skip deals from people the reader blocked, the same as the app.
 - Retired tables, kept only as history and never read: cohorts, nominations, objections. join_requests is read only
   by the nightly job, to close old requests.
+  - Dec 13, 2026: a read-only count found no open join requests, so that nightly read can go in a later cleanup.
 - The live site has no deals or calls yet, so the ledger is empty and no fingerprint has been sealed. The first
   one is sealed the night after the first call.
 - Trust, step one, live Nov 28 (migration 0033, src/trust.js with tests):
@@ -121,4 +122,5 @@ Also: whether showing members how another member's shared deals performed (Trust
     Requests are capped at 20 a day per member.
   - The public track-record link (/track, /api/track) answers not found, and new links can't be made (I20). Members can
     still download their own record (I13).
+  - Dec 13, 2026: /track now redirects to /app#/history (Your record, sign-in needed), and /api/track is gone (Jonathan approved).
   - Not built yet: Trust, step two. Known gap against the principle: the Invest button and pledges, waiting on the lawyer.

@@ -12,9 +12,9 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <title>Raising Capital · Stag Hunt</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="Raising Capital · Stag Hunt"><meta property="og:description" content="Raising private capital? Apply, and Stag Hunt members whose check size fits may read it and take the call."><meta property="og:url" content="https://staghunts.com/apply/"><meta property="og:image" content="https://staghunts.com/og.png?v=5"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Raising private capital? Apply, and Stag Hunt members whose check size fits may read it and take the call.">
-<link rel="stylesheet" href="/fonts/web.css?v=1">
-<link rel="stylesheet" href="/style.css?v=1798400001"><link rel="stylesheet" href="/a11y.css?v=1798200005"><script src="/a11y.js?v=1798400001"></script>
-<link rel="stylesheet" href="/home.css?v=1798300014"><link rel="stylesheet" href="/polish.css?v=10"><script src="/polish.js?v=3" defer></script>
+<link rel="stylesheet" href="/fonts/web.css?v=3">
+<link rel="stylesheet" href="/style.css?v=1798500001"><link rel="stylesheet" href="/a11y.css?v=1798500001"><script src="/a11y.js?v=1798500001"></script>
+<link rel="stylesheet" href="/home.css?v=1798500001"><link rel="stylesheet" href="/polish.css?v=10"><script src="/polish.js?v=3" defer></script>
 <script>/* Dec 11: shown inside a firm's own site (?embed=1): no Stag Hunt header, intro or footer, and the frame
    tells the firm's page how tall it is, so it never scrolls inside itself. */
 if (new URLSearchParams(location.search).get("embed") === "1" && window.parent !== window) document.documentElement.classList.add("embed", "hideform");</script>
@@ -43,14 +43,14 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
 <p class="crest"><span>Chapter IV</span></p><h1 class="learn-h1">Raising Capital</h1>
 <p class="asub">You're part of the tribe, not the prey. Pitch once to investors who fit, for a startup round or any other private raise.</p>
 <div class="steps3">
-<div class="st"><div class="n">1</div><h3 aria-level="2">Apply</h3><p>About 15 minutes, typed or out loud.</p></div>
+<div class="st"><div class="n">1</div><h3 aria-level="2">Apply</h3><p>About 10 minutes, typed or out loud.</p></div>
 <div class="st"><div class="n">2</div><h3 aria-level="2">A call</h3><p>A member whose check size fits reads it and may call you.</p></div>
-<div class="st"><div class="n">3</div><h3 aria-level="2">The group</h3><p>If they share it, members say yes or no, each alone.</p></div>
+<div class="st"><div class="n">3</div><h3 aria-level="2">The hunt</h3><p>If they share it with their hunt, its members say yes or no, each alone.</p></div>
 </div>
-<p class="stnote">Only members who say they're accredited and have shared a deal of their own can read it. Free: no fund, no fees.</p>
+<p class="stnote">Members can read it only if they say they're accredited, have shared a deal of their own and their check size fits. Free to apply. No fees on deals.</p>
 <section class="aprep talk" id="talk" hidden>
 <p class="aprep-h">Or just talk</p>
-<p id="tintro">Pitch out loud to our AI interviewer in 10 to 15 minutes. It fills in the form, and you check it before sending. No video needed.</p>
+<p id="tintro">Pitch out loud to our AI interviewer in about 10 minutes. It fills in the form, and you check it before sending. No video needed.</p>
 <div class="talkrow"><button class="btn" id="talkgo" type="button">Start your interview</button><span class="talknow" hidden><span class="tdot"></span><span id="tstate">Connecting</span></span></div>
 <p class="ahint" id="tnote">Uses your microphone. By starting, you agree to be recorded. If you send your application, members whose check size fits can read it. Only the member who takes your call can listen to it. <a href="/privacy/">How we handle it</a></p>
 </section>
@@ -79,7 +79,7 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
 <div class="cgrid"><div><label for="a-round_type">How you're raising</label><select id="a-round_type" name="round_type" required><option>SAFE</option><option>Convertible note</option><option>Priced round</option><option>Other</option></select></div><div><label for="a-raise_amount">How much are you raising?</label><input id="a-raise_amount" name="raise_amount" maxlength="80" placeholder="$1.5M"></div></div><div class="cgrid"><div><label for="a-valuation_cap">Price (valuation cap)</label><input id="a-valuation_cap" name="valuation_cap" maxlength="80" placeholder="$12M post"></div><div><label for="a-min_check">Smallest check you'll take</label><input id="a-min_check" name="min_check" maxlength="80" placeholder="$5,000"></div></div><div class="cgrid"><div><label for="a-deadline">When does it close?</label><input id="a-deadline" name="deadline" maxlength="40" placeholder="Nov 30, or rolling"></div><div><label for="a-deck_url">Pitch deck link (optional)</label><input id="a-deck_url" name="deck_url" type="url" maxlength="300" placeholder="https://docsend.com/view/…"></div></div><div class="cgrid"><div><label for="a-burn">Monthly burn (optional)</label><input id="a-burn" name="burn" maxlength="80" placeholder="$40K a month"></div><div><label for="a-committed">Committed so far (optional)</label><input id="a-committed" name="committed" maxlength="300" placeholder="$300K, led by an angel"></div></div><div><label for="a-raised_so_far">Raised before this round, and from whom (optional)</label><textarea id="a-raised_so_far" name="raised_so_far" maxlength="300" rows="2" placeholder="$250K pre-seed from two angels. Or: nothing yet"></textarea></div><div><label for="a-round_buys">Which milestone does this round get you to, and how many months of runway? (optional)</label><textarea id="a-round_buys" name="round_buys" maxlength="300" rows="2" placeholder="50 hospitals and $1M a year in revenue, 20 months of runway"></textarea></div><div><label for="a-price_reason">Why this price? (optional)</label><textarea id="a-price_reason" name="price_reason" maxlength="400" rows="2" placeholder="What has to be true at your next round to justify a higher one"></textarea></div>
 <label class="check"><input type="checkbox" name="accredited_only">Only open to accredited investors (people who meet the SEC's income or wealth test)</label>
 <h2><span class="an">7</span>Our standard</h2>
-<p class="ahint" style="margin-top:0"><span id="a-std">Members look for companies they'd be proud to back.</span><br>No gambling, no adult content or pornography, and nothing built on cheating or deceiving people.</p>
+<p class="ahint" style="margin-top:0"><span id="a-std">Members look for companies they'd be proud to back.</span><br>No gambling, adult content, or cheating or deceiving people.</p>
 <label class="check"><input type="checkbox" name="meets_standard" id="a-meets" required><span id="a-meets-t">My company doesn't make money from gambling, adult content, or cheating or deceiving people.</span></label>
 <label class="check" id="firmconsent" hidden><input type="checkbox" name="firm_consent" id="a-firm" required><span>Send my application, including my name, email and links, to <span data-firm></span>.</span></label>
 <input name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
@@ -173,7 +173,7 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
     document.querySelectorAll("[data-firm]").forEach((el) => (el.textContent = d.name));
     document.getElementById("firmbox").hidden = false; document.getElementById("firmconsent").hidden = false;
     const tn = document.getElementById("tnote");
-    if (tn) tn.innerHTML = "About fifteen minutes, out loud. It fills in your pitch, and you check it before sending. By starting, you agree to be recorded. Only " + d.name.replace(/[<>&"]/g, "") + " hears it and reads it. <a href=\"/privacy/\" target=\"_blank\" rel=\"noopener\">How we handle it</a>";
+    if (tn) tn.innerHTML = "About ten minutes, out loud. It fills in your pitch, and you check it before sending. By starting, you agree to be recorded. Only " + d.name.replace(/[<>&"]/g, "") + " hears it and reads it. <a href=\"/privacy/\" target=\"_blank\" rel=\"noopener\">How we handle it</a>";
   }).catch(() => {});
 })();
 // Dec 11: inside a firm's site, keep the frame as tall as the page.
@@ -203,7 +203,7 @@ document.getElementById("aform").addEventListener("submit", async (e) => {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.message || "That didn't send. Please try again.");
     f.outerHTML = d.firm ? '<div class="adone"><h2>Sent.</h2><p></p></div>' : '<div class="adone"><h2>Sent.</h2><p>Check your inbox for a confirmation. If a member wants to talk, they may email you to set up a call.</p></div>';
-    if (d.firm) document.querySelector(".adone p").textContent = "Check your inbox for a confirmation. If " + d.firm + " wants to talk, they'll email you directly.";
+    if (d.firm) document.querySelector(".adone p").textContent = "Check your inbox for a confirmation. If " + d.firm + " wants to talk, they may email you to set up a call.";
     window.scrollTo(0, 0);
   } catch (err) { out.textContent = err.message; out.className = "cmsg err"; btn.disabled = false; }
 });
@@ -253,7 +253,7 @@ document.getElementById("aform").addEventListener("submit", async (e) => {
 let k;try{k=localStorage.getItem("sh_in")}catch(e){} if(k==="1")set(true);
 fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStorage.setItem("sh_in","1"):localStorage.removeItem("sh_in")}catch(e){}}).catch(()=>{});})();</script>
 <script src="/quotes.js?v=1796110000" defer></script>
-<script src="/season-earth.js?v=5" defer></script>
+<script src="/season-earth.js?v=7" defer></script>
 <script src="/season-mini.js?v=6" defer></script>
 </body>
 </html>

@@ -68,13 +68,13 @@ async function key(secret) {
 }
 const toB64 = (u8) => btoa(String.fromCharCode(...u8));
 const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-export async function seal(secret, text) {
+export async function encryptToken(secret, text) {
   if (!secret) throw new Error("no secret");
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key(secret), new TextEncoder().encode(text)));
   return `${toB64(iv)}.${toB64(ct)}`;
 }
-export async function unseal(secret, box) {
+export async function decryptToken(secret, box) {
   const [iv, ct] = String(box).split(".");
   return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(iv) }, await key(secret), fromB64(ct)));
 }

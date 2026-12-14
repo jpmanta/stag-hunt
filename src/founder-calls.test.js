@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkSlots, checkPick, openSlots, when, eventBody, meetLink, seal, unseal, validZone } from "./calls.js";
+import { checkSlots, checkPick, openSlots, when, eventBody, meetLink, encryptToken, decryptToken, validZone } from "./founder-calls.js";
 
 const T = 1800000000;   // a fixed "now"
 const H = 3600;
@@ -37,8 +37,8 @@ test("the event invites both people and asks Google for a Meet link", () => {
   assert.equal(meetLink({ hangoutLink: "https://meet.google.com/y" }), "https://meet.google.com/y");
 });
 test("the Google token is stored encrypted and only the same secret opens it", async () => {
-  const box = await seal("s3cret", "refresh-token-123");
+  const box = await encryptToken("s3cret", "refresh-token-123");
   assert.ok(!box.includes("refresh-token"));
-  assert.equal(await unseal("s3cret", box), "refresh-token-123");
-  await assert.rejects(unseal("other", box));
+  assert.equal(await decryptToken("s3cret", box), "refresh-token-123");
+  await assert.rejects(decryptToken("other", box));
 });

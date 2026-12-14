@@ -2,6 +2,8 @@
 
 The prompt for the film at the top of the homepage (`public/video/hero.mp4`). Keep it here so the film can be made again.
 
+Dec 13, 2026: the film left the homepage on Dec 3, and its web files left public/video/ on Dec 7. This prompt stays so the film can be made again.
+
 A single unbroken journey through the stag hunt across history and across the world. No dialogue. Anamorphic lens, 65mm film look with fine grain, natural motivated light only.
 
 Visual references: the worldwide, wordless scope of Ron Fricke's Baraka and Samsara; the match cuts of Kubrick's 2001: A Space Odyssey; Emmanuel Lubezki's natural light and floating camera from The Revenant; the candlelit interiors of Barry Lyndon, shot by John Alcott; Roger Deakins' single-source lighting and silhouettes from Blade Runner 2049 and 1917.

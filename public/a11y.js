@@ -32,7 +32,7 @@ for (const ev of ["pageswap", "pagereveal"]) addEventListener(ev, (e) => {
 
   const inApp = location.pathname === "/app" || location.pathname.startsWith("/app/");
   // Dec 7: public pages can be shown in other languages (i18n.js). The members' app stays out of it.
-  if (!inApp) { const s = document.createElement("script"); s.src = "/i18n.js?v=4"; document.head.appendChild(s); }
+  if (!inApp) { const s = document.createElement("script"); s.src = "/i18n.js?v=6"; document.head.appendChild(s); }
   const curLang = () => window.SHi18n?.lang() || "en";
   const changed = () => Object.keys(prefs).some((k) => k !== "voice" && k !== "rate" && k !== "lang" && prefs[k] !== undefined && prefs[k] !== DEFAULTS[k] && prefs[k] !== false);
 
@@ -135,9 +135,9 @@ for (const ev of ["pageswap", "pagereveal"]) addEventListener(ev, (e) => {
     if (!inApp && cloud.length) {
       if (!note) { (sel.closest(".cs") || sel).insertAdjacentHTML("afterend", '<p class="hint" id="a11y-vnote"></p>'); note = document.getElementById("a11y-vnote"); }
       note.hidden = cloudLangs.includes(curLang());
-      note.textContent = "Studio voices speak about 30 languages. This one is read in your device's own voice.";
+      note.textContent = "Studio voices speak about 30 languages. This one is read in your device\'s own voice.";
     }
-    if (inApp && !sel.nextElementSibling?.classList.contains("hint")) sel.insertAdjacentHTML("afterend", '<p class="hint">In the app, pages are read in your device&rsquo;s own voice, so deals never leave it.</p>');
+    if (inApp && !sel.nextElementSibling?.classList.contains("hint")) sel.insertAdjacentHTML("afterend", '<p class="hint">In the app, pages are read in your device\'s own voice, so deals never leave it.</p>');
   }
 
   // ---------- Reading aloud ----------

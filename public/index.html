@@ -10,10 +10,10 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 <link rel="preload" href="/fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/cormorant-garamond-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#FAF9F6"><meta name="apple-mobile-web-app-title" content="Stag Hunt"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Stag Hunt</title>
-<meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="Stag Hunt"><meta property="og:description" content="Stag Hunt lets investors share the ethical private deals they back, so everyone sees more good ones. No fees. No carry."><meta property="og:url" content="https://staghunts.com/"><meta property="og:image" content="https://staghunts.com/og.png?v=5"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Stag Hunt lets investors share the ethical private deals they back, so everyone sees more good ones. No fees. No carry.">
-<link rel="stylesheet" href="/fonts/web.css?v=1">
-<link rel="stylesheet" href="/style.css?v=1798400001"><link rel="stylesheet" href="/a11y.css?v=1798200005"><script src="/a11y.js?v=1798400001"></script>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="Stag Hunt"><meta property="og:description" content="Stag Hunt lets investors share the ethical private deals they back, so everyone can see more good ones. No fees. No carry."><meta property="og:url" content="https://staghunts.com/"><meta property="og:image" content="https://staghunts.com/og.png?v=5"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Stag Hunt lets investors share the ethical private deals they back, so everyone can see more good ones. No fees. No carry.">
+<link rel="stylesheet" href="/fonts/web.css?v=3">
+<link rel="stylesheet" href="/style.css?v=1798500001"><link rel="stylesheet" href="/a11y.css?v=1798500001"><script src="/a11y.js?v=1798500001"></script>
 <style>
 /* ===== Homepage styles, part 1 of 2. Loaded BEFORE home.css and polish.css on purpose: those two files may override the rules here. ===== */
 .landing main.land{zoom:var(--landz,1)}
@@ -109,7 +109,6 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 .landing .sdtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;border-radius:12px;outline:none}
 .landing .sdtrack::-webkit-scrollbar{display:none}
 .landing .sdtrack .sdeal{flex:0 0 100%;scroll-snap-align:center;max-width:none!important;margin:0!important;box-shadow:none}
-.landing .sdnav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:22px;position:relative;z-index:1}
 .landing .sdarrow{width:38px;height:38px;border-radius:50%;border:1px solid var(--gold-line);background:var(--panel);color:var(--accent);font:400 18px/1 var(--serif);cursor:pointer;transition:background .3s,color .3s,transform .3s}
 .landing .sdarrow:hover{background:var(--gold-line);color:var(--panel);transform:scale(1.06)}
 .landing .sdarrow:disabled{opacity:.35;cursor:default;background:var(--panel);color:var(--accent);transform:none}
@@ -194,12 +193,12 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--land
 @keyframes scprog{to{width:100%}}
 @media(prefers-reduced-motion:reduce){.landing .scene{transition:none;transform:none}}
 </style>
-<link rel="stylesheet" href="/home.css?v=1798300014"><link rel="stylesheet" href="/polish.css?v=10"><script src="/polish.js?v=3" defer></script>
+<link rel="stylesheet" href="/home.css?v=1798500001"><link rel="stylesheet" href="/polish.css?v=10"><script src="/polish.js?v=3" defer></script>
 <style>
 /* ===== Homepage styles, part 2 of 2. Loaded AFTER home.css and polish.css: the rules here override those files. Order matters; add new rules at the end. ===== */
 body.landing{display:block}
 #home{display:flex;flex-direction:column}
-/* the cave drawing and its caption; --sh is the screen height in page pixels (the page is zoomed on wide screens) */
+/* the cave drawing; --sh is the screen height in page pixels (the page is zoomed on wide screens) */
 .season{--sh:calc(100svh / var(--z,1) / var(--a11y-size,1));color:var(--accent);text-align:center;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}
 .cave-line{margin-top:clamp(24px,calc(var(--sh) * .05),64px)}
 .cave-line svg{width:min(1100px,100%,calc(var(--sh) * 1.1));height:auto;margin:0 auto}
@@ -216,9 +215,7 @@ body.landing{display:block}
 .landing-end{padding:8px 24px 40px}
 /* Dec 2: one continuous page. Hunting Season no longer fills its own screen, and shares the page colour, so there is no hard band or empty gap after the cards. */
 .landing .season{min-height:0;background:transparent;padding:clamp(40px,6vh,72px) 24px clamp(40px,6vh,72px)}
-/* Dec 2: the cave drawing ends on the tagline, so it reads as the lesson, not a hunt. */
-.cave-caption{margin:22px auto 0;text-align:center;font:400 clamp(20px,2vw,26px)/1.4 var(--serif);color:var(--accent)}.cave-caption span{display:block}.cave-caption span:first-child{color:var(--muted)}.cave-caption em{font-style:italic;color:var(--forest,var(--accent))}
-/* Dec 2: only the two options under the film, sitting near the top instead of floating mid-screen. */
+/* Dec 2: only the two options under the film, sitting near the top instead of floating mid-screen. Dec 3: the film left the homepage. */
 .landing #home{min-height:0!important;height:auto!important}
 .landing .land{flex:none;justify-content:flex-start;padding:clamp(56px,9vh,104px) 24px clamp(32px,5vh,64px)!important;gap:clamp(24px,4vh,44px)!important}
 /* Dec 3: more professional. A plain headline says what Stag Hunt is; cards are simpler; Hunting Season waits for January. */
@@ -256,10 +253,6 @@ body.landing{display:block}
 .landing .vp-data a::before{display:block!important;content:"";position:absolute;inset:0;z-index:-1;opacity:0;transform:none!important;height:auto!important;transition:opacity .45s!important;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(184,154,94,.20),rgba(184,154,94,.06) 45%,transparent 70%)!important}
 .landing .vp-data a:hover::before,.landing .vp-data a:focus-visible::before{opacity:1}
 .landing .vp-data{display:flex;flex-direction:column;align-items:center;gap:12px}
-.landing .vp-data .vmail{width:22px;height:16px;flex:none;align-self:center;fill:none;stroke:var(--gold);stroke-width:1.4;stroke-linejoin:round;overflow:visible}
-.landing .vp-data .vmail path{transition:transform .5s cubic-bezier(.34,1.4,.64,1);transform-origin:50% 0}
-.landing .vp-data a:hover .vmail path{transform:translateY(1.5px)}
-.rvjs .landing .doors.in + .vp-data a.vp-weekly{transition-delay:.6s}
 .landing .vp-data .vbars{width:22px;height:16px;flex:none;align-self:center;fill:var(--gold);overflow:visible}
 .landing .vp-data .vbars rect{transform-box:fill-box;transform-origin:50% 100%;transition:transform .6s cubic-bezier(.34,1.4,.64,1)}
 .landing .vp-data a:hover .vbars rect:nth-child(1),.rvjs .landing .doors.in + .vp-data a:hover .vbars rect:nth-child(1){transform:scaleY(1.6)}
@@ -287,21 +280,20 @@ body.landing{display:block}
 .landing .season{padding-top:clamp(24px,4vh,48px)!important}
 @media (max-width:600px){.landing .vp-end{flex-direction:column;align-items:center}.landing .vp-join{width:min(300px,100%)}}
 @media (prefers-reduced-motion:reduce){.landing .vp-join:hover{transform:none}}
-.landing .vp-why{font:400 clamp(16px,1.4vw,18px)/1.45 var(--serif);color:var(--gold-ink);text-align:center;margin:10px auto 40px!important;text-wrap:balance}
 /* Dec 7 (Jonathan: "what else can you do to be classy… do all").
    Card links: one even gold line under the words only (it used to sit at 55% width under part of them), darker on hover. */
 .landing .door .go::before{right:1.35em!important;transform:none!important;background:var(--gold-line)!important}
 .landing .door:hover .go::before,.landing .door:focus-visible .go::before{background:var(--gold)!important}
-/* The Data and Weekly strips keep their shape in any language: the label stays on one line, the sentence wraps evenly. */
+/* The Data pill keeps its shape in any language: the label stays on one line, the sentence wraps evenly. */
 .landing .vp-data a{align-items:center!important;max-width:min(100%,880px);box-sizing:border-box}
 .landing .vp-data .vk{white-space:nowrap;flex:none}
 .landing .vp-data .vt{text-wrap:balance;min-width:0}
 .landing .vp-data .vbars,.landing .vp-data svg{flex:none}
 @media (max-width:600px){.landing .vp-data .vk{white-space:normal}}
-/* Dec 7: Data + Weekly pills same width, centered as a pair; stacked cards under 880px */
+/* Dec 7: Data + Weekly pills same width, centered as a pair; stacked cards under 880px. Dec 9: the Weekly pill is gone, so the Data pill sits alone. */
 .landing .vp-data{display:grid!important;grid-template-columns:minmax(0,max-content);justify-content:center;gap:12px}
 .landing .vp-data a{width:100%;justify-content:center;margin:0!important}
-@media (max-width:880px){.landing .vp-data{grid-template-columns:minmax(0,440px)}.landing .vp-data a{display:block!important;text-align:center;border-radius:14px;padding:16px 22px!important;text-wrap:balance}.landing .vp-data .vbars,.landing .vp-data .vmail{display:block;margin:0 auto 10px}.landing .vp-data .vk{display:block;margin-bottom:8px;white-space:normal}}
+@media (max-width:880px){.landing .vp-data{grid-template-columns:minmax(0,440px)}.landing .vp-data a{display:block!important;text-align:center;border-radius:14px;padding:16px 22px!important;text-wrap:balance}.landing .vp-data .vbars{display:block;margin:0 auto 10px}.landing .vp-data .vk{display:block;margin-bottom:8px;white-space:normal}}
 /* Dec 7: on computers each bar fits its own text, same height; icon in a gold circle, label above the line, arrow in a gold ring */
 @media (min-width:881px){
 .landing .vp-data{display:flex!important;flex-direction:column;align-items:center;gap:14px}
@@ -317,30 +309,23 @@ body.landing{display:block}
 .landing .vp-data a svg{transition:background .4s,transform .5s cubic-bezier(.34,1.4,.64,1)}
 .landing .vp-data a:hover svg,.landing .vp-data a:focus-visible svg{background:color-mix(in srgb,var(--gold) 20%,var(--panel));transform:scale(1.08) rotate(-4deg)}
 .landing .vp-data a::after{animation:vp-ring 3.6s ease-out 2s infinite}
-.landing .vp-data a.vp-weekly::after{animation-delay:3.8s}
 .landing .vp-data a:hover::after{animation:none}
 @keyframes vp-ring{0%{box-shadow:0 0 0 0 rgba(184,154,94,.45)}60%,100%{box-shadow:0 0 0 10px rgba(184,154,94,0)}}
 }
 @media (prefers-reduced-motion:reduce){.landing .vp-data a::after{animation:none!important}.landing .vp-data a:hover svg{transform:none!important}}
-/* Dec 8: icon motion. Data bars rise left to right like a growing trend (shorter to taller) and regrow on hover. The envelope opens like mail: flap flips up, a letter slides out. Replaces the bar wiggle, the flap nudge and the icon tilt. */
+/* Dec 8: icon motion. Data bars rise left to right like a growing trend (shorter to taller) and regrow on hover. The envelope opens like mail: flap flips up, a letter slides out. Replaces the bar wiggle, the flap nudge and the icon tilt. Dec 9: the envelope went with the Weekly pill; the bars stay. */
 .landing .vp-data a:hover svg,.landing .vp-data a:focus-visible svg{transform:none!important;background:color-mix(in srgb,var(--gold) 10%,var(--panel))!important}
 .landing .vp-data a:hover .vbars rect:nth-child(n),.rvjs .landing .doors.in + .vp-data a:hover .vbars rect:nth-child(n),.landing .vp-data a:focus-visible .vbars rect:nth-child(n){transform:scaleY(1);animation:vb-grow .55s cubic-bezier(.22,.61,.36,1) both}
 .landing .vp-data a:hover .vbars rect:nth-child(2),.landing .vp-data a:focus-visible .vbars rect:nth-child(2){animation-delay:.09s}
 .landing .vp-data a:hover .vbars rect:nth-child(3),.landing .vp-data a:focus-visible .vbars rect:nth-child(3){animation-delay:.18s}
 .landing .vp-data a:hover .vbars rect:nth-child(4),.landing .vp-data a:focus-visible .vbars rect:nth-child(4){animation-delay:.27s}
 @keyframes vb-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-.landing .vp-data .vmail .bd,.landing .vp-data .vmail .fl{fill:color-mix(in srgb,var(--gold) 10%,var(--panel))}
-.landing .vp-data .vmail .lt{fill:var(--panel);transition:transform .45s cubic-bezier(.22,.61,.36,1)}
-.landing .vp-data .vmail .pk{transform:none!important}
-.landing .vp-data .vmail .fl{transform-box:view-box;transform-origin:11px 1.5px;transition:transform .45s cubic-bezier(.4,0,.2,1) .2s,fill 0s .35s}
-.landing .vp-data a:hover .vmail .fl,.landing .vp-data a:focus-visible .vmail .fl{transform:scaleY(-1);fill:transparent;transition:transform .45s cubic-bezier(.4,0,.2,1),fill 0s .2s}
-.landing .vp-data a:hover .vmail .lt,.landing .vp-data a:focus-visible .vmail .lt{transform:translateY(-6px);transition-delay:.3s}
-@media (prefers-reduced-motion:reduce){.landing .vp-data .vbars rect,.landing .vp-data .vmail *{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){.landing .vp-data .vbars rect{animation:none!important;transition:none!important}}
 /* Dec 8 (Jonathan approved): "Join free" and "Apply free" are buttons, not underlined links, so they read as the thing to click. No navy (Jonathan): cream with the gold line like the sign-in buttons, navy text, 48px tall for phones; fills gold on hover. Wording unchanged. */
 .landing .door .go{display:inline-flex;align-items:center;justify-content:center;align-self:center;min-height:48px;padding:0 28px;margin-top:6px;border:1px solid #B08D3E!important;border-radius:10px;background:var(--h-cream);color:var(--accent)!important;font:500 19px/1 var(--serif);font-style:normal;letter-spacing:.01em;box-shadow:0 1px 2px rgba(20,36,74,.06);transition:background-color .3s,color .3s,border-color .3s}
 .landing .door .go::before{display:none}
 .landing .door:hover .go,.landing .door:focus-visible .go{background:var(--gold-ink);border-color:var(--gold-ink)!important;color:#fff!important}
-/* Dec 8, motion (Jonathan: "more animations when you click", "like how the Weekly is radiating"): a gold ring pulses from each button now and then, the same ring as the Data and Weekly arrows; on click the button presses in, a light ripple spreads from the finger, a wider ring bursts out and the arrow slides away before the next page opens. */
+/* Dec 8, motion (Jonathan: "more animations when you click", "like how the Weekly is radiating"): a gold ring pulses from each button now and then, the same ring as the Data and Weekly arrows; on click the button presses in, a light ripple spreads from the finger, a wider ring bursts out and the arrow slides away before the next page opens. Dec 9: the quieter rules further down this block switch off both rings; the press, the ripple and the arrow slide remain. */
 .landing .door .go{position:relative;isolation:isolate;overflow:visible;transition:background-color .3s,color .3s,border-color .3s,transform .18s cubic-bezier(.34,1.4,.64,1)}
 .landing .door .go{animation:go-ring 3.6s ease-out 2.9s infinite}
 .landing .door + .door .go{animation-delay:4.7s}
@@ -362,7 +347,6 @@ body.landing{display:block}
 .landing .vp-what a.vp-price{color:inherit;text-decoration:underline;text-decoration-color:var(--gold-line);text-underline-offset:5px;text-decoration-thickness:1px}
 .landing .vp-what a.vp-price:hover{text-decoration-color:var(--gold)}
 .landing .vp-sub{font-style:normal!important;margin-bottom:40px!important}
-.landing .vp-why{font-style:italic}
 .landing .door-main .go{background:var(--gold-ink)!important;border-color:var(--gold-ink)!important;color:#fff!important}
 .landing .door-main:hover .go,.landing .door-main:focus-visible .go{background:var(--gold-ink)!important;border-color:var(--gold-ink)!important}
 @media (min-width:901px){.landing .ltext .doors{grid-template-columns:repeat(2,340px)!important}}
@@ -370,17 +354,8 @@ body.landing{display:block}
 .landing .hcurve{height:348px}
 .landing .sdcar::before{display:none}
 .landing .ltext{min-width:0;width:100%}
-.landing .htwrap{max-width:100%}
 .landing .htruth{max-width:900px;margin:clamp(64px,10vh,110px) auto 0;text-align:center}
 .landing .htruth h2{font:400 clamp(26px,2.6vw,34px)/1.2 var(--serif);color:var(--accent);margin:0 0 18px}
-.landing .htwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:left}
-.landing .htcmp{width:100%;min-width:720px;border-collapse:collapse;font:400 15px/1.45 var(--sans);color:var(--muted)}
-.landing .htcmp th,.landing .htcmp td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid var(--line)}
-.landing .htcmp thead th{font:500 11px/1.4 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.landing .htcmp tbody th{font:500 17px/1.3 var(--serif);color:var(--fg);width:140px}
-.landing .htcmp tbody tr:last-child th,.landing .htcmp tbody tr:last-child td{border-bottom:0}
-.landing .htcmp tr.us th,.landing .htcmp tr.us td{color:var(--fg);background:color-mix(in srgb,var(--gold) 10%,var(--panel))}
-.landing .htcmp tr.us th{font-weight:700}
 .landing .htnote{font:italic 400 16px/1.5 var(--serif);color:var(--muted);margin:14px auto 0!important}
 .landing .htmoney{margin-top:clamp(48px,7vh,72px)!important}
 .landing .htp{font:400 19px/1.6 var(--serif);color:var(--fg);max-width:640px;margin:0 auto!important;text-wrap:pretty}
@@ -401,23 +376,12 @@ body.landing{display:block}
 .landing .htq{margin-top:18px!important;color:var(--muted)}
 /* Dec 9 (Jonathan: "make the how it's different less loud... classy and soft"): no fills, no capitals, hairlines only;
    Stag Hunt's row is marked by a thin gold rule and navy text instead of a tinted band. */
+/* Dec 13: the comparison table has left the page, so its .htwrap and .htcmp styles went too. */
 .landing .htruth h2{font:400 clamp(24px,2.2vw,30px)/1.25 var(--serif)!important;color:var(--accent)}
-.landing .htwrap{border:0;max-width:820px;margin:0 auto}
-.landing .htcmp{font:400 14.5px/1.5 var(--serif);color:var(--muted);background:none}
-.landing .htcmp th,.landing .htcmp td{background:none!important;border:0!important;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)!important;padding:13px 14px!important;text-transform:none!important;letter-spacing:0!important;box-shadow:none!important}
-.landing .htcmp thead th{font:italic 400 14px/1.4 var(--serif)!important;color:var(--muted)!important;border-bottom:1px solid var(--gold-line)!important;padding-bottom:10px!important}
-.landing .htcmp tbody th{font:400 16px/1.4 var(--serif)!important;color:var(--fg)!important;width:150px}
-.landing .htcmp tbody td{font:400 15px/1.5 var(--serif)!important;color:var(--muted)!important}
-.landing .htcmp tbody tr:last-child th,.landing .htcmp tbody tr:last-child td{border-bottom:0!important}
-.landing .htcmp tr.us th,.landing .htcmp tr.us td{color:var(--accent)!important}
-.landing .htcmp tr.us th{font-weight:500!important;box-shadow:inset 2px 0 0 var(--gold-line)!important}
 .landing .htnote{font-size:14.5px!important;opacity:.85}
-.landing .htcmp{font-variant-numeric:lining-nums}
-/* Dec 9 (Jonathan approved): the same button names everywhere. Bottom matches the top; founders get one quiet line. */
+/* Dec 9 (Jonathan approved): the same button names everywhere. Bottom matches the top; founders get one quiet line. Later on Dec 9 that line became a third button, Apply free. */
 .landing .vp-join.vp-main{background:var(--gold-ink);border-color:var(--gold-ink);color:#fff}
 .landing .vp-join.vp-main:hover,.landing .vp-join.vp-main:focus-visible{background:var(--gold-ink);border-color:var(--gold-ink)}
-.landing .vp-apply{text-align:center;font:400 18px/1.4 var(--serif);color:var(--muted);margin:-18px auto clamp(36px,5vh,56px)!important}
-.landing .vp-apply a{color:var(--accent);text-decoration-color:var(--gold-line);text-underline-offset:4px}
 /* Dec 9 (Jonathan: "this page is too loud now"): quieter, same words. Smaller headline; no solid gold buttons (cream with a thin gold line,
    the darker one only on hover); no pulsing rings; softer card and pill borders; the hero sits closer together. */
 .landing .lhead{font-size:clamp(30px,3vw,42px)!important;line-height:1.18!important;max-width:680px!important;letter-spacing:-.005em}
@@ -514,11 +478,11 @@ body.landing{display:block}
       </figure></div></div></div><div class="scene" data-s="4"><figure class="sdeal sc-card sc-inv" aria-label="Step 4, invest">
         <div class="sd-top"><span class="sd-tag">Step 4 &middot; Invest</span><span class="sd-sec">Sample deal &middot; made up</span></div>
         <h2 class="sd-co">Invest in Fieldline Robotics</h2>
-        <p class="sd-one">Members invest straight with the company; Stag Hunt never touches the money.</p>
-        <div class="sc-field"><span>Where members invest</span><b>The founder&rsquo;s own link</b></div>
+        <p class="sd-one">Members invest straight with the company; Stag Hunt never holds or moves money.</p>
+        <div class="sc-field"><span>Where members invest</span><b>The founder's own link</b></div>
         <div class="sc-lab">Your check</div>
         <div class="sc-chips" role="group" aria-label="Your check"><button type="button" aria-pressed="true">$5,000</button><button type="button" aria-pressed="false">$10,000</button><button type="button" aria-pressed="false">$25,000</button></div>
-        <button type="button" class="sc-btn sc-go">Open the company&rsquo;s link <span aria-hidden="true">&rarr;</span></button>
+        <button type="button" class="sc-btn sc-go">Open the company's link <span aria-hidden="true">&rarr;</span></button>
         <p class="sc-done" aria-live="polite"></p>
       </figure></div></div>
       </div>
@@ -548,8 +512,8 @@ body.landing{display:block}
 </div>
 
 <section class="season" id="season" aria-label="Cave drawing">
-  <figure class="xv" style="--xvw:560px"><style>.xv{margin:56px auto 36px;max-width:var(--xvw,640px)}.xv .vf{position:relative;border:1px solid var(--line);background:#F9F7F2;border-radius:10px;overflow:hidden}.xv video{display:block;width:100%;height:auto;aspect-ratio:16/9}.xv figcaption{font:400 16.5px/1.5 var(--serif);color:var(--muted);text-align:center;margin-top:12px;text-wrap:balance}.xv .xv-play{position:absolute;left:50%;top:35.56%;width:16%;min-width:58px;aspect-ratio:1;transform:translate(-50%,-50%);border:0;padding:0;border-radius:50%;background:transparent;color:#14244A;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 5px -3px rgba(20,36,74,.3);cursor:pointer}.xv .xv-play[hidden],.xv .xv-badge[hidden]{display:none}.xv .xv-play::after,.xv .xv-play::before{content:none}.xv .xv-play svg{width:100%;height:100%}.xv .xv-badge{position:absolute;right:3%;top:4.5%;display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:var(--bg);font:500 15.5px/1 var(--serif);padding:7px 12px 7px 10px;border-radius:999px;pointer-events:none}.xv .xv-badge svg{width:11px;height:11px}.xv .vf.ready video{cursor:pointer}.xv .xv-play:focus-visible{outline:2px solid #14244A;outline-offset:4px}.xv .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(prefers-reduced-motion:no-preference){.xv .xv-play{transition:transform .2s ease-out}.xv .xv-play:hover{transform:translate(-50%,-50%) scale(1.06)}}</style><div class="vf"><video controls playsinline preload="none" poster="/video/why.jpg?v=dec12" width="1920" height="1080" aria-label="Video: why each member decides alone"><source src="/video/why.mp4?v=dec12" type="video/mp4"><track kind="captions" srclang="en" label="English" src="/video/why.vtt?v=dec12"><a href="/video/why.mp4?v=dec12">Open the video: why each member decides alone</a></video><button class="xv-play" type="button" hidden><span class="vh">Play the video: why each member decides alone</span><svg viewBox="-22.65 -22.65 45.3 45.3" aria-hidden="true" focusable="false"><defs><radialGradient id="xv-gloss" cx=".32" cy=".28" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".10"/></radialGradient></defs><circle r="22" fill="#fff" stroke="#3E5079" stroke-width="1.3"/><circle r="22" fill="url(#xv-gloss)"/><circle r="18.7" fill="none" stroke="#b89a5e" stroke-width=".6"/><g transform="scale(0.3564) translate(-51.5 -50)"><path d="M33.2 41.2 C36 31.4 42 22.4 50.2 16 C52.2 14.8 53.8 16.6 52.6 18.8 C46.8 25 41.8 33 38.8 43.2 Z" fill="#3E5079"/><path d="M15.5 47.5 C16.4 43 20.6 39.6 26 38.8 C28.4 38.5 30.6 38.6 32.4 39.2 C37.2 40.6 40.4 43.6 42.6 47.6 C46.6 52.2 52.6 54.4 60.4 54.4 C72.6 54.4 82.4 61.4 85.4 71.2 C87.4 78.2 84.2 84.4 77.4 86.4 C76 86.8 74.6 87 73 87 L40.6 87 C36.6 87 34.4 85 35.2 82 C36 77.4 35.2 72.4 32.4 67.6 C29.8 63 27.4 59.2 25 57 C21 55.6 17.4 53 16 50.2 Z" fill="#14244A"/><path d="M28.6 40.2 C28.4 30 31.6 20.2 37.8 12 C39.6 10.2 41.8 11.2 41 13.8 C37.2 21.8 35.2 30.8 35.4 41.2 Z" fill="#14244A"/><circle cx="85.6" cy="68" r="4.6" fill="#14244A"/><path d="M61 86.4 C58.4 77.6 64.4 68.2 75.8 68.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/><circle cx="23.4" cy="45.2" r="1.7" fill="#fff"/></g></svg></button><span class="xv-badge" aria-hidden="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.6 5.8v12.4L19 12z" fill="currentColor"/></svg>Watch · 0:29</span></div><script>(function(){[].forEach.call(document.querySelectorAll(".xv"),function(f){var v=f.querySelector("video"),b=f.querySelector(".xv-play"),g=f.querySelector(".xv-badge"),vf=f.querySelector(".vf");if(!v||!b||!v.play)return;function started(){b.hidden=true;if(g)g.hidden=true;vf.classList.remove("ready");v.controls=true;}v.controls=false;b.hidden=false;if(g)g.hidden=false;vf.classList.add("ready");v.addEventListener("click",function(){if(!v.controls)b.click();});b.addEventListener("click",function(){started();var p=v.play();if(p&&p.catch)p.catch(function(){});});v.addEventListener("play",started);v.addEventListener("error",function(){started();});});})();</script></figure>
-  <div class="vp-end"><a class="vp-join vp-main" href="/pricing/#setup">Get your deal flow set up</a><a class="vp-join" href="/login">Join free</a><a class="vp-join" href="/apply/">Apply free</a></div>
+  <figure class="xv" style="--xvw:560px"><style>.xv{margin:56px auto 36px;max-width:var(--xvw,640px)}.xv .vf{position:relative;border:1px solid var(--line);background:#F9F7F2;border-radius:10px;overflow:hidden}.xv video{display:block;width:100%;height:auto;aspect-ratio:16/9}.xv figcaption{font:400 16.5px/1.5 var(--serif);color:var(--muted);text-align:center;margin-top:12px;text-wrap:balance}.xv .xv-play{position:absolute;left:50%;top:35.56%;width:16%;min-width:58px;aspect-ratio:1;transform:translate(-50%,-50%);border:0;padding:0;border-radius:50%;background:transparent;color:#14244A;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 5px -3px rgba(20,36,74,.3);cursor:pointer}.xv .xv-play[hidden],.xv .xv-badge[hidden]{display:none}.xv .xv-play::after,.xv .xv-play::before{content:none}.xv .xv-play svg{width:100%;height:100%}.xv .xv-badge{position:absolute;right:3%;top:4.5%;display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:var(--bg);font:500 13px/1 Inter,system-ui,sans-serif;padding:7px 12px 7px 10px;border-radius:999px;pointer-events:none}.xv .xv-badge svg{width:11px;height:11px}.xv .vf.ready video{cursor:pointer}.xv .xv-play:focus-visible{outline:2px solid #14244A;outline-offset:4px}.xv .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(prefers-reduced-motion:no-preference){.xv .xv-play{transition:transform .2s ease-out}.xv .xv-play:hover{transform:translate(-50%,-50%) scale(1.06)}}</style><div class="vf"><video controls playsinline preload="none" poster="/video/why.jpg?v=dec12" width="1920" height="1080" aria-label="Video: why each member decides alone"><source src="/video/why.mp4?v=dec12" type="video/mp4"><track kind="captions" srclang="en" label="English" src="/video/why.vtt?v=dec12"><a href="/video/why.mp4?v=dec12">Open the video: why each member decides alone</a></video><button class="xv-play" type="button" hidden><span class="vh">Play the video: why each member decides alone</span><svg viewBox="-22.65 -22.65 45.3 45.3" aria-hidden="true" focusable="false"><defs><radialGradient id="xv-gloss" cx=".32" cy=".28" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".10"/></radialGradient></defs><circle r="22" fill="#fff" stroke="#3E5079" stroke-width="1.3"/><circle r="22" fill="url(#xv-gloss)"/><circle r="18.7" fill="none" stroke="#b89a5e" stroke-width=".6"/><g transform="scale(0.3564) translate(-51.5 -50)"><path d="M33.2 41.2 C36 31.4 42 22.4 50.2 16 C52.2 14.8 53.8 16.6 52.6 18.8 C46.8 25 41.8 33 38.8 43.2 Z" fill="#3E5079"/><path d="M15.5 47.5 C16.4 43 20.6 39.6 26 38.8 C28.4 38.5 30.6 38.6 32.4 39.2 C37.2 40.6 40.4 43.6 42.6 47.6 C46.6 52.2 52.6 54.4 60.4 54.4 C72.6 54.4 82.4 61.4 85.4 71.2 C87.4 78.2 84.2 84.4 77.4 86.4 C76 86.8 74.6 87 73 87 L40.6 87 C36.6 87 34.4 85 35.2 82 C36 77.4 35.2 72.4 32.4 67.6 C29.8 63 27.4 59.2 25 57 C21 55.6 17.4 53 16 50.2 Z" fill="#14244A"/><path d="M28.6 40.2 C28.4 30 31.6 20.2 37.8 12 C39.6 10.2 41.8 11.2 41 13.8 C37.2 21.8 35.2 30.8 35.4 41.2 Z" fill="#14244A"/><circle cx="85.6" cy="68" r="4.6" fill="#14244A"/><path d="M61 86.4 C58.4 77.6 64.4 68.2 75.8 68.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/><circle cx="23.4" cy="45.2" r="1.7" fill="#fff"/></g></svg></button><span class="xv-badge" aria-hidden="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.6 5.8v12.4L19 12z" fill="currentColor"/></svg>Watch · 0:29</span></div><script>(function(){[].forEach.call(document.querySelectorAll(".xv"),function(f){var v=f.querySelector("video"),b=f.querySelector(".xv-play"),g=f.querySelector(".xv-badge"),vf=f.querySelector(".vf");if(!v||!b||!v.play)return;function started(){b.hidden=true;if(g)g.hidden=true;vf.classList.remove("ready");v.controls=true;}v.controls=false;b.hidden=false;if(g)g.hidden=false;vf.classList.add("ready");v.addEventListener("click",function(){if(!v.controls)b.click();});b.addEventListener("click",function(){started();var p=v.play();if(p&&p.catch)p.catch(function(){});});v.addEventListener("play",started);v.addEventListener("error",function(){started();});});})();</script></figure>
+  <div class="vp-end"><a class="vp-join vp-main" href="/pricing/#setup">Set it up free</a><a class="vp-join" href="/login">Join free</a><a class="vp-join" href="/apply/">Apply free</a></div>
   <div class="cave-line">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="30 108 1440 292" role="img" aria-label="Cave drawing in one line: a hunter alone catches a hare, two archers hunt a stag together, and another hunter alone catches a hare" style="display: block">
 <style>@keyframes chflick{0%{opacity:.75}14%{opacity:.95}28%{opacity:.7}42%{opacity:1}57%{opacity:.8}71%{opacity:.92}85%{opacity:.72}100%{opacity:.75}}</style>
@@ -681,7 +645,7 @@ dt.querySelectorAll(".sc-chips button").forEach(function(b){b.addEventListener("
 var d=D[+b.dataset.k],bs=dt.querySelectorAll(".sc-stats b"),es=dt.querySelectorAll(".sc-bar em");bs[0].textContent=d[0];bs[1].textContent=d[2];bs[2].textContent=d[4];es[0].style.width=d[1]+"%";es[1].style.width=d[3]+"%";es[2].style.width=d[5]+"%";});});}
 var iv=L.querySelector(".sc-inv");if(iv){var amt="$5,000",ch=iv.querySelectorAll(".sc-chips button"),g=iv.querySelector(".sc-go"),dn=iv.querySelector(".sc-done");
 ch.forEach(function(b){b.addEventListener("click",function(){ch.forEach(function(o){o.setAttribute("aria-pressed",o===b?"true":"false")});amt=b.textContent;dn.textContent="";});});
-g.addEventListener("click",function(){dn.classList.remove("on");void dn.offsetWidth;dn.textContent="In Stag Hunt this opens the founder’s own page, where you invest "+amt+" directly.";dn.classList.add("on");});}
+g.addEventListener("click",function(){dn.classList.remove("on");void dn.offsetWidth;dn.textContent="In Stag Hunt this opens the founder's own page, where you invest "+amt+" directly.";dn.classList.add("on");});}
 })();</script>
 <script>/* Dec 8: click motion on Join free / Apply free; the next page opens after it plays (0.33s). New-tab clicks and reduced motion go straight through. */
 (function(){var rm=matchMedia("(prefers-reduced-motion: reduce)");document.querySelectorAll(".landing .door").forEach(function(a){a.addEventListener("click",function(e){if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button||rm.matches)return;var g=a.querySelector(".go");if(!g)return;e.preventDefault();var r=g.getBoundingClientRect(),d=Math.max(r.width,r.height),x=(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)?e.clientX-r.left:r.width/2,y=(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)?e.clientY-r.top:r.height/2,c=document.createElement("span"),s=document.createElement("span");c.className="clip";s.className="rip";s.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(x-d/2)+"px;top:"+(y-d/2)+"px";c.appendChild(s);g.appendChild(c);a.classList.add("went");setTimeout(function(){location.href=a.href},330);});});
