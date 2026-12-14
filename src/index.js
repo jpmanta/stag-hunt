@@ -1415,11 +1415,18 @@ async function applyFounder(request, env, ctx) {
       mailPara(`Hi ${escHtml(a.founder_name.split(" ")[0])}. We got your application for <b>${escHtml(a.company)}</b>.${a.firm_user_id ? ` As you asked, we also sent it to ${escHtml(firm.name)}.` : ""} Members whose check size fits your round can now read it. If one of them wants to talk, they may email you to set up a call.`) +
       mailNote("No reply doesn't mean the company is bad, only that it didn't fit what members invest in. Stag Hunt doesn't invest; each member decides alone.", 0)));
   await notify(env, { type: "changed", what: "inbound" });
-  // Dec 3: admins get an email for every founder application (company and sector only; the rest is in Inbound).
+  // Dec 3: admins get an email for every founder application (company and sector; the rest is in Inbound).
+  // Dec 14 (Jonathan): if the founder did the spoken interview, the email carries its written transcript too.
+  // Only sent applications reach here, so this matches the privacy page (admins can read sent transcripts).
+  const said = a.interview_id ? await env.DB.prepare("SELECT transcript, duration_secs FROM interviews WHERE id = ?").bind(a.interview_id).first() : null;
+  const mins = said?.duration_secs ? ` (${Math.max(1, Math.round(said.duration_secs / 60))} min)` : "";
   await emailAdmins(env, `Stag Hunt: founder application from ${a.company}`,
-    `${a.founder_name} applied for ${a.company}${a.sector ? " (" + a.sector + ")" : ""}.\n\nIt's in Inbound: https://staghunts.com/app#/inbound`,
+    `${a.founder_name} applied for ${a.company}${a.sector ? " (" + a.sector + ")" : ""}.\n\nOpen it: ${appLink(appId)}` +
+      (said?.transcript ? `\n\nInterview transcript${mins}:\n\n${said.transcript}` : ""),
     mailKicker("Founder application") + mailTitle(escHtml(a.company)) + mailNote(escHtml(a.founder_name + (a.sector ? " · " + a.sector : ""))) +
-    mailBtn("https://staghunts.com/app#/inbound", "Open Inbound")).catch(() => {});
+    mailBtn(appLink(appId), "Open the application") +
+    (said?.transcript ? `<tr><td style="padding-top:26px"></td></tr>` + mailKicker(`Interview transcript${mins}`) +
+      `<tr><td align="left" style="padding:0 0 14px;font:15px/1.6 Georgia,serif;color:#2E3445;text-align:left;white-space:pre-wrap">${escHtml(said.transcript)}</td></tr>` : "")).catch(() => {});
   return json({ ok: true });
 }
 
