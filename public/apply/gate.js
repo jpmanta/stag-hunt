@@ -40,6 +40,10 @@
     btn.disabled = true; say("Checking…");
     try { const d = await post("/api/founder/verify", { id, code: document.getElementById("g-code").value });
       try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (x) {} say(""); open(d); }
-    catch (err) { say(err.message, true); } finally { btn.disabled = false; }
+    catch (err) { if (!fromOtherTab()) say(err.message, true); } finally { btn.disabled = false; }
   });
+  // Dec 14 (Jonathan's test: "That code has expired" right after a fresh code): the email's button opens a new tab,
+  // which uses the code up and signs in there. This tab then follows: the pass is shared on the device.
+  function fromOtherTab() { let p = null; try { p = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (x) {} if (!p || !p.pass) return false; say(""); open(p); return true; }
+  addEventListener("storage", (e) => { if (e.key === KEY && e.newValue && root.classList.contains("gated")) fromOtherTab(); });
 })();
