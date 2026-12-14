@@ -1640,7 +1640,7 @@ function shareTrackPanel() {
   const box = $("#sharetrack"); if (!box) return;
   box.innerHTML = `<div class="ph"><h3>Your record is sealed</h3></div><div class="pb stack">
     <div class="small muted">Your track record is shown only to signed-in members of Stag Hunt.</div>
-    <div class="small muted">Every call you make is sealed into a chained record that nobody, Stag Hunt included, can change without it showing. <a href="/api/me/ledger" download>Download your record</a> and check it any time with the <a href="https://github.com/jpmanta/stag-hunt/blob/main/scripts/verify-record.mjs" target="_blank" rel="noopener">public checker</a>.</div>
+    <div class="small muted">Every call you make is sealed into a chained record that nobody, Stag Hunt included, can change without it showing. <a href="/api/me/ledger" download>Download your record</a> and check it any time with the <a href="/verify-record.mjs" download>public checker</a> (run it with Node 18 or newer).</div>
   </div>`;
 }
 
