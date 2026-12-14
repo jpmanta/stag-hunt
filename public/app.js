@@ -1092,6 +1092,8 @@ const PLAQUE = { unicorn: ["Stag", "$1B", "stag"], white_swan: ["White Swan", "$
 function plaque(f, small) {
   const [name, amount, kind] = PLAQUE[f.outcome] || PLAQUE.unicorn;
   if (small) return `<span class="plq-s ${kind}" title="${name}: a company they shared first reached ${amount}">${name}</span>`;
+  if (f.goal) return `<div class="plq ${kind} goal"><div class="plq-face"><div class="plq-kick">Stag Hunt</div><div class="plq-amt">${amount}</div><div class="plq-name">${name}</div>
+    <div class="plq-date">Share a company first.<br>When it reaches ${amount}, this is yours.</div></div><div class="plq-holo" aria-hidden="true"></div></div>`;
   const co = f.company ? (f.id ? `<a href="#/deals/${esc(f.id)}">${esc(f.company)}</a>` : esc(f.company)) : "A company in another hunt";
   return `<div class="plq ${kind}"><div class="plq-face"><div class="plq-kick">Stag Hunt</div><div class="plq-amt">${amount}</div><div class="plq-name">${name}</div>
     <div class="plq-co">${co}</div><div class="plq-date">Shared ${date(f.at)}${f.earned ? `<br>Earned ${date(f.earned)}` : ""}</div></div><div class="plq-holo" aria-hidden="true"></div></div>`;
@@ -1312,7 +1314,8 @@ async function viewStags(_, seq) {
             <div><div class="slaward-name">${esc(them.name)}</div>${them.deals.map((d) => `<div>${dealLabel(d)}</div>`).join("")}</div></div></details>`; }).join("")
           : '<div class="faint small">No matches yet. A hunt plays once it and another hunt both have outcomes in the same season.</div>'}</div></details>`; }).join("")
       : '<div class="faint" style="padding:10px 0">No hunt has a known outcome yet.</div>'}</div>`;
-  const firstCalls = me.first.length ? `<div class="plqs">${me.first.map((f) => plaque(f)).join("")}</div>` : "";
+  // Dec 13: before you hold any, the three plaques show softly as ones to earn.
+  const firstCalls = `<div class="plqs">${me.first.length ? me.first.map((f) => plaque(f)).join("") : ["unicorn", "white_swan", "black_swan"].map((o) => plaque({ outcome: o, goal: true })).join("")}</div>`;
   const progress = (have, label) => have >= N ? "" : `<div class="small" style="margin-top:6px">${label}: <b>${have} of ${N}</b> known outcomes until you're ranked.</div>
     <div style="height:6px;border-radius:3px;background:var(--line,#e5e0d5);margin-top:4px;overflow:hidden"><div style="height:100%;width:${Math.round((have / N) * 100)}%;background:var(--gold,#c9a877)"></div></div>`;
   $("#view").innerHTML = `<style>.slmast{text-align:center;padding:8px 0 22px;border-bottom:2px solid var(--fg);margin-bottom:22px}
@@ -1351,7 +1354,7 @@ async function viewStags(_, seq) {
       background:radial-gradient(circle at var(--mx,30%) var(--my,20%),rgba(255,255,255,.8),transparent 38%),
         linear-gradient(115deg,transparent 20%,#ff8bd0 32%,#8be3ff 42%,#b8ff9a 52%,#ffe48b 62%,transparent 75%);
       background-size:100% 100%,220% 220%;background-position:0 0,var(--mx,30%) var(--my,30%);transition:background-position .2s}
-    .plq.black .plq-holo{opacity:.22}
+    .plq.black .plq-holo{opacity:.22}.plq.goal{opacity:.6;box-shadow:none}.plq.goal:hover{opacity:.85}
     .plq-s{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:5px 9px;border-radius:999px;vertical-align:middle;
       background:linear-gradient(110deg,var(--a),var(--b) 45%,var(--sh,#fff8) 50%,var(--b) 55%,var(--a));background-size:250% 100%;animation:plqs 6s linear infinite}
     .plq-s.stag{--a:#e9d6a6;--b:#c9a877;color:#3a2a0e}.plq-s.white{--a:#ffffff;--b:#e6e8ee;color:#14244A;box-shadow:inset 0 0 0 1px #d0d4dc}.plq-s.black{--a:#2a2d35;--b:#0b0c10;--sh:#5a5f6b;color:#f4f4f6}
@@ -1391,7 +1394,7 @@ async function viewStags(_, seq) {
         return `<div style="margin-top:10px">${k.current ? `Sharing streak: <b>${k.current} ${k.current === 1 ? "month" : "months"}</b>.${k.this_month ? " This month counts." : ` Share a deal this month to make it ${k.current + 1}.`}`
           : `Share a deal this month to start a sharing streak.${k.best >= 2 ? ` Your best so far: ${k.best} months.` : ""}`} <a href="#/deals/new">Share a deal</a></div>`; })()}
       ${progress(me.shared, "The Swan List")}${progress(me.n, "Your call rating")}
-      ${firstCalls ? `<div style="margin-top:14px"><b>Your plaques</b></div>${firstCalls}` : ""}
+      <div style="margin-top:14px"><b>${me.first.length ? "Your plaques" : "Plaques to earn"}</b></div>${firstCalls}
     </div></div>
     <div class="panel" style="margin-bottom:16px"><div class="ph"><h3>Hunting Season ${g.season}</h3></div><div class="pb">
       ${g.seasonList.length ? `<div class="tablewrap"><table class="mtable gtable"><thead><tr><th class="num">#</th><th>Member</th><th class="num" title="Change in call rating from outcomes known this season">Points</th><th class="num" title="Calls with an outcome known this season">Calls</th></tr></thead><tbody>
@@ -2308,7 +2311,7 @@ async function viewHelp() {
     ${groups.map(([t, ids]) => `<section class="helpgroup"><div class="helplabel">${t}</div><div class="panel helplist">${ids.map(row).join("")}</div></section>`).join("")}
     <p class="small muted helpnone" hidden>Nothing matches. Try another word, or <a href="/contact/">contact support</a>.</p>
     <div class="helpmore">
-      <a class="panel" href="/learn/how-it-works/walkthrough-investors.mp4?v=dec13" target="_blank" rel="noopener"><b>Prefer to watch?</b><span>A short walkthrough of the whole app.</span></a>
+      <a class="panel" href="/learn/how-it-works/walkthrough-investors.mp4?v=dec13f" target="_blank" rel="noopener"><b>Prefer to watch?</b><span>A short walkthrough of the whole app.</span></a>
       <a class="panel" href="/contact/"><b>Still stuck?</b><span>Send us a note through Contact support.</span></a>
     </div></div>`;
   const q = $("#helpq"), items = $$(".helpq");
@@ -2417,7 +2420,7 @@ function showStatement(canClose = false) {
 }
 // One quiet empty state everywhere: a short serif line, one sentence, at most one next step.
 // Dec 13: the members' walkthrough, one copy for the Getting started card and the "You're in" screen (Jonathan: the first thing a new account sees).
-const WT = "/learn/how-it-works/walkthrough-investors", WT_V = "dec13";
+const WT = "/learn/how-it-works/walkthrough-investors", WT_V = "dec13f";
 const walkthroughVideo = (pre = "none", flush = false) => `<div class="wtvid"${flush ? ' style="padding:0;margin:4px 0 18px"' : ""}><video controls preload="${pre}" playsinline poster="${WT}.jpg?v=${WT_V}" src="${WT}.mp4?v=${WT_V}"><track kind="captions" srclang="en" label="English" src="${WT}.vtt?v=${WT_V}"></video><p class="small muted">A short walkthrough of how to use Stag Hunt.</p></div>`;
 const emptyState = (title, line = "", action = "") => `<div class="empty"><div class="et">${title}</div>${line ? `<p>${line}</p>` : ""}${action}</div>`;
 const dealsOpenOn = () => state.me.deals_open_at ? new Date(state.me.deals_open_at * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric" }) : "";
