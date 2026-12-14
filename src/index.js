@@ -1,6 +1,7 @@
 // Stag Hunt: a new way to invest, on Cloudflare Workers + D1 + Durable Objects + Email Service.
 export { Hub } from "./hub.js";
 import { makePass, readPass } from "./founder-pass.js";
+import { seasonOf, nextSeason } from "./season.js";
 import { generateRegistrationOptions, verifyRegistrationResponse, generateAuthenticationOptions, verifyAuthenticationResponse } from "@simplewebauthn/server";
 import { isoBase64URL } from "@simplewebauthn/server/helpers";
 import { videoPart } from "./video-part.js";
@@ -202,6 +203,8 @@ async function route(request, env, ctx, url) {
   if (m === "POST" && p === "/api/founder/code") return founderCode(request, env);
   if (m === "POST" && p === "/api/founder/verify") return founderVerify(request, env);
   if (m === "GET" && p === "/api/founder/apps") return founderApps(request, env);
+  if (m === "GET" && (mt = p.match(/^\/api\/founder\/apps\/([0-9a-f-]{36})\/full$/))) return founderAppFull(request, env, mt[1]);
+  if (m === "POST" && (mt = p.match(/^\/api\/founder\/apps\/([0-9a-f-]{36})\/note$/))) return founderNote(request, env, mt[1]);
   if (m === "POST" && (mt = p.match(/^\/api\/founder\/apps\/([0-9a-f-]{36})$/))) return founderEditApp(request, env, mt[1]);
   if (m === "POST" && (mt = p.match(/^\/api\/founder\/apps\/([0-9a-f-]{36})\/withdraw$/))) return founderWithdraw(request, env, mt[1]);
   if (m === "POST" && p === "/api/apply") return applyFounder(request, env, ctx);
@@ -1391,11 +1394,17 @@ async function founderApps(request, env) {
   const email = await founderEmail(request, env);
   if (!email) return NEED_EMAIL();
   const { results } = await env.DB.prepare(`SELECT a.id, a.company, a.one_liner, a.website, a.deck_url, a.video_url, a.raise_amount, a.valuation_cap,
-      a.min_check, a.deadline, a.status, a.created_at, a.firm_user_id IS NOT NULL AS firm,
+      a.min_check, a.deadline, a.status, a.created_at, a.firm_user_id IS NOT NULL AS firm, a.season, a.prev_id, a.what_changed,
+      (SELECT json_group_array(json_object('body', u.body, 'created_at', u.created_at)) FROM (SELECT body, created_at FROM app_updates WHERE application_id = a.id ORDER BY created_at) u) AS notes,
       (SELECT json_object('status', c.status, 'starts_at', c.starts_at, 'meet_url', c.meet_url, 'token', c.token)
          FROM founder_calls c WHERE c.application_id = a.id AND c.status IN ('offered','booked','other_times') ORDER BY c.created_at DESC LIMIT 1) AS call
     FROM applications a WHERE a.founder_email = ? ORDER BY a.created_at DESC LIMIT 50`).bind(email).all();
-  return json({ email, apps: results.map((a) => ({ ...a, firm: !!a.firm, call: a.call ? JSON.parse(a.call) : null })) });
+  const season = seasonOf(now()), apps = results.map((a) => ({ ...a, season: a.season || seasonOf(a.created_at), firm: !!a.firm,
+    call: a.call ? JSON.parse(a.call) : null, notes: JSON.parse(a.notes || "[]") }));
+  // A company can apply again once the season has turned; only its newest application offers it.
+  const seen = new Set();
+  for (const a of apps) { const k = a.company.toLowerCase(); a.again = !seen.has(k) && !a.firm && a.season !== season && a.status !== "posted"; seen.add(k); }
+  return json({ email, season, next: nextSeason(season), apps });
 }
 
 async function ownApp(request, env, id) {
@@ -1425,6 +1434,28 @@ async function founderEditApp(request, env, id) {
   return json({ ok: true });
 }
 
+// Everything the founder wrote, to fill the form when they apply again next season.
+async function founderAppFull(request, env, id) {
+  const email = await founderEmail(request, env);
+  if (!email) return NEED_EMAIL();
+  const a = await env.DB.prepare("SELECT * FROM applications WHERE id = ? AND founder_email = ?").bind(id, email).first();
+  if (!a) throw new HttpError(404, "not_found", "We couldn't find that application.");
+  for (const k of ["claimed_by", "claimed_at", "deal_id", "status", "interview_id", "firm_user_id", "firm_consent_at", "min_tier", "created_at", "season", "prev_id", "what_changed", "founder_email"]) delete a[k];
+  for (const k of ["technical", "repeat_founder"]) a[k] = a[k] === 1 ? "yes" : a[k] === 0 ? "no" : "";   // the form's yes/no picks
+  return json({ application: a });
+}
+
+// A short progress note after applying ("Signed our first customer"). Members who can see the application see it.
+async function founderNote(request, env, id) {
+  const { a, res } = await ownApp(request, env, id); if (res) return res;
+  if (!(await allow(env, `fnote:${id}`, 5, 86400))) bad("That's plenty of notes for today. Add more tomorrow.", "rate_limited");
+  const body = clean((await readJson(request)).body, 600);
+  if (!body) bad("Write a short note first.");
+  await env.DB.prepare("INSERT INTO app_updates (id, application_id, body, created_at) VALUES (?, ?, ?, ?)").bind(crypto.randomUUID(), a.id, body, now()).run();
+  await notify(env, { type: "changed", what: "inbound", id });
+  return json({ ok: true });
+}
+
 async function founderWithdraw(request, env, id) {
   const { a, res } = await ownApp(request, env, id); if (res) return res;
   const booked = await env.DB.prepare("SELECT id FROM founder_calls WHERE application_id = ? AND status IN ('booking','booked')").bind(id).first();
@@ -1433,6 +1464,7 @@ async function founderWithdraw(request, env, id) {
   await env.DB.batch([
     env.DB.prepare("UPDATE founder_calls SET status = 'canceled', updated_at = ? WHERE application_id = ? AND status IN ('offered','other_times')").bind(now(), id),
     ...(a.interview_id ? [env.DB.prepare("UPDATE interviews SET transcript = NULL, fields = NULL, ip_hash = NULL, conversation_id = NULL WHERE id = ?").bind(a.interview_id)] : []),
+    env.DB.prepare("DELETE FROM app_updates WHERE application_id = ?").bind(id),
     env.DB.prepare("DELETE FROM applications WHERE id = ?").bind(id),
   ]);
   await notify(env, { type: "changed", what: "inbound", id });
@@ -1488,8 +1520,15 @@ async function applyFounder(request, env, ctx) {
   if (iv ? a.video_url && !/^https:\/\//i.test(a.video_url) : !a.video_url || !/^https:\/\//i.test(a.video_url)) bad("Add a link to your one-minute video.");
   if (a.deck_url && !/^https:\/\//i.test(a.deck_url)) bad("The deck link should start with https://");
   if (b.meets_standard !== true) bad("Confirm the company meets our standard.");
-  const dup = await env.DB.prepare("SELECT 1 FROM applications WHERE founder_email = ? AND lower(company) = lower(?) AND created_at > ?").bind(a.founder_email, a.company, now() - 30 * 86400).first();
-  if (dup) return json({ ok: true });                             // already have it
+  // Dec 14: one application per company per Hunting Season (src/season.js), like a YC batch but with no deadline.
+  a.season = seasonOf(now());
+  const dup = await env.DB.prepare("SELECT 1 FROM applications WHERE founder_email = ? AND lower(company) = lower(?) AND status != 'replaced' AND (season = ? OR (season IS NULL AND created_at > ?))")
+    .bind(a.founder_email, a.company, a.season, now() - 90 * 86400).first();
+  if (dup) bad(`You've already applied with ${a.company} this season. You can update it or add a note from your applications page, or apply again next season.`, "already_applied");
+  // Applying again: the earlier application must be this founder's, and they say what's changed since.
+  const prev = typeof b.prev_id === "string" && /^[0-9a-f-]{36}$/.test(b.prev_id)
+    ? await env.DB.prepare("SELECT id, status FROM applications WHERE id = ? AND founder_email = ?").bind(b.prev_id, a.founder_email).first() : null;
+  if (prev) { a.prev_id = prev.id; a.what_changed = clean(b.what_changed, 800); if (!a.what_changed) bad("Add what's changed since last time."); }
   // Each address gets at most two receipts a day, so the form can't be used to send mail to someone over and over.
   if (!(await allow(env, `apply-to:${a.founder_email}`, 2, 86400))) return json({ error: "rate_limited", message: "We already have applications from this email today. Try again tomorrow." }, 429);
   // Dec 10: applied through a firm's link. The application goes to that firm only if the founder ticked the box.
@@ -1505,6 +1544,8 @@ async function applyFounder(request, env, ctx) {
   a.end_state ??= ""; a.flywheel ??= "";
   const appId = crypto.randomUUID();
   await insertRow(env, "applications", { id: appId, ...a, created_at: now() }).run();
+  // The new season's application takes the earlier one's place in the pool, unless a member is already talking to them.
+  if (prev && prev.status === "open") await env.DB.prepare("UPDATE applications SET status = 'replaced' WHERE id = ? AND status = 'open'").bind(prev.id).run();
   if (a.firm_user_id) ctx.waitUntil(sendToFirm(env, firm, { id: appId, ...a }).catch((e) => console.error("firm send", e)));
   if (a.firm_user_id) {
     await sendMail(env, a.founder_email, `We got your application: ${a.company}`,
@@ -1559,6 +1600,11 @@ async function getApplication(env, me, id) {
   const a = await env.DB.prepare(APP_SQL + " WHERE a.id = ?").bind(id).first();
   if (!a || (!seesApp(me, a) && me.role !== "admin")) throw new HttpError(404, "not_found", "Application not found.");
   const mine = a.claimed_by === me.id;
+  // Dec 14: the season, the season they applied before (progress is the best signal), and their notes since.
+  a.season ||= seasonOf(a.created_at);
+  const before = a.prev_id ? await env.DB.prepare("SELECT season, created_at FROM applications WHERE id = ?").bind(a.prev_id).first() : null;
+  if (before) a.prev_season = before.season || seasonOf(before.created_at);
+  a.notes = (await env.DB.prepare("SELECT body, created_at FROM app_updates WHERE application_id = ? ORDER BY created_at").bind(id).all()).results;
   a.to_me = sentToMe(me, a);
   if (!mine && !a.to_me && me.role !== "admin") delete a.founder_email;   // one member reaches out, not twelve
   delete a.firm_user_id;
@@ -2817,11 +2863,11 @@ async function purgeFounderData(env, t) {
       AND NOT EXISTS (SELECT 1 FROM applications a WHERE a.interview_id = interviews.id) LIMIT 40`).bind(t - REC_KEEP_DAYS * 86400).all()).results;
   for (const iv of unsent) if (await elDelete(iv.conversation_id)) await clear(iv.id).run();
   const old = (await env.DB.prepare(`SELECT a.id, a.interview_id, i.conversation_id FROM applications a LEFT JOIN interviews i ON i.id = a.interview_id
-      WHERE a.status = 'open' AND a.claimed_by IS NULL AND a.deal_id IS NULL AND a.created_at < ?
+      WHERE a.status IN ('open','replaced') AND a.claimed_by IS NULL AND a.deal_id IS NULL AND a.created_at < ?
       AND NOT EXISTS (SELECT 1 FROM deals d WHERE d.application_id = a.id) LIMIT 40`).bind(t - APP_KEEP_DAYS * 86400).all()).results;
   for (const a of old) {
     if (!(await elDelete(a.conversation_id))) continue;
-    const ops = [env.DB.prepare("DELETE FROM applications WHERE id = ?").bind(a.id)];
+    const ops = [env.DB.prepare("DELETE FROM app_updates WHERE application_id = ?").bind(a.id), env.DB.prepare("DELETE FROM applications WHERE id = ?").bind(a.id)];
     if (a.interview_id) ops.unshift(clear(a.interview_id));
     await env.DB.batch(ops);
   }

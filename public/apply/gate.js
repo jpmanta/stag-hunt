@@ -24,6 +24,7 @@
     catch (err) { say(err.message, true); } finally { btn.disabled = false; }
   });
   // Dec 14: the email's button lands here with #fc=<id>.<code>; it is checked at once and wiped from the address bar.
+  addEventListener("hashchange", () => { if (/^#fc=/.test(location.hash)) location.reload(); });
   const fc = /^#fc=([0-9a-f-]{36})\.(\d{6})$/.exec(location.hash);
   if (fc) {
     history.replaceState(null, "", location.pathname + location.search);
