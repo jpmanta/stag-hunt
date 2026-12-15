@@ -1173,3 +1173,9 @@ svg .i-neck,svg .i-beak{transform-box:fill-box;transform-origin:70% 100%}
 @keyframes i-ease{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
 @keyframes i-glide{0%,100%{transform:translateX(0)}50%{transform:translateX(-2px)}}
 @keyframes i-lift-neck{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
+/* Dec 15: the app's Data page (viewData in app.js). "Soon" beside Data in the side menu; the dashboard itself is /pricing/dash.css. */
+.nav .navsoon{margin-left:auto;font:500 11px/1 var(--serif);letter-spacing:.04em;color:var(--gold-ink);border:1px solid var(--gold-line);border-radius:99px;padding:3px 8px}
+.datastatus .pb p,.datasample .pb p{margin:0 0 10px;max-width:68ch}
+.datastatus.paid{border-color:var(--gold-line)}
+.datasample .datawarn{font:400 16px/1.5 var(--serif);color:var(--muted);text-align:center;max-width:none!important;margin:0 0 18px!important}
+.datasample #dash{margin-top:4px}

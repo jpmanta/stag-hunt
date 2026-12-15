@@ -318,4 +318,6 @@ host.appendChild(bar);
 bar.addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b||b.getAttribute("aria-pressed")==="true")return;
   bar.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));if(cur)cur();cur=mount(b.dataset.t)});
 cur=mount("venture");
+/* Dec 15: the member app opens this on its Data page and calls this when you leave the page. */
+window.shDashStop=()=>{if(cur)cur();cur=null;bar.remove();window.shDashStop=null};
 })();

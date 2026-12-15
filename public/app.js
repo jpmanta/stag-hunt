@@ -195,6 +195,7 @@ const ICONS = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
   inbox: '<path d="M4 13 6.5 5h11L20 13v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',
   chart: '<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
+  trend: '<path d="M4 20h16"/><path d="M5 15.5 9.5 11l3 2.5L19 7"/><path d="M15 7h4v4"/>',
   more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>',
 };
@@ -210,13 +211,14 @@ function renderNav() {
   const items = [
     ["#/deals", "deals", "Deals"], ["#/deals/new", "plus", "Share a deal"], ["#/inbound", "inbox", "Applications"],
     "-", ["#/history", "chart", "Your record"], ...(seesSwans() ? [["#/stags", "swan", "Swan List"]] : []), ["#/hunts", "hunts", "Hunts"],
+    ["#/data", "trend", "Data", '<span class="navsoon">Soon</span>'],   // Dec 15: Stag Hunt Data, not open yet
   ];
   if (state.me.role === "admin") items.push(["#/admin", "admin", "Admin"]);
   $("#nav").innerHTML = items.map((it) => {
     if (it === "-") return '<div class="sep"></div>';
-    const [href, ic, label] = it;
+    const [href, ic, label, tag = ""] = it;
     const on = href === "#/" ? cur === "#/" || cur === "" : href === "#/deals" ? onDeals(cur) : cur.startsWith(href);
-    return `<a href="${href}" class="${on ? "on" : ""}">${icon(ic)}${label}</a>`;
+    return `<a href="${href}" class="${on ? "on" : ""}">${icon(ic)}${label}${tag}</a>`;
   }).join("") + `<div class="sep"></div><a href="#/help" class="nav-help ${cur.startsWith("#/help") ? "on" : ""}">${icon("help")}Help</a><a href="/" class="nav-site" title="The public site: how it works, pricing, the paper">${icon("book")}Stag Hunt site</a><a href="#/profile" class="nav-profile ${cur.startsWith("#/profile") ? "on" : ""}">${icon("user")}Profile</a>`;
   renderTabbar();
 }
@@ -229,7 +231,7 @@ function renderTabbar() {
     t("#/inbound", "inbox", "Applications", cur.startsWith("#/inbound")) +
     `<a href="#/deals/new" class="share ${cur === "#/deals/new" ? "on" : ""}" aria-label="Share a deal"><span class="ic">${icon("plus")}</span><span>Share</span></a>` +
     t("#/hunts", "hunts", "Hunts", /^#\/(hunts|members)/.test(cur)) +
-    `<button type="button" id="more" class="${/^#\/(admin|profile|history|help|stags)/.test(cur) ? "on" : ""}">${icon("more")}<span>More</span></button>`;
+    `<button type="button" id="more" class="${/^#\/(admin|profile|history|help|stags|data)/.test(cur) ? "on" : ""}">${icon("more")}<span>More</span></button>`;
   bar.querySelector("#more").onclick = () => $("#app").classList.toggle("menu");
   bar.querySelectorAll("a.on").forEach((a) => a.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" })));
 }
@@ -275,6 +277,7 @@ const routes = [
   [/^#\/history$/, viewHistory],
   [/^#\/stags$/, (m, seq) => (seesSwans() ? viewStags(m, seq) : (location.hash = "#/"))],
   [/^#\/help$/, viewHelp],
+  [/^#\/data$/, viewData],
 ];
 let renderSeq = 0;
 let lastPath = null;
@@ -282,6 +285,7 @@ async function router() {
   const seq = ++renderSeq;
   const path = location.hash.split("?")[0].replace(/#(score|hunt|lookback)$/, "");
   state.refresh = null;
+  if (window.shDashStop) window.shDashStop();   // the Data page's sample dashboard, if it was open
   $("#app").classList.remove("menu");
   const view = $("#view");
   const moved = path !== lastPath; lastPath = path;   // a new page arrives; a live refresh of the same page doesn't
@@ -1770,6 +1774,44 @@ async function viewHunts(_, seq) {
   live(router, (ev) => ev.what === "hunts");
 }
 
+// ------------------------------------------------------------ Data (Dec 15)
+// Jonathan: a Data page in the side menu, open to people who bought Stag Hunt Data, with a preview for everyone else
+// "so it's like a tease". Data isn't open yet (see /pricing/#data), so nobody gets real Data here yet:
+// - paid their first month (data_locks, matched by sign-in email): an honest "not open yet" card with what they paid for;
+// Dec 15 (Jonathan): no free Data for members who make calls; everyone who uses Data pays.
+// - everyone else: the same simulated dashboard as /pricing/ (public/pricing/hunt.js), labeled simulated, and a way to buy.
+// Counts only. Never names, companies or dollar amounts. No promise here that the site doesn't already make.
+async function viewData(_, seq) {
+  const { lock } = await api("/api/data/me");
+  if (seq !== renderSeq) return;
+  const status = lock
+    ? `<div class="panel datastatus paid"><div class="ph"><h3>You're in</h3><span class="pill prom">Opens soon</span></div><div class="pb">
+        <p>You paid your first month of <b>${esc(lock.tier_name)}</b>${lock.paid_at ? ` on ${date(lock.paid_at)}` : ""}. You keep ${esc(lock.price || "")} a month as long as you stay subscribed.${lock.test ? ' <span class="faint small">(test payment)</span>' : ""}</p>
+        <p>Data isn't open yet, so there's nothing real to show you today. When it opens, it will be on this page. Monthly billing starts when Data opens. Until then you can get a full refund any time: email <a href="mailto:jonathan@staghunts.com">jonathan@staghunts.com</a>.</p>
+      </div></div>`
+    : `<div class="panel datastatus"><div class="ph"><h3>Not open yet</h3><span class="pill prom">Preview</span></div><div class="pb">
+        <p>Pay your first month today to keep today's price: $250 a month for an individual investor. Monthly billing starts when Data opens. Until then you can get a full refund any time.</p>
+        <div class="row" style="margin-top:14px"><a class="btn" href="/pricing/#data">See the plans and keep today's price</a><a class="btn ghost" href="/terms/#data" target="_blank">Billing terms</a></div>
+      </div></div>`;
+  const sample = `<div class="panel datasample"><div class="ph"><h3>What Data will look like</h3><span class="pill">Simulated</span></div><div class="pb">
+      <p class="datawarn"><b>Every number below is simulated.</b> No real deal, member or company is in it. Not investment advice.</p>
+      <div id="dash" class="hd"></div></div></div>`;
+  $("#view").innerHTML = `
+    <div class="pagehead"><div><h1>Data</h1><div class="small muted">Where investors are putting their own money, across all of Stag Hunt. Counts only: no names, companies or dollar amounts.</div></div>${tourBtn("data")}</div>
+    ${status}
+    ${lock ? `<div class="row" style="margin:14px 0 18px"><button type="button" class="btn ghost sm" id="showsample">See the simulated preview</button></div><div id="samplebox" hidden>${sample}</div>` : sample}`;
+  const mount = () => {
+    if (window.shDashStop || !document.getElementById("dash")) return;
+    if (!document.querySelector('link[href^="/pricing/dash.css"]')) {
+      const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/pricing/dash.css?v=1"; document.head.appendChild(l);
+    }
+    const sc = document.createElement("script"); sc.src = "/pricing/hunt.js?v=8"; sc.onload = () => sc.remove(); document.body.appendChild(sc);
+  };
+  if (lock) $("#showsample").onclick = (e) => { $("#samplebox").hidden = false; e.currentTarget.parentElement.remove(); mount(); };
+  else mount();
+  wireTour("data", seq);
+}
+
 // ------------------------------------------------------------ page tours (Dec 11, rebuilt Dec 15)
 // Dec 11: Hunts got a guided tour. Dec 15 (Jonathan): every page gets one like it, "buttery smooth", with no moving
 // cursor, just a gold highlight. Each runs once on a page's first visit (localStorage sh_tour_<page>), can be skipped,
@@ -1846,6 +1888,14 @@ const TOURS = {
     { at: ".rec-terms", t: "How it works", d: "The audio is never saved, only you see the transcript, and AI can mishear, so check every answer." },
   ],
 };
+// Dec 15: the Data page (viewData). Wording is Claude's, for Jonathan to OK.
+TOURS.data = [
+  { at: "#view .pagehead h1", t: "Data", d: "Where investors are putting their own money, across all of Stag Hunt. Counts only: never names, companies or dollar amounts." },
+  { at: ".datastatus", t: "Not open yet", d: "Data isn't open yet. This card shows what you've paid for, or how to keep today's price." },
+  { at: ".datasample .hd-types", t: "Pick a deal type", d: "Venture, private equity, real estate, private credit and more. Each has its own view." },
+  { at: ".datasample .hd-ctl", t: "Move through the seasons", d: "Press play or drag the bar to see how things change season by season." },
+  { at: ".datasample .ph", t: "Simulated for now", d: "Every number in this preview is made up, to show what Data will look like. Real counts come once Data opens." },
+];
 const TOUR_END = { at: "#view .tourbtn", t: "That's the tour", d: "Take it again any time with this button. Every page has one." };
 const tourBtn = (name) => `<button type="button" class="btn ghost sm tourbtn" data-tour="${name}">Take the tour</button>`;
 const tourKey = (name) => "sh_tour_" + name;
