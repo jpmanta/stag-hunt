@@ -234,7 +234,22 @@ function renderMe() {
   if (!state.me) return;
   $("#me").innerHTML = `<a href="#/profile">${esc(state.me.name)}</a>
     <span class="conn"><i class="dot ${state.wsOk ? "on" : ""}"></i>${state.wsOk ? "Live" : "Reconnecting…"}</span>
+    ${viewSwitch()}
     <div class="melinks"><a href="/terms/" target="_blank">Terms</a><a href="/privacy/" target="_blank">Privacy</a></div>`;
+  $("#me").querySelectorAll("[data-view]").forEach((b) => (b.onclick = () => switchView(b.dataset.view)));
+}
+// Dec 15: an admin can see the app exactly as a member does, and switch back. Only real admins get the switch.
+// The server enforces it (POST /api/me/view sets a cookie; in member view every admin check answers no).
+function viewSwitch() {
+  if (!state.me.is_admin) return "";
+  const v = state.me.view === "member" ? "member" : "admin";
+  const b = (k, label) => `<button type="button" data-view="${k}" aria-pressed="${v === k}" class="${v === k ? "on" : ""}">${label}</button>`;
+  return `<div class="viewsw"><span>View as</span><div class="seg" role="group" aria-label="View as">${b("admin", "Admin")}${b("member", "Member")}</div></div>`;
+}
+async function switchView(as) {
+  if (as === (state.me.view || "admin")) return;
+  try { await api("/api/me/view", { as }); } catch (e) { toast(e.message); return; }
+  location.hash = "#/"; location.reload();
 }
 
 // ------------------------------------------------------------ router
@@ -2462,6 +2477,13 @@ document.addEventListener("click", async (e) => { if (e.target.closest("[data-st
   if (!r.ok) { location.replace("/login"); return; }
   state.me = (await r.json()).user;
   document.body.classList.toggle("observer", state.me.role === "observer");
+  if (state.me.view === "member") {
+    const bar = document.createElement("div");
+    bar.className = "viewbar";
+    bar.innerHTML = 'You\'re seeing Stag Hunt as a member sees it. <button type="button" class="link">Back to admin</button>';
+    bar.querySelector("button").onclick = () => switchView("admin");
+    document.body.prepend(bar);
+  }
   const isNew = !state.me.demo && state.me.accredited == null && !state.me.terms_accepted_at;
   if (!state.me.demo && (state.me.accredited == null || !state.me.terms_accepted_at)) await showStatement();
   // Someone who signed up from a hunt invite lands on Hunts, where the invite waits for their yes or no
