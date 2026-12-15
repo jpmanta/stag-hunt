@@ -206,7 +206,7 @@ function renderNav() {
   const cur = currentPath();
   const items = [
     ["#/", "home", "Home"], ["#/deals", "deals", "Deals"], ["#/deals/new", "plus", "Share a deal"], ["#/inbound", "inbox", "Applications"],
-    "-", ["#/history", "chart", "Your record"], ...(state.me.role === "admin" ? [["#/stags", "swan", "Swan List"]] : []), ["#/members", "members", "Members"], ["#/hunts", "hunts", "Hunts"],
+    "-", ["#/history", "chart", "Your record"], ...(state.me.role === "admin" ? [["#/stags", "swan", "Swan List"]] : []), ["#/hunts", "hunts", "Hunts"],
   ];
   if (state.me.role === "admin") items.push(["#/admin", "admin", "Admin"]);
   $("#nav").innerHTML = items.map((it) => {
@@ -225,8 +225,8 @@ function renderTabbar() {
     t("#/", "home", "Home", cur === "#/" || cur === "") +
     t("#/deals", "deals", "Deals", onDeals(cur)) +
     `<a href="#/deals/new" class="share ${cur === "#/deals/new" ? "on" : ""}" aria-label="Share a deal"><span class="ic">${icon("plus")}</span><span>Share</span></a>` +
-    t("#/members", "members", "Members", cur.startsWith("#/members")) +
-    `<button type="button" id="more" class="${/^#\/(inbound|admin|profile|history|hunts|help|stags)/.test(cur) ? "on" : ""}">${icon("more")}<span>More</span></button>`;
+    t("#/hunts", "hunts", "Hunts", /^#\/(hunts|members)/.test(cur)) +
+    `<button type="button" id="more" class="${/^#\/(inbound|admin|profile|history|help|stags)/.test(cur) ? "on" : ""}">${icon("more")}<span>More</span></button>`;
   bar.querySelector("#more").onclick = () => $("#app").classList.toggle("menu");
   bar.querySelectorAll("a.on").forEach((a) => a.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" })));
 }
@@ -263,7 +263,7 @@ const routes = [
   [/^#\/inbound\/([0-9a-f-]{36})$/, (m) => viewApplication(m[1])],
   [/^#\/deals\/([0-9a-f-]{36})\/edit$/, (m) => viewDealForm(m[1])],
   [/^#\/deals\/([0-9a-f-]{36})$/, (m) => viewDeal(m[1])],
-  [/^#\/members(\?.*)?$/, viewMembers],
+  [/^#\/members(\?.*)?$/, () => { location.replace("#/hunts"); }],   // Dec 15: the Members page is gone; each hunt's page has the record
   [/^#\/members\/([0-9a-z-]{8,40})$/, (m) => viewMember(m[1])],
   [/^#\/hunts$/, viewHunts],
   [/^#\/hunts\/([0-9a-f-]{36})$/, (m, seq) => viewHunt(m[1], seq)],
@@ -1203,22 +1203,19 @@ let pendingRefresh = false;
 document.addEventListener("focusout", () => { if (pendingRefresh && !$$("textarea", $("#view")).some((t) => t.value.trim())) { pendingRefresh = false; setTimeout(() => state.refresh && state.refresh({ what: "deal", id: (location.hash.match(/[0-9a-f-]{36}/) || [])[0] }), 300); } });
 
 // ------------------------------------------------------------ members
-async function viewMembers(_, seq) {
-  const { members: all } = await api("/api/members");
-  if (seq !== renderSeq) return;
-  const members = all;
-  // Call rating: only present when the site has ratings on, and only for people you share a hunt with
+// Dec 15 (Jonathan): no separate Members page. Each hunt's page shows its members with their record.
+// members: rows from /api/members (same privacy rules: only people who share a hunt with you), plus .lead.
+function recordTable(members) {
   const rated = members.some((m) => "rating" in m);
   const ratingCell = (m) => !("rating" in m) ? "–" : m.rating == null ? '<span class="faint">–</span>'
     : `${m.rating}${m.rating_new ? ` <span class="faint small" title="Fewer than 10 calls with a known outcome">new</span>` : ""}`;
-  $("#view").innerHTML = `
-    <div class="pagehead"><div><h1>Members</h1><div class="small muted">${state.me.role === "admin" ? "Everyone on Stag Hunt (you're an admin)." : 'People who share a hunt with you. To add someone, invite them by email from <a href="#/hunts">Hunts</a>.'}</div></div></div>
+  return `
     <div class="tablewrap"><table class="mtable"><thead><tr><th>Member</th><th class="num" title="Deals brought to the group">Deals</th><th class="num" title="Share of other members' deals at their check size they've said yes or no to">Calls made</th><th class="num" title="Pledges they followed through on">Pledges kept</th><th class="num" title="A yes on a company that did well, or a no on one that didn't">Good calls</th>${rated ? '<th class="num" title="A chess-style rating of their calls on deals with a known outcome">Rating</th>' : ""}<th class="num">Invested</th></tr></thead><tbody>
     ${members.map((m) => {
       const called = m.scores_possible ? `${Math.min(100, Math.round((m.scores_on_others / m.scores_possible) * 100))}%` : "–";
       // On a phone the numbers sit under the name instead of in columns
       const line = [`${m.deals_posted} deal${m.deals_posted === 1 ? "" : "s"}`, m.scores_possible && `${called} called`, m.calls && `${m.calls_right} of ${m.calls} good calls`, m.rating != null && `rating ${m.rating}${m.rating_new ? " (new)" : ""}`, m.invested_cents && `${usd(m.invested_cents)} in`].filter(Boolean).join(" · ");
-      return `<tr class="rowlink" data-go="#/members/${esc(m.id)}"><td><a class="row" style="flex-wrap:nowrap;text-decoration:none;color:inherit" href="#/members/${esc(m.id)}">${avatar(m.name, m.id)}<div><div class="co">${esc(m.name)} ${m.role === "admin" ? '<span class="pill">Admin</span>' : ""}</div><div class="sub">${esc(m.headline || m.email)}</div><div class="sub mline">${line}</div></div></a></td>
+      return `<tr class="rowlink" data-go="#/members/${esc(m.id)}"><td><a class="row" style="flex-wrap:nowrap;text-decoration:none;color:inherit" href="#/members/${esc(m.id)}">${avatar(m.name, m.id)}<div><div class="co">${esc(m.name)} ${m.lead ? '<span class="pill">Lead</span>' : ""}</div><div class="sub">${esc(m.headline || "")}</div><div class="sub mline">${line}</div></div></a></td>
         <td class="num">${m.deals_posted}${m.deals_30d ? ` <span class="faint small">+${m.deals_30d}</span>` : ""}</td>
         <td class="num">${called}</td>
         <td class="num">${m.pledges_locked ? `${m.pledges_kept} of ${m.pledges_locked}` : "–"}</td>
@@ -1233,8 +1230,6 @@ async function viewMembers(_, seq) {
       <div><b>Good calls</b>: a yes on a company that did well, or a no on one that didn't</div>
       ${rated ? `<div><b>Rating</b>: a chess-style rating of calls on deals with a known outcome. Everyone starts at 1200. When two members called a deal differently, the one who was right takes points from the one who wasn't, more for beating a higher rating. Marked new under 10 calls. Only people in your hunts see it, and it never changes which deals anyone sees.</div>` : ""}
       </div>`;
-  $$("tr.rowlink").forEach((tr) => tr.addEventListener("click", (e) => { if (!e.target.closest("a")) location.hash = tr.dataset.go; }));
-  live(async () => { await loadPhotos(); router(); }, (ev) => ev.what === "members" || ev.type === "deal_posted");
 }
 
 // ------------------------------------------------------------ try a round (Dec 8): a practice round with made-up deals.
@@ -1843,16 +1838,16 @@ function startTour(steps, key) {
 }
 
 async function viewHunt(id, seq) {
-  const { hunt, members, invites } = await api("/api/hunts/" + id);
+  const [{ hunt, members, invites }, { members: rec }] = await Promise.all([api("/api/hunts/" + id), api("/api/members")]);
   if (seq !== undefined && seq !== renderSeq) return;
+  const byId = new Map(rec.map((r) => [r.id, r]));
+  const rows = members.map((m) => ({ deals_posted: 0, ...byId.get(m.id), id: m.id, name: m.name, headline: m.headline, lead: m.role === "lead" }));
   const lead = hunt.role === "lead";
   $("#view").innerHTML = `
     <div class="pagehead"><div><h1>${esc(hunt.name)}</h1><div class="small muted"><a href="#/hunts">Hunts</a> · ${members.length} member${members.length === 1 ? "" : "s"} · <a href="#/deals?hunt=${hunt.id}">${hunt.deals} deal${hunt.deals === 1 ? "" : "s"}</a></div></div>
       <div class="row hunt-acts">${lead ? '<button class="btn ghost sm" id="rename">Rename</button>' : ""}<button class="btn ghost sm" id="leave">Leave</button></div></div>
-    <div class="two">
-      <div class="panel"><div class="ph"><h3>Members</h3></div><div class="list">${members.map((m) => `
-        <a href="#/members/${m.id}">${avatar(m.name, m.id)}<span class="grow"><b>${esc(m.name)}</b> ${m.role === "lead" ? '<span class="pill">Lead</span>' : ""}${m.headline ? `<div class="small faint">${esc(m.headline)}</div>` : ""}</span>
-          <span class="small faint">since ${date(m.joined_at)}</span></a>`).join("")}</div></div>
+    ${recordTable(rows)}
+    <div class="two" style="margin-top:22px">
       <div class="panel"><div class="ph"><h3>Invite someone</h3></div><div class="pb">
         <form id="invform"><label>Their email</label><input name="email" type="email" required placeholder="name@example.com">
           <button class="btn block" type="submit">Invite</button><div class="msg err"></div></form>
@@ -1874,7 +1869,8 @@ async function viewHunt(id, seq) {
   $("#leave").onclick = async () => {
     if (!(await ask(`Leave ${hunt.name}? Your record and the deals you brought stay yours.`))) return;
     await api(`/api/hunts/${id}/leave`, {}); toast("You left the hunt"); location.hash = "#/hunts"; };
-  live(router, (ev) => ev.what === "hunts");
+  $$("tr.rowlink").forEach((tr) => tr.addEventListener("click", (e) => { if (!e.target.closest("a")) location.hash = tr.dataset.go; }));
+  live(router, (ev) => ev.what === "hunts" || ev.what === "members" || ev.type === "deal_posted");
 }
 
 // ------------------------------------------------------------ admin
@@ -2331,7 +2327,7 @@ const HELP = [
   { q: "How do I change my emails?", a: "In your profile, under Sign-in and email, you choose whether to get new-deal emails and the Monday digest.", go: "#/profile", at: "#n-deals", btn: "Show me" },
   { q: "What does Your record show?", a: "Every deal you bring, every call you make, and every check you log. When outcomes are known, it can show how your calls turned out.", go: "#/history", at: "#view h1", btn: "Show me" },
   { q: "Something's wrong with a deal or a member", a: "Use the Report link next to any deal, call, update or member. It emails the admins. You can also block a member from their page; you stop seeing what they post." },
-  { q: "What is the call rating?", a: "A chess-style rating of your yes and no calls on other members' deals with a known outcome. Everyone starts at 1200. A yes is right when the company became a unicorn, broke out, or is on track; a no is right when it's struggling or shut down. When two members called a deal differently, the one who was right takes points from the one who wasn't, more for beating a higher rating. It's marked new under 10 calls with a known outcome. Only you and people in your hunts see it, and it never changes which deals anyone sees.", go: "#/members", at: ".mtable, #view h1", btn: "Show me the Members page" },
+  { q: "What is the call rating?", a: "A chess-style rating of your yes and no calls on other members' deals with a known outcome. Everyone starts at 1200. A yes is right when the company became a unicorn, broke out, or is on track; a no is right when it's struggling or shut down. When two members called a deal differently, the one who was right takes points from the one who wasn't, more for beating a higher rating. It's marked new under 10 calls with a known outcome. Only you and people in your hunts see it, and it never changes which deals anyone sees.", go: "#/hunts", at: "#view h1", btn: "Show me my hunts" },
 ];
 async function viewHelp() {
   const groups = [["Getting in", [1, 8, 9]], ["Deals", [2, 3, 4, 5, 12]], ["Sharing and hunts", [6, 7]], ["Your account", [10, 11]]];
