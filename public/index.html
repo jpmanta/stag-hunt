@@ -546,6 +546,8 @@ html body .hero .cta .btn .ar{color:#D9B36E!important}
 /* his signature under the note */
 .note .sig{display:block;width:224px;height:auto;margin-top:18px}
 html[data-a11y-theme=dark] .note .sig,html[data-a11y-theme=contrast] .note .sig{filter:invert(1) brightness(1.6)}
+/* one page background everywhere: the same paper as the guides, no tinted bands */
+html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) .hero{background:none!important}
 </style>
 <link rel="stylesheet" href="/quiet-help.css?v=1">
 <link rel="stylesheet" href="/cta.css?v=2"><script src="/cta.js?v=2" defer></script>
@@ -641,7 +643,7 @@ html[data-a11y-theme=dark] .note .sig,html[data-a11y-theme=contrast] .note .sig{
   </div>
 </div></section>
 
-<section class="band" aria-labelledby="cost-h" style="background:var(--paper-2)"><div class="wrap">
+<section class="band" aria-labelledby="cost-h"><div class="wrap">
   <p class="kicker">What it costs</p>
   <h2 id="cost-h">Joining is free. Two extras cost money.</h2>
   <div class="tally-sheet">
