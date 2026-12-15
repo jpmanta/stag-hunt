@@ -510,6 +510,28 @@ html body .hero .cta .btn:not(.sm):not(.danger):not(.gbtn):hover{background-imag
 .door .line-btn{transition:background-color .35s ease,border-color .35s ease!important}
 .door .line-btn:hover,.door .line-btn:focus-visible{background:rgba(197,155,87,.24)!important;color:var(--ink)!important;border-color:var(--brass-ink,#7A5F2B)!important}
 .door.dark .line-btn:hover,.door.dark .line-btn:focus-visible{background:rgba(205,162,98,.30)!important;color:#F7F2E7!important;border-color:var(--ochre)!important}
+/* pricing: names and prices first, details quiet */
+.tally-sheet .tag{font:600 13px/1 var(--sans)!important;letter-spacing:.16em!important;color:var(--brass-ink,#7A5F2B)!important}
+.free{border:1.5px solid var(--forest)!important;box-shadow:0 18px 36px -28px rgba(34,64,44,.55)}
+.free .zero{font-weight:600!important;font-size:clamp(84px,9vw,120px)!important}
+.free li{padding:14px 0!important;font-size:16px!important}
+.free li b{font:600 22px/1.2 var(--serif)!important}
+.tally-sheet strong{color:var(--ink);font-weight:600}
+.extra{align-items:center!important;padding:26px 30px!important}
+.extra b{font:600 27px/1.15 var(--serif)!important}
+.extra b .sub{display:block;margin-top:4px;font:italic 500 18px/1.3 var(--serif);color:var(--ink-2)}
+.extra .p{font-weight:600!important;font-size:clamp(42px,4.2vw,56px)!important}
+.extra .p small{font-weight:500}
+.extra p:not(.p){font-size:16px!important;margin-top:10px!important;grid-column:1/-1}
+.extra.main{border:1.5px solid var(--brass)!important;box-shadow:0 18px 36px -28px rgba(122,95,43,.6)}
+.extra.later .p{color:var(--ink-2)!important}
+.nofee{font-size:21px!important;color:var(--ink)!important}
+/* follow-on links: one style everywhere, a straight brass underline */
+.more{gap:16px 40px!important}
+.more a,.why .links a{font:italic 500 21px/1.3 var(--serif)!important;color:var(--ink)!important;padding-bottom:5px;border-bottom:1.5px solid var(--brass)}
+.more a::after,.why .links a::after{display:none!important}
+.more a:hover,.why .links a:hover{border-bottom-color:var(--ink)}
+.why .links .vid{font-size:21px!important}
 </style>
 <link rel="stylesheet" href="/quiet-help.css?v=1">
 <link rel="stylesheet" href="/cta.css?v=2"><script src="/cta.js?v=2" defer></script>
@@ -615,13 +637,13 @@ html body .hero .cta .btn:not(.sm):not(.danger):not(.gbtn):hover{background-imag
       <ul>
         <li><b>Members</b>Share deals. Say yes or no to others&rsquo;.</li>
         <li><b>Founders applying</b>At staghunts.com or a firm&rsquo;s link.</li>
-        <li><b>Deal flow setup, your team</b>First 10 applications free, ever.</li>
+        <li><b>Deal flow setup, your team</b><strong>First 10 applications free</strong>, ever.</li>
       </ul>
     </div>
     <div class="paid">
       <p class="tag">Two extras</p>
-      <div class="extra"><b>Growth, we run it for you</b><p class="p">$2,500<small>/mo</small></p><p>Billed annually ($30,000 a year).<br>100 applications a month, then $25 each.</p></div>
-      <div class="extra"><b>Stag Hunt Data <em class="soon">Not open yet</em></b><p class="p"><small>From </small>$250<small>/mo</small></p><p>Counts only. No names, companies or dollar amounts.</p></div>
+      <div class="extra main"><b>Growth<span class="sub">We run it for you.</span></b><p class="p">$2,500<small>/mo</small></p><p><strong>100 applications a month</strong>, then $25 each.<br>Billed annually ($30,000 a year).</p></div>
+      <div class="extra later"><b>Stag Hunt Data <em class="soon">Not open yet</em></b><p class="p"><small>From </small>$250<small>/mo</small></p><p>Counts only. No names, companies or dollar amounts.</p></div>
     </div>
   </div>
   <p class="nofee">No fees on deals. No carry. You invest directly with the company.</p>
