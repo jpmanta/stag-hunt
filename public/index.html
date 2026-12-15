@@ -470,9 +470,50 @@ h1{max-width:none}
 .hero .doors a{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel,#FFFDF8);text-decoration:none;font-size:16.5px;color:var(--ink-2);transition:border-color .25s,transform .25s}
 .hero .doors a b{color:var(--ink);font-weight:600}
 .hero .doors a:hover{border-color:var(--brass);transform:translateY(-1px)}
+
+/* hero: one centered block, two balanced columns, one button shape */
+.hero .wrap{max-width:1120px;grid-template-columns:minmax(0,560px) minmax(0,460px);justify-content:center;gap:clamp(32px,5vw,64px);align-items:center}
+.hero h1{font-size:clamp(40px,4.8vw,66px)}
+.hero h1 span{white-space:nowrap}
+.hero .deal{width:100%}
+.hero .lede{max-width:none}
+.hero .cta .btn,.hero .doors a,.deal .yn button{border-radius:12px!important}
+.hero .cta{gap:14px 20px}
+.hero .cta .btn{min-height:56px}
+.hero .doors{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hero .doors a{justify-content:space-between;min-height:56px;padding:10px 16px;flex-wrap:wrap;line-height:1.2}
+.hero .doors a .ar{margin-left:auto}
+.deal .yn button{min-height:52px}
+@media (max-width:980px){.hero .wrap{grid-template-columns:minmax(0,560px)}.hero h1 span{white-space:normal}}
+@media (max-width:520px){.hero .doors{grid-template-columns:1fr}}
+.hero .deal{display:flex;flex-direction:column}
+.hero .deal>.foot{margin-top:auto;padding-top:16px}
+/* Join free: gold plate */
+.hero .cta .btn{background:#C9A25A!important;color:#1B2440!important;border:1px solid #9C7C3C!important;box-shadow:inset 0 1px 0 rgba(255,250,232,.7),inset 0 -1px 0 rgba(90,64,20,.35),0 10px 22px -14px rgba(90,64,20,.7)!important;text-shadow:0 1px 0 rgba(255,244,214,.55)}
+.hero .cta .btn .ar{color:#1B2440!important}
+.hero .cta .btn:hover{background:linear-gradient(180deg,#EED39A 0%,#D1AB62 48%,#B8924B 52%,#DDBB77 100%)!important}
+.hero .deal .who h2{white-space:nowrap}
+@media (max-width:520px){.hero .deal .who h2{font-size:clamp(20px,6.4vw,26px)!important}}
+/* the video row: one link style, a straight brass underline like every other link */
+.why .links{gap:14px 34px}
+.why .links .vid{font:italic 500 19px/1.3 var(--serif);color:inherit;padding-bottom:5px;border-bottom:1.5px solid var(--brass)}
+.why .links .vid .pl{width:30px;height:30px;border-width:1.5px}
+.why .links .vid .pl svg{width:12px;height:12px}
+.why .links .vid .dur{border:0;padding:0;margin-left:4px;font:italic 500 19px/1.3 var(--serif);color:var(--ink-2)}
+.why .links a{padding-bottom:5px;border-bottom:1.5px solid var(--brass)}
+.why .links a::after{display:none!important}
+html body .hero .cta .btn:not(.sm):not(.danger):not(.gbtn){background-image:linear-gradient(180deg,#EBCF92 0%,#CFA95F 46%,#B48D46 54%,#D8B670 100%)!important;background-size:100% 100%!important;background-position:0 0!important}
+html body .hero .cta .btn:not(.sm):not(.danger):not(.gbtn):hover{background-image:linear-gradient(180deg,#F1D9A3 0%,#D6B16A 46%,#BC964E 54%,#E0C07C 100%)!important}
+/* doorway pills: a calm hover, no flash, and the bottom edge never drops out */
+.door .line-btn.cta-wait{border-bottom-color:var(--brass)!important}
+.door.dark .line-btn.cta-wait{border-bottom-color:var(--ochre)!important}
+.door .line-btn{transition:background-color .35s ease,border-color .35s ease!important}
+.door .line-btn:hover,.door .line-btn:focus-visible{background:rgba(197,155,87,.24)!important;color:var(--ink)!important;border-color:var(--brass-ink,#7A5F2B)!important}
+.door.dark .line-btn:hover,.door.dark .line-btn:focus-visible{background:rgba(205,162,98,.30)!important;color:#F7F2E7!important;border-color:var(--ochre)!important}
 </style>
 <link rel="stylesheet" href="/quiet-help.css?v=1">
 <link rel="stylesheet" href="/cta.css?v=2"><script src="/cta.js?v=2" defer></script>
+<link rel="stylesheet" href="/header.css?v=1">
 </head>
 <body data-no-band>
 
@@ -489,7 +530,7 @@ h1{max-width:none}
   <div class="wrap">
     <div>
       <h1 id="h1"><span class="l1">Too many pitches.</span> <span>Not enough signal.</span></h1>
-      <p class="lede">See what other investors put their own money into. Decide on your own.</p>
+      <p class="lede">See what other investors put their own money into.</p>
       <div class="cta"><a class="btn" href="/login">Join free <span class="ar" aria-hidden="true">&rarr;</span></a><span class="fine">No fees. No carry.</span></div>
       <div class="doors"><a href="/apply/"><b>Raising capital?</b> Apply free <span class="ar" aria-hidden="true">&rarr;</span></a><a href="#for-firms"><b>Investment firm?</b> Set it up free <span class="ar" aria-hidden="true">&rarr;</span></a></div>
     </div>
@@ -674,6 +715,18 @@ h1{max-width:none}
     deal.querySelectorAll(".yn button").forEach(function (o) { o.setAttribute("aria-pressed", "false"); });
     deal.classList.remove("called"); deal.querySelector(".next").hidden = true; gt.textContent = waiting(d);
   }
+  // every deal gets the same card: size it to the tallest deal, called or not
+  function fit() {
+    deal.style.minHeight = ""; var tall = 0, nx = deal.querySelector(".next");
+    DEALS.forEach(function (d) {
+      show(d); tall = Math.max(tall, deal.offsetHeight);
+      deal.classList.add("called"); nx.hidden = false; gt.textContent = (d.y + 1) + " yes, " + (d.no + 1) + " no, counting you. You called it before seeing theirs.";
+      tall = Math.max(tall, deal.offsetHeight);
+    });
+    show(DEALS[at]); deal.style.minHeight = tall + "px";
+  }
+  fit(); var fitT; addEventListener("resize", function () { clearTimeout(fitT); fitT = setTimeout(fit, 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   deal.querySelector(".nd").addEventListener("click", function () {
     at = (at + 1) % DEALS.length;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { show(DEALS[at]); return; }
