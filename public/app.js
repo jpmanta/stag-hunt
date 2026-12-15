@@ -201,11 +201,11 @@ const ICONS = {
 const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[k]}</svg>`;
 
 const currentPath = () => location.hash.split("?")[0] || "#/";
-const onDeals = (cur) => cur === "#/deals" || /^#\/deals\/[0-9a-f-]{36}/.test(cur);
+const onDeals = (cur) => cur === "#/" || cur === "" || cur === "#/deals" || /^#\/deals\/[0-9a-f-]{36}/.test(cur);
 function renderNav() {
   const cur = currentPath();
   const items = [
-    ["#/", "home", "Home"], ["#/deals", "deals", "Deals"], ["#/deals/new", "plus", "Share a deal"], ["#/inbound", "inbox", "Applications"],
+    ["#/deals", "deals", "Deals"], ["#/deals/new", "plus", "Share a deal"], ["#/inbound", "inbox", "Applications"],
     "-", ["#/history", "chart", "Your record"], ...(state.me.role === "admin" ? [["#/stags", "swan", "Swan List"]] : []), ["#/hunts", "hunts", "Hunts"],
   ];
   if (state.me.role === "admin") items.push(["#/admin", "admin", "Admin"]);
@@ -222,11 +222,11 @@ function renderTabbar() {
   const cur = currentPath();
   const t = (href, ic, label, on, extra = "") => `<a href="${href}" class="${on ? "on" : ""}">${icon(ic)}<span>${label}</span>${extra}</a>`;
   bar.innerHTML =
-    t("#/", "home", "Home", cur === "#/" || cur === "") +
     t("#/deals", "deals", "Deals", onDeals(cur)) +
+    t("#/inbound", "inbox", "Applications", cur.startsWith("#/inbound")) +
     `<a href="#/deals/new" class="share ${cur === "#/deals/new" ? "on" : ""}" aria-label="Share a deal"><span class="ic">${icon("plus")}</span><span>Share</span></a>` +
     t("#/hunts", "hunts", "Hunts", /^#\/(hunts|members)/.test(cur)) +
-    `<button type="button" id="more" class="${/^#\/(inbound|admin|profile|history|help|stags)/.test(cur) ? "on" : ""}">${icon("more")}<span>More</span></button>`;
+    `<button type="button" id="more" class="${/^#\/(admin|profile|history|help|stags)/.test(cur) ? "on" : ""}">${icon("more")}<span>More</span></button>`;
   bar.querySelector("#more").onclick = () => $("#app").classList.toggle("menu");
   bar.querySelectorAll("a.on").forEach((a) => a.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" })));
 }
@@ -254,7 +254,7 @@ async function switchView(as) {
 
 // ------------------------------------------------------------ router
 const routes = [
-  [/^#?\/?$/, viewHome],
+  [/^#?\/?$/, viewDeals],   // Dec 15: no Home page; Deals is the first page
   [/^#\/(chat|playbook)$/, () => { location.replace("#/"); }],
   [/^#\/deals$/, viewDeals],
   [/^#\/deals\/new$/, () => viewDealForm()],
@@ -287,12 +287,12 @@ async function router() {
   for (const [re, fn] of routes) {
     const m = (path || "#/").match(re);
     if (m) {
-      try { await fn(m, seq); } catch (e) { if (seq === renderSeq) view.innerHTML = `<div class="panel">${emptyState("Not available", esc(e.message), '<a class="btn sm ghost" href="#/">Go home</a>')}</div>`; }
+      try { await fn(m, seq); } catch (e) { if (seq === renderSeq) view.innerHTML = `<div class="panel">${emptyState("Not available", esc(e.message), '<a class="btn sm ghost" href="#/deals">Go to Deals</a>')}</div>`; }
       if (moved && seq === renderSeq) { view.classList.add("enter"); setTimeout(() => seq === renderSeq && view.classList.remove("enter"), 900); window.scrollTo(0, 0); }
       return;
     }
   }
-  view.innerHTML = `<div class="panel">${emptyState("Page not found", "The link may be old, or the page may have moved.", '<a class="btn sm ghost" href="#/">Go home</a>')}</div>`;
+  view.innerHTML = `<div class="panel">${emptyState("Page not found", "The link may be old, or the page may have moved.", '<a class="btn sm ghost" href="#/deals">Go to Deals</a>')}</div>`;
 }
 const query = () => new URLSearchParams(location.hash.split("?")[1] || "");
 function live(fn, filter) { // re-render the current view when relevant data changes (debounced)
@@ -346,10 +346,10 @@ function scorecardPanel(c, t) {
     </div>${money}</div>`;
 }
 
-async function viewHome(_, seq) {
-  const o = await api("/api/overview");
-  if (seq !== renderSeq) return;
-  const t = o.totals;
+// Dec 15 (Jonathan): no Home page. Deals is the first page, and what only Home had moved to the top of Deals:
+// getting started, the Face ID / install offer, and reminders (log an investment, how did it turn out). The
+// group scorecard sits under the list. "Waiting for your call" is already Deals' "Needs my call" filter.
+function homeBits(o) {
   const observer = state.me.role === "observer";
   const pkBanner = `<div class="notice row between" id="pkbanner" hidden><span><b>Sign in with ${Passkey.name} next time.</b> One touch, no email.</span><span class="row"><button class="btn sm" id="pkset">Turn it on</button><button class="link small" id="pkhide">Not now</button></span></div><div id="installbanner" hidden></div>`;
   const n = o.nudges || {};
@@ -366,40 +366,28 @@ async function viewHome(_, seq) {
     ...(n.look_back || []).map((d) => `<div class="notice nudge">It's been six months since <b>${esc(d.company)}</b>. <a href="#/deals/${d.id}#lookback">How did it turn out?</a></div>`),
     ...(n.to_confirm || []).map((d) => `<div class="notice nudge">Someone reported how <b>${esc(d.company)}</b> turned out. <a href="#/deals/${d.id}#lookback">Is it right?</a></div>`),
   ].join("");
-  // What needs you first, then what's new, then how the group is doing
-  const waiting = !observer && o.to_score.length ? `<div class="panel"><div class="ph"><h3>Waiting for your call</h3><span class="small muted">${o.to_score.length} deal${o.to_score.length === 1 ? "" : "s"}</span></div>
-    <div class="list">${o.to_score.map((d) => `<a href="#/deals/${d.id}#score"><span class="grow"><b>${esc(d.company)}</b></span><span class="small">Yes or no →</span></a>`).join("")}</div></div>` : "";
-  $("#view").innerHTML = `
-    <div class="pagehead"><div><h1>${(() => { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; })()}, ${esc(firstName(state.me.name))}</h1>
-      ${observer || o.to_score.length ? "" : `<p class="muted" style="margin:4px 0 0">${starting ? "Welcome to Stag Hunt." : "You're all caught up."}</p>`}</div>
-      ${observer ? "" : `<a class="btn" href="#/deals/new">Share a deal</a>`}</div>
-    ${observer ? '<div class="notice">You\'re an observer. You can read everything, members see you listed as an observer, and you can\'t post or make calls.</div>' : `${pkBanner}${nudges}`}
-    <div class="stack-lg">
-      ${startCard}
-      ${waiting}
-      <div class="panel"><div class="ph"><h3>Latest deals</h3><a href="#/deals?status=all" class="small">All deals →</a></div>
-        <div class="list">${o.recent.length ? o.recent.map((d) => `
-          <a href="#/deals/${d.id}"><div class="grow"><div><b>${esc(d.company)}</b> <span class="faint small">· ${esc(d.poster)} · ${ago(d.created_at)}</span></div>
-            <div class="muted small">${esc(d.one_liner)}</div></div>
-            <div style="text-align:right"><div class="score">${d.score_count ? tally(d) : "–"}</div>${statusPill(d.status)}</div></a>`).join("")
-          : noDealsYet(observer)}</div></div>
-      ${scorecardPanel(o.scorecard, t)}
-    </div>`;
-  $("#pkset")?.addEventListener("click", async () => { try { await Passkey.setUp(); $("#pkbanner").remove(); toast(`Done. Next time, sign in with ${Passkey.name}.`); } catch (e) { toast(e.message); } });
-  $("#pkhide")?.addEventListener("click", () => { Passkey.skip(); $("#pkbanner").remove(); showInstall(); });
-  if ($("#pkbanner")) {
-    const offerPk = !Passkey.here() && !Passkey.skipped() && (await Passkey.available());
-    if (seq !== renderSeq) return;
-    if (offerPk) $("#pkbanner").hidden = false; else showInstall();
-  }
-  live(() => router(), (ev) => ev.type === "deal_posted" || ev.what === "deal");
+  return {
+    top: observer ? '<div class="notice">You\'re an observer. You can read everything, members see you listed as an observer, and you can\'t post or make calls.</div>' : `${pkBanner}${nudges}${startCard ? `<div style="margin-bottom:18px">${startCard}</div>` : ""}`,
+    bottom: `<div style="margin-top:22px">${scorecardPanel(o.scorecard, o.totals)}</div>`,
+    async after(seq) {
+      $("#pkset")?.addEventListener("click", async () => { try { await Passkey.setUp(); $("#pkbanner").remove(); toast(`Done. Next time, sign in with ${Passkey.name}.`); } catch (e) { toast(e.message); } });
+      $("#pkhide")?.addEventListener("click", () => { Passkey.skip(); $("#pkbanner").remove(); showInstall(); });
+      if ($("#pkbanner")) {
+        const offerPk = !Passkey.here() && !Passkey.skipped() && (await Passkey.available());
+        if (seq !== renderSeq) return;
+        if (offerPk) $("#pkbanner").hidden = false; else showInstall();
+      }
+    },
+  };
 }
 
 // ------------------------------------------------------------ deals list (the tracker)
 async function viewDeals(_, seq) {
   const inHunt = query().get("hunt");
-  const deals = (await api("/api/deals")).deals.filter((d) => !inHunt || d.home_hunt === inHunt);
+  const [all, o] = await Promise.all([api("/api/deals"), inHunt ? null : api("/api/overview").catch(() => null)]);
+  const deals = all.deals.filter((d) => !inHunt || d.home_hunt === inHunt);
   if (seq !== renderSeq) return;
+  const bits = o ? homeBits(o) : { top: "", bottom: "", after() {} };
   const huntTitle = inHunt && deals.length ? deals[0].hunt_name : "";
   // Open on the deals that need you, if any; "All" is one tap away
   let filter = query().get("status") || (deals.some(needsMyCall) ? "unscored" : "all"), sort = { k: "created_at", dir: -1 };
@@ -409,10 +397,7 @@ async function viewDeals(_, seq) {
     let rows = deals.filter((d) => filter === "all" || (filter === "unscored" ? needsMyCall(d) : d.status === filter));
     rows = rows.sort((a, b) => ((a[sort.k] ?? -1) > (b[sort.k] ?? -1) ? 1 : -1) * sort.dir);
     const th = (k, label, cls = "") => `<th class="sort ${cls}" data-k="${k}">${label}${sort.k === k ? (sort.dir > 0 ? " ↑" : " ↓") : ""}</th>`;
-    v.innerHTML = `
-      <div class="pagehead"><div><h1>Deals</h1>${inHunt ? `<div class="small muted">${esc(huntTitle || "This hunt")} · <a href="#/deals">All hunts</a></div>` : ""}</div>
-        <div class="row">${dealsOpen() ? '<a class="btn ghost hide-sm" href="/api/export.csv">Export to spreadsheet</a>' : ""}<a class="btn" href="#/deals/new">Share a deal</a></div></div>
-      ${dealGate()}
+    $("#dlist").innerHTML = `
       <div class="filters">${[["all", "All", deals.length], ...(state.me.role === "observer" ? [] : [["unscored", "Needs my call", deals.filter(needsMyCall).length]]), ...Object.keys(STATUS).filter((s) => counts[s]).map((s) => [s, STATUS[s], counts[s]])]
         .map(([k, l, n]) => `<button data-f="${k}" class="${filter === k ? "on" : ""}">${l} · ${n}</button>`).join("")}</div>
       ${rows.length ? `<div class="dealcards">${rows.map((d) => `
@@ -438,7 +423,15 @@ async function viewDeals(_, seq) {
     $$("th.sort", v).forEach((h) => (h.onclick = () => { sort = { k: h.dataset.k, dir: sort.k === h.dataset.k ? -sort.dir : h.dataset.k === "company" ? 1 : -1 }; draw(); }));
     $$("tr[data-id]", v).forEach((r) => (r.onclick = () => (location.hash = "#/deals/" + r.dataset.id)));
   }
+  v.innerHTML = `
+      <div class="pagehead"><div><h1>Deals</h1>${inHunt ? `<div class="small muted">${esc(huntTitle || "This hunt")} · <a href="#/deals">All hunts</a></div>` : ""}</div>
+        <div class="row">${dealsOpen() ? '<a class="btn ghost hide-sm" href="/api/export.csv">Export to spreadsheet</a>' : ""}${state.me.role === "observer" ? "" : '<a class="btn" href="#/deals/new">Share a deal</a>'}</div></div>
+      ${bits.top}
+      ${dealGate()}
+      <div id="dlist"></div>
+      ${bits.bottom}`;
   draw();
+  bits.after(seq);
   live(() => router(), (ev) => ev.type === "deal_posted" || ev.what === "deal");
 }
 
@@ -2317,7 +2310,7 @@ document.addEventListener("toggle", fitAll, true);   // textareas inside <detail
 const HELP = [
   { q: "What is the Swan List?", a: "A ranking of members by the deals they shared first. Every deal is sealed with the date it was shared. When a company you shared first reaches $1 billion, you earn a Stag plaque; $10 billion, a White Swan; $100 billion, a Black Swan. Each is given once and kept for good. People are ranked by the share of their deals that went well, once 10 have a known outcome. It also shows this season's standings, hunt against hunt, and your head-to-head record. Only you and people in your hunts see it.", go: "#/stags", at: "#view h1", btn: "Show me the Swan List" },
   { q: "Why can't I see any deals?", a: "Deals show to members who have made an investor statement saying they're accredited. New accounts see deals 30 days after the statement. You only see deals whose smallest check is at or below your check size, and only deals shared in a hunt you're in.", go: "#/profile", at: "[data-statement]", btn: "Show me my statement" },
-  { q: "How do I make a call on a deal?", a: "Open a deal from Home or Deals. Under Would you invest?, pick Yes or No, say whether you've met the founders, and write one line on why. Then submit.", go: "#/deals", at: "tr[data-id], .list a, .empty .btn", btn: "Show me the deals" },
+  { q: "How do I make a call on a deal?", a: "Open a deal from Deals. Under Would you invest?, pick Yes or No, say whether you've met the founders, and write one line on why. Then submit.", go: "#/deals", at: "tr[data-id], .list a, .empty .btn", btn: "Show me the deals" },
   { q: "Can I change my call?", a: "No. A call locks once you submit it, so everyone's first read stays their own. You see the others' calls only after you make yours." },
   { q: "How do I meet the founders?", a: "On the deal page, below your call, use the button that asks the member who brought the deal for an intro. They see your name and note, not your email address. If they accept, you each get the other's.", go: "#/deals", at: "tr[data-id], .list a", btn: "Show me the deals" },
   { q: "How do I invest?", a: "If the company shared its own invest link, the deal page has an Invest button. You invest straight with the company. Stag Hunt never holds or moves money. If there's no button, ask the member who brought the deal." },
