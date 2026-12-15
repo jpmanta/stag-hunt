@@ -340,24 +340,8 @@ function showInstall() {
 
 // ------------------------------------------------------------ home
 
-// Where the group stands: plain numbers, no test and no targets.
-function scorecardPanel(c, t) {
-  if (!c) return "";
-  const pct = c.deals ? Math.round((c.rated_all / c.deals) * 100) : null;
-  const row = (label, have, of, note) =>
-    `<div class="sc-row"${note ? ` title="${note}"` : ""}><div class="sc-l">${label}</div><div class="sc-n">${have}${of != null ? `<span> of ${of}</span>` : ""}</div></div>`;
-  const money = t && t.invested_cents > 0 ? `<div class="sc-money">Invested so far ${usd(t.invested_cents)} · Cash back ${usd(t.realized_cents)} · Worth today ${usd(t.paper_cents)}</div>` : "";
-  return `<div class="panel scorecard"><div class="ph"><h3>How the group is doing</h3></div>
-    <div class="sc-grid">
-      ${row("Deals", c.deals)}
-      ${row("Sharing", c.posters, c.members, "Members who have shared a deal")}
-      ${row("Called by all", pct === null ? "–" : pct + "%", null, "Deals with a yes or no from every member they fit")}
-    </div>${money}</div>`;
-}
-
 // Dec 15 (Jonathan): no Home page. Deals is the first page, and what only Home had moved to the top of Deals:
-// getting started, the Face ID / install offer, and reminders (log an investment, how did it turn out). The
-// group scorecard sits under the list. "Waiting for your call" is already Deals' "Needs my call" filter.
+// getting started, the Face ID / install offer, and reminders (log an investment, how did it turn out). "Waiting for your call" is already Deals' "Needs my call" filter.
 function homeBits(o) {
   const observer = state.me.role === "observer";
   const pkBanner = `<div class="notice row between" id="pkbanner" hidden><span><b>Sign in with ${Passkey.name} next time.</b> One touch, no email.</span><span class="row"><button class="btn sm" id="pkset">Turn it on</button><button class="link small" id="pkhide">Not now</button></span></div><div id="installbanner" hidden></div>`;
@@ -377,7 +361,7 @@ function homeBits(o) {
   ].join("");
   return {
     top: observer ? '<div class="notice">You\'re an observer. You can read everything, members see you listed as an observer, and you can\'t post or make calls.</div>' : `${pkBanner}${nudges}${startCard ? `<div style="margin-bottom:18px">${startCard}</div>` : ""}`,
-    bottom: `<div style="margin-top:22px">${scorecardPanel(o.scorecard, o.totals)}</div>`,
+    bottom: "",   // Dec 15 (Jonathan): the "How the group is doing" box is gone from Deals
     async after(seq) {
       $("#pkset")?.addEventListener("click", async () => { try { await Passkey.setUp(); $("#pkbanner").remove(); toast(`Done. Next time, sign in with ${Passkey.name}.`); } catch (e) { toast(e.message); } });
       $("#pkhide")?.addEventListener("click", () => { Passkey.skip(); $("#pkbanner").remove(); showInstall(); });
@@ -1836,7 +1820,6 @@ const TOURS = {
     { at: ".startcard", t: "Getting started", d: "A few steps before deals open for you. Each one ticks off as you finish it." },
     { at: "#dlist .filters", t: "Find what needs you", d: "Needs my call shows the deals waiting on your yes or no. The others sort deals by where they stand." },
     { at: "#dlist .dealcards, #dlist .tablewrap", t: "Each deal", d: "Open one to read it and make your call: would you invest, yes or no, with one line on why. You see the others' calls only after you make yours." },
-    { at: ".panel.scorecard", t: "How the group is doing", d: "Plain counts for your hunts: deals shared, who is sharing, and how many deals everyone has called." },
     { at: "nav#nav a[href='#/deals/new'], .tabbar a[href='#/deals/new']", t: "Share a deal", d: "Bring a deal you've put your own money into. You pick which hunt sees it." },
   ],
   share: [
