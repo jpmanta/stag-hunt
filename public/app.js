@@ -201,7 +201,9 @@ const ICONS = {
   more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>',
 };
-const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[k]}</svg>`;
+// Dec 15 (Jonathan: "put an emoji for the stag"): the Stag List's menu icon is the deer emoji, not a line drawing.
+const EMOJI_ICONS = { stag: "🦌" };
+const icon = (k) => EMOJI_ICONS[k] ? `<span class="navemoji" aria-hidden="true">${EMOJI_ICONS[k]}</span>` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[k]}</svg>`;
 
 // Dec 15 (Jonathan): the Swan List (renamed the Stag List later that night) is back for every member. The server already limits it: people's names only for
 // you and people who share a hunt with you, company names only for deals you could open, hunt names for everyone.
@@ -212,7 +214,7 @@ function renderNav() {
   const cur = currentPath();
   const items = [
     ["#/deals", "deals", "Deals"], ["#/deals/new", "plus", "Share a deal"], ["#/inbound", "inbox", "Applications"],
-    "-", ["#/history", "chart", "Your record"], ...(seesSwans() ? [["#/stags", "stag", "Stag List"]] : []), ["#/hunts", "hunts", "Hunts"],
+    "-", ["#/history", "chart", "Your record"], ...(seesSwans() ? [["#/stags", "stag", "Stag List", '<span class="navsoon">Soon</span>']] : []), ["#/hunts", "hunts", "Hunts"],
     ["#/data", "trend", "Data", '<span class="navsoon">Soon</span>'],   // Dec 15: Stag Hunt Data, not open yet
   ];
   if (state.me.role === "admin") items.push(["#/admin", "admin", "Admin"]);
