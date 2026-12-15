@@ -428,7 +428,7 @@ async function viewDeals(_, seq) {
   }
   v.innerHTML = `
       <div class="pagehead"><div><h1>Deals</h1>${inHunt ? `<div class="small muted">${esc(huntTitle || "This hunt")} · <a href="#/deals">All hunts</a></div>` : ""}</div>
-        <div class="row">${tourBtn("deals")}${dealsOpen() ? '<a class="btn ghost hide-sm" href="/api/export.csv">Export to spreadsheet</a>' : ""}${state.me.role === "observer" ? "" : '<a class="btn" href="#/deals/new">Share a deal</a>'}</div></div>
+        <div class="row">${tourBtn("deals")}${dealsOpen() ? '<a class="btn ghost hide-sm" href="/api/export.csv">Export to spreadsheet</a>' : ""}</div></div>
       ${bits.top}
       ${dealGate()}
       <div id="dlist"></div>
@@ -1782,7 +1782,7 @@ const TOURS = {
     { at: "#dlist .filters", t: "Find what needs you", d: "Needs my call shows the deals waiting on your yes or no. The others sort deals by where they stand." },
     { at: "#dlist .dealcards, #dlist .tablewrap", t: "Each deal", d: "Open one to read it and make your call: would you invest, yes or no, with one line on why. You see the others' calls only after you make yours." },
     { at: ".panel.scorecard", t: "How the group is doing", d: "Plain counts for your hunts: deals shared, who is sharing, and how many deals everyone has called." },
-    { at: "#view .pagehead a[href='#/deals/new']", t: "Share a deal", d: "Bring a deal you've put your own money into. You pick which hunt sees it." },
+    { at: "nav#nav a[href='#/deals/new'], .tabbar a[href='#/deals/new']", t: "Share a deal", d: "Bring a deal you've put your own money into. You pick which hunt sees it." },
   ],
   share: [
     { at: "#view .pagehead h1", t: "Share a deal", d: "Share only a deal you've invested in, or are investing in, with your own money. Your hunt sees what you backed and decides for itself." },
