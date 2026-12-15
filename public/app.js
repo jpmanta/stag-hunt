@@ -214,7 +214,8 @@ function renderNav() {
   const cur = currentPath();
   const items = [
     ["#/deals", "deals", "Deals"], ["#/deals/new", "plus", "Share a deal"], ["#/inbound", "inbox", "Applications"],
-    "-", ["#/history", "chart", "Your record"], ...(seesSwans() ? [["#/stags", "stag", "Stag List", '<span class="navsoon">Soon</span>']] : []), ["#/hunts", "hunts", "Hunts"],
+    // Dec 15 (Jonathan: "reorder these"): what members use daily first, the two "Soon" items together at the end.
+    "-", ["#/hunts", "hunts", "Hunts"], ["#/history", "chart", "Your record"], ...(seesSwans() ? [["#/stags", "stag", "Stag List", '<span class="navsoon">Soon</span>']] : []),
     ["#/data", "trend", "Data", '<span class="navsoon">Soon</span>'],   // Dec 15: Stag Hunt Data, not open yet
   ];
   if (state.me.role === "admin") items.push(["#/admin", "admin", "Admin"]);
