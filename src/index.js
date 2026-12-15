@@ -1378,7 +1378,7 @@ async function founderVerify(request, env) {
   const id = /^[0-9a-f-]{36}$/.test(b.id || "") ? b.id : null, code = String(b.code || "").replace(/\D/g, "");
   if (!id || code.length !== 6) bad("Type the 6-digit code from the email.");
   const row = await env.DB.prepare("SELECT * FROM founder_codes WHERE id = ? AND created_at > ?").bind(id, now() - 1800).first();
-  if (!row) return json({ error: "expired", message: "That code has expired. Ask for a new one." }, 410);
+  if (!row) return json({ error: "expired", message: "That code was already used, or it has expired. Ask for a new one." }, 410);
   const tried = await env.DB.prepare("UPDATE founder_codes SET tries = tries + 1 WHERE id = ? AND tries < 5 RETURNING tries").bind(id).first();
   if (!tried) { await env.DB.prepare("DELETE FROM founder_codes WHERE id = ?").bind(id).run(); return json({ error: "expired", message: "Too many tries. Ask for a new code." }, 410); }
   if (row.code_hash !== await sha256(env.AUTH_SECRET + ":founder:" + id + ":" + code)) return json({ error: "bad_code", message: "That code doesn't match. Check the email and try again." }, 400);
