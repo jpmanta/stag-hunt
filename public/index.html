@@ -9,7 +9,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="Stag Hunt"><meta property="og:description" content="Stag Hunt lets investors share the ethical private deals they back, so everyone can see more good ones. No fees. No carry."><meta property="og:url" content="https://staghunts.com/"><meta property="og:image" content="https://staghunts.com/og.png?v=6"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Stag Hunt lets investors share the ethical private deals they back, so everyone can see more good ones. No fees. No carry.">
 <link rel="stylesheet" href="/fonts/web.css?v=4"><link rel="stylesheet" href="/a11y.css?v=1798500006"><script src="/a11y.js?v=1798500003"></script>
-<link rel="stylesheet" href="/home-ledger.css?v=3">
+<link rel="stylesheet" href="/home-ledger.css?v=4">
 <style>
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,18px)}
 .proto{background:var(--ink);color:#EFE6D2;font:500 13px/1.4 var(--sans);text-align:center;padding:9px 16px}
@@ -378,7 +378,7 @@ header .signin{justify-self:end;font-size:17px}
 /* the hero, calmer */
 h1{font-size:clamp(40px,4.6vw,66px);line-height:1.02;max-width:14ch}
 h1 span{display:inline}h1 span+span{display:block}
-.lede{font-size:19px;max-width:30em;text-wrap:balance}
+.lede{font-size:20px;max-width:28em}
 .pts{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px;max-width:34em}
 .pts li{position:relative;padding-left:30px;color:var(--ink-2);font-size:17px;line-height:1.45}
 .pts li::before{content:"";position:absolute;left:2px;top:.5em;width:14px;height:8px;border-left:2px solid var(--brass);border-bottom:2px solid var(--brass);transform:rotate(-45deg) translateY(-3px);border-radius:1px}
@@ -426,7 +426,7 @@ header nav:not(.mnav) a:hover::after,header nav:not(.mnav) a:focus-visible::afte
 /* calling a deal never moves the page: the card keeps its height, the result fades in */
 .hero .wrap{align-items:start}
 .deal .group{min-height:3.2em;align-items:center}
-.deal .next[hidden]{display:flex!important;visibility:hidden;opacity:0}
+.deal .foot .next{display:inline-flex;margin:0;min-height:0;padding:0;background:none!important;color:var(--ink)!important;font:italic 500 17px/1 var(--serif);border-radius:0;border-bottom:1px solid var(--ink)}.deal .foot .next[hidden]{display:none}.deal.called .foot .sb{display:none}
 .deal .next{transition:opacity .35s}
 
 /* painted marks and a nudge toward the next deal */
@@ -453,6 +453,23 @@ header nav:not(.mnav) a:hover::after,header nav:not(.mnav) a:focus-visible::afte
 .door.dark .line-btn:hover,.door.dark .line-btn:focus-visible{background:var(--ochre)!important;color:#16233F!important}
 .door .line-btn .ar{font-style:normal}
 .hero .cta .btn{font-size:24px!important}
+
+header .wrap{height:64px}
+header .brand{font-size:24px;gap:12px}header .wm{font-size:24px}
+header .brand .mark{width:26px;height:26px}
+header nav:not(.mnav){font-size:18px}
+header .signin{font-size:19px!important;padding:10px 6px 11px!important}
+
+/* hero: headline in two lines, one solid button, and the two doorways as framed choices */
+h1{max-width:none}
+.hero .cta .btn{background:var(--ink)!important;color:var(--paper)!important;border:0!important;border-radius:999px!important;min-height:58px;padding:0 34px!important;font:italic 500 23px/1 var(--serif)!important;box-shadow:0 10px 24px -14px rgba(22,35,63,.6)}
+.hero .cta .btn .ar{color:var(--ochre)}
+.hero .cta .btn::after{display:none!important}
+.hero .cta .btn:hover{background:#0E1830!important;transform:translateY(-1px)}
+.hero .doors{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px;padding-top:0;border-top:0!important}
+.hero .doors a{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel,#FFFDF8);text-decoration:none;font-size:16.5px;color:var(--ink-2);transition:border-color .25s,transform .25s}
+.hero .doors a b{color:var(--ink);font-weight:600}
+.hero .doors a:hover{border-color:var(--brass);transform:translateY(-1px)}
 </style>
 <link rel="stylesheet" href="/quiet-help.css?v=1">
 <link rel="stylesheet" href="/cta.css?v=2"><script src="/cta.js?v=2" defer></script>
@@ -486,8 +503,7 @@ header nav:not(.mnav) a:hover::after,header nav:not(.mnav) a:focus-visible::afte
         <div class="yn"><button type="button" data-v="y" aria-pressed="false">Yes</button><button type="button" data-v="n" aria-pressed="false">No</button></div>
         <p class="group" aria-live="polite"><span class="dots" aria-hidden="true"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="n"></i></span><span class="gt">5 members called it. Call it to see theirs.</span></p>
       </div>
-      <div class="foot"><span>Shared by a member investing in this round.</span><button type="button" class="nd">Next deal <span class="ar" aria-hidden="true">&rarr;</span></button></div>
-      <a class="next" href="/login" hidden>See real deals: join free <span class="ar" aria-hidden="true">&rarr;</span></a>
+      <div class="foot"><span class="sb">Shared by a member investing in this round.</span><a class="next" href="/login" hidden>See real deals: join free <span class="ar" aria-hidden="true">&rarr;</span></a><button type="button" class="nd">Next deal <span class="ar" aria-hidden="true">&rarr;</span></button></div>
     </figure>
   </div>
 </section>
