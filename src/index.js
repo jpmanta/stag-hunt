@@ -194,6 +194,7 @@ async function route(request, env, ctx, url) {
   if (m === "POST" && p === "/api/passkey/login/verify") return passkeyLoginVerify(request, env);
   if (m === "POST" && p === "/api/auth/logout") return logout(request, env);
   if (m === "POST" && p === "/api/contact") return contactUs(request, env);
+  if (m === "POST" && p === "/api/report") return reportProblem(request, env);
   if (m === "POST" && p === "/api/data-interest") return dataInterest(request, env);
   if (m === "POST" && p === "/api/data-checkout") return dataCheckout(request, env, url);
   if (m === "POST" && p === "/api/stripe/webhook") return stripeWebhook(request, env);
@@ -1222,6 +1223,41 @@ async function contactUs(request, env) {
     mailKicker(`New message · ${escHtml(topic)}`) + mailTitle(escHtml(name)) + mailNote(escHtml(email)) +
     `<tr><td align="center" style="padding:0 0 16px;font:16px/1.65 Georgia,serif;color:#2E3445;white-space:pre-wrap">${escHtml(msg)}</td></tr>` +
     mailBtn(`mailto:${encodeURIComponent(email)}`, "Reply"));
+  return json({ ok: true });
+}
+
+// Dec 14: "Report a problem" (public/report.js), on every page. Goes to the admins by email; nothing is stored.
+// A signed-in member sends from their account, so the reply address is theirs; anyone else may add an email.
+async function reportProblem(request, env) {
+  const b = await readJson(request);
+  if (b.website) return json({ ok: true });                       // honeypot
+  const ip = clientIp(request);
+  if (!(await allow(env, `report:${ip}`, 10, 3600))) return json({ error: "rate_limited", message: "Too many reports. Please try again later." }, 429);
+  const msg = clean(b.message, 3000);
+  if (!msg || msg.length < 5) bad("Write a little more so we can help.");
+  const kind = { broken: "Something's broken", change: "Change request", help: "Needs help" }[b.kind] || "Something's broken";
+  const me = await currentUser(request, env);
+  const email = me ? me.email : normalizeEmail(b.email);
+  const who = me ? (me.name || me.email) : (email || "Someone not signed in");
+  const page = clean(b.page, 500) || "unknown", screen = clean(b.screen, 20) || "", ua = clean(request.headers.get("user-agent"), 300) || "";
+  const errors = Array.isArray(b.errors) ? b.errors.slice(0, 5).map((e) => clean(e, 200)).filter(Boolean) : [];
+  const facts = [`Page: ${page}`, `From: ${who}${email && me ? ` <${email}>` : ""}${me ? " (signed in)" : ""}`, `Browser: ${ua}`, screen && `Screen: ${screen}`,
+    errors.length && `Page errors:\n  ${errors.join("\n  ")}`].filter(Boolean).join("\n");
+  const path = page.replace(/^https?:\/\/[^/]+/, "") || "/";
+  // Phone ping (free): set the secret REPORT_NTFY_TOPIC and subscribe to that topic in the ntfy app. Off when unset.
+  if (env.REPORT_NTFY_TOPIC) {
+    try {
+      await fetch(`https://ntfy.sh/${encodeURIComponent(env.REPORT_NTFY_TOPIC)}`, { method: "POST",
+        headers: { Title: `Stag Hunt: ${kind}`, Tags: "triangular_flag_on_post", ...(email ? { Actions: `view, Reply, mailto:${email}` } : {}) },
+        body: `${who} on ${path}\n\n${msg.slice(0, 1000)}` });
+    } catch {}
+  }
+  await emailAdmins(env, `Stag Hunt ${kind.toLowerCase()}: ${path}`,
+    `${msg}\n\n${facts}${email ? `\n\nReply to them at ${email}.` : "\n\nNo reply address given."}`,
+    mailKicker(escHtml(kind)) + mailTitle(escHtml(who)) + mailNote(escHtml(page)) +
+    `<tr><td align="center" style="padding:0 0 16px;font:16px/1.65 Georgia,serif;color:#2E3445;white-space:pre-wrap">${escHtml(msg)}</td></tr>` +
+    `<tr><td style="padding:0 0 16px;font:13px/1.5 Menlo,monospace;color:#6B6F7B;white-space:pre-wrap">${escHtml(facts)}</td></tr>` +
+    (email ? mailBtn(`mailto:${encodeURIComponent(email)}`, "Reply") : ""));
   return json({ ok: true });
 }
 
