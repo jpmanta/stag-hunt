@@ -3546,9 +3546,9 @@ function json(data, status = 200, headers = {}) {
 const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // Emails: one centered card that matches the site (navy, gold hairlines, serif type)
-// The site's own palette (public/style.css :root): ivory page, white card, navy ink, gold lines.
-const M_INK = "#1B2233", M_NAVY = "#14244A", M_MUTED = "#57596A", M_RULE = "#DDD6C9", M_GOLD = "#9A7B3F";
-const M_PAPER = "#F9F7F2", M_TINT = "#FDFBF6", M_GOLD_LINE = "#B89A5E", M_GOLD_INK = "#7F6430", M_FAINT = "#8C8E98";
+// The site's own palette (public/ledger.css): ivory paper, ink navy, brass lines.
+const M_INK = "#16233F", M_NAVY = "#16233F", M_MUTED = "#46506A", M_RULE = "#DACFB8", M_GOLD = "#9C7C3C";
+const M_PAPER = "#F7F2E7", M_TINT = "#FFFCF5", M_GOLD_LINE = "#B8975A", M_GOLD_INK = "#7A5F2B", M_FAINT = "#8A8778";
 const M_SERIF = "'Cormorant Garamond',Georgia,'Times New Roman',serif";
 const M_SANS = "Inter,-apple-system,'Helvetica Neue',Arial,sans-serif";
 

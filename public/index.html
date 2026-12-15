@@ -1,653 +1,458 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>/* Scale the whole page to the screen, like a phone does: bigger monitors get a proportionally bigger layout. */
-(function(){var r=document.documentElement,land=location.pathname==="/";function fit(){var w=innerWidth,h=innerHeight,z=1;
-var zl=1;if(w>920){z=Math.max(.8,Math.min(2,w/1440));zl=land?Math.max(.8,Math.min(z,h/900))/z:1;}
-r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);r.style.setProperty("--landz",zl);window.__zoom=z*zl;}fit();addEventListener("resize",fit);})();</script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect x=%222%22 y=%222%22 width=%2220%22 height=%2220%22 fill=%22%23FAF9F6%22 stroke=%22%239a7b3f%22 stroke-width=%221.6%22/%3E%3Crect x=%222%22 y=%222%22 width=%2210%22 height=%2210%22 fill=%22%239a7b3f%22/%3E%3Crect x=%2212%22 y=%2212%22 width=%2210%22 height=%2210%22 fill=%22%239a7b3f%22/%3E%3C/svg%3E">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect x=%222%22 y=%222%22 width=%2220%22 height=%2220%22 fill=%22%23FAF9F6%22 stroke=%22%239a7b3f%22 stroke-width=%221.6%22/%3E%3Crect x=%222%22 y=%222%22 width=%2210%22 height=%2210%22 fill=%22%239a7b3f%22/%3E%3Crect x=%2212%22 y=%2212%22 width=%2210%22 height=%2210%22 fill=%22%239a7b3f%22/%3E%3C/svg%3E">
 <link rel="canonical" href="https://staghunts.com/">
 <link rel="preload" href="/fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/cormorant-garamond-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#FAF9F6"><meta name="apple-mobile-web-app-title" content="Stag Hunt"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#F7F2E7"><meta name="apple-mobile-web-app-title" content="Stag Hunt"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Stag Hunt</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="Stag Hunt"><meta property="og:description" content="Stag Hunt lets investors share the ethical private deals they back, so everyone can see more good ones. No fees. No carry."><meta property="og:url" content="https://staghunts.com/"><meta property="og:image" content="https://staghunts.com/og.png?v=5"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Stag Hunt lets investors share the ethical private deals they back, so everyone can see more good ones. No fees. No carry.">
-<link rel="stylesheet" href="/fonts/web.css?v=3">
-<link rel="stylesheet" href="/style.css?v=1798500006"><link rel="stylesheet" href="/a11y.css?v=1798500004"><script src="/a11y.js?v=1798500002"></script>
+<link rel="stylesheet" href="/fonts/web.css?v=3"><link rel="stylesheet" href="/a11y.css?v=1798500004"><script src="/a11y.js?v=1798500002"></script>
+<link rel="stylesheet" href="/home-ledger.css?v=1">
 <style>
-/* ===== Homepage styles, part 1 of 2. Loaded BEFORE home.css and polish.css on purpose: those two files may override the rules here. ===== */
-.landing main.land{zoom:var(--landz,1)}
-/* A sample deal under the cards, so visitors see what members see. Made up, labeled as such. */
-.landing .sdeal{max-width:460px;padding:26px 28px 22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;text-align:left}
-.landing .sdeal::before{content:"";position:absolute;inset:6px;border:1px solid color-mix(in srgb,var(--gold-line) 45%,transparent);border-radius:8px;pointer-events:none}
-.sd-top{display:flex;justify-content:space-between;gap:12px;font:500 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase}
-.sd-tag{color:var(--gold)}.sd-sec{color:var(--muted)}
-.landing .sd-co{font:500 30px/1.15 var(--serif);color:var(--accent);margin:16px 0 6px}
-.landing .sd-one{font:400 19px/1.45 var(--serif);color:var(--fg);margin:0!important}
-.sd-terms{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 0;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.sd-terms dt{font:500 12.5px/1.2 var(--sans);color:var(--muted)}
-.sd-terms dd{margin:6px 0 0;font:500 22px/1 var(--serif);color:var(--accent);font-variant-numeric:lining-nums}
-.sd-calls{margin:16px 0 0}
-.sd-ch{display:flex;justify-content:space-between;font:500 13.5px/1.2 var(--sans);color:var(--muted)}.sd-ch b{color:var(--accent);font-weight:600}
-.landing .sd-foot{margin:16px 0 0!important;font:400 14px/1.45 var(--sans);color:var(--muted)}
-@media(max-width:480px){.landing .sdeal{padding:22px 20px 18px}.sd-terms dd{font-size:19px}.sd-top{flex-direction:column;gap:8px}}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,18px)}
+.proto{background:var(--ink);color:#EFE6D2;font:500 13px/1.4 var(--sans);text-align:center;padding:9px 16px}
+.proto a{color:#EFE6D2}
+/* header */
+header{position:relative;z-index:2}
+header .wrap{display:flex;align-items:center;gap:28px;height:76px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+nav{display:flex;gap:26px;margin-left:auto;font-size:14.5px}
+nav a{text-decoration:none;color:var(--ink-2)}nav a:hover{color:var(--ink)}
+.signin{font-size:14.5px;text-decoration:none;border:1px solid var(--line);padding:10px 16px;border-radius:999px}
+.menu{display:none;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:transparent;cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.menu span{display:block;width:16px;height:1.6px;background:var(--ink);border-radius:2px}
+.mnav{display:flex;flex-direction:column;padding:4px max(5vw,18px) 18px;border-bottom:1px solid var(--line)}
+.mnav[hidden]{display:none}
+.mnav a{padding:12px 0;font:500 24px/1.2 var(--serif);text-decoration:none;border-top:1px solid var(--line)}
+/* hero: words on the left, a sample deal you can call on the right */
+.hero{position:relative;background:linear-gradient(180deg,var(--glow),transparent 70%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(32px,6vw,96px);align-items:center;padding-top:clamp(28px,6vh,72px);padding-bottom:clamp(40px,8vh,96px)}
+.motto{font:italic 500 19px/1.3 var(--serif);color:var(--brass-ink);margin-bottom:22px}
+h1{font-size:clamp(46px,6vw,88px);line-height:.98;font-weight:500;max-width:13ch}
+h1 span{display:block}h1 span+span{font-style:italic;color:var(--forest)}
+.lede{font-size:clamp(17px,1.5vw,19.5px);color:var(--ink-2);max-width:34em;margin-top:26px}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:34px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 28px;border-radius:999px;background:var(--ink);color:var(--paper);text-decoration:none;font:500 16px/1 var(--sans)}
+.btn:hover{background:var(--forest)}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+.fine{font-size:14px;color:var(--ink-2)}
+.doors{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:30px;padding-top:20px;border-top:1px solid var(--line);font-size:15px}
+.doors a{text-decoration:none;color:var(--ink)}.doors a b{font-weight:500;color:var(--ink-2)}.doors a:hover{text-decoration:underline}
+/* the sample deal */
+.deal{margin:0;background:#FFFDF8;border:1px solid var(--line);border-radius:6px;padding:28px 28px 24px;box-shadow:0 1px 0 var(--line),0 24px 40px -28px rgba(22,35,63,.35);position:relative}
+.deal::before{content:"";position:absolute;inset:-5px;pointer-events:none;background:no-repeat center/100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500' preserveAspectRatio='none'%3E%3Cpath d='M6 7C90 3 220 9 394 5C397 120 393 300 396 494C260 497 120 492 5 496C2 330 8 160 6 7Z' fill='none' stroke='%239C7C3C' stroke-width='1.3' stroke-linecap='round' stroke-opacity='.75' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")}
+.deal .top{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;font-size:13px;color:var(--ink-2)}
+.deal h2{font-size:34px;margin-top:14px}
+.deal .one{color:var(--ink-2);margin-top:8px;font-size:15.5px}
+.terms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 0;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.terms dt{font-size:12.5px;color:var(--ink-2)}.terms dd{margin:2px 0 0;font:500 22px/1.1 var(--serif)}
+.call{margin-top:18px}
+.call .q{font:500 20px/1.2 var(--serif)}
+.yn{display:flex;gap:10px;margin-top:12px}
+.yn button{flex:1;min-height:48px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:500 15.5px var(--sans);cursor:pointer}
+.yn button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.group{margin-top:16px;font-size:14px;color:var(--ink-2);display:flex;align-items:center;gap:12px;min-height:24px}
+.group .dots i{background:var(--line-strong,#C2B595);opacity:1}
+.called .group .dots i.y{background:var(--forest)}.called .group .dots i.n{background:var(--ochre)}.called .group .dots i.me{outline:2px solid var(--brass);outline-offset:2px}
+.next{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:16px;border-radius:999px;background:var(--forest);color:var(--paper);text-decoration:none;font-weight:500}
+.next[hidden]{display:none}
+.group .dots i{transform:scale(.8);transition:transform .35s cubic-bezier(.3,1.6,.5,1),background-color .3s}
+.called .group .dots i{transform:scale(1)}
+.called .group .dots i:nth-child(2){transition-delay:.06s}.called .group .dots i:nth-child(3){transition-delay:.12s}.called .group .dots i:nth-child(4){transition-delay:.18s}.called .group .dots i:nth-child(5){transition-delay:.24s}.called .group .dots i:nth-child(6){transition-delay:.3s}
+.deal .foot{margin-top:16px;font-size:13px;color:var(--ink-2)}
+/* the wall: the name, explained by the drawing */
+.wall{position:relative;background:var(--paper-2);padding:clamp(56px,9vw,120px) 0 clamp(40px,6vw,80px);overflow:hidden;transition:background-color var(--t)}
+.wall::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 10%,var(--glow),transparent 70%)}
+:root[data-tod=night] .wall{background:radial-gradient(70% 60% at 50% 60%,#26324A,#141E33);color:#EFE6D2}
+:root[data-tod=night] .wall .cave{color:#E9DCC0}
+:root[data-tod=night] .wall .cave{--brass:#C9A866}
+:root[data-tod=night] .wall .watch{color:#E9DCC0}
+:root[data-tod=night] .wall .watch .wd{fill:#EFE6D2}
+:root[data-tod=night] .wall .why,:root[data-tod=night] .wall .cap p{color:#D6CCB7}
+:root[data-tod=night] .wall .cap b{color:#F1DFAF}
+:root[data-tod=night] .wall a{color:#EFE6D2}:root[data-tod=night] .wall .ar{color:#E2C27E}
+.wall h2{font-size:clamp(38px,5vw,72px);text-align:center;max-width:24ch;margin:0 auto;font-weight:500}
+.wall h2 em{color:var(--brass-ink)}
+:root[data-tod=night] .wall h2 em{color:#E2C27E}
+.sky-wrap{position:relative}
+.flecks{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.flecks circle{fill:var(--fleck);opacity:var(--fo,.5)}
+:root{--fleck:var(--ochre)}
+:root[data-season=winter]{--fleck:#FFFFFF;--fo:.9}
+:root[data-season=winter] .wall:not(.dark) .flecks circle{fill:#9AA3B2;opacity:.45}
+:root[data-season=spring]{--fleck:#8BA27A;--fo:.55}
+:root[data-season=summer]{--fleck:#D9A441;--fo:.45}
+:root[data-season=autumn]{--fleck:#B4683A;--fo:.55}
+@media (prefers-reduced-motion:no-preference){.flecks g{animation:drift 14s linear infinite}.flecks g:nth-child(2){animation-duration:20s;animation-delay:-7s}
+@keyframes drift{from{transform:translateY(-12px)}to{transform:translateY(12px)}}}
+.wall .cave{margin:clamp(36px,5vw,64px) auto 0;width:100%;max-width:none;padding:0 1vw}
+.caps{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:24px;margin-top:22px}
+.cap{text-align:center;cursor:default;border-radius:6px;padding:6px}
+.cap b{display:block;font:500 22px/1.2 var(--serif);color:var(--brass-ink)}
+.cap p{font-size:15px;color:var(--ink-2);max-width:26em;margin:6px auto 0}
+.wall[data-hl=alone] .cave .k-stag,.wall[data-hl=stag] .cave .k-alone{opacity:.18}
+.why{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:48px;align-items:center;max-width:980px;margin:clamp(40px,6vw,72px) auto 0;color:var(--ink-2);font-size:17px}
+.why p+p{margin-top:12px}.why .links{display:flex;flex-wrap:wrap;gap:8px 24px}
+.why .watch{width:220px;height:auto}
+.why small{display:block;text-align:center;font-size:13px;margin-top:6px}
+/* how it works: four steps along a hunter's trail */
+section.band{padding:clamp(64px,9vw,120px) 0}
+.kicker{font:italic 500 20px/1.2 var(--serif);color:var(--brass-ink)}
+.band h2{font-size:clamp(34px,4.2vw,56px);margin-top:8px;max-width:20ch}
+.trail{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:56px;list-style:none;padding:0}
+.trail::before{content:"";position:absolute;left:0;right:0;top:34px;height:14px;background:no-repeat center/100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 14' preserveAspectRatio='none'%3E%3Cpath d='M2 8C120 3 200 12 330 7S560 2 680 8 880 12 998 5' fill='none' stroke='%239C7C3C' stroke-width='1.6' stroke-dasharray='1 7' stroke-linecap='round'/%3E%3C/svg%3E")}
+.trail li{position:relative}
+.trail .n{display:flex;align-items:center;justify-content:center;width:68px;height:68px;border-radius:50%;background:var(--paper);border:1px solid var(--brass);font:500 38px/1 var(--serif);color:var(--brass-ink)}
+.trail b{display:block;font:500 28px/1.1 var(--serif);margin-top:20px}
+.trail span{display:block;color:var(--ink-2);margin-top:6px;font-size:15.5px}
+.more{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:44px;font-size:15.5px}
+/* founders and firms: two doors, split by a drawn line */
+.two{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);gap:clamp(32px,6vw,88px)}
+.two .split{background:var(--line)}
+.two h3{font-size:clamp(30px,3.2vw,42px)}
+.two p{color:var(--ink-2);margin-top:12px}
+.two ul{list-style:none;padding:0;margin:20px 0 0}
+.two li{padding:12px 0;border-top:1px solid var(--line);color:var(--ink-2);font-size:15.5px}
+.two li b{display:block;color:var(--ink);font-weight:500}
+.line-btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;border:1px solid var(--ink);text-decoration:none;margin-top:24px;font-weight:500;font-size:15px}
+.line-btn:hover{background:var(--ink);color:var(--paper)}
+/* the ledger: what it costs */
+.ledger{margin-top:40px;border-top:2px solid var(--ink)}
+.row{background:no-repeat bottom/100% 6px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.4C80 2.2 160 4.4 260 3.1S450 2.1 599 3.6' fill='none' stroke='%23C9BB9C' stroke-width='1.2'/%3E%3C/svg%3E");border-bottom:0!important;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.6fr);gap:24px;padding:18px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.row b{font:500 23px/1.2 var(--serif)}
+.row .p{font:500 26px/1.1 var(--serif);color:var(--forest)}
+.row span{color:var(--ink-2);font-size:15px}
+.nofee{margin-top:22px;font:italic 500 22px/1.3 var(--serif)}
+/* the founder's note */
+.note{display:grid;grid-template-columns:120px minmax(0,1fr);gap:36px;align-items:start;max-width:900px}.note h2{white-space:nowrap}
+.note img{width:120px;height:120px;border-radius:50%;filter:sepia(.25) saturate(.85)}
+.note h2{font-size:clamp(30px,3.4vw,44px)}
+.note p{color:var(--ink-2);margin-top:14px;font-size:17px}
+/* footer */
+footer{background:var(--ink);color:#D9CFBA;padding:72px 0 40px;position:relative;overflow:hidden}
+footer a{color:#EFE6D2}
+.ftop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:32px}
+.fcols{display:flex;flex-wrap:wrap;gap:20px 56px;font-size:15px}
+.fcols div{display:flex;flex-direction:column;gap:10px}
+.fcols h4{margin:0 0 4px;font:500 14px var(--sans);color:#A99F8A}
+.fcols a{text-decoration:none}.fcols a:hover{text-decoration:underline}
+.fwatch{display:flex;align-items:center;gap:14px;font-size:14px}
+.fwatch .watch{width:84px;height:auto;color:#E9DCC0}
+.fwatch .watch .wd{fill:#EFE6D2}
+.disc{margin-top:48px;padding-top:22px;border-top:1px solid rgba(239,230,210,.2);font-size:13.5px;line-height:1.6;color:#B9AF9A;max-width:980px}
+.disc p+p{margin-top:10px}
+.big{font:500 clamp(80px,17vw,250px)/.8 var(--serif);color:rgba(239,230,210,.07);margin-top:48px;white-space:nowrap;letter-spacing:-.02em}
+.big em{font-style:italic}
+.top{color:#EFE6D2}
+@media (max-width:980px){nav:not(.mnav){display:none}.menu{display:flex}.hero .wrap{grid-template-columns:1fr}.deal{max-width:520px}.trail{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:44px}.trail::before{display:none}}
+@media (max-width:720px){
+ header .wrap{height:64px}
+ h1{font-size:clamp(44px,12vw,60px)}
+ .caps{grid-template-columns:1fr;gap:10px}
+ .why{grid-template-columns:1fr;gap:20px;text-align:left}.why .watch{width:160px;margin:0 auto}
+ .two{grid-template-columns:1fr}.two .split{height:1px}
+ .row{grid-template-columns:1fr;gap:2px}
+ .note{grid-template-columns:1fr;gap:18px}.note img{width:88px;height:88px}
+ .trail{grid-template-columns:1fr}
+ .wall .cave{width:100%;margin-left:0;padding:0 8px}
+ .hero .wrap{padding-top:20px;gap:36px}.motto{font-size:16.5px;margin-bottom:14px}.lede{margin-top:16px}.cta{margin-top:22px}.doors{margin-top:20px}
+ .deal{padding:22px 20px 20px}.terms dd{font-size:19px}.group{flex-wrap:wrap;gap:8px}
+}
 
-/* how it works beside the sample deal: a winding path on the left, the deal card on the right, slightly tilted on a second card */
-.landing .hwork{display:grid;grid-template-columns:300px 460px;justify-content:center;align-items:center;gap:72px;margin:clamp(56px,9vh,96px) auto 0;max-width:900px;text-align:left}
-.landing .hpath{list-style:none;padding:0;margin:0;position:relative;display:flex;flex-direction:column;gap:34px!important}
-.landing .hcurve{position:absolute;left:0;top:0;width:120px;height:452px;overflow:visible;pointer-events:none}
-.landing .hcurve path{fill:none}.landing .hcurve .ln{stroke:var(--gold-line);stroke-width:1;stroke-dasharray:3 5}.landing .hcurve .mk{stroke:#fff;stroke-width:6}
-.landing .hpath li{position:relative;margin:0 0 0 var(--o)!important;padding:0!important;height:70px}
-.landing .hpath a{display:flex;align-items:flex-start;gap:16px;text-decoration:none;color:inherit}
-.landing .hpath .n{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--accent-fg);border:1px solid var(--gold-line);font:600 13.5px/normal var(--sans);color:var(--gold)}
-.landing .hpath .tx{display:flex;flex-direction:column;gap:3px;padding-top:2px}
-.landing .hpath b{font:500 23px/1.1 var(--serif);color:var(--accent)}
-.landing .hpath .tx span{font:400 15px/1.4 var(--sans);color:var(--muted)}
-.landing .hpath a:hover b{text-decoration:underline;text-decoration-color:var(--gold-line);text-underline-offset:4px}
-.landing .sdwrap{position:relative}
-.landing .sdwrap .sdeal{position:relative;z-index:1}
+/* Jonathan's button theme (Dec 15): italic serif words, a gold arrow, a gold underline. No pills. */
+.btn,.line-btn,.next,.signin{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:4px 4px 6px;border:0;border-bottom:1.5px solid var(--brass);border-radius:0;background:transparent!important;color:var(--ink)!important;font:italic 500 25px/1.1 var(--serif);text-decoration:none;cursor:pointer}
+.signin{font-size:20px;min-height:44px}
+.line-btn{font-size:22px;margin-top:24px}
+.next{font-size:22px;justify-content:flex-start;margin-top:14px}
+.btn .ar,.line-btn .ar,.next .ar,.signin .ar{color:var(--brass);display:inline-block;transition:transform .25s ease}
+.btn:hover .ar,.line-btn:hover .ar,.next:hover .ar,.signin:hover .ar,.btn:focus-visible .ar,.line-btn:focus-visible .ar,.next:focus-visible .ar{transform:translateX(6px)}
+.btn:hover,.line-btn:hover,.next:hover,.signin:hover{border-bottom-color:var(--ink)}
+.yn button{border-radius:2px;border:1px solid var(--line);font:italic 500 21px var(--serif)}
+.yn button:hover{border-color:var(--brass)}
+.yn button[aria-pressed=true]{background:transparent;color:var(--ink);border-color:var(--brass);box-shadow:inset 0 -2px 0 var(--brass)}
+.ar{color:var(--brass)}footer .ar{color:#C9A866}
+footer .top{border-bottom:1.5px solid var(--brass);text-decoration:none}
 
-@media(max-width:900px){.landing .hwork{grid-template-columns:min(460px,100%);gap:48px}.landing .hpath{max-width:320px;margin:0 auto;width:100%}}
-.sd-dots{display:flex;gap:8px;margin-top:10px}.sd-dots i{width:22px;height:22px;border-radius:50%;border:1px solid var(--gold-line)}.sd-dots i.y{background:var(--gold-line)}.sd-dots i.n{background:var(--panel);border-color:var(--line-strong,#C9BDA2)}
-.sd-you{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font:500 13.5px/1.2 var(--sans);color:var(--muted)}
-.sd-yn{display:flex;gap:8px}
-
-/* three cards: investors, founders, data */
-.landing .ltext .doors{grid-template-columns:repeat(3,250px)!important;gap:28px!important;max-width:none!important}
-@media(max-width:900px){.landing .ltext .doors{grid-template-columns:min(300px,100%)!important;gap:20px!important}.landing .door{min-height:0!important}}
-
-/* Quiet entrance animations. Only with JavaScript and only if the visitor allows motion; otherwise everything shows at once. */
+/* The Watchman's light bar: a floating pill, like a modern app tab bar, drawn in the cave's hand */
+.lbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 6px;border-radius:999px;background:rgba(255,253,248,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:0 14px 34px -18px rgba(22,35,63,.55)}
+.lbar .watch{width:40px;height:40px;flex:none}
+.tods{position:relative;display:flex;gap:2px}
+.tods button,.lbar .live,.lbar .sea{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
+.tods svg,.lbar .live svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tods button[aria-pressed=true]{color:var(--paper)}
+.tods .ind{position:absolute;top:0;left:0;width:44px;height:44px;border-radius:999px;background:var(--ink);transform:translateX(var(--x,0));transition:transform .45s cubic-bezier(.3,1.35,.5,1)}
+.lbar .sea{width:auto;padding:0 14px;font:italic 500 19px var(--serif);border-left:1px solid var(--line);border-radius:0 999px 999px 0}
+.lbar .live[aria-pressed=true]{color:var(--brass)}
+.lbar button:focus-visible{outline:2px solid var(--brass);outline-offset:1px}
+.lbar button:active{transform:scale(.92)}
+:root[data-tod=night] .lbar{background:rgba(20,30,51,.86);border-color:#36425c}
+:root[data-tod=night] .lbar .tods button,:root[data-tod=night] .lbar .live,:root[data-tod=night] .lbar .sea{color:#EFE6D2}
+:root[data-tod=night] .lbar .tods .ind{background:#E2C27E}
+:root[data-tod=night] .lbar .tods button[aria-pressed=true]{color:#141E33}
+:root[data-tod=night] .lbar .watch{color:#E9DCC0}:root[data-tod=night] .lbar .watch .wd{fill:#EFE6D2}
+footer{padding-bottom:110px}
+/* buttons: the gold line fills with ink on hover; a press gives a little */
+.btn,.line-btn,.next,.signin{background-image:linear-gradient(var(--ink),var(--ink))!important;background-repeat:no-repeat!important;background-position:0 100%!important;background-size:0 1.5px!important;transition:background-size .35s ease,transform .15s}
+.btn:hover,.line-btn:hover,.next:hover,.signin:hover{background-size:100% 1.5px!important;border-bottom-color:var(--brass)}
+.btn:active,.line-btn:active,.next:active,.signin:active{transform:translateY(1px) scale(.98)}
+/* Yes / No: pigment spreads from where you tap */
+.yn button{position:relative;overflow:hidden;transition:transform .15s}
+.yn button::after{content:"";position:absolute;left:var(--px,50%);top:var(--py,50%);width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--ochre);opacity:0;transform:scale(0);pointer-events:none}
+.yn button[aria-pressed=true]::after{opacity:.22;transform:scale(22);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.yn button:active{transform:scale(.97)}
 @media (prefers-reduced-motion:no-preference){
-.rvjs .landing .door{opacity:0;transform:translateY(14px)}
-.rvjs .landing .doors.in .door{opacity:1;transform:none}
-.rvjs .landing .doors.in .door:hover{transform:translateY(-2px)}
-.rvjs .landing .hcurve .mk{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 1.8s cubic-bezier(.45,.05,.25,1) .2s}
-.rvjs .landing .hwork.in .hcurve .mk{stroke-dashoffset:0}
-.rvjs .landing .hpath li{opacity:0;transform:translateX(-8px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,.61,.36,1)}
-.rvjs .landing .hwork.in .hpath li{opacity:1;transform:none}
-.rvjs .landing .hwork.in .hpath li:nth-child(2){transition-delay:.15s}.rvjs .landing .hwork.in .hpath li:nth-child(3){transition-delay:.6s}.rvjs .landing .hwork.in .hpath li:nth-child(4){transition-delay:1.05s}.rvjs .landing .hwork.in .hpath li:nth-child(5){transition-delay:1.5s}
-.rvjs .landing .sdwrap{opacity:0;transform:translateY(22px);transition:opacity 1s ease .3s,transform 1.1s cubic-bezier(.22,.61,.36,1) .3s}
-.rvjs .landing .hwork.in .sdwrap{opacity:1;transform:none}
-
-.rvjs .landing .hwork.in .sdwrap .sdeal{transition-delay:.7s}
-.rvjs .landing .hwork.in .sdwrap:hover .sdeal{transition-delay:0s}
-.rvjs .landing .sd-dots i{transform:scale(.4);opacity:0;transition:transform .5s cubic-bezier(.34,1.56,.64,1),opacity .4s ease}
-.rvjs .landing .hwork.in .sd-dots i{transform:none;opacity:1}
-.rvjs .landing .hwork.in .sd-dots i:nth-child(1){transition-delay:1.3s}.rvjs .landing .hwork.in .sd-dots i:nth-child(2){transition-delay:1.45s}.rvjs .landing .hwork.in .sd-dots i:nth-child(3){transition-delay:1.6s}.rvjs .landing .hwork.in .sd-dots i:nth-child(4){transition-delay:1.75s}.rvjs .landing .hwork.in .sd-dots i:nth-child(5){transition-delay:1.9s}
+ /* the first screen is never hidden: it only settles into place */
+ .mo .hero h1 span,.mo .hero .lede,.mo .hero .cta,.mo .hero .doors,.mo .hero .deal{animation:rise .55s cubic-bezier(.2,.8,.2,1)}
+ .mo .hero h1 span+span{animation-delay:.06s}.mo .hero .lede{animation-delay:.1s}.mo .hero .cta{animation-delay:.14s}.mo .hero .doors{animation-delay:.18s}.mo .hero .deal{animation-delay:.08s}
+ @keyframes rise{from{transform:translateY(10px)}}
+ /* the drawing tells the motto as you scroll: lone hunters and hares first, then the group closes on the stag */
+ .mo .wall{--p:0}
+ .mo .cave .act-alone{opacity:calc(1 - .5 * var(--p))}
+ .mo .cave .act-stag{opacity:calc(.16 + .84 * var(--p))}
+ .mo .cave .mv-l{transform:translateX(calc((1 - var(--p)) * -170px))}
+ .mo .cave .mv-r{transform:translateX(calc((1 - var(--p)) * 170px))}
+ .mo .cave .hop-l{transform:translateX(calc(var(--p) * -28px))}
+ .mo .cave .hop-r{transform:translateX(calc(var(--p) * 28px))}
+ .mo .cave .hop>*{animation:bob 1.5s ease-in-out infinite}
+ .mo .cave .hop-r>*{animation-delay:-.7s}
+ @keyframes bob{50%{translate:0 -7px}}
+ .mo .wall .cap[data-hl=alone]{opacity:calc(1 - .5 * var(--p))}
+ .mo .wall .cap[data-hl=stag]{opacity:calc(.5 + .5 * var(--p))}
+ /* once the group holds, the dots over the stag glimmer */
+ .mo .wall.held .cave .k-stag circle{animation:glim 3.2s ease-in-out infinite}
+ .mo .wall.held .cave .k-stag circle:nth-child(2n){animation-delay:-1.1s}.mo .wall.held .cave .k-stag circle:nth-child(3n){animation-delay:-2.2s}
+ @keyframes glim{50%{opacity:.45}}
+ /* lower sections: short, once */
+ .mo .trail::before{transform:scaleX(0);transform-origin:left}
+ .mo .trail.in::before{animation:grow .8s ease both}
+ @keyframes grow{to{transform:scaleX(1)}}
+ .mo .trail li{opacity:0}
+ .mo .trail.in li{animation:pop .4s cubic-bezier(.3,1.3,.5,1) both}
+ @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+ .mo .trail.in li:nth-child(2){animation-delay:.08s}.mo .trail.in li:nth-child(3){animation-delay:.16s}.mo .trail.in li:nth-child(4){animation-delay:.24s}
+ .mo .ledger .row{opacity:0}
+ .mo .ledger.in .row{animation:slide .3s ease both}
+ @keyframes slide{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+ .mo .ledger.in .row:nth-child(2){animation-delay:.04s}.mo .ledger.in .row:nth-child(3){animation-delay:.08s}.mo .ledger.in .row:nth-child(4){animation-delay:.12s}.mo .ledger.in .row:nth-child(5){animation-delay:.16s}
+ /* the Join arrow leans forward on its own now and then */
+ .mo .hero .cta .ar{display:inline-block;animation:lean 4s ease-in-out 1.5s infinite}
+ @keyframes lean{0%,80%,100%{transform:none}88%{transform:translateX(5px)}}
+ .lbar{transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}
 }
-
-/* Cards: a soft gold light follows the pointer, the card warms to cream and lifts,
-   the label turns navy, the gold rule under the link draws full width and the arrow slides. Steps: the disc fills gold. Sample deal: the yes dots pulse. */
-.landing .door{overflow:hidden;isolation:isolate;transition:transform .45s cubic-bezier(.22,.61,.36,1),box-shadow .45s,border-color .35s,background-color .45s!important}
-.landing .door::after{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .45s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(184,154,94,.20),rgba(184,154,94,.06) 45%,transparent 70%)}
-.landing .door .t{transition:color .35s}
-.landing .door .go{position:relative;border-bottom-color:transparent!important;transition:color .3s}
-.landing .door .go::before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--gold-line);transform:scaleX(.55);transition:transform .5s cubic-bezier(.22,.61,.36,1),background .3s}
-.landing .door .go::after{transition:transform .45s cubic-bezier(.22,.61,.36,1)!important}
-@media (hover:hover){
-.landing .door:hover,.landing .door:focus-visible{background-color:var(--h-warm)!important;border-color:var(--gold)!important;transform:translateY(-6px)!important;box-shadow:0 2px 4px rgba(20,36,74,.05),0 22px 44px -18px rgba(20,36,74,.28)!important;transition-delay:0s!important}
-.landing .door:hover::after,.landing .door:focus-visible::after{opacity:1}
-.landing .door:hover .k,.landing .door:focus-visible .k{color:var(--accent)!important}
-.landing .door:hover .go::before,.landing .door:focus-visible .go::before{transform:scaleX(1);background:var(--gold)}
-.landing .door:hover .go::after,.landing .door:focus-visible .go::after{transform:translateX(6px)}
-.landing .doors:hover .door:not(:hover){opacity:.72}
-.landing .hpath a:hover .n{background:var(--gold-line);color:var(--panel);transform:scale(1.12)}
-.landing .hpath a .tx span{transition:color .3s}
-.landing .hpath a:hover .tx span{color:var(--accent)}
-.landing .sdwrap:hover .sd-dots i.y{animation:sdp 1.2s ease-in-out}
-.landing .sdwrap:hover .sd-dots i.y:nth-child(2){animation-delay:.08s}.landing .sdwrap:hover .sd-dots i.y:nth-child(3){animation-delay:.16s}.landing .sdwrap:hover .sd-dots i.y:nth-child(4){animation-delay:.24s}
-}
-.landing .doors .door{transition-property:transform,box-shadow,border-color,background-color,opacity!important}
-@keyframes sdp{0%,100%{transform:scale(1)}40%{transform:scale(1.18)}}
-@media (prefers-reduced-motion:reduce){.landing .door:hover{transform:none!important}.landing .sdwrap:hover .sd-dots i.y{animation:none}.landing .hpath a:hover .n{transform:none}}
-
-/* Three made-up sample deals in a swipeable row with arrows and dots.
-   Your call is a real Yes/No toggle. Like the app, members' calls stay hidden until you make yours (with JavaScript); your call then joins the tally. */
-.landing .sdcar{position:relative;z-index:1;transform:rotate(-1.2deg);transition:transform .4s cubic-bezier(.22,.61,.36,1);box-shadow:0 1px 2px rgba(20,36,74,.05),0 20px 40px -28px rgba(20,36,74,.25);border-radius:12px}
-.landing .sdwrap:hover .sdcar{transform:rotate(0)}
-.landing .sdwrap .sdeal{transform:none!important;transition:none}
-.landing .sdtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;border-radius:12px;outline:none}
-.landing .sdtrack::-webkit-scrollbar{display:none}
-.landing .sdtrack .sdeal{flex:0 0 100%;scroll-snap-align:center;max-width:none!important;margin:0!important;box-shadow:none}
-.landing .sdarrow{width:38px;height:38px;border-radius:50%;border:1px solid var(--gold-line);background:var(--panel);color:var(--accent);font:400 18px/1 var(--serif);cursor:pointer;transition:background .3s,color .3s,transform .3s}
-.landing .sdarrow:hover{background:var(--gold-line);color:var(--panel);transform:scale(1.06)}
-.landing .sdarrow:disabled{opacity:.35;cursor:default;background:var(--panel);color:var(--accent);transform:none}
-.landing .sdpips{display:flex;gap:8px}.landing .sdpips i{width:7px;height:7px;border-radius:50%;background:var(--h-pip);transition:background .3s,transform .3s}.landing .sdpips i.on{background:var(--gold);transform:scale(1.3)}
-.landing .sd-b{font:500 17px/1 var(--serif);color:var(--accent);border:1px solid var(--line-strong,#C9BDA2);border-radius:8px;padding:9px 20px;background:var(--panel);cursor:pointer;transition:background .3s,color .3s,border-color .3s}
-.landing .sd-b:hover{border-color:var(--gold-line)}
-.landing .sd-b[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
-.landing .sd-b[data-v=y][aria-pressed=true]{background:var(--gold-line);border-color:var(--gold-line);color:var(--panel)}
-
-.sdjs .landing .sdeal:not(.called) .sd-dots,.sdjs .landing .sdeal:not(.called) .sd-tally{filter:blur(6px);opacity:.5;user-select:none}
-.landing .sd-dots,.landing .sd-tally{transition:filter .6s ease,opacity .6s ease}
-.landing .sd-dots i.me{box-shadow:0 0 0 3px var(--panel),0 0 0 4px var(--accent);animation:sdin .5s cubic-bezier(.34,1.56,.64,1)}
-.landing .sdcar::before{content:"";position:absolute;inset:14px -10px -12px 14px;background:var(--h-cream);border:1px solid var(--h-edge);border-radius:12px;transform:rotate(4deg);z-index:-1;transition:transform .5s cubic-bezier(.22,.61,.36,1)}
-.landing .sdwrap:hover .sdcar::before{transform:rotate(2.5deg)}
-.landing .sd-wait{display:block!important;visibility:hidden;margin:10px 0 0!important;font:400 14px/1.4 var(--sans);color:var(--gold)}
-.sdjs .landing .sdeal:not(.called) .sd-wait{visibility:visible}
-@media(max-width:900px){.landing .sdcar::before{inset:10px -4px -8px 8px;transform:rotate(2deg)}}
-@keyframes sdin{from{transform:scale(0)}to{transform:scale(1)}}
-@media(max-width:900px){.landing .sdcar{transform:rotate(-.8deg)}}
-@media(prefers-reduced-motion:reduce){.landing .sdtrack{scroll-behavior:auto}.landing .sd-dots i.me{animation:none}}
-
-/* Each step on the path opens its own scene on the right.
-   Join, Share, Check the data (Stag Hunt Data, made-up numbers), Decide (the sample deals you can call), Invest. The story plays on its own until you click; a step click takes over. */
-.landing .sdwrap{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}.landing .scene{min-width:0;width:100%}.landing .sdcar,.landing .sdtrack{width:100%;min-width:0}
-.landing .scene{grid-area:1/1;align-self:center;opacity:0;visibility:hidden;transform:translateY(14px) scale(.985);transition:opacity .55s ease,transform .7s cubic-bezier(.22,.61,.36,1),visibility 0s .55s}
-.landing .scene.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
-.landing .scene .sc-card{transform:rotate(-1.2deg)!important;box-shadow:0 1px 2px rgba(20,36,74,.05),0 20px 40px -28px rgba(20,36,74,.25);position:relative;margin:0!important}
-.landing .sc-field{display:flex;flex-direction:column;gap:4px;margin-top:16px;padding:11px 14px;border:1px solid var(--line-strong,#C9BDA2);border-radius:8px;background:var(--field)}
-.landing .sc-field span{font:500 12.5px/1.2 var(--sans);color:var(--muted)}
-.landing .sc-field b{font:500 19px/1.2 var(--serif);color:var(--accent)}
-.landing .sc-check{gap:10px;align-items:flex-start}
-.landing .sc-check i{flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:4px;background:var(--gold-line);color:var(--panel);font:600 12px/1 var(--sans);font-style:normal;margin-top:1px}
-.landing .sc-btn{display:inline-flex;gap:8px;align-items:center;margin-top:20px;padding:12px 22px;border:1px solid #B08D3E;border-radius:10px;background:var(--panel);font:500 18px/1 var(--serif);color:var(--accent)}
-.landing .hpath li{cursor:pointer}
-.landing .hpath li .n{transition:background .35s,color .35s,box-shadow .35s,transform .35s cubic-bezier(.34,1.56,.64,1)}
-.landing .hpath li.on .n{background:var(--gold-line)!important;color:var(--panel)!important;box-shadow:0 0 0 4px var(--accent-fg),0 0 0 5px var(--gold-line)!important}
-.landing .hpath li:not(.on) .tx{opacity:.62;transition:opacity .35s}
-.landing .hpath li.on .tx,.landing .hpath li:hover .tx{opacity:1}
-.landing .hpath li.on b{text-decoration:underline;text-decoration-color:var(--gold-line);text-underline-offset:5px}
-.landing .hpath .prog{position:absolute;left:0;right:0;bottom:-10px;height:2px;border-radius:1px;background:var(--h-prog);overflow:hidden;opacity:0}
-.landing .hpath li.on.play .prog{opacity:1}
-.landing .hpath .prog i{display:block;height:100%;width:0;background:var(--gold-line)}
-.landing .hpath li.on.play .prog i{animation:scprog var(--dur,6s) linear forwards}
-.landing .sc-stats{display:grid;gap:14px;margin-top:18px}
-.landing .sc-stats>div{display:grid;grid-template-columns:1fr auto;row-gap:7px;align-items:baseline}
-.landing .sc-stats span{font:500 13.5px/1.3 var(--sans);color:var(--muted)}
-.landing .sc-stats b{font:500 20px/1 var(--serif);color:var(--accent)}
-.landing .sc-bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--h-track);overflow:hidden}
-.landing .sc-bar em{display:block;height:100%;border-radius:3px;background:var(--gold-line);transform-origin:left;transform:scaleX(0)}
-.landing .scene.on .sc-bar em{transform:scaleX(1)}
-.landing a.sc-btn{text-decoration:none;transition:background .3s,color .3s}.landing a.sc-btn:hover{background:var(--gold-line);color:var(--panel)}
-
-/* Every scene can be played with. Nothing is sent or saved. */
-.landing .sc-in input,.landing .sc-in select{all:unset;box-sizing:border-box;width:100%;font:500 19px/1.3 var(--serif);color:var(--accent);cursor:text}
-.landing .sc-in select{cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239a7b3f' stroke-width='1.5'/%3E%3C/svg%3E") right 2px center no-repeat}
-.landing .sc-in input::placeholder{color:var(--h-hint)}
-.landing .sc-in{cursor:text;transition:border-color .3s,box-shadow .3s}
-.landing .sc-in:focus-within{border-color:var(--gold-line);box-shadow:0 0 0 3px rgba(184,154,94,.2)}
-.landing .sc-check{cursor:pointer;user-select:none}
-.landing .sc-check input{position:absolute;opacity:0;width:1px;height:1px}
-.landing .sc-check i{transition:background .25s,color .25s,border-color .25s;border:1px solid var(--gold-line)}
-.landing .sc-check input:not(:checked)+i{background:var(--panel);color:transparent}
-.landing .sc-check input:focus-visible+i{outline:2px solid var(--gold-line);outline-offset:2px}
-.landing button.sc-btn{cursor:pointer;transition:background .3s,color .3s,opacity .3s}
-.landing button.sc-btn:hover{background:var(--gold-line);color:var(--panel)}
-.landing button.sc-btn:disabled{opacity:.4;cursor:default;background:var(--panel);color:var(--accent)}
-.landing .sc-done{min-height:1.4em;margin:12px 0 0!important;font:500 14.5px/1.4 var(--sans);color:var(--gold-ink)}
-.landing .sc-done.on{animation:scfade .5s ease}
-@keyframes scfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.landing .sc-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.landing .sc-chips button{font:500 14px/1 var(--sans);padding:9px 14px;border-radius:999px;border:1px solid var(--h-edge);background:var(--panel);color:var(--accent);cursor:pointer;transition:background .25s,border-color .25s,color .25s}
-.landing .sc-chips button:hover{border-color:var(--gold-line)}
-.landing .sc-chips button[aria-pressed=true]{background:var(--h-chip);border-color:var(--gold-line);box-shadow:0 0 0 1px var(--gold-line) inset}
-.landing .sc-lab{margin-top:16px;font:500 12.5px/1.2 var(--sans);color:var(--muted)}
-.landing .sc-lab+.sc-chips{margin-top:8px}
-.landing .sc-bar em{transition:transform 1.1s cubic-bezier(.22,.61,.36,1) .25s,width .7s cubic-bezier(.22,.61,.36,1)}
-.landing .sc-stats b{transition:opacity .25s}
-.landing label.sc-field,.landing label.sc-check,.landing label.sc-field *,.landing label.sc-check *{text-transform:none!important;letter-spacing:normal!important}
-.landing label.sc-field{display:flex;margin:16px 0 0!important}
-.landing label.sc-check{display:flex;font:400 14.5px/1.45 var(--sans)!important;color:var(--fg)!important;margin:16px 0 0!important}
-.landing label.sc-field>span{font:500 12.5px/1.2 var(--sans)!important;color:var(--muted)!important}
-@keyframes scprog{to{width:100%}}
-@media(prefers-reduced-motion:reduce){.landing .scene{transition:none;transform:none}}
+.wall{--wallbg:var(--paper-2)}:root[data-tod=night] .wall{--wallbg:#1B263D}
+@media (max-width:720px){.lbar{bottom:10px;gap:2px;padding:4px}.lbar .watch{display:none}.tods button,.lbar .live,.lbar .sea{width:40px;height:40px}.tods .ind{width:40px;height:40px}.lbar .sea{width:auto;padding:0 10px;font-size:17px}.lbar.tuck{transform:translate(-50%,140%);opacity:0}body{padding-bottom:64px}}
+.signin .harr{color:var(--brass);display:inline-block;margin-left:2px}
 </style>
-<link rel="stylesheet" href="/home.css?v=1798500003"><link rel="stylesheet" href="/polish.css?v=11"><script src="/polish.js?v=3" defer></script>
-<style>
-/* ===== Homepage styles, part 2 of 2. Loaded AFTER home.css and polish.css: the rules here override those files. Order matters; add new rules at the end. ===== */
-body.landing{display:block}
-#home{display:flex;flex-direction:column}
-/* the cave drawing; --sh is the screen height in page pixels (the page is zoomed on wide screens) */
-.season{--sh:calc(100svh / var(--z,1) / var(--a11y-size,1));color:var(--accent);text-align:center;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}
-.cave-line{margin-top:clamp(24px,calc(var(--sh) * .05),64px)}
-.cave-line svg{width:min(1100px,100%,calc(var(--sh) * 1.1));height:auto;margin:0 auto}
-.landing .lgrid{grid-template-columns:1fr;justify-items:center}
-.landing .ltext{text-align:center}
-.landing .landfine{text-align:center}
-/* The two options as playing cards, I and II, in gold frames. */
-.landing .doors{justify-content:center;margin:8px auto 0}
-.landing .door{position:relative;justify-content:center;gap:14px;border:1px solid #B08D3E;color:var(--accent)}
-.landing .door .t{flex:none;font-size:22px}
-.landing .door:hover,.landing .door:focus-visible{color:var(--accent);border-color:#B08D3E}
-.landing .door:hover .k,.landing .door:focus-visible .k{color:var(--oak)}
-
-.landing-end{padding:8px 24px 40px}
-/* One continuous page: Hunting Season shares the page colour, so there is no hard band or empty gap after the cards. */
-.landing .season{min-height:0;background:transparent;padding:clamp(40px,6vh,72px) 24px clamp(40px,6vh,72px)}
-/* The two options sit near the top instead of floating mid-screen. */
-.landing #home{min-height:0!important;height:auto!important}
-.landing .land{flex:none;justify-content:flex-start;padding:clamp(56px,9vh,104px) 24px clamp(32px,5vh,64px)!important;gap:clamp(24px,4vh,44px)!important}
-/* A plain headline says what Stag Hunt is; simple cards; Hunting Season waits for January. */
-.landing .lhead{font:400 clamp(32px,3.2vw,44px)/1.2 var(--serif);color:var(--accent);max-width:760px;text-wrap:balance}
-.landing .lsub{font:400 clamp(20px,2vw,24px)/1.4 var(--serif);text-align:center}
-.landing .ltext{max-width:820px}
-.landing .door{min-height:200px;padding:28px 24px;border-radius:10px;box-shadow:0 1px 2px rgba(20,36,74,.06);background:var(--panel)}
-.landing .door:hover,.landing .door:focus-visible{background:var(--panel);box-shadow:0 8px 20px rgba(20,36,74,.10)}
-@media(max-width:640px){.landing .land{padding-top:32px!important}}
-.landing .lsub{max-width:620px}
-/* Data is a quiet link under the cards; the card links are upright, not italic. */
-.landing .lhead{line-height:1.1}
-.landing .lsub{color:var(--accent);margin:14px auto 0!important}
-.landing .lwhat{font:400 clamp(19px,1.7vw,22px)/1.45 var(--serif);color:var(--accent);margin:14px auto 40px!important;text-align:center}
-.landing .door .go{font-style:normal}
-/* The "what" comes first and speaks to the visitor; the stag line supports it; one line names what is different. */
-.landing .vp-what{font:400 clamp(23px,2.3vw,29px)/1.35 var(--serif)!important;color:var(--accent);max-width:660px;margin:18px auto 0!important;text-align:center;text-wrap:balance}
-.landing .vp-sub{font:italic 400 clamp(18px,1.6vw,20px)/1.4 var(--serif)!important;margin:10px auto 0!important}
-.landing .lhead{margin-left:auto!important;margin-right:auto!important} /* Center the title box (max 760px) in its column */
-@media (min-width:901px){.landing .ltext .doors{grid-template-columns:repeat(2,320px)!important}} /* Two cards, each wide enough for two lines */
-.landing .vp-data{text-align:center;margin:26px auto 0;font:400 17px/1.4 var(--serif)}
-.landing .vp-data a{position:relative;display:inline-block;padding-bottom:4px;color:var(--accent);text-decoration:none}
-.landing .vp-data a::before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--gold-line);transform:scaleX(.55);transition:transform .5s cubic-bezier(.22,.61,.36,1),background .3s}
-.landing .vp-data a::after{content:"\2192";display:inline-block;margin-left:6px;transition:transform .45s cubic-bezier(.22,.61,.36,1)}
-.landing .vp-data a:hover::before,.landing .vp-data a:focus-visible::before{transform:scaleX(1);background:var(--gold)}
-.landing .vp-data a:hover::after,.landing .vp-data a:focus-visible::after{transform:translateX(6px)}
-.landing .vp-data a{display:inline-flex!important;align-items:baseline;gap:14px;padding:12px 22px!important;border:1px solid var(--gold-line);border-radius:999px;background:var(--panel);box-shadow:0 1px 2px rgba(20,36,74,.05);transition:border-color .3s,box-shadow .3s,transform .3s}
-.landing .vp-data a:hover{border-color:var(--gold);transform:translateY(-1px);box-shadow:0 10px 24px -16px rgba(20,36,74,.35)}
-.landing .vp-data a::before{display:none}
-.landing .vp-data .vk{font:600 11px/1 var(--sans,Inter,sans-serif);letter-spacing:.22em;text-transform:uppercase;color:var(--gold-ink)}
-.landing .vp-data .vt{font:400 18px/1.3 var(--serif);color:var(--accent)}
-@media (max-width:600px){.landing .vp-data a{display:block!important;width:min(300px,100%);box-sizing:border-box;margin:0 auto;border-radius:10px;padding:16px 20px!important;text-wrap:balance}.landing .vp-data .vk{display:block;margin-bottom:8px}}
-/* The Data strip moves like the cards: fades up after them, gold light follows the pointer, and its four small bars rise in and shift on hover. */
-.landing .vp-data a{position:relative!important;isolation:isolate;overflow:hidden}
-.landing .vp-data a::before{display:block!important;content:"";position:absolute;inset:0;z-index:-1;opacity:0;transform:none!important;height:auto!important;transition:opacity .45s!important;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(184,154,94,.20),rgba(184,154,94,.06) 45%,transparent 70%)!important}
-.landing .vp-data a:hover::before,.landing .vp-data a:focus-visible::before{opacity:1}
-.landing .vp-data{display:flex;flex-direction:column;align-items:center;gap:12px}
-.landing .vp-data .vbars{width:22px;height:16px;flex:none;align-self:center;fill:var(--gold);overflow:visible}
-.landing .vp-data .vbars rect{transform-box:fill-box;transform-origin:50% 100%;transition:transform .6s cubic-bezier(.34,1.4,.64,1)}
-.landing .vp-data a:hover .vbars rect:nth-child(1),.rvjs .landing .doors.in + .vp-data a:hover .vbars rect:nth-child(1){transform:scaleY(1.6)}
-.landing .vp-data a:hover .vbars rect:nth-child(2),.rvjs .landing .doors.in + .vp-data a:hover .vbars rect:nth-child(2){transform:scaleY(.7)}
-.landing .vp-data a:hover .vbars rect:nth-child(3),.rvjs .landing .doors.in + .vp-data a:hover .vbars rect:nth-child(3){transform:scaleY(1.4)}
-.landing .vp-data a:hover .vbars rect:nth-child(4),.rvjs .landing .doors.in + .vp-data a:hover .vbars rect:nth-child(4){transform:scaleY(.85)}
-.rvjs .landing .vp-data a{opacity:0;transform:translateY(14px);transition:opacity .8s ease .45s,transform .9s cubic-bezier(.22,.61,.36,1) .45s,border-color .3s,box-shadow .3s}
-.rvjs .landing .doors.in + .vp-data a{opacity:1;transform:none}
-.rvjs .landing .doors.in + .vp-data a:hover{transform:translateY(-1px);transition-delay:0s}
-.rvjs .landing .vp-data .vbars rect{transform:scaleY(0)}
-.rvjs .landing .doors.in + .vp-data .vbars rect{transform:scaleY(1)}
-.rvjs .landing .doors.in + .vp-data .vbars rect:nth-child(1){transition-delay:.9s}
-.rvjs .landing .doors.in + .vp-data .vbars rect:nth-child(2){transition-delay:1s}
-.rvjs .landing .doors.in + .vp-data .vbars rect:nth-child(3){transition-delay:1.1s}
-.rvjs .landing .doors.in + .vp-data .vbars rect:nth-child(4){transition-delay:1.2s}
-.rvjs .landing .doors.in + .vp-data a:hover .vbars rect{transition-delay:0s}
-@media (max-width:600px){.landing .vp-data .vbars{display:block;margin:0 auto 10px}}
-@media (prefers-reduced-motion:reduce){.landing .vp-data a:hover{transform:none!important}.landing .vp-data a:hover .vbars rect{transform:none!important}}
-/* A closing ask above the cave drawing: two equal buttons. */
-.landing .vp-end{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;margin:0 auto clamp(36px,5vh,56px)}
-.landing .vp-join{display:inline-block;min-width:260px;box-sizing:border-box;text-align:center;padding:14px 34px;border:1px solid #B08D3E;border-radius:10px;background:var(--panel);color:var(--accent);font:400 21px/1.3 var(--serif);text-decoration:none;box-shadow:0 1px 2px rgba(20,36,74,.06);transition:transform .35s cubic-bezier(.22,.61,.36,1),box-shadow .35s,background-color .35s}
-.landing .vp-join::after{content:"\2192";display:inline-block;margin-left:10px;transition:transform .45s cubic-bezier(.22,.61,.36,1)}
-.landing .vp-join:hover,.landing .vp-join:focus-visible{transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(20,36,74,.4)}
-.landing .vp-join:hover::after,.landing .vp-join:focus-visible::after{transform:translateX(6px)}
-.landing .season{padding-top:clamp(24px,4vh,48px)!important}
-@media (max-width:600px){.landing .vp-end{flex-direction:column;align-items:center}.landing .vp-join{width:min(300px,100%)}}
-@media (prefers-reduced-motion:reduce){.landing .vp-join:hover{transform:none}}
-/*
-   Card links: one even gold line under the words only, darker on hover. */
-.landing .door .go::before{right:1.35em!important;transform:none!important;background:var(--gold-line)!important}
-.landing .door:hover .go::before,.landing .door:focus-visible .go::before{background:var(--gold)!important}
-/* The Data pill keeps its shape in any language: the label stays on one line, the sentence wraps evenly. */
-.landing .vp-data a{align-items:center!important;max-width:min(100%,880px);box-sizing:border-box}
-.landing .vp-data .vk{white-space:nowrap;flex:none}
-.landing .vp-data .vt{text-wrap:balance;min-width:0}
-.landing .vp-data .vbars,.landing .vp-data svg{flex:none}
-@media (max-width:600px){.landing .vp-data .vk{white-space:normal}}
-/* The Data pill, centered; stacked cards under 880px. */
-.landing .vp-data{display:grid!important;grid-template-columns:minmax(0,max-content);justify-content:center;gap:12px}
-.landing .vp-data a{width:100%;justify-content:center;margin:0!important}
-@media (max-width:880px){.landing .vp-data{grid-template-columns:minmax(0,440px)}.landing .vp-data a{display:block!important;text-align:center;border-radius:14px;padding:16px 22px!important;text-wrap:balance}.landing .vp-data .vbars{display:block;margin:0 auto 10px}.landing .vp-data .vk{display:block;margin-bottom:8px;white-space:normal}}
-/* On computers each bar fits its own text, same height; icon in a gold circle, label above the line, arrow in a gold ring */
-@media (min-width:881px){
-.landing .vp-data{display:flex!important;flex-direction:column;align-items:center;gap:14px}
-.landing .vp-data a{display:grid!important;grid-template-columns:auto auto auto;grid-template-rows:auto auto;column-gap:18px;row-gap:5px;align-items:center!important;justify-content:start;text-align:left;width:auto!important;max-width:100%;height:78px;box-sizing:border-box;padding:0 14px 0 14px!important;border-radius:999px!important}
-.landing .vp-data a svg{grid-row:1/3;grid-column:1;width:20px!important;height:20px!important;padding:14px;border-radius:50%;background:color-mix(in srgb,var(--gold) 10%,var(--panel));box-sizing:content-box}
-.landing .vp-data .vk{grid-row:1;grid-column:2;align-self:end;font-size:10.5px!important}
-.landing .vp-data .vt{grid-row:2;grid-column:2;align-self:start;white-space:nowrap;font-size:19px!important;line-height:1.15!important}
-.landing .vp-data a::after{grid-row:1/3;grid-column:3;display:grid!important;place-items:center;width:40px;height:40px;margin:0 0 0 10px!important;border:1px solid var(--gold-line);border-radius:50%;color:var(--gold-ink);font-size:16px;transition:background .3s,color .3s,transform .45s cubic-bezier(.22,.61,.36,1)!important}
-.landing .vp-data a:hover::after,.landing .vp-data a:focus-visible::after{background:var(--gold);color:var(--panel);transform:translateX(4px)!important}
-}
-/* gentle motion: a gold ring pulses from each arrow now and then; the icon circle warms and tilts on hover */
-@media (min-width:881px){
-.landing .vp-data a svg{transition:background .4s,transform .5s cubic-bezier(.34,1.4,.64,1)}
-.landing .vp-data a:hover svg,.landing .vp-data a:focus-visible svg{background:color-mix(in srgb,var(--gold) 20%,var(--panel));transform:scale(1.08) rotate(-4deg)}
-.landing .vp-data a::after{animation:vp-ring 3.6s ease-out 2s infinite}
-.landing .vp-data a:hover::after{animation:none}
-@keyframes vp-ring{0%{box-shadow:0 0 0 0 rgba(184,154,94,.45)}60%,100%{box-shadow:0 0 0 10px rgba(184,154,94,0)}}
-}
-@media (prefers-reduced-motion:reduce){.landing .vp-data a::after{animation:none!important}.landing .vp-data a:hover svg{transform:none!important}}
-/* Icon motion. Data bars rise left to right like a growing trend (shorter to taller) and regrow on hover. */
-.landing .vp-data a:hover svg,.landing .vp-data a:focus-visible svg{transform:none!important;background:color-mix(in srgb,var(--gold) 10%,var(--panel))!important}
-.landing .vp-data a:hover .vbars rect:nth-child(n),.rvjs .landing .doors.in + .vp-data a:hover .vbars rect:nth-child(n),.landing .vp-data a:focus-visible .vbars rect:nth-child(n){transform:scaleY(1);animation:vb-grow .55s cubic-bezier(.22,.61,.36,1) both}
-.landing .vp-data a:hover .vbars rect:nth-child(2),.landing .vp-data a:focus-visible .vbars rect:nth-child(2){animation-delay:.09s}
-.landing .vp-data a:hover .vbars rect:nth-child(3),.landing .vp-data a:focus-visible .vbars rect:nth-child(3){animation-delay:.18s}
-.landing .vp-data a:hover .vbars rect:nth-child(4),.landing .vp-data a:focus-visible .vbars rect:nth-child(4){animation-delay:.27s}
-@keyframes vb-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-@media (prefers-reduced-motion:reduce){.landing .vp-data .vbars rect{animation:none!important;transition:none!important}}
-/* "Join free" and "Apply free" are buttons, not underlined links, so they read as the thing to click. Cream with the gold line like the sign-in buttons, navy text, 48px tall for phones; fills gold on hover. */
-.landing .door .go{display:inline-flex;align-items:center;justify-content:center;align-self:center;min-height:48px;padding:0 28px;margin-top:6px;border:1px solid #B08D3E!important;border-radius:10px;background:var(--h-cream);color:var(--accent)!important;font:500 19px/1 var(--serif);font-style:normal;letter-spacing:.01em;box-shadow:0 1px 2px rgba(20,36,74,.06);transition:background-color .3s,color .3s,border-color .3s}
-.landing .door .go::before{display:none}
-.landing .door:hover .go,.landing .door:focus-visible .go{background:var(--gold-ink);border-color:var(--gold-ink)!important;color:#fff!important}
-/* Motion: a gold ring pulses from each button now and then, the same ring as the Data arrow; on click the button presses in, a light ripple spreads from the finger, a wider ring bursts out and the arrow slides away before the next page opens. The quieter rules further down switch off the rings; the press, the ripple and the arrow slide remain. */
-.landing .door .go{position:relative;isolation:isolate;overflow:visible;transition:background-color .3s,color .3s,border-color .3s,transform .18s cubic-bezier(.34,1.4,.64,1)}
-.landing .door .go{animation:go-ring 3.6s ease-out 2.9s infinite}
-.landing .door + .door .go{animation-delay:4.7s}
-.landing .door:hover .go,.landing .door.went .go{animation:none}
-@keyframes go-ring{0%{box-shadow:0 0 0 0 rgba(184,154,94,.45)}60%,100%{box-shadow:0 0 0 10px rgba(184,154,94,0)}}
-.landing .door:active .go{transform:scale(.95)}
-.landing .door.went .go{background:var(--gold-ink);border-color:var(--gold-ink)!important;color:#fff!important;animation:go-burst .5s ease-out forwards}
-@keyframes go-burst{0%{box-shadow:0 0 0 0 rgba(184,154,94,.6)}100%{box-shadow:0 0 0 22px rgba(184,154,94,0)}}
-.landing .door .go .rip{position:absolute;z-index:-1;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);pointer-events:none;animation:go-rip .5s ease-out forwards}
-.landing .door .go .clip{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:-1;pointer-events:none}
-@keyframes go-rip{to{transform:scale(2.6);opacity:0}}
-.landing .door.went .go::after{animation:go-arrow .35s ease-in .05s forwards}
-@keyframes go-arrow{to{transform:translateX(14px);opacity:0}}
-@media (prefers-reduced-motion:reduce){.landing .door .go,.landing .door.went .go,.landing .door.went .go::after{animation:none!important}.landing .door:active .go{transform:none}}
-/* The headline, "No fees. No carry. Every price on one page.", the build-not-extract line,
-   deal flow setup as the main button and Join free second. One sample deal, then
-   "How Stag Hunt makes money". */
-.landing .lhead{max-width:820px}
-.landing .vp-what a.vp-price{color:inherit;text-decoration:underline;text-decoration-color:var(--gold-line);text-underline-offset:5px;text-decoration-thickness:1px}
-.landing .vp-what a.vp-price:hover{text-decoration-color:var(--gold)}
-.landing .vp-sub{font-style:normal!important;margin-bottom:40px!important}
-.landing .door-main .go{background:var(--gold-ink)!important;border-color:var(--gold-ink)!important;color:#fff!important}
-.landing .door-main:hover .go,.landing .door-main:focus-visible .go{background:var(--gold-ink)!important;border-color:var(--gold-ink)!important}
-@media (min-width:901px){.landing .ltext .doors{grid-template-columns:repeat(2,340px)!important}}
-@media (max-width:600px){.landing .door-main .go{padding:0 16px;font-size:17px;white-space:nowrap}}
-.landing .hcurve{height:348px}
-.landing .sdcar::before{display:none}
-.landing .ltext{min-width:0;width:100%}
-.landing .htruth{max-width:900px;margin:clamp(64px,10vh,110px) auto 0;text-align:center}
-.landing .htruth h2{font:400 clamp(26px,2.6vw,34px)/1.2 var(--serif);color:var(--accent);margin:0 0 18px}
-.landing .htnote{font:italic 400 16px/1.5 var(--serif);color:var(--muted);margin:14px auto 0!important}
-.landing .htmoney{margin-top:clamp(48px,7vh,72px)!important}
-.landing .htp{font:400 19px/1.6 var(--serif);color:var(--fg);max-width:640px;margin:0 auto!important;text-wrap:pretty}
-.landing .htp a{color:var(--accent);text-decoration-color:var(--gold-line);text-underline-offset:4px}
-.hfsteps{list-style:none;padding:0;margin:28px auto 28px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;text-align:left;counter-reset:hf}
-.hfsteps li{border-top:1px solid var(--gold-line);padding-top:14px;counter-increment:hf}
-.hfsteps b{display:block;font:500 19px/1.3 var(--serif);color:var(--accent);margin-bottom:6px}
-.hfsteps b::before{content:counter(hf) ". ";color:var(--gold)}
-.hfsteps span{display:block;font:400 16.5px/1.55 var(--serif);color:var(--fg)}
-@media(max-width:760px){.hfsteps{grid-template-columns:1fr;gap:18px}}
-.hfmath-h{font:400 clamp(20px,2vw,24px)/1.3 var(--serif);color:var(--accent);margin:40px 0 16px}
-.hfmath{margin:28px auto 0;max-width:720px;text-align:left;display:grid;gap:16px}
-.hfmath div{border-top:1px solid var(--line);padding-top:12px}
-.hfmath dt{font:500 18px/1.3 var(--serif);color:var(--accent);margin-bottom:4px}
-.hfmath dd{margin:0;font:400 17px/1.6 var(--serif);color:var(--fg)}
-.htruth .xv{margin:36px auto 0}
-.hfmath .eq{display:block;font:500 17px/1.5 var(--mono,Inter,sans-serif);color:var(--accent);margin:2px 0 6px}
-.landing .htq{margin-top:18px!important;color:var(--muted)}
-/* No fills, no capitals, hairlines only;
-   Stag Hunt's row is marked by a thin gold rule and navy text instead of a tinted band. */
-.landing .htruth h2{font:400 clamp(24px,2.2vw,30px)/1.25 var(--serif)!important;color:var(--accent)}
-.landing .htnote{font-size:14.5px!important;opacity:.85}
-/* The same button names everywhere. Bottom matches the top, with Apply free as the third button. */
-.landing .vp-join.vp-main{background:var(--gold-ink);border-color:var(--gold-ink);color:#fff}
-.landing .vp-join.vp-main:hover,.landing .vp-join.vp-main:focus-visible{background:var(--gold-ink);border-color:var(--gold-ink)}
-/* Smaller headline; no solid gold buttons (cream with a thin gold line,
-   the darker one only on hover); no pulsing rings; softer card and pill borders; the hero sits closer together. */
-.landing .lhead{font-size:clamp(30px,3vw,42px)!important;line-height:1.18!important;max-width:680px!important;letter-spacing:-.005em}
-.landing .vp-what{font-size:clamp(19px,1.7vw,22px)!important;color:var(--fg)!important;margin-top:16px!important}
-.landing .vp-sub{font-size:clamp(16px,1.4vw,18px)!important;color:var(--muted)!important;margin-bottom:34px!important}
-.landing .door{border-color:color-mix(in srgb,var(--gold-line) 55%,transparent)!important;box-shadow:none!important;min-height:0!important;padding:24px 22px!important}
-.landing .door .t{font-size:19px!important}
-.landing .door .go,.landing .door-main .go,.landing .vp-join,.landing .vp-join.vp-main{animation:none!important;background:var(--panel)!important;color:var(--accent)!important;border:1px solid color-mix(in srgb,var(--gold-line) 80%,transparent)!important;box-shadow:none!important;font-size:17px!important;min-height:44px}
-.landing .door-main .go,.landing .vp-join.vp-main{background:var(--h-cream,#F6F1E6)!important}
-.landing .door:hover .go,.landing .door:focus-visible .go,.landing .vp-join:hover,.landing .vp-join:focus-visible{background:var(--gold-ink)!important;border-color:var(--gold-ink)!important;color:#fff!important}
-.landing .door:hover,.landing .door:focus-visible{transform:translateY(-2px)!important;box-shadow:0 10px 24px -18px rgba(20,36,74,.25)!important;background-color:var(--panel)!important}
-.landing .doors:hover .door:not(:hover){opacity:1!important}
-.landing .vp-data a{border-color:color-mix(in srgb,var(--gold-line) 50%,transparent)!important;box-shadow:none!important;height:64px!important}
-.landing .vp-data a::after{animation:none!important;width:34px!important;height:34px!important}
-.landing .vp-data a svg{padding:10px!important}
-.landing .vp-join{min-width:230px!important;padding:11px 26px!important}
-/* The name is the title; the promise sits under it. */
-.landing .lbrand{font-size:clamp(44px,4.4vw,64px)!important;line-height:1.05!important;letter-spacing:.01em;margin-bottom:14px!important}
-.landing .ltag{font-size:clamp(22px,2vw,28px)!important;line-height:1.3!important;color:var(--accent);max-width:560px!important;margin:0 auto!important}
-/* Three equal cards and three matching buttons. */
-.landing .ltext{max-width:1000px!important}
-@media (min-width:901px){.landing .ltext .doors{grid-template-columns:repeat(3,300px)!important;gap:22px!important}}
-.landing .door .go{white-space:nowrap}
-.landing .vp-join{min-width:0!important}
-/* The setup price on its card; the founder's photo and line under how Stag Hunt makes money. */
-.landing .door .dprice{font:italic 400 15px/1.3 var(--serif);color:var(--muted);margin-top:-4px}
-.landing .hfounder{margin-top:clamp(48px,7vh,72px)}
-.landing .hfounder img{display:block;width:88px;height:88px;margin:0 auto 14px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.5px var(--bg),0 0 0 3px var(--gold-line)}
-.landing .hfounder .htmoney{margin-top:0!important}
-.landing .door:hover .k,.landing .door:focus-visible .k{color:var(--gold)!important}
-.landing .door:hover,.landing .door:focus-visible{border-color:var(--gold-line)!important}
-
-</style>
-<script>if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rvjs");</script>
-<style>.landing .lkick{display:flex;align-items:center;justify-content:center;gap:clamp(14px,2vw,26px);margin:0 auto 28px;font:500 clamp(50px,6vw,84px)/1 var(--serif);letter-spacing:.005em;color:var(--accent)}.landing .lkick svg{width:.82em;height:.82em;color:var(--gold);flex:none}.landing .lkick em{font-style:italic;color:var(--gold-ink)}.landing .lkick .wm{display:inline-flex;align-items:center;gap:.4em}
-.landing .lmotto{font-size:clamp(28px,3vw,42px)!important;line-height:1.15!important;max-width:820px!important}
-.landing .lmotto .two{display:block;font-style:italic;color:var(--gold-ink)}
-.landing .lmotto-sm{font:italic 400 clamp(18px,1.6vw,22px)/1.4 var(--serif);color:var(--muted);text-align:center;margin:-12px auto 14px}
-.landing .ltag{margin-top:22px!important}
-.landing .leth{font-style:italic;color:var(--gold-ink)}</style>
-<style>/* The hero line sits straight above the cards, so it carries their gap; on phones and tablets the Data link grows to fit its text instead of clipping it */
-.landing .ltag{margin-bottom:40px!important}
-@media(max-width:880px){.landing .vp-data a{height:auto!important;overflow:visible!important}}</style>
 </head>
-<body class="home landing">
-<div id="home">
-<header><div class="in">
-  <a class="brand" href="/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width=".9"/><rect x="4" y="4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.4" y="12.4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.7" y="4.3" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/><rect x="4.3" y="12.7" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/></svg><span class="wm">Stag <em>Hunt</em></span></a>
-  <nav class="toc"><a href="/learn/how-it-works/">How it works</a><a href="/learn/the-group/">Why Stag Hunt</a><a href="/#firms">For firms</a><a href="/apply/">Raising capital</a><a href="/pricing/">Pricing</a></nav>
-  <div class="hbtns"><a class="btn ghost sm" data-signin href="/login">Sign in</a></div>
-</div></header>
-<!-- Investors, founders, firms, all the same weight -->
-<main class="land">
-  <div class="lgrid">
-    <div class="ltext">
-      <p class="lkick"><span class="wm"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width=".9"/><rect x="4" y="4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.4" y="12.4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.7" y="4.3" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/><rect x="4.3" y="12.7" width="7" height="7" fill="none" stroke="currentColor" stroke-width=".6"/></svg><span>Stag <em>Hunt</em></span></span></p>
-      <p class="lmotto-sm">Alone, we catch hares. Together, we catch the stag.</p>
-      <h1 class="lhead lbrand lmotto">Too many pitches. <span class="two">Not enough signal.</span></h1>
-      <p class="lhead ltag">Members share only deals they say they are investing in themselves. You make your call before you see anyone else&rsquo;s.</p>
-      <div class="doors">
-        <a class="door" href="/login"><span class="k">For investors</span><span class="t"><span class="ln">See what other investors back.</span></span><span class="go">Join free</span></a>
-        <a class="door" href="/apply/"><span class="k">Raising capital</span><span class="t"><span class="ln">Pitch once to investors who fit.</span></span><span class="go">Apply free</span></a>
-        <a class="door" href="/pricing/#setup"><span class="k">For investment firms</span><span class="t"><span class="ln">Organize your deal flow.</span></span><span class="go">Set it up free</span></a>
+<body data-no-band>
+
+<header><div class="wrap">
+  <a class="brand" href="/" aria-label="Stag Hunt home"><svg class="mark" viewBox="0 0 12 12" aria-hidden="true"><rect x=".6" y=".6" width="10.8" height="10.8" fill="#F9F7F2" stroke="#9a7b3f" stroke-width=".7"/><rect x="2" y="2" width="4" height="4" fill="#9a7b3f"/><rect x="6" y="6" width="4" height="4" fill="#9a7b3f"/></svg><span class="wm">Stag <em>Hunt</em></span></a>
+  <nav aria-label="Main"><a href="/learn/how-it-works/">How it works</a><a href="/learn/the-group/">Why Stag Hunt</a><a href="#firms">For firms</a><a href="/apply/">Raising capital</a><a href="/pricing/">Pricing</a></nav>
+  <a class="signin" data-signin href="/login">Sign in <span class="ar" aria-hidden="true">&rarr;</span></a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Menu"><span></span><span></span></button>
+</div>
+<nav class="mnav" id="mnav" hidden aria-label="Main"><a href="/learn/how-it-works/">How it works</a><a href="/learn/the-group/">Why Stag Hunt</a><a href="#firms">For firms</a><a href="/apply/">Raising capital</a><a href="/pricing/">Pricing</a></nav></header>
+
+<main>
+<section class="hero" aria-labelledby="h1">
+  <div class="wrap">
+    <div>
+      <h1 id="h1"><span class="l1">Too many pitches.</span> <span>Not enough signal.</span></h1>
+      <p class="lede">Members share only deals they say they are investing in themselves. You make your call before you see anyone else&rsquo;s.</p>
+      <div class="cta"><a class="btn" href="/login">Join free <span class="ar" aria-hidden="true">&rarr;</span></a><span class="fine">No invite. No fees on deals. No carry.</span></div>
+      <div class="doors"><a href="/apply/"><b>Raising capital?</b> Apply free <span class="ar" aria-hidden="true">&rarr;</span></a><a href="#firms"><b>Investment firm?</b> Set it up free <span class="ar" aria-hidden="true">&rarr;</span></a></div>
+    </div>
+    <figure class="deal" id="deal" aria-label="Sample deal, made up">
+      <div class="top"><span>Sample deal, made up</span><span>Agriculture &middot; SAFE</span></div>
+      <h2>Fieldline Robotics</h2>
+      <p class="one">Small solar robots that pull weeds on vegetable farms, so growers spray less.</p>
+      <dl class="terms"><div><dt>Raising</dt><dd>$1.5M</dd></div><div><dt>Valuation cap</dt><dd>$12M</dd></div><div><dt>Smallest check</dt><dd>$5,000</dd></div></dl>
+      <div class="call"><p class="q">Would you invest?</p>
+        <div class="yn"><button type="button" data-v="y" aria-pressed="false">Yes</button><button type="button" data-v="n" aria-pressed="false">No</button></div>
+        <p class="group" aria-live="polite"><span class="dots" aria-hidden="true"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="n"></i></span><span class="gt">5 members have called it. Make your call to see theirs.</span></p>
       </div>
-      <p class="vp-data"><a href="/pricing/#data"><svg class="vbars" viewBox="0 0 22 16" aria-hidden="true" focusable="false"><rect x="1" y="12" width="3.4" height="4"/><rect x="6.5" y="9" width="3.4" height="7"/><rect x="12" y="6" width="3.4" height="10"/><rect x="17.5" y="2" width="3.4" height="14"/></svg><span class="vk">Stag Hunt Data</span><span class="vt">See where investors put their own money. Lock in today&rsquo;s price.</span></a></p>
-      
-      <div class="hwork">
-        <ol class="hpath" aria-label="How it works"><svg class="hcurve" viewBox="0 0 120 348" style="height:348px" aria-hidden="true" focusable="false"><defs><mask id="hcm" maskUnits="userSpaceOnUse"><path class="mk" d="M18 18 C18 75.2, 64 64.8, 64 122 C64 179.2, 32 168.8, 32 226 C32 283.2, 76 272.8, 76 330"/></mask></defs><path class="ln" d="M18 18 C18 75.2, 64 64.8, 64 122 C64 179.2, 32 168.8, 32 226 C32 283.2, 76 272.8, 76 330" mask="url(#hcm)"/></svg><li style="--o:0px"><a href="/learn/how-it-works/#i-join" data-s="1"><span class="n">1</span><span class="tx"><b>Join</b><span>Free. No invite.</span></span></a></li><li style="--o:46px"><a href="/learn/how-it-works/#i-share" data-s="2"><span class="n">2</span><span class="tx"><b>Share</b><span>Bring deals you invest in.</span></span></a></li><li style="--o:14px"><a href="/learn/how-it-works/#i-decide" data-s="3"><span class="n">3</span><span class="tx"><b>Decide</b><span>Yes or no, on your own.</span></span></a></li><li style="--o:58px"><a href="/learn/how-it-works/#i-invest" data-s="4"><span class="n">4</span><span class="tx"><b>Invest</b><span>Directly with the company.</span></span></a></li></ol>
-        <div class="sdwrap"><div class="scene" data-s="1"><figure class="sdeal sc-card" aria-label="Step 1, join">
-        <div class="sd-top"><span class="sd-tag">Step 1 &middot; Join</span><span class="sd-sec">Free</span></div>
-        <h2 class="sd-co">Sign up with your email</h2>
-        <p class="sd-one">We email you a sign-in link. No invite, no call, no fee.</p>
-        <label class="sc-field sc-in"><span>Email</span><input type="email" placeholder="you@yourfund.com" autocomplete="off" aria-label="Email (sample, nothing is sent)"></label>
-        <a class="sc-btn" href="/login">Join free <span aria-hidden="true">&rarr;</span></a>
-      </figure></div><div class="scene" data-s="2"><figure class="sdeal sc-card sc-share" aria-label="Step 2, share">
-        <div class="sd-top"><span class="sd-tag">Step 2 &middot; Share</span><span class="sd-sec">Sample deal &middot; made up</span></div>
-        <h2 class="sd-co">Share a deal</h2>
-        <p class="sd-one">When you find a deal worth backing, share it with one of your hunts.</p>
-        <label class="sc-field sc-in"><span>Company name</span><input type="text" value="Fieldline Robotics" maxlength="40" autocomplete="off"></label>
-        <label class="sc-field sc-in"><span>Which hunt sees it?</span><select><option>The Tuesday table</option><option>A hunt you start</option></select></label>
-        <label class="sc-check"><input type="checkbox" checked><i aria-hidden="true">&#10003;</i>I am investing my own money in this round, or I have already.</label>
-        <button type="button" class="sc-btn sc-go">Share with the hunt <span aria-hidden="true">&rarr;</span></button>
-        <p class="sc-done" aria-live="polite"></p>
-      </figure></div><div class="scene on" data-s="3"><div class="sdcar"><div class="sdtrack" aria-label="Sample deal"><figure class="sdeal" data-y="4" data-n="1" aria-label="Sample deal, made up">
-        <div class="sd-top"><span class="sd-tag">Sample deal &middot; made up</span><span class="sd-sec">Agriculture &middot; SAFE</span></div>
-        <h2 class="sd-co">Fieldline Robotics</h2>
-        <p class="sd-one">Small solar robots that pull weeds on vegetable farms, so growers spray less.</p>
-        <dl class="sd-terms"><div><dt>Raising</dt><dd>$1.5M</dd></div><div><dt>Valuation cap</dt><dd>$12M</dd></div><div><dt>Smallest check</dt><dd>$5,000</dd></div></dl>
-        <div class="sd-calls"><div class="sd-ch"><span>Members' calls</span><span class="sd-tally"><b>4</b> yes &middot; <b>1</b> no</span></div>
-          <div class="sd-dots" aria-hidden="true"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="n"></i></div>
-          <p class="sd-wait">Make your call to see theirs.</p>
-          <div class="sd-you"><span>Your call</span><span class="sd-yn"><button type="button" class="sd-b" data-v="y" aria-pressed="false">Yes</button><button type="button" class="sd-b" data-v="n" aria-pressed="false">No</button></span></div></div>
-        <p class="sd-foot">Shared by a member who is investing their own money in this round.</p>
-      </figure></div></div></div><div class="scene" data-s="4"><figure class="sdeal sc-card sc-inv" aria-label="Step 4, invest">
-        <div class="sd-top"><span class="sd-tag">Step 4 &middot; Invest</span><span class="sd-sec">Sample deal &middot; made up</span></div>
-        <h2 class="sd-co">Invest in Fieldline Robotics</h2>
-        <p class="sd-one">Members invest straight with the company; Stag Hunt never holds or moves money.</p>
-        <div class="sc-field"><span>Where members invest</span><b>The founder's own link</b></div>
-        <div class="sc-lab">Your check</div>
-        <div class="sc-chips" role="group" aria-label="Your check"><button type="button" aria-pressed="true">$5,000</button><button type="button" aria-pressed="false">$10,000</button><button type="button" aria-pressed="false">$25,000</button></div>
-        <button type="button" class="sc-btn sc-go">Open the company's link <span aria-hidden="true">&rarr;</span></button>
-        <p class="sc-done" aria-live="polite"></p>
-      </figure></div></div>
-      </div>
-      <section class="htruth hfirms" id="firms" aria-labelledby="hfirms-h">
-        <h2 id="hfirms-h">For investment firms</h2>
-        <p class="htp">For any firm that sees private deals. See more deals and sort them faster.</p>
-        <ol class="hfsteps">
-          <li><b>Your own link</b><span>staghunts.com/f/your-firm, with your firm's name on it. Anyone raising private capital can apply there, typed or out loud to the AI interviewer.</span></li>
-          <li><b>Straight into your CRM</b><span>Whoever ticks the box goes to your CRM through a webhook (Zapier or Make), and to your inbox.</span></li>
-          <li><b>Deals people back</b><span>Members share deals they put their own money into. You make your call before you see theirs.</span></li>
-        </ol>
-        <p class="htp"><b>Free</b> when your team sets it up. <a href="/pricing/#setup">Set it up free &rarr;</a></p>
-        <p class="htnote">Or $2,500/month, billed annually, if we do it for you.</p>
-      </section>
-      <section class="htruth" id="money" aria-labelledby="htmoney-h">
-        <h2 class="htmoney" id="htmoney-h">How Stag Hunt makes money</h2>
-        <p class="htp">Members back companies that build, not extract.</p>
-        <p class="htp">No fees from deals or companies. Two optional paid things: <a href="/pricing/#setup">deal flow setup</a>, $2,500/month billed annually, if we set up and run your deal flow for you (free if your team does it), and <a href="/pricing/#data">Stag Hunt Data</a> (not open yet). <a href="/privacy/">How the data stays anonymous &rarr;</a></p>
-        <div class="hfounder"><img src="/jonathan.webp?v=3" alt="Jonathan Manta" width="88" height="88" loading="lazy" decoding="async">
-        <h2 class="htmoney">Started by Jonathan Manta</h2>
-        <p class="htp"><a href="https://jonathanmanta.com" rel="author">Jonathan Manta</a> is an economics student at Tufts. He plans to invest in deals shared here, with his own money, in his own name.</p></div>
-        <p class="htp htq">Questions? Email <a href="mailto:jonathan@staghunts.com">jonathan@staghunts.com</a>.</p>
-      </section>
+      <p class="foot">Shared by a member who is investing their own money in this round.</p>
+      <a class="next" href="/login" hidden>See real deals: join free <span class="ar" aria-hidden="true">&rarr;</span></a>
+    </figure>
+  </div>
+</section>
+
+<section class="wall" id="name" aria-labelledby="wall-h">
+  <div class="wrap">
+    <h2 id="wall-h">Alone, we catch hares. <em>Together, we catch the stag.</em></h2>
+  </div>
+  <div class="sky-wrap"><svg class="flecks" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true"></svg><div id="cave-slot"></div></div>
+  <div class="wrap">
+    <div class="caps">
+      <div class="cap" data-hl="alone" tabindex="0"><b>Alone</b><p>Any hunter can catch a hare. It is safe, and it is small.</p></div>
+      <div class="cap" data-hl="stag" tabindex="0"><b>Together</b><p>A stag feeds everyone, but only if each hunter holds their place.</p></div>
+      <div class="cap" data-hl="alone" tabindex="0"><b>Alone</b><p>Hunt alone and you only ever see your own hares.</p></div>
+    </div>
+    <div class="why">
+      <div><p>The name comes from an old game about trust. Stag Hunt is built for the stag: members bring the private deals they back with their own money, and each one decides on their own, so the group&rsquo;s view is worth something.</p>
+      <p class="links"><a href="/learn/the-group/">Why each member decides alone <span class="ar" aria-hidden="true">&rarr;</span></a><a href="/learn/the-group/">Watch the video (0:29) <span class="ar" aria-hidden="true">&rarr;</span></a></p></div>
+      <div><div class="wslot"></div><small><span data-moon></span></small></div>
     </div>
   </div>
-</main>
-</div>
-
-<section class="season" id="season" aria-label="Cave drawing">
-  <figure class="xv" style="--xvw:560px"><style>.xv{margin:56px auto 36px;max-width:var(--xvw,640px)}.xv .vf{position:relative;border:1px solid var(--line);background:#F9F7F2;border-radius:10px;overflow:hidden}.xv video{display:block;width:100%;height:auto;aspect-ratio:16/9}.xv figcaption{font:400 16.5px/1.5 var(--serif);color:var(--muted);text-align:center;margin-top:12px;text-wrap:balance}.xv .xv-play{position:absolute;left:50%;top:35.56%;width:16%;min-width:58px;aspect-ratio:1;transform:translate(-50%,-50%);border:0;padding:0;border-radius:50%;background:transparent;color:#14244A;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 5px -3px rgba(20,36,74,.3);cursor:pointer}.xv .xv-play[hidden],.xv .xv-badge[hidden]{display:none}.xv .xv-play::after,.xv .xv-play::before{content:none}.xv .xv-play svg{width:100%;height:100%}.xv .xv-badge{position:absolute;right:3%;top:4.5%;display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:var(--bg);font:500 13px/1 Inter,system-ui,sans-serif;padding:7px 12px 7px 10px;border-radius:999px;pointer-events:none}.xv .xv-badge svg{width:11px;height:11px}.xv .vf.ready video{cursor:pointer}.xv .xv-play:focus-visible{outline:2px solid #14244A;outline-offset:4px}.xv .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(prefers-reduced-motion:no-preference){.xv .xv-play{transition:transform .2s ease-out}.xv .xv-play:hover{transform:translate(-50%,-50%) scale(1.06)}}</style><div class="vf"><video controls playsinline preload="none" poster="/video/why.jpg?v=dec12" width="1920" height="1080" aria-label="Video: why each member decides alone"><source src="/video/why.mp4?v=dec12" type="video/mp4"><track kind="captions" srclang="en" label="English" src="/video/why.vtt?v=dec12"><a href="/video/why.mp4?v=dec12">Open the video: why each member decides alone</a></video><button class="xv-play" type="button" hidden><span class="vh">Play the video: why each member decides alone</span><svg viewBox="-22.65 -22.65 45.3 45.3" aria-hidden="true" focusable="false"><defs><radialGradient id="xv-gloss" cx=".32" cy=".28" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".10"/></radialGradient></defs><circle r="22" fill="#fff" stroke="#3E5079" stroke-width="1.3"/><circle r="22" fill="url(#xv-gloss)"/><circle r="18.7" fill="none" stroke="#b89a5e" stroke-width=".6"/><g transform="scale(0.3564) translate(-51.5 -50)"><path d="M33.2 41.2 C36 31.4 42 22.4 50.2 16 C52.2 14.8 53.8 16.6 52.6 18.8 C46.8 25 41.8 33 38.8 43.2 Z" fill="#3E5079"/><path d="M15.5 47.5 C16.4 43 20.6 39.6 26 38.8 C28.4 38.5 30.6 38.6 32.4 39.2 C37.2 40.6 40.4 43.6 42.6 47.6 C46.6 52.2 52.6 54.4 60.4 54.4 C72.6 54.4 82.4 61.4 85.4 71.2 C87.4 78.2 84.2 84.4 77.4 86.4 C76 86.8 74.6 87 73 87 L40.6 87 C36.6 87 34.4 85 35.2 82 C36 77.4 35.2 72.4 32.4 67.6 C29.8 63 27.4 59.2 25 57 C21 55.6 17.4 53 16 50.2 Z" fill="#14244A"/><path d="M28.6 40.2 C28.4 30 31.6 20.2 37.8 12 C39.6 10.2 41.8 11.2 41 13.8 C37.2 21.8 35.2 30.8 35.4 41.2 Z" fill="#14244A"/><circle cx="85.6" cy="68" r="4.6" fill="#14244A"/><path d="M61 86.4 C58.4 77.6 64.4 68.2 75.8 68.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/><circle cx="23.4" cy="45.2" r="1.7" fill="#fff"/></g></svg></button><span class="xv-badge" aria-hidden="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.6 5.8v12.4L19 12z" fill="currentColor"/></svg>Watch · 0:29</span></div><script>(function(){[].forEach.call(document.querySelectorAll(".xv"),function(f){var v=f.querySelector("video"),b=f.querySelector(".xv-play"),g=f.querySelector(".xv-badge"),vf=f.querySelector(".vf");if(!v||!b||!v.play)return;function started(){b.hidden=true;if(g)g.hidden=true;vf.classList.remove("ready");v.controls=true;}v.controls=false;b.hidden=false;if(g)g.hidden=false;vf.classList.add("ready");v.addEventListener("click",function(){if(!v.controls)b.click();});b.addEventListener("click",function(){started();var p=v.play();if(p&&p.catch)p.catch(function(){});});v.addEventListener("play",started);v.addEventListener("error",function(){started();});});})();</script></figure>
-  <div class="vp-end"><a class="vp-join vp-main" href="/pricing/#setup">Set it up free</a><a class="vp-join" href="/login">Join free</a><a class="vp-join" href="/apply/">Apply free</a></div>
-  <div class="cave-line">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 108 1440 292" role="img" aria-label="Cave drawing in one line: a hunter alone catches a hare, two archers hunt a stag together, and another hunter alone catches a hare" style="display: block">
-<style>@keyframes chflick{0%{opacity:.75}14%{opacity:.95}28%{opacity:.7}42%{opacity:1}57%{opacity:.8}71%{opacity:.92}85%{opacity:.72}100%{opacity:.75}}</style>
-<defs>
-<filter id="ch-paint" x="-5%" y="-5%" width="110%" height="110%">
-<feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="14" result="t"></feTurbulence>
-<feDisplacementMap in="SourceGraphic" in2="t" scale="10" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap>
-<feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="5" result="g"></feTurbulence>
-<feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.65" result="worn"></feColorMatrix>
-<feComposite in="d" in2="worn" operator="in"></feComposite>
-</filter>
-<g id="ch-ar">
-<circle cx="250" cy="300" r="11" stroke="none"></circle>
-<path stroke="none" d="M234,316 L268,316 L255,372 L247,372 Z"></path>
-<path stroke="none" d="M252,290 L243,271 L257,286 Z"></path>
-<g fill="none">
-<path stroke-width="6" d="M251,368 L224,418 L204,450"></path>
-<path stroke-width="6" d="M251,368 L284,410 L302,448"></path>
-<path stroke-width="5" d="M262,321 L308,313"></path>
-<path stroke-width="5" d="M238,321 L268,316"></path>
-<path stroke-width="4" d="M306,268 Q340,312 306,356"></path>
-<path stroke-width="1.5" d="M306,268 L268,315 L306,356"></path>
-<path stroke-width="3" d="M268,315 L382,306"></path>
-</g>
-<path stroke="none" d="M386,306 L371,299 L373,313 Z"></path>
-</g>
-<g id="ch-lone">
-<circle cx="0" cy="-58" r="7" stroke="none"></circle>
-<path stroke="none" d="M-9,-49 L9,-49 L3,-15 L-3,-15 Z"></path>
-<g fill="none"><path stroke-width="4.5" d="M0,-17 L-11,4 L-18,24"></path><path stroke-width="4.5" d="M0,-17 L9,4 L17,24"></path><path stroke-width="4" d="M6,-45 L22,-36"></path><path stroke-width="4" d="M-6,-45 L-14,-30"></path><path stroke-width="2.5" d="M10,-62 L44,10"></path></g>
-<path stroke="none" d="M48,19 L39.5,12 L48.5,8 Z"></path>
-</g>
-<g id="ch-hare">
-<path fill="#D8BE86" stroke="currentColor" stroke-width="3" d="M-26,4 C-24,-12 4,-16 18,-8 C26,-4 30,2 28,8 C20,14 -14,16 -26,4 Z"></path>
-<path fill="#D8BE86" stroke="currentColor" stroke-width="3" d="M16,-6 C22,-16 34,-17 39,-10 C41,-5 35,-1 26,-1 Z"></path>
-<g fill="none" stroke="currentColor" stroke-linecap="round"><path stroke-width="4" d="M27,-13 C24,-24 21,-30 17,-38"></path><path stroke-width="4" d="M32,-14 C33,-24 35,-30 34,-38"></path><path stroke-width="3.5" d="M20,8 L34,15"></path><path stroke-width="4" d="M-18,9 L-30,17 L-42,15"></path></g>
-<circle cx="-28" cy="-1" r="4.5" fill="currentColor" stroke="none"></circle>
-</g>
-</defs>
-<g filter="url(#ch-paint)" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" opacity="1">
-<g transform="translate(155,-75)">
-<path stroke="none" fill="#D8BE86" d="M520,360 C540,330 640,325 680,345 C700,355 705,385 690,398 C660,415 570,415 540,405 C522,398 515,378 520,360 Z"></path>
-<path stroke="none" fill="#D8BE86" d="M532,372 C520,340 506,314 494,296 L472,288 L452,296 L458,305 L478,308 C490,326 503,352 512,380 Z"></path>
-<g fill="none" stroke="currentColor" stroke-width="5"><path d="M520,360 C540,330 640,325 680,345 C700,355 705,385 690,398 C660,415 570,415 540,405 C522,398 515,378 520,360 Z"></path><path d="M532,372 C520,340 506,314 494,296 L472,288 L452,296 L458,305 L478,308 C490,326 503,352 512,380 Z"></path></g>
-<g stroke="none"><circle cx="585" cy="298" r="6.5"></circle><circle cx="608" cy="293" r="5.5"></circle><circle cx="631" cy="298" r="4.5"></circle><circle cx="654" cy="293" r="6.5"></circle><circle cx="677" cy="298" r="5.5"></circle><circle cx="700" cy="293" r="4.5"></circle></g>
-<g fill="none" stroke-width="7">
-<path d="M538,396 L506,428 L486,440"></path>
-<path d="M552,402 L526,446"></path>
-<path d="M682,390 L718,420 L738,428"></path>
-<path d="M668,398 L698,442"></path>
-<path d="M690,352 L706,340"></path>
-</g>
-<g fill="none" stroke-width="4.5">
-<path d="M486,292 C478,262 484,238 504,216"></path>
-<path d="M482,266 L464,252"></path>
-<path d="M486,246 L472,230"></path>
-<path d="M504,216 L498,200"></path>
-<path d="M504,216 L522,208"></path>
-<path d="M494,292 C506,266 522,250 544,240"></path>
-<path d="M512,260 L518,240"></path>
-<path d="M530,248 L540,230"></path>
-</g>
-</g>
-<use href="#ch-lone" transform="translate(95,350) scale(1.2,1.2)"></use>
-<use href="#ch-hare" transform="translate(195,362) scale(1.05,1.05)"></use>
-<use href="#ch-lone" transform="translate(1405,350) scale(-1.2,1.2)"></use>
-<use href="#ch-hare" transform="translate(1305,362) scale(-1.05,1.05)"></use>
-<g fill="none" stroke-width="2.6"><path d="M323,377 Q321,369 317,364"></path><path d="M330,377 Q330,367 331,360"></path><path d="M336,377 Q339,369 344,366"></path><path d="M467,377 Q465,369 461,364"></path><path d="M474,377 Q474,367 475,360"></path><path d="M480,377 Q483,369 488,366"></path><path d="M1019,377 Q1017,369 1013,364"></path><path d="M1026,377 Q1026,367 1027,360"></path><path d="M1032,377 Q1035,369 1040,366"></path><path d="M1163,377 Q1161,369 1157,364"></path><path d="M1170,377 Q1170,367 1171,360"></path><path d="M1176,377 Q1179,369 1184,366"></path><path d="M35,380 Q33,372 29,367"></path><path d="M42,380 Q42,370 43,363"></path><path d="M48,380 Q51,372 56,369"></path><path d="M245,378 Q243,370 239,365"></path><path d="M252,378 Q252,368 253,361"></path><path d="M258,378 Q261,370 266,367"></path><path d="M1241,378 Q1239,370 1235,365"></path><path d="M1248,378 Q1248,368 1249,361"></path><path d="M1254,378 Q1257,370 1262,367"></path><path d="M1451,380 Q1449,372 1445,367"></path><path d="M1458,380 Q1458,370 1459,363"></path><path d="M1464,380 Q1467,372 1472,369"></path></g>
-<use href="#ch-ar" transform="translate(150,-75)"></use>
-<use href="#ch-ar" transform="translate(1350,-75) scale(-1,1)"></use>
-</g>
-<line x1="40" y1="392" x2="1460" y2="392" stroke="#B08D3E" stroke-width="2"></line>
-</svg>
-</div>
-
 </section>
-<div class="landing-end">
-  <p class="landfine">Not a fund, a broker or investment advice · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/contact/">Contact</a> · <br>Built by <a href="https://jonathanmanta.com" rel="author">Jonathan Manta</a></p>
+
+<section class="band" aria-labelledby="how-h"><div class="wrap">
+  <p class="kicker">How it works</p>
+  <h2 id="how-h">Four steps, and you decide each one yourself.</h2>
+  <ol class="trail">
+    <li><span class="n">1</span><b>Join</b><span>Free. No invite.</span></li>
+    <li><span class="n">2</span><b>Share</b><span>Bring deals you invest in.</span></li>
+    <li><span class="n">3</span><b>Decide</b><span>Yes or no, on your own.</span></li>
+    <li><span class="n">4</span><b>Invest</b><span>Directly with the company. Stag Hunt never holds or moves money.</span></li>
+  </ol>
+  <div class="more"><a href="/learn/how-it-works/">How it works, step by step <span class="ar" aria-hidden="true">&rarr;</span></a><a href="/pricing/#data">Stag Hunt Data: see where investors put their own money <span class="ar" aria-hidden="true">&rarr;</span></a></div>
+</div></section>
+
+<hr class="rule wrap" style="max-width:1180px">
+
+<section class="band" id="firms" aria-label="For founders and firms"><div class="wrap two">
+  <div>
+    <p class="kicker">Raising capital</p>
+    <h3>Pitch once to investors who fit.</h3>
+    <p>For anyone raising a private round: a startup, private equity, real estate, credit or a fund. Apply typed, or out loud to the AI interviewer.</p>
+    <a class="line-btn" href="/apply/">Apply free <span class="ar" aria-hidden="true">&rarr;</span></a>
+  </div>
+  <div class="split" aria-hidden="true"></div>
+  <div>
+    <p class="kicker">For investment firms</p>
+    <h3>Organize your deal flow.</h3>
+    <ul>
+      <li><b>Your own link</b>staghunts.com/f/your-firm, with your firm&rsquo;s name on it.</li>
+      <li><b>Straight into your CRM</b>Through a Zapier or Make webhook, and to your inbox.</li>
+      <li><b>Deals people back</b>Members share deals they put their own money into.</li>
+    </ul>
+    <a class="line-btn" href="/pricing/#setup">Set it up free <span class="ar" aria-hidden="true">&rarr;</span></a>
+  </div>
+</div></section>
+
+<section class="band" aria-labelledby="cost-h" style="background:var(--paper-2)"><div class="wrap">
+  <p class="kicker">What it costs</p>
+  <h2 id="cost-h">Joining is free. Two extras cost money.</h2>
+  <div class="ledger">
+    <div class="row"><b>Members</b><span class="p">$0</span><span>Share deals you invest in. Say yes or no to other members&rsquo; deals.</span></div>
+    <div class="row"><b>Founders applying</b><span class="p">$0</span><span>Apply at staghunts.com or at a firm&rsquo;s own link.</span></div>
+    <div class="row"><b>Deal flow setup, your team</b><span class="p">$0</span><span>Your first 10 applications are free, ever.</span></div>
+    <div class="row"><b>Growth, we run it for you</b><span class="p">$2,500/mo</span><span>Billed annually ($30,000 a year). Up to 100 applications a month, then $25 each.</span></div>
+    <div class="row"><b>Stag Hunt Data</b><span class="p">From $250/mo</span><span>Not open yet. Counts only: no names, companies or dollar amounts.</span></div>
+  </div>
+  <p class="nofee">No fees on deals. No carry. You invest directly with the company.</p>
+  <div class="more"><a href="/pricing/">Full pricing <span class="ar" aria-hidden="true">&rarr;</span></a><a href="/privacy/">How the data stays anonymous <span class="ar" aria-hidden="true">&rarr;</span></a></div>
+</div></section>
+
+<section class="band" aria-labelledby="note-h"><div class="wrap">
+  <div class="note">
+    <img src="jonathan.webp" alt="Jonathan Manta" width="120" height="120">
+    <div>
+      <h2 id="note-h">Started by Jonathan Manta</h2>
+      <p>Members back companies that build, not extract. Stag Hunt takes no fees from deals or companies.</p>
+      <p><a href="https://jonathanmanta.com" rel="author">Jonathan Manta</a> is an economics student at Tufts. He plans to invest in deals shared here, with his own money, in his own name.</p>
+      <p>Questions? Email jonathan@staghunts.com.</p>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="ftop">
+    <div class="fcols">
+      <div><h4>Stag Hunt</h4><a href="/learn/how-it-works/">How it works</a><a href="/learn/the-group/">Why Stag Hunt</a><a href="/pricing/">Pricing</a></div>
+      <div><h4>Join</h4><a href="/login">Investors</a><a href="/apply/">Raising capital</a><a href="/pricing/#setup">Investment firms</a></div>
+      <div><h4>The fine print</h4><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a></div>
+    </div>
+    <div class="fwatch"><div class="wslot"></div><div><span data-now></span><br><span data-moon></span><br><a class="top" href="#h1">Back to top &uarr;</a></div></div>
+  </div>
+  <div class="disc">
+    <p>Stag Hunt is not a fund, broker-dealer, funding portal or investment adviser, and it does not offer, sell or recommend securities. It never pools, holds or moves money. Neither Stag Hunt nor its organizer or members take fees or compensation from any company discussed. Members&rsquo; calls and comments are opinions, not investment advice.</p>
+    <p>Every investment is made directly between a member and a company, on that company&rsquo;s own terms and documents. Private investing is illiquid and high-risk; many private investments lose money, and most startups fail. Invest only what you can afford to lose entirely.</p>
+    <p>Built by <a href="https://jonathanmanta.com" rel="author">Jonathan Manta</a>.</p>
+  </div>
+  <div class="big" aria-hidden="true">Stag <em>Hunt</em></div>
+</div></footer>
+
+<div class="clock lbar" role="group" aria-label="Light and season">
+  <span class="wslot"></span>
+  <div class="tods"><span class="ind" aria-hidden="true"></span>
+    <button type="button" data-set="tod" data-v="dawn" aria-label="Dawn" title="Dawn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16a7 7 0 0 1 14 0"/><path d="M2.5 19.3c6-.6 13-.4 19 .1"/><path d="M12 4.5v2.6M5.4 8.6l1.7 1.6M18.7 8.4l-1.6 1.7"/></svg></button>
+    <button type="button" data-set="tod" data-v="noon" aria-label="Noon" title="Noon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
+    <button type="button" data-set="tod" data-v="dusk" aria-label="Dusk" title="Dusk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 17.5a5.5 5.5 0 0 1 11 0"/><path d="M2.5 17.7c6.3.5 12.7.4 19-.2M5 21c4.6.3 9.4.2 14-.2"/><path d="M12 7.5v3.1M9.8 9.4 12 11.2l2.2-1.8"/></svg></button>
+    <button type="button" data-set="tod" data-v="night" aria-label="Night" title="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 3.6a8.6 8.6 0 1 0 4.7 11.8 7 7 0 0 1-4.7-11.8Z"/><circle cx="6" cy="5" r=".8"/><circle cx="9.5" cy="2.8" r=".6"/></svg></button>
+  </div>
+  <span class="sea-wrap"><button type="button" class="sea" data-cycle aria-label="Change season"><span data-sea></span></button>
+  <button type="button" data-set="season" data-v="spring" hidden>Spring</button><button type="button" data-set="season" data-v="summer" hidden>Summer</button><button type="button" data-set="season" data-v="autumn" hidden>Autumn</button><button type="button" data-set="season" data-v="winter" hidden>Winter</button></span>
+  <button type="button" class="live" data-live aria-label="Follow my clock" title="Follow my clock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.3a7.6 7.6 0 1 0 2.3-5.5"/><path d="M4.2 3.8 4.6 8l4.2-.6"/><path d="M12 8v4.4l3 1.8"/></svg></button>
 </div>
 
+<script src="/cave.js?v=1"></script>
+<script>{
+  document.getElementById("cave-slot").innerHTML = SH.cave();
+  document.querySelectorAll(".wslot").forEach(function (s) { s.outerHTML = SH.watch(); });
+  // the drawing explains the name: point at a caption and the rest of the wall dims
+  var wall = document.getElementById("name");
+  document.querySelectorAll(".cap").forEach(function (c) {
+    var on = function () { wall.dataset.hl = c.dataset.hl; }, off = function () { delete wall.dataset.hl; };
+    c.addEventListener("pointerenter", on); c.addEventListener("pointerleave", off); c.addEventListener("focus", on); c.addEventListener("blur", off);
+  });
+  // motion only when the visitor allows it
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+    document.documentElement.classList.add("mo");
+    var seen = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } }); }, { threshold: .12 });
+    document.querySelectorAll(".trail,.ledger").forEach(function (el) { seen.observe(el); });
+    // scroll story for the drawing: 0 when the wall comes into view, 1 when it sits mid-screen
+    var sky = wall.querySelector(".sky-wrap"), tick = false;
+    var story = function () { tick = false; var r = sky.getBoundingClientRect(), h = innerHeight;
+      var t = Math.min(1, Math.max(0, (h * .92 - r.top) / (h * .55))); t = t * t * (3 - 2 * t);
+      wall.style.setProperty("--p", t.toFixed(3)); wall.classList.toggle("held", t > .97); };
+    addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(story); } }, { passive: true });
+    addEventListener("resize", story); story();
+  }
+  // on a phone the light bar steps aside while you scroll down, and comes back when you scroll up or stop
+  var lb = document.querySelector(".lbar"), lastY = scrollY, idle;
+  addEventListener("scroll", function () { if (innerWidth > 720) return; var y = scrollY;
+    if (y > lastY + 4 && y > 120) lb.classList.add("tuck"); else if (y < lastY - 4) lb.classList.remove("tuck");
+    lastY = y; clearTimeout(idle); idle = setTimeout(function () { lb.classList.remove("tuck"); }, 1400); }, { passive: true });
+  // light bar: slide the ink pill under the chosen hour; one button cycles the seasons
+  var ind = document.querySelector(".tods .ind"), SEAS = ["spring", "summer", "autumn", "winter"], SN = { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter" };
+  function bar() { var b = document.querySelector('.tods [data-v="' + document.documentElement.dataset.tod + '"]'); if (b) ind.style.setProperty("--x", b.offsetLeft + "px");
+    document.querySelectorAll("[data-sea]").forEach(function (e) { e.textContent = SN[document.documentElement.dataset.season] || ""; }); }
+  new MutationObserver(bar).observe(document.documentElement, { attributes: true, attributeFilter: ["data-tod", "data-season"] });
+  document.querySelector("[data-cycle]").addEventListener("click", function () { var i = SEAS.indexOf(document.documentElement.dataset.season); document.querySelector('.clock [data-set="season"][data-v="' + SEAS[(i + 1) % 4] + '"]').click(); });
+  addEventListener("resize", bar);
+  // yes / no: remember where the finger landed, so the pigment spreads from there
+  document.querySelectorAll(".yn button").forEach(function (b) { b.addEventListener("pointerdown", function (e) { var r = b.getBoundingClientRect(); b.style.setProperty("--px", (e.clientX - r.left) + "px"); b.style.setProperty("--py", (e.clientY - r.top) + "px"); }); });
+  // phone menu
+  var mb = document.querySelector(".menu"), mn = document.getElementById("mnav");
+  mb.addEventListener("click", function () { var o = mb.getAttribute("aria-expanded") !== "true"; mb.setAttribute("aria-expanded", String(o)); mn.hidden = !o; });
+  // seasonal flecks over the wall: snow, buds, pollen or leaves, as small dots like the ones over the stag
+  var fl = document.querySelector(".flecks"), seed = 7, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, g = ["", ""];
+  for (var i = 0; i < 70; i++) { g[i % 2] += '<circle cx="' + (rnd() * 1440).toFixed(0) + '" cy="' + (rnd() * 210).toFixed(0) + '" r="' + (1.4 + rnd() * 2.4).toFixed(1) + '"/>'; }
+  fl.innerHTML = "<g>" + g[0] + "</g><g>" + g[1] + "</g>";
+  // the sample deal: make your call, then see the group's
+  var deal = document.getElementById("deal"), dots = deal.querySelector(".dots"), gt = deal.querySelector(".gt");
+  deal.querySelectorAll(".yn button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var on = b.getAttribute("aria-pressed") !== "true";
+      deal.querySelectorAll(".yn button").forEach(function (o) { o.setAttribute("aria-pressed", "false"); });
+      var me = dots.querySelector(".me"); if (me) me.remove();
+      if (!on) { deal.querySelector(".next").hidden = true; deal.classList.remove("called"); gt.textContent = "5 members have called it. Make your call to see theirs."; return; }
+      b.setAttribute("aria-pressed", "true"); deal.classList.add("called");
+      var d = document.createElement("i"); d.className = b.dataset.v + " me"; dots.appendChild(d);
+      var y = 4 + (b.dataset.v === "y" ? 1 : 0), n = 1 + (b.dataset.v === "n" ? 1 : 0);
+      gt.textContent = y + " yes, " + n + " no, counting you. You called it before you saw theirs, so your yes is your own."; deal.querySelector(".next").hidden = false;
+    });
+  });
+}</script>
+<script src="/ledger-live.js?v=1"></script>
+<script>{ var f = function () { var b = document.querySelector('.tods [data-v="' + document.documentElement.dataset.tod + '"]'); if (b) document.querySelector(".tods .ind").style.setProperty("--x", b.offsetLeft + "px"); document.querySelectorAll("[data-sea]").forEach(function (e) { e.textContent = ({ spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter" })[document.documentElement.dataset.season]; }); }; f(); }</script>
 <script>(function(){const set=(on)=>document.querySelectorAll("[data-signin]").forEach(a=>{a.innerHTML=on?"Enter the hunt <span class=\"harr\">→</span>":"Sign in";a.href=on?"/app":"/login";});
 let k;try{k=localStorage.getItem("sh_in")}catch(e){} if(k==="1")set(true);
 fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStorage.setItem("sh_in","1"):localStorage.removeItem("sh_in")}catch(e){}}).catch(()=>{});})();</script>
-<script>/* Entrance animations for the cards and the sample deal (see the style block). */
-(function(){if(!document.documentElement.classList.contains("rvjs"))return;
-var p=document.querySelector(".hcurve .mk");if(p){var L=Math.ceil(p.getTotalLength());p.style.setProperty("--len",L);}
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var t=e.target;t.classList.add("in");io.unobserve(t);});},{threshold:.2});
-document.querySelectorAll(".landing .doors,.landing .hwork").forEach(function(el){io.observe(el)});})();</script>
-<script>/* The gold light on each card follows the pointer. */
-document.querySelectorAll(".landing .door,.landing .vp-data a").forEach(function(d){d.addEventListener("pointermove",function(e){var r=d.getBoundingClientRect();d.style.setProperty("--mx",(e.clientX-r.left)+"px");d.style.setProperty("--my",(e.clientY-r.top)+"px");});});</script>
-<script>/* Sample deals carousel and Your call toggle. */
-(function(){var car=document.querySelector(".landing .sdcar");if(!car)return;document.documentElement.classList.add("sdjs");
-var tr=car.querySelector(".sdtrack"),figs=[].slice.call(tr.children),pips=[].slice.call(document.querySelectorAll(".landing .sdpips i")),arr=document.querySelectorAll(".landing .sdarrow");
-function idx(){return Math.round(tr.scrollLeft/tr.clientWidth);}
-function upd(){var i=idx();pips.forEach(function(p,j){p.classList.toggle("on",j===i)});if(arr.length>1){arr[0].disabled=i===0;arr[1].disabled=i===figs.length-1;}}
-arr.forEach(function(b){b.addEventListener("click",function(){var i=Math.max(0,Math.min(figs.length-1,idx()+(+b.dataset.d)));tr.scrollTo({left:i*tr.clientWidth});});});
-var t;tr.addEventListener("scroll",function(){clearTimeout(t);t=setTimeout(upd,60)});tr.addEventListener("keydown",function(e){if(arr.length>1&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();arr[e.key==="ArrowRight"?1:0].click();}});upd();
-figs.forEach(function(f){var y=+f.dataset.y,n=+f.dataset.n,dots=f.querySelector(".sd-dots"),tally=f.querySelector(".sd-tally");
-f.querySelectorAll(".sd-b").forEach(function(b){b.addEventListener("click",function(){var on=b.getAttribute("aria-pressed")!=="true";
-f.querySelectorAll(".sd-b").forEach(function(o){o.setAttribute("aria-pressed","false")});var me=dots.querySelector(".me");if(me)me.remove();
-if(on){b.setAttribute("aria-pressed","true");f.classList.add("called");var d=document.createElement("i");d.className=(b.dataset.v==="y"?"y":"n")+" me";
-if(b.dataset.v==="y"){dots.insertBefore(d,dots.querySelector("i.n"));}else dots.appendChild(d);
-tally.innerHTML="<b>"+(y+(b.dataset.v==="y"?1:0))+"</b> yes &middot; <b>"+(n+(b.dataset.v==="n"?1:0))+"</b> no";}
-else{f.classList.remove("called");tally.innerHTML="<b>"+y+"</b> yes &middot; <b>"+n+"</b> no";}});});});})();</script>
-<script>/* The four steps as a story. Click a step for its scene; the story plays on its own until someone clicks. */
-(function(){var lis=[].slice.call(document.querySelectorAll(".landing .hpath li")),sc=[].slice.call(document.querySelectorAll(".landing .scene"));if(!lis.length||!sc.length)return;
-var cur=3,timer=null,playing=false,DUR=6000,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-lis.forEach(function(li){var p=document.createElement("span");p.className="prog";p.innerHTML="<i></i>";li.querySelector(".tx").style.position="relative";li.querySelector(".tx").appendChild(p);});
-function show(n){cur=n;lis.forEach(function(li,i){li.classList.toggle("on",i+1===n);li.classList.remove("play");var a=li.querySelector("a");a.setAttribute("aria-current",i+1===n?"step":"false");});
-sc.forEach(function(s){s.classList.toggle("on",+s.dataset.s===n)});if(playing){void lis[n-1].offsetWidth;lis[n-1].style.setProperty("--dur",(n===3?DUR*1.5:DUR)/1000+"s");lis[n-1].classList.add("play");}}
-var N=lis.length,DEC=3;function next(){show(cur%N+1);timer=setTimeout(next,cur===DEC?DUR*1.5:DUR);}
-function stop(){playing=false;clearTimeout(timer);lis.forEach(function(li){li.classList.remove("play")});}
-lis.forEach(function(li,i){li.querySelector("a").addEventListener("click",function(e){e.preventDefault();stop();show(i+1);});});
-document.querySelector(".landing .sdwrap").addEventListener("pointerdown",stop);
-if(reduce||!("IntersectionObserver" in window)){show(3);return;}
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!playing&&timer===null){playing=true;show(1);timer=setTimeout(next,DUR);io.disconnect();}});},{threshold:.45});
-show(1);io.observe(document.querySelector(".landing .hwork"));})();</script>
-<script>/* The scenes respond to clicks and typing. Samples only; nothing is sent or saved. */
-(function(){var L=document.querySelector(".landing .sdwrap");if(!L)return;
-var stopAll=function(){var a=document.querySelector('.landing .hpath li.on a');};
-L.addEventListener("focusin",function(){L.dispatchEvent(new Event("pointerdown"))});
-var sh=L.querySelector(".sc-share");if(sh){var cb=sh.querySelector("input[type=checkbox]"),go=sh.querySelector(".sc-go"),done=sh.querySelector(".sc-done"),co=sh.querySelector("input[type=text]"),hu=sh.querySelector("select");
-var sync=function(){go.disabled=!cb.checked||!co.value.trim();done.textContent=cb.checked?"":"Members share only deals they invest in themselves.";};cb.addEventListener("change",sync);co.addEventListener("input",sync);sync();
-go.addEventListener("click",function(){done.classList.remove("on");void done.offsetWidth;done.textContent="Shared with "+hu.value+". Its members can now make their calls on "+(co.value.trim()||"the deal")+".";done.classList.add("on");
-setTimeout(function(){var a=document.querySelector('.landing .hpath a[data-s="3"]');if(a)a.click();},1800);});}
-var dt=L.querySelector(".sc-data");if(dt){var D=[[12,60,"58% yes",58,"4 raised again",33],[9,45,"67% yes",67,"3 raised again",33],[7,35,"43% yes",43,"2 raised again",29]];
-var nm=["Agriculture","Health","Housing"];
-dt.querySelectorAll(".sc-chips button").forEach(function(b){b.addEventListener("click",function(){dt.querySelectorAll(".sc-chips button").forEach(function(o){o.setAttribute("aria-pressed",o===b?"true":"false")});
-var d=D[+b.dataset.k],bs=dt.querySelectorAll(".sc-stats b"),es=dt.querySelectorAll(".sc-bar em");bs[0].textContent=d[0];bs[1].textContent=d[2];bs[2].textContent=d[4];es[0].style.width=d[1]+"%";es[1].style.width=d[3]+"%";es[2].style.width=d[5]+"%";});});}
-var iv=L.querySelector(".sc-inv");if(iv){var amt="$5,000",ch=iv.querySelectorAll(".sc-chips button"),g=iv.querySelector(".sc-go"),dn=iv.querySelector(".sc-done");
-ch.forEach(function(b){b.addEventListener("click",function(){ch.forEach(function(o){o.setAttribute("aria-pressed",o===b?"true":"false")});amt=b.textContent;dn.textContent="";});});
-g.addEventListener("click",function(){dn.classList.remove("on");void dn.offsetWidth;dn.textContent="In Stag Hunt this opens the founder's own page, where you invest "+amt+" directly.";dn.classList.add("on");});}
-})();</script>
-<script>/* Click motion on Join free / Apply free; the next page opens after it plays (0.33s). New-tab clicks and reduced motion go straight through. */
-(function(){var rm=matchMedia("(prefers-reduced-motion: reduce)");document.querySelectorAll(".landing .door").forEach(function(a){a.addEventListener("click",function(e){if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button||rm.matches)return;var g=a.querySelector(".go");if(!g)return;e.preventDefault();var r=g.getBoundingClientRect(),d=Math.max(r.width,r.height),x=(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)?e.clientX-r.left:r.width/2,y=(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)?e.clientY-r.top:r.height/2,c=document.createElement("span"),s=document.createElement("span");c.className="clip";s.className="rip";s.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(x-d/2)+"px;top:"+(y-d/2)+"px";c.appendChild(s);g.appendChild(c);a.classList.add("went");setTimeout(function(){location.href=a.href},330);});});
-addEventListener("pageshow",function(){document.querySelectorAll(".landing .door.went").forEach(function(a){a.classList.remove("went");a.querySelectorAll(".go .clip").forEach(function(c){c.remove()})})});})();</script>
 </body>
 </html>
