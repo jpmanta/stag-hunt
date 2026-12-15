@@ -29,5 +29,15 @@ function moonPath(ph,south,r,cx,cy){var c=Math.cos(ph*2*Math.PI),rx=Math.abs(c)*
  var outer=wax?1:0,inner;if(wax)inner=ph<.25?0:1;else inner=ph<.75?0:1;
  var d="M"+cx+","+(cy-r)+" A"+r+","+r+" 0 0 "+outer+" "+cx+","+(cy+r)+" A"+rx.toFixed(2)+","+r+" 0 0 "+inner+" "+cx+","+(cy-r)+" Z";
  return {d:d,flip:!!south};}
-window.SH={cave:cave,watch:watch,moon:moon,moonPath:moonPath};
+window.SH={cave:cave,watch:watch,moon:moon,moonPath:moonPath,oldDate:function(d){return oldDate(d);},moonLine:function(m,d){return moonLine(m,d);}};
+
+/* The date as a Roman would have written it (counting down to the Kalends, Nones or Ides), with the year in numerals. */
+function roman(n){var v=[1000,900,500,400,100,90,50,40,10,9,5,4,1],r=["M","CM","D","CD","C","XC","L","XL","X","IX","V","IV","I"],o="";for(var i=0;i<v.length;i++)while(n>=v[i]){o+=r[i];n-=v[i];}return o;}
+function oldDate(d){var M=["Ian.","Feb.","Mart.","Apr.","Mai.","Iun.","Iul.","Aug.","Sept.","Oct.","Nov.","Dec."],m=d.getMonth(),day=d.getDate(),y=d.getFullYear(),
+ late=[2,4,6,9].indexOf(m)>=0,non=late?7:5,id=late?15:13,len=new Date(y,m+1,0).getDate(),s;
+ function cd(n,mark,mon){return n===2?"prid. "+mark+" "+mon:"a.d. "+roman(n)+" "+mark+" "+mon;}
+ if(day===1)s="Kal. "+M[m];else if(day<non)s=cd(non-day+1,"Non.",M[m]);else if(day===non)s="Non. "+M[m];else if(day<id)s=cd(id-day+1,"Id.",M[m]);else if(day===id)s="Id. "+M[m];
+ else{var nx=(m+1)%12;s=cd(len-day+2,"Kal.",M[nx]);}
+ return s+", AD "+roman(y);}
+function moonLine(m,d){return oldDate(d)+" · "+m.name+", day "+roman(Math.floor(m.age)+1)+" of XXX";}
 })();

@@ -29,7 +29,7 @@
       lit.setAttribute("transform", mp.flip ? "translate(128,0) scale(-1,1)" : "");
       w.querySelectorAll(".wd").forEach(function (c) { c.classList.toggle("on", +c.dataset.d <= day); c.classList.toggle("now", +c.dataset.d === day); });
     });
-    var line = m.name + ", day " + (day + 1) + " of 30";
+    var line = window.SH.moonLine ? window.SH.moonLine(m, now) : m.name + ", day " + (day + 1) + " of 30";
     document.querySelectorAll("[data-moon]").forEach(function (el) { el.textContent = line; });
     document.querySelectorAll("[data-now]").forEach(function (el) { el.textContent = NAME[s] + " · " + NAME[t]; });
     document.querySelectorAll(".clock [data-set]").forEach(function (b) {

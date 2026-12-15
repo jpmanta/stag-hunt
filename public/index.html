@@ -461,11 +461,11 @@ header nav:not(.mnav) a:hover::after,header nav:not(.mnav) a:focus-visible::afte
 
 <header><div class="wrap">
   <a class="brand" href="/" aria-label="Stag Hunt home"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width=".9"/><rect x="4" y="4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.4" y="12.4" width="7.6" height="7.6" fill="currentColor"/></svg><span class="wm">Stag <em>Hunt</em></span></a>
-  <nav aria-label="Main"><a href="/learn/how-it-works/">How it works</a><a href="/apply/">Raising capital</a><a href="#for-firms">For firms</a><a href="/pricing/">Pricing</a></nav>
+  <nav aria-label="Main"><a href="/learn/how-it-works/">How it works</a><a href="/apply/">Raising capital</a><a href="/pricing/">Pricing</a></nav>
   <a class="signin" data-signin href="/login">Sign in <span class="ar" aria-hidden="true">&rarr;</span></a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Menu"><span></span><span></span></button>
 </div>
-<nav class="mnav" id="mnav" hidden aria-label="Main"><a href="/learn/how-it-works/">How it works</a><a href="/apply/">Raising capital</a><a href="#for-firms">For firms</a><a href="/pricing/">Pricing</a></nav></header>
+<nav class="mnav" id="mnav" hidden aria-label="Main"><a href="/learn/how-it-works/">How it works</a><a href="/apply/">Raising capital</a><a href="/pricing/">Pricing</a></nav></header>
 
 <main>
 <section class="hero" aria-labelledby="h1">
@@ -603,7 +603,7 @@ header nav:not(.mnav) a:hover::after,header nav:not(.mnav) a:focus-visible::afte
 </div></footer>
 
 
-<script src="/cave.js?v=2"></script>
+<script src="/cave.js?v=3"></script>
 <script>{
   document.getElementById("cave-slot").innerHTML = SH.cave();
   document.querySelectorAll(".wslot").forEach(function (s) { s.outerHTML = SH.watch(); });
@@ -677,7 +677,7 @@ header nav:not(.mnav) a:hover::after,header nav:not(.mnav) a:focus-visible::afte
     });
   });
 }</script>
-<script src="/ledger-live.js?v=1"></script>
+<script src="/ledger-live.js?v=2"></script>
 <script>(function(){const set=(on)=>document.querySelectorAll("[data-signin]").forEach(a=>{a.innerHTML=on?"Enter the hunt <span class=\"harr\">→</span>":"Sign in";a.href=on?"/app":"/login";});
 let k;try{k=localStorage.getItem("sh_in")}catch(e){} if(k==="1")set(true);
 fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStorage.setItem("sh_in","1"):localStorage.removeItem("sh_in")}catch(e){}}).catch(()=>{});})();</script>
