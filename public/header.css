@@ -11,3 +11,4 @@ html:root body > header .signin,html:root body > header [data-signin]{justify-se
 html:root body > header > div > nav a{display:inline-block!important;height:30px!important;box-sizing:border-box!important;padding:4px 0!important;border:0!important;border-bottom:1px solid transparent!important}
 html:root body > header > div > nav a.on{border-bottom-color:var(--brass,#9C7C3C)!important}
 html:root body > header [data-signin] .ar,html:root body > header [data-signin] .harr{color:var(--brass,#9C7C3C)}
+html:root body > header{width:100%!important;max-width:none!important;margin:0!important;align-self:stretch!important}
