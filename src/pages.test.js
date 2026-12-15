@@ -35,3 +35,13 @@ test("each file has one version number on every page", () => {
       assert.equal(m[2], seen[m[1]][0], m[1] + " differs between " + name + " and " + seen[m[1]][1]);
     }
 });
+
+// Dec 15: the fit-to-screen script reads the window width, so the phone line must come first.
+// When it came after, iPhones measured a 980px desktop width and shrank pages to 80%.
+test("the phone viewport line comes before any script", () => {
+  for (const [name, html] of pages) {
+    const vp = html.indexOf('<meta name="viewport"'), sc = html.indexOf("<script");
+    assert.ok(vp >= 0, name + ": no viewport line");
+    assert.ok(sc < 0 || vp < sc, name + ": a script runs before the viewport line");
+  }
+});

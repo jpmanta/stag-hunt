@@ -179,6 +179,8 @@ html[data-a11y-calm] #i18n-pick{transition:none}
 @media(max-width:900px){body:has(.tabbar) #rp-toggle{bottom:calc(138px + env(safe-area-inset-bottom,0px));padding:0;width:44px;justify-content:center}body:has(.tabbar) #rp-toggle span{display:none}}
 @media(max-width:860px){body:has(.callbar:not(.away)) #rp-toggle{bottom:calc(198px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:600px){#rp-toggle{padding:0;width:44px;justify-content:center}#rp-toggle span{display:none}}
+/* Dec 15: in the members' app on phones, Get help lives on the Help page instead (the floating button covered deal rows). */
+@media(max-width:900px){body:has(.tabbar) #rp-toggle{display:none}}
 #rp-panel{position:fixed;right:16px;bottom:16px;z-index:70;width:min(360px,calc(100vw - 24px));max-height:min(82vh,640px);overflow:auto;overscroll-behavior:contain;margin:0;
   background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:16px 18px 14px;
   box-shadow:0 14px 44px -12px rgba(20,36,74,.28);font:400 15px/1.4 var(--serif)}

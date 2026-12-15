@@ -2324,8 +2324,10 @@ async function viewHelp() {
     <p class="small muted helpnone" hidden>Nothing matches. Try another word, or <a href="/contact/">contact support</a>.</p>
     <div class="helpmore">
       <a class="panel" href="/learn/how-it-works/walkthrough-investors.mp4?v=dec13g" target="_blank" rel="noopener"><b>Prefer to watch?</b><span>A short walkthrough of the whole app.</span></a>
-      <a class="panel" href="/contact/"><b>Still stuck?</b><span>Send us a note through Contact support.</span></a>
+      <a class="panel" href="/contact/" data-gethelp><b>Still stuck?</b><span>Tap Get help to send us a note. It reaches us right away.</span></a>
     </div></div>`;
+  // Dec 15: on phones the floating Get help button is hidden in the app (it covered rows); this card opens it.
+  $("[data-gethelp]")?.addEventListener("click", (e) => { const t = document.getElementById("rp-toggle"); if (t) { e.preventDefault(); e.stopPropagation(); t.click(); } });
   const q = $("#helpq"), items = $$(".helpq");
   q.addEventListener("input", () => {
     const words = q.value.toLowerCase().split(/\s+/).filter(Boolean); let shown = 0;
