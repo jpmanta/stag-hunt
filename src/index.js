@@ -3996,7 +3996,7 @@ const LANGS = new Set(("af am ar ast az ba be bg bn br bs ca ceb cs cy da de el 
   "ta th tl tn tr uk ur uz vi wo xh yi yo zh zu").split(" "));
 // Languages the studio voices can speak (ElevenLabs eleven_multilingual_v2). Others are read in the device's own voice.
 const VOICE_LANGS = new Set("en ja zh de hi fr ko pt it es id nl tr tl pl sv bg ro ar cs el fi hr ms sk da ta uk ru".split(" "));
-const TRANSLATABLE = /^\/(|login|apply\/|contact\/|terms\/|privacy\/|pitch\/|pricing\/|learn\/|learn\/[a-z-]+\/|learn\/[a-z-]+\/[a-z-]+\/)$/;
+const TRANSLATABLE = /^\/(|login|apply\/|apply\/well\/|contact\/|terms\/|privacy\/|pitch\/|pricing\/|learn\/|learn\/[a-z-]+\/|learn\/[a-z-]+\/[a-z-]+\/)$/;
 const corpusCache = new Map();
 const letters = (t) => String(t).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 async function pageCorpus(env, url, page) {
