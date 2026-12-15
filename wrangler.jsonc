@@ -27,13 +27,17 @@
   "ai": { "binding": "AI" },
   // Cloudflare Email Service (sender must be on the onboarded domain)
   "send_email": [
-    { "name": "EMAIL", "allowed_sender_addresses": ["login@staghunts.com"] }
+    { "name": "EMAIL", "allowed_sender_addresses": ["login@staghunts.com", "hello@staghunts.com"] }
   ],
   "vars": {
     "APP_NAME": "Stag Hunt",
     // Call rating (src/rating.js): "on" adds ratings to the Members list. The Stag List (src/game.js) shows them either way. Turned on Dec 8, 2026 by Jonathan.
     "RATINGS": "on",
     "MAIL_FROM": "login@staghunts.com",
+    // Hunt invites (Dec 15): sent from INVITE_FROM (falls back to MAIL_FROM if it's refused); replies and
+    // unsubscribe requests go to INVITE_REPLY_TO, a real inbox, never the inviter's own address.
+    "INVITE_FROM": "hello@staghunts.com",
+    "INVITE_REPLY_TO": "jonathan@staghunts.com",
     "GOOGLE_CLIENT_ID": "795415665596-dom1la3kfqa6o9blhumhmlnl0qgeujmp.apps.googleusercontent.com",
     // The AI pitch interviewer on /apply (scripts/interview-agent.mjs). The key is the secret ELEVENLABS_API_KEY.
     // Monthly spending cap in dollars; past it, founders see only the typed form. Raise it to allow more interviews.
