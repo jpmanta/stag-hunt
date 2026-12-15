@@ -3333,12 +3333,13 @@ async function interviewAvailable(env) {
   return spent + INTERVIEW_HOLD_USD <= Number(env.INTERVIEW_BUDGET_USD || 0);
 }
 // Dec 15 (Jonathan): before the interview or the typed form, a founder ticks (a) how their pitch is shared and
-// (b) the build-not-extract standard, both required, and may tick (c) to be included in Stag Hunt Data. Each answer
-// is kept with the time it was given; an unticked (c) is kept as a "no" with its time and blocks nothing.
+// (b) the build-not-extract standard, both required. Each answer is kept with the time it was given.
+// Later on Dec 15 (Jonathan: "this is where I make money"): Stag Hunt Data is a condition of applying, shown as a
+// plain note, so every new application has data_ok = 1. Rows saved earlier keep their answer: data_ok = 0 stays out of Data.
 const CONSENT_MISSING = "Tick the first two boxes under Before you start.";
 function consentRow(b) {
   const t = now();
-  return { consent_sharing_at: t, consent_standard_at: t, data_ok: b.data_include === true ? 1 : 0, data_ok_at: t };
+  return { consent_sharing_at: t, consent_standard_at: t, data_ok: 1, data_ok_at: t };
 }
 async function startInterview(request, env, ctx) {
   const ip = clientIp(request);
