@@ -12,6 +12,8 @@ test("checkout charges each tier's first month, with the refund terms", () => {
     assert.equal(f["metadata[tier]"], tier);
     assert.equal(f["payment_intent_data[metadata][tier]"], tier);
     assert.equal(f.customer_email, "a@b.co");
+    assert.equal(f.customer_creation, "always");
+    assert.equal(f["payment_intent_data[setup_future_usage]"], "off_session"); // card saved for monthly billing
     assert.match(f["custom_text[submit][message]"], /Full refund any time before then/);
     assert.equal(f.success_url, `https://staghunts.com/pricing/?data=paid&tier=${tier}#data`);
     assert.equal(f.cancel_url, "https://staghunts.com/pricing/#data");

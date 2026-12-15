@@ -1,6 +1,8 @@
 // Stag Hunt Data: pay today to keep today's price.
 // Data isn't open yet. Someone pays their first month now through Stripe Checkout; monthly billing starts
 // when Data opens, and they can get a full refund any time before then.
+// Checkout saves the card to the Stripe customer (setup_future_usage off_session, Dec 15), so the monthly plan can be
+// started on that card when Data opens; data_locks keeps the customer id.
 // Prices are sent inline (price_data), so nothing has to be set up in Stripe first.
 // Needs the secret STRIPE_CHECKOUT_KEY: a restricted Stripe key with Write on Checkout Sessions
 // (rk_test_... while testing, rk_live_... in production). Without it the button says payments aren't on yet.
@@ -30,6 +32,7 @@ export function checkoutFields({ tier, email, origin }) {
     ["line_items[0][price_data][product_data][name]", `Stag Hunt Data: ${t.name}, first month`],
     ["line_items[0][price_data][product_data][description]",
       `Keeps ${price} a month. Monthly billing starts when Data opens. Full refund any time before then.`],
+    ["payment_intent_data[setup_future_usage]", "off_session"], // saves the card, so monthly billing can start when Data opens
     ["payment_intent_data[receipt_email]", email],               // Stripe emails a receipt (live mode only)
     ["payment_intent_data[description]", `Stag Hunt Data first month (${t.name}, ${price} a month)`],
     ["payment_intent_data[metadata][kind]", "data_lock"],
