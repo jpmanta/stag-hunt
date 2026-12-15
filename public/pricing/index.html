@@ -19,7 +19,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <link rel="stylesheet" href="/ledger.css?v=4"><script src="/cave.js?v=3"></script><script src="/ledger.js?v=2"></script>
 <link rel="stylesheet" href="/quiet-help.css?v=1">
 <link rel="stylesheet" href="/cta.css?v=2"><script src="/cta.js?v=2" defer></script>
-<link rel="stylesheet" href="/header.css?v=3">
+<link rel="stylesheet" href="/header.css?v=4">
 </head>
 <body class="home learnpage">
 <header><div class="in">
@@ -207,5 +207,6 @@ fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStora
 <script>/* The real counts beside the simulated ones, from the public record */
 fetch("/api/paper/record").then(function(r){return r.ok?r.json():null}).then(function(d){var e=document.getElementById("realrec");if(!d||!e||typeof d.members!=="number")return;
 e.textContent="Real today: "+d.members.toLocaleString("en-US")+(d.members===1?" member, ":" members, ")+d.deals_shared.toLocaleString("en-US")+(d.deals_shared===1?" deal shared.":" deals shared.");}).catch(function(){});</script>
+<script src="/header.js?v=1" defer></script>
 </body>
 </html>
