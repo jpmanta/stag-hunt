@@ -548,6 +548,16 @@ html body .hero .cta .btn .ar{color:#D9B36E!important}
 html[data-a11y-theme=dark] .note .sig,html[data-a11y-theme=contrast] .note .sig{filter:invert(1) brightness(1.6)}
 /* one page background everywhere: the same paper as the guides, no tinted bands */
 html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) .hero{background:none!important}
+/* every pricing card gets a clear edge */
+.extra.later{border:1.5px solid #8C8475!important}
+/* founder note as a letter: framed card, brass inner rule, signature to close */
+.note{position:relative;max-width:860px!important;margin:0 auto;padding:44px 52px 40px;background:var(--panel,#FFFDF8);border:1.5px solid var(--brass,#9C7C3C);border-radius:14px;box-shadow:0 22px 44px -32px rgba(122,95,43,.6);gap:40px!important}
+.note::before{content:"";position:absolute;inset:8px;border:1px solid rgba(156,124,60,.35);border-radius:9px;pointer-events:none}
+.note h2{margin-top:0}
+.note p{margin-top:12px!important}
+.note .sig{margin-top:22px!important;width:210px!important}
+@media (max-width:720px){.note{padding:30px 24px 28px}.note::before{inset:6px}}
+html[data-a11y-theme=dark] .note{background:rgba(255,255,255,.04)}
 </style>
 <link rel="stylesheet" href="/quiet-help.css?v=1">
 <link rel="stylesheet" href="/cta.css?v=2"><script src="/cta.js?v=2" defer></script>
