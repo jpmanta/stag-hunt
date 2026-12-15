@@ -78,6 +78,11 @@
     });
     // Anything that focuses the hidden <select> (a label click, form validation) lands on the button.
     sel.addEventListener("focus", function () { btn.focus(); });
+    sel.focus = function () { btn.focus(); };
+    sel.addEventListener("mousedown", function (e) { e.preventDefault(); btn.focus(); open(); });
+    // A click on the field's label opens the themed menu, never the browser's own.
+    var lab = sel.id && document.querySelector('label[for="' + sel.id + '"]');
+    if (lab) lab.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); if (!btn.disabled) { btn.focus(); if (menu.hidden) open(); } });
     sel.addEventListener("change", sync);
     sel.addEventListener("invalid", function () { btn.classList.add("bad"); });
     // Page scripts set .value or .selectedIndex without a change event; keep the button in step.
