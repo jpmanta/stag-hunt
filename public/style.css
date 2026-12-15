@@ -1033,6 +1033,7 @@ h1,h2,h3{text-wrap:balance}
 .tour-spot{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(18,24,38,.58);outline:2px solid var(--gold-line);transition:all .45s var(--ease,ease)}
 .tour-ptr{position:fixed;left:0;top:0;width:30px;height:30px;margin:-3px 0 0 -4px;fill:var(--panel);stroke:var(--fg);stroke-width:1.4;stroke-linejoin:round;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35));transition:transform .6s var(--ease,ease);pointer-events:none}
 .tour-ptr.tap{animation:tourtap .5s ease-out}
+.tour.still .tour-spot,.tour.still .tour-ptr,.tour.still .tour-card{transition:none}
 @keyframes tourtap{40%{scale:.82}100%{scale:1}}
 .tour-card{position:fixed;width:min(360px,calc(100vw - 24px));background:var(--panel);color:var(--fg);border:1px solid var(--gold-line);border-radius:14px;padding:18px 20px 14px;box-shadow:0 16px 50px rgba(0,0,0,.28);transition:top .45s var(--ease,ease),left .45s var(--ease,ease)}
 .tour-card h3{margin:4px 0 6px;font:500 22px/1.25 var(--serif)}

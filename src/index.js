@@ -885,6 +885,8 @@ async function getMember(env, id, me) {
   // Observers have no member page, and the App Review demo and real members never see each other, by direct link too. Admins see everyone.
   const m0 = results[0];
   if (!m0 || (me.role !== "admin" && (!!m0.demo !== !!me.demo || (m0.role === "observer" && !m0.demo)))) throw new HttpError(404, "not_found", "Member not found.");
+  // Dec 14: outside your hunts, a member's page is not found, by direct link too.
+  if (me.role !== "admin" && !(await huntMateIds(env, me)).has(m0.id)) throw new HttpError(404, "not_found", "Member not found.");
   const deals = (await env.DB.prepare(`SELECT d.id, d.company, d.one_liner, d.status, d.created_at FROM deals d WHERE d.poster_id = ? AND ${fitsSql(me)} ORDER BY d.created_at DESC LIMIT 20`).bind(id).all()).results;
   // What they actually back, learned from every yes or no on other members' deals
   const calls = (await env.DB.prepare(`SELECT s.yes, d.sector, d.round_type, d.min_tier FROM scores s JOIN deals d ON d.id = s.deal_id
@@ -925,13 +927,21 @@ const hideEmail = (u, me) => (u.id === me.id ? u : { ...u, email: "" });
 // not what anyone has put in or the checks they write. Everyone sees their own.
 const noMoney = (u, me) => (u.id === me.id || cleared(me) ? u : { ...u, invested_cents: 0, investments: 0, tier: null, check_size: null });
 
+// You plus everyone who shares at least one hunt with you.
+async function huntMateIds(env, me) {
+  const { results } = await env.DB.prepare(`SELECT DISTINCT m2.person FROM memberships m1 JOIN memberships m2 ON m2.hunt = m1.hunt WHERE m1.person = ?`).bind(me.id).all();
+  return new Set([me.id, ...results.map((r) => r.person)]);
+}
 async function listMembers(env, me) {
   const since = now() - 30 * 86400;
   const { results: all } = await env.DB.prepare(MEMBERS_SQL + " ORDER BY u.created_at").bind(since).all();
   // the App Review demo sees only the made-up members, and nobody else sees them
   const results = all.filter((u) => !!u.demo === !!(me && me.demo));
+  // Dec 14, 2026 (Jonathan, after a user review): members see only themselves and people they share a hunt with.
+  // There is no list of everyone on Stag Hunt; you invite people by email. Admins still see everyone.
+  const mates = me && me.role !== "admin" ? await huntMateIds(env, me) : null;
   // The App Review accounts are read-only and are never listed as members.
-  const shown = me && me.role === "admin" ? results : results.filter((u) => u.role !== "observer").map((u) => noMoney(hideEmail(u, me), me));
+  const shown = me && me.role === "admin" ? results : results.filter((u) => u.role !== "observer" && !!mates && mates.has(u.id)).map((u) => noMoney(hideEmail(u, me), me));
   if (env.RATINGS === "on" && me) await addRatings(env, me, shown);
   return json({ members: shown });
 }
@@ -1757,7 +1767,10 @@ async function publicFirmLink(env, slug) {
 const firmView = (f) => f && { slug: f.slug, name: f.name, link: `${RP_ORIGIN}/f/${f.slug}`, webhook_host: f.webhook_host, approved: !!f.approved_at,
   deal_types: f.deal_types ? f.deal_types.split(",") : [], last_sent_at: f.last_sent_at, last_status: f.last_status };
 async function getMyFirm(env, me) {
-  return json({ firm: firmView(await env.DB.prepare("SELECT * FROM firm_links WHERE user_id = ?").bind(me.id).first()) });
+  const row = await env.DB.prepare("SELECT * FROM firm_links WHERE user_id = ?").bind(me.id).first();
+  // Dec 14: an example of exactly what the webhook sends, so a firm can build its receiver before a real founder applies.
+  const sample = { ...firmPayload({ ...SAMPLE_APP, firm_consent_at: now() }, row || { name: "Acme Ventures", slug: "acme-ventures" }, now()), test: true };
+  return json({ firm: firmView(row), sample });
 }
 async function saveMyFirm(request, env, me) {
   const b = await readJson(request);
