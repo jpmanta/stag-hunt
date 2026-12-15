@@ -1,0 +1,14 @@
+/* quiet-help.css: Reading help, Get help and the language picker as small, quiet buttons stacked in the bottom-right corner,
+   with Reading help also in the top menu. They brighten when pointed at or focused. Loaded after a11y.css. */
+#a11y-toggle,#rp-toggle,#i18n-globe{left:auto!important;right:14px!important;width:38px;height:38px!important;padding:0!important;justify-content:center;gap:0!important;
+  font-size:0!important;border-radius:50%!important;opacity:.62;box-shadow:0 0 0 3px var(--panel),0 6px 16px -10px rgba(22,35,63,.35)!important;transition:opacity .25s,transform .25s!important}
+#a11y-toggle svg,#rp-toggle svg,#i18n-globe svg{width:18px!important;height:18px!important;flex:none}
+#i18n-globe .chev{display:none}
+#a11y-toggle{bottom:14px!important}#rp-toggle{bottom:60px!important}#i18n-globe{bottom:106px!important}
+#a11y-toggle:hover,#rp-toggle:hover,#i18n-globe:hover,#a11y-toggle:focus-visible,#rp-toggle:focus-visible,#i18n-globe:focus-visible,#a11y-toggle[aria-expanded=true],#rp-toggle[aria-expanded=true]{opacity:1}
+@media (prefers-reduced-motion:no-preference){#a11y-toggle:hover,#rp-toggle:hover,#i18n-globe:hover{transform:translateY(-1px)}}
+/* Reading help in the top menu */
+.nav-help{display:inline-flex;align-items:center;gap:7px;padding:6px 2px;border:0;background:none;color:var(--ink-2,var(--muted));font:inherit;font-size:inherit;cursor:pointer;white-space:nowrap}
+.nav-help svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav-help:hover{color:var(--ink,var(--fg))}
+@media (max-width:980px){header .nav-help .t{display:none}}
