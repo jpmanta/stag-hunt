@@ -1108,7 +1108,10 @@ function investStrip(d) {
     <a class="btn" href="${esc(d.invest_url)}" target="_blank" rel="noopener noreferrer">Invest${host ? ` on ${esc(host)}` : ""} ↗</a></div>`;
 }
 // Dec 13 (Jonathan): milestone awards, like YouTube play buttons. Given once, kept for good. Honors only, never money.
-const PLAQUE = { unicorn: ["Stag", "$1B", "stag"], white_swan: ["White Swan", "$10B", "white"], black_swan: ["Black Swan", "$100B", "black"] };
+// Dec 15 (Jonathan): six plaques, each an animal from hunting history or legend, rarer as the company gets bigger.
+const PLAQUE = { hare: ["Hare", "$10M", "hare"], fox: ["Fox", "$50M", "fox"], boar: ["Boar", "$100M", "boar"],
+  unicorn: ["Unicorn", "$1B", "stag"], black_swan: ["Black Swan", "$10B", "black"], white_stag: ["White Stag", "$100B", "white"] };
+const PLAQUE_ORDER = ["white_stag", "black_swan", "unicorn", "boar", "fox", "hare"];   // best first
 // A holographic plaque. The sheen follows the pointer (holoTilt). Small ones sit beside a name on the list.
 function plaque(f, small) {
   const [name, amount, kind] = PLAQUE[f.outcome] || PLAQUE.unicorn;
@@ -1129,7 +1132,7 @@ function holoTilt(root) {
     el.addEventListener("pointerleave", () => ["--mx", "--my", "--rx", "--ry"].forEach((k) => el.style.removeProperty(k)));
   });
 }
-const OUTCOME = { black_swan: "Black swan ($100B+)", white_swan: "White swan ($10B+)", unicorn: "Unicorn ($1B+)", breakout: "Breakout", on_track: "On track", struggling: "Struggling", dead: "Shut down" };
+const OUTCOME = { white_stag: "White Stag ($100B+)", black_swan: "Black Swan ($10B+)", unicorn: "Unicorn ($1B+)", boar: "Boar ($100M+)", fox: "Fox ($50M+)", hare: "Hare ($10M+)", breakout: "Breakout", on_track: "On track", struggling: "Struggling", dead: "Shut down" };
 const goodOutcome = (o) => Object.hasOwn(PLAQUE, o) || o === "breakout" || o === "on_track";
 
 function huntPanel(d, pl, myInv) {
@@ -1178,7 +1181,7 @@ function lookBackPanel(d, scores, o = {}) {
       <div class="grid2"><div><label>How did it turn out?</label><select name="outcome" required><option value="">Pick one</option>${Object.entries(OUTCOME).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></div>
         <div><label>One line on what happened</label><input name="note" maxlength="500" placeholder="Raised a Series A at 4x…"></div></div>
       <div><label>Public link, if there is one</label><input name="source" inputmode="url" maxlength="300" placeholder="News or funding announcement"></div>
-      <div class="small muted">With a public link it counts right away. Without one, it counts once another member confirms it.</div>
+      <div class="small muted">With a public link it counts right away. Without one, it counts once another member confirms it. The $ amounts are the company's value at a priced round or a sale after it was shared here, and need a public link.</div>
       <div class="row"><button class="btn sm" type="submit">Report</button></div><div class="msg err"></div></form>` : "";
   const calls = d.outcome ? `<div class="who">${scores.map((s) => { const right = !!s.yes === goodOutcome(d.outcome);
       return `<div class="w row between"><span>${esc(s.name)}</span><span class="row" style="gap:10px">${callPill(s)}<span class="pill ${right ? "hit" : "pass"}">${right ? "Called it" : "Missed"}</span></span></div>`; }).join("") || '<div class="small muted">Nobody made a call on this one.</div>'}</div>` : "";
@@ -1294,7 +1297,7 @@ async function viewStags(_, seq) {
   const best = (x) => { const f = (x.first || [])[0]; if (!f) return "";
     return `${f.company ? `<a href="#/deals/${esc(f.id)}">${esc(f.company)}</a>` : "a company in another hunt"}, sealed ${date(f.at)}${x.first.length > 1 ? ` <span class="faint">and ${x.first.length - 1} more</span>` : ""}`; };
   // One small plaque per tier a member holds, best first, with a count when there are more.
-  const plaques = (x) => ["black_swan", "white_swan", "unicorn"].map((o) => { const k = (x.first || []).filter((f) => (f.outcome || "unicorn") === o).length;
+  const plaques = (x) => PLAQUE_ORDER.map((o) => { const k = (x.first || []).filter((f) => (f.outcome || "unicorn") === o).length;
     return k ? plaque({ outcome: o }, true).replace("</span>", `${k > 1 ? " ×" + k : ""}</span>`) : ""; }).filter(Boolean).join(" ");
   const entry = (x, n) => `<div class="slrow"><div class="slrank">${n == null ? "–" : n}</div>${avatar(x.name, x.id)}<div class="grow">
       <a class="slname" href="#/members/${esc(x.id)}">${esc(x.name)}</a>${x.id === state.me.id ? ' <span class="faint small">you</span>' : ""}
@@ -1331,7 +1334,7 @@ async function viewStags(_, seq) {
           : '<div class="faint small">No matches yet. A hunt plays once it and another hunt both have outcomes in the same season.</div>'}</div></details>`; }).join("")
       : '<div class="faint" style="padding:10px 0">No hunt has a known outcome yet.</div>'}</div>`;
   // Dec 13: before you hold any, the three plaques show softly as ones to earn.
-  const firstCalls = `<div class="plqs">${me.first.length ? me.first.map((f) => plaque(f)).join("") : ["unicorn", "white_swan", "black_swan"].map((o) => plaque({ outcome: o, goal: true })).join("")}</div>`;
+  const firstCalls = `<div class="plqs">${me.first.length ? me.first.map((f) => plaque(f)).join("") : [...PLAQUE_ORDER].reverse().map((o) => plaque({ outcome: o, goal: true })).join("")}</div>`;
   const progress = (have, label) => have >= N ? "" : `<div class="small" style="margin-top:6px">${label}: <b>${have} of ${N}</b> known outcomes until you're ranked.</div>
     <div style="height:6px;border-radius:3px;background:var(--line,#e5e0d5);margin-top:4px;overflow:hidden"><div style="height:100%;width:${Math.round((have / N) * 100)}%;background:var(--gold,#c9a877)"></div></div>`;
   $("#view").innerHTML = `<style>.slmast{text-align:center;padding:8px 0 22px;border-bottom:2px solid var(--fg);margin-bottom:22px}
@@ -1356,13 +1359,16 @@ async function viewStags(_, seq) {
     .slaward-y{font:500 20px var(--serif);margin-bottom:6px}.slaward{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}
     .sltrophy{color:var(--gold);font-size:20px;line-height:1.2;width:20px;text-align:center}.slaward-name{font:600 11px/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink)}
     .plqs{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;perspective:800px}
-    .plq{position:relative;width:168px;aspect-ratio:4/5;border-radius:14px;overflow:hidden;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out;box-shadow:0 10px 24px -12px rgba(20,36,74,.45)}
+    .plq{position:relative;width:142px;aspect-ratio:4/5;border-radius:14px;overflow:hidden;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out;box-shadow:0 10px 24px -12px rgba(20,36,74,.45)}
+    .plq.hare{background:linear-gradient(150deg,#f4e1d2,#c98f68 55%,#8a5232);color:#3b1f0e}
+    .plq.fox{background:linear-gradient(150deg,#f8dcc0,#d98848 55%,#9a4618);color:#3a1806}
+    .plq.boar{background:linear-gradient(150deg,#f1f2f4,#aeb3bb 55%,#6e747e);color:#1b2230}
     .plq.stag{background:linear-gradient(150deg,#f3e6c4,#c9a877 55%,#8a6a2e);color:#3a2a0e}
-    .plq.white{background:linear-gradient(150deg,#ffffff,#eceef2 55%,#c9ccd4);color:#14244A;border:1px solid #d8dbe2}
+    .plq.white{background:linear-gradient(150deg,#ffffff,#f3efe4 55%,#d9cfb5);color:#14244A;border:1.5px solid var(--gold-line)}
     .plq.black{background:linear-gradient(150deg,#2a2d35,#0b0c10 60%,#000);color:#f4f4f6}
     .plq-face{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px 12px;gap:2px}
     .plq-kick{font:600 9px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;opacity:.7}
-    .plq-amt{font:500 42px/1.05 var(--serif);margin-top:8px}
+    .plq-amt{font:500 36px/1.05 var(--serif);margin-top:8px}
     .plq-name{font:600 11px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;margin-bottom:10px}
     .plq-co{font:500 15px/1.25 var(--serif)}.plq-co a{color:inherit}
     .plq-date{font-size:11px;opacity:.7;margin-top:4px;line-height:1.4}
@@ -1373,7 +1379,7 @@ async function viewStags(_, seq) {
     .plq.black .plq-holo{opacity:.22}.plq.goal{opacity:.6;box-shadow:none}.plq.goal:hover{opacity:.85}
     .plq-s{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:5px 9px;border-radius:999px;vertical-align:middle;
       background:linear-gradient(110deg,var(--a),var(--b) 45%,var(--sh,#fff8) 50%,var(--b) 55%,var(--a));background-size:250% 100%;animation:plqs 6s linear infinite}
-    .plq-s.stag{--a:#e9d6a6;--b:#c9a877;color:#3a2a0e}.plq-s.white{--a:#ffffff;--b:#e6e8ee;color:#14244A;box-shadow:inset 0 0 0 1px #d0d4dc}.plq-s.black{--a:#2a2d35;--b:#0b0c10;--sh:#5a5f6b;color:#f4f4f6}
+    .plq-s.hare{--a:#ecd2bf;--b:#c98f68;color:#3b1f0e}.plq-s.fox{--a:#f3cfa9;--b:#d98848;color:#3a1806}.plq-s.boar{--a:#e6e8eb;--b:#aeb3bb;color:#1b2230}.plq-s.stag{--a:#e9d6a6;--b:#c9a877;color:#3a2a0e}.plq-s.white{--a:#ffffff;--b:#f1ebdc;color:#14244A;box-shadow:inset 0 0 0 1px var(--gold-line)}.plq-s.black{--a:#2a2d35;--b:#0b0c10;--sh:#5a5f6b;color:#f4f4f6}
     @keyframes plqs{to{background-position:-250% 0}}
     @media(prefers-reduced-motion:reduce){.plq{transition:none;transform:none}.plq-s{animation:none}}
     .lgrow>summary{list-style:none;cursor:pointer}.lgrow>summary::-webkit-details-marker{display:none}.lgrow[open]>summary{border-bottom-color:transparent}
@@ -2311,7 +2317,7 @@ document.addEventListener("toggle", fitAll, true);   // textareas inside <detail
 // Short answers for investors who forget a step and don't want the video. "Show me" opens the page
 // and points at the thing to click. Every answer restates what the app does; no promises (Nov 24 rule).
 const HELP = [
-  { q: "What is the Swan List?", a: "A ranking of members by the deals they shared first. Every deal is sealed with the date it was shared. When a company you shared first reaches $1 billion, you earn a Stag plaque; $10 billion, a White Swan; $100 billion, a Black Swan. Each is given once and kept for good. People are ranked by the share of their deals that went well, once 10 have a known outcome. It also shows this season's standings, hunt against hunt, and your head-to-head record. Only you and people in your hunts see it.", go: "#/stags", at: "#view h1", btn: "Show me the Swan List" },
+  { q: "What is the Swan List?", a: "A ranking of members by the deals they shared first. Every deal is sealed with the date it was shared. When a company you shared first reaches a value at a priced round or a sale after you shared it, you earn a plaque: $10 million, a Hare; $50 million, a Fox; $100 million, a Boar; $1 billion, a Unicorn; $10 billion, a Black Swan; $100 billion, a White Stag. Each is given once and kept for good. People are ranked by the share of their deals that went well, once 10 have a known outcome. It also shows this season's standings, hunt against hunt, and your head-to-head record. Only you and people in your hunts see it.", go: "#/stags", at: "#view h1", btn: "Show me the Swan List" },
   { q: "Why can't I see any deals?", a: "Deals show to members who have made an investor statement saying they're accredited. New accounts see deals 30 days after the statement. You only see deals whose smallest check is at or below your check size, and only deals shared in a hunt you're in.", go: "#/profile", at: "[data-statement]", btn: "Show me my statement" },
   { q: "How do I make a call on a deal?", a: "Open a deal from Deals. Under Would you invest?, pick Yes or No, say whether you've met the founders, and write one line on why. Then submit.", go: "#/deals", at: "tr[data-id], .list a, .empty .btn", btn: "Show me the deals" },
   { q: "Can I change my call?", a: "No. A call locks once you submit it, so everyone's first read stays their own. You see the others' calls only after you make yours." },
@@ -2323,7 +2329,7 @@ const HELP = [
   { q: "How do I change my emails?", a: "In your profile, under Sign-in and email, you choose whether to get new-deal emails and the Monday digest.", go: "#/profile", at: "#n-deals", btn: "Show me" },
   { q: "What does Your record show?", a: "Every deal you bring, every call you make, and every check you log. When outcomes are known, it can show how your calls turned out.", go: "#/history", at: "#view h1", btn: "Show me" },
   { q: "Something's wrong with a deal or a member", a: "Use the Report link next to any deal, call, update or member. It emails the admins. You can also block a member from their page; you stop seeing what they post." },
-  { q: "What is the call rating?", a: "A chess-style rating of your yes and no calls on other members' deals with a known outcome. Everyone starts at 1200. A yes is right when the company became a unicorn, broke out, or is on track; a no is right when it's struggling or shut down. When two members called a deal differently, the one who was right takes points from the one who wasn't, more for beating a higher rating. It's marked new under 10 calls with a known outcome. Only you and people in your hunts see it, and it never changes which deals anyone sees.", go: "#/hunts", at: "#view h1", btn: "Show me my hunts" },
+  { q: "What is the call rating?", a: "A chess-style rating of your yes and no calls on other members' deals with a known outcome. Everyone starts at 1200. A yes is right when the company earned a plaque (worth $10M or more), broke out, or is on track; a no is right when it's struggling or shut down. When two members called a deal differently, the one who was right takes points from the one who wasn't, more for beating a higher rating. It's marked new under 10 calls with a known outcome. Only you and people in your hunts see it, and it never changes which deals anyone sees.", go: "#/hunts", at: "#view h1", btn: "Show me my hunts" },
 ];
 async function viewHelp() {
   const groups = [["Getting in", [1, 8, 9]], ["Deals", [2, 3, 4, 5, 12]], ["Sharing and hunts", [6, 7]], ["Your account", [10, 11]]];

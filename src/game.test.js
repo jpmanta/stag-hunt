@@ -89,12 +89,21 @@ test("goal is one deal a month each", () => {
   assert.equal(goalFor(0), 12);
 });
 
-test("a white swan and a black swan earn the sharer a plaque and count as good", () => {
-  const deals = [{ id: "w", poster: "s", hunt: "h", outcome: "white_swan", at: 1, stage: "seed" },
+test("a black swan and a white stag earn the sharer a plaque and count as good", () => {
+  const deals = [{ id: "w", poster: "s", hunt: "h", outcome: "white_stag", at: 1, stage: "seed" },
     { id: "b", poster: "s", hunt: "h", outcome: "black_swan", at: 2, stage: "seed" }];
-  const { members, hunts } = play({ calls: [call("w", "a", 1, "white_swan"), call("w", "c", 0, "white_swan")], deals, now: JAN1_2027 });
+  const { members, hunts } = play({ calls: [call("w", "a", 1, "white_stag"), call("w", "c", 0, "white_stag")], deals, now: JAN1_2027 });
   assert.deepEqual(members.get("s").first, ["w", "b"]);
   assert.equal(members.get("s").shared_good, 2);
   assert.deepEqual(hunts.get("h"), { n: 2, good: 2, stags: 2 });
   assert.ok(members.get("a").rating > members.get("c").rating);
+});
+
+test("Dec 15: a hare ($10M) earns a plaque and counts as good, but not the Earliest feat", () => {
+  const deals = [{ id: "h1", poster: "s", hunt: "h", outcome: "hare", at: 1, stage: "idea" },
+    { id: "u1", poster: "s", hunt: "h", outcome: "unicorn", at: 2, stage: "pre_seed" }];
+  const { members } = play({ calls: [], deals, now: JAN1_2027 });
+  assert.deepEqual(members.get("s").first, ["h1", "u1"]);
+  assert.equal(members.get("s").shared_good, 2);
+  assert.equal(members.get("s").earliest, 1);
 });
