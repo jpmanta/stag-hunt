@@ -272,6 +272,13 @@ async function route(request, env, ctx, url) {
   if (m === "POST" && p === "/api/me") return updateMe(request, env, me);
   if (m === "POST" && p === "/api/me/terms") { await env.DB.prepare("UPDATE users SET terms_accepted_at = ? WHERE id = ?").bind(now(), me.id).run(); return json({ ok: true }); }
   if (m === "GET" && p === "/api/statement") return json(STATEMENT);
+  // Dec 15: the app's Data page asks whether you've paid your first month of Data (matched by your sign-in email).
+  // Data isn't open yet, so this only says what you paid for; there is no real Data to serve.
+  if (m === "GET" && p === "/api/data/me") {
+    const r = await env.DB.prepare("SELECT tier, created_at, livemode FROM data_locks WHERE lower(email) = ? AND refunded_at IS NULL ORDER BY livemode DESC, created_at DESC LIMIT 1")
+      .bind(String(me.email || "").toLowerCase()).first();
+    return json({ open: false, lock: r ? { tier: r.tier, tier_name: DATA_TIERS[r.tier] ? DATA_TIERS[r.tier].name : r.tier, price: tierPrice(r.tier), paid_at: r.created_at, test: !r.livemode } : null });
+  }
   if (m === "POST" && p === "/api/me/statement") { if (me.demo) bad("The App Review account is a demo and makes no investor statement."); return makeStatement(request, env, me); }
   if (m === "POST" && p === "/api/me/basics") return saveBasics(request, env, me);
   if (m === "POST" && p === "/api/me/notifications") return updateNotifications(request, env, me);
