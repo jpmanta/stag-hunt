@@ -206,7 +206,7 @@ function renderNav() {
   const cur = currentPath();
   const items = [
     ["#/", "home", "Home"], ["#/deals", "deals", "Deals"], ["#/deals/new", "plus", "Share a deal"], ["#/inbound", "inbox", "Applications"],
-    "-", ["#/history", "chart", "Your record"], ["#/stags", "swan", "Swan List"], ["#/members", "members", "Members"], ["#/hunts", "hunts", "Hunts"],
+    "-", ["#/history", "chart", "Your record"], ...(state.me.role === "admin" ? [["#/stags", "swan", "Swan List"]] : []), ["#/members", "members", "Members"], ["#/hunts", "hunts", "Hunts"],
   ];
   if (state.me.role === "admin") items.push(["#/admin", "admin", "Admin"]);
   $("#nav").innerHTML = items.map((it) => {
@@ -214,7 +214,7 @@ function renderNav() {
     const [href, ic, label] = it;
     const on = href === "#/" ? cur === "#/" || cur === "" : href === "#/deals" ? onDeals(cur) : cur.startsWith(href);
     return `<a href="${href}" class="${on ? "on" : ""}">${icon(ic)}${label}</a>`;
-  }).join("") + `<div class="sep"></div><a href="#/help" class="nav-help ${cur.startsWith("#/help") ? "on" : ""}">${icon("help")}Help</a><a href="#/profile" class="nav-profile ${cur.startsWith("#/profile") ? "on" : ""}">${icon("user")}Profile</a>`;
+  }).join("") + `<div class="sep"></div><a href="#/help" class="nav-help ${cur.startsWith("#/help") ? "on" : ""}">${icon("help")}Help</a><a href="/" class="nav-site" title="The public site: how it works, pricing, the paper">${icon("book")}Stag Hunt site</a><a href="#/profile" class="nav-profile ${cur.startsWith("#/profile") ? "on" : ""}">${icon("user")}Profile</a>`;
   renderTabbar();
 }
 function renderTabbar() {
@@ -255,7 +255,7 @@ const routes = [
   [/^#\/admin$/, viewAdmin],
   [/^#\/profile$/, viewProfile],
   [/^#\/history$/, viewHistory],
-  [/^#\/stags$/, viewStags],
+  [/^#\/stags$/, (m, seq) => (state.me.role === "admin" ? viewStags(m, seq) : (location.hash = "#/"))],
   [/^#\/help$/, viewHelp],
 ];
 let renderSeq = 0;
@@ -509,16 +509,15 @@ async function viewDealForm(id) {
       materials: JSON.stringify([app.video_url && { label: "Founder video", url: app.video_url }, app.deck_url && { label: "Pitch deck", url: app.deck_url }].filter(Boolean)) };
   }
   const hunts = id ? [] : (await api("/api/hunts")).hunts;
-  // No hunt yet (Dec 11): pick who sees it from Hunters. That saves a new hunt you lead and invites them;
-  // the deal shows to each person once they join. Nobody sees it by default.
-  const others = !id && !hunts.length ? (await api("/api/members")).members.filter((m) => m.id !== state.me.id) : [];
+  // No hunt yet: name a hunt and add emails (Dec 14: there is no list of everyone to pick from). That saves a new
+  // hunt you lead and invites them; the deal shows to each person once they join. Nobody sees it by default.
   const v = $("#view");
   const f = (name, label, opts = {}) => `<div><label for="f-${name}">${label}</label>${opts.area
     ? `<textarea id="f-${name}" name="${name}" ${opts.req ? "required" : ""} maxlength="${opts.max || 1000}" placeholder="${esc(opts.ph || "")}">${esc(d[name] || "")}</textarea>`
     : `<input id="f-${name}" name="${name}" ${opts.req ? "required" : ""} maxlength="${opts.max || 120}" placeholder="${esc(opts.ph || "")}" value="${esc(d[name] || "")}">`}
     ${opts.hint ? `<div class="hint">${opts.hint}</div>` : ""}</div>`;
   v.innerHTML = `
-    <div class="pagehead"><div><h1>${id ? esc(d.company) : "Share a deal"}</h1></div></div>
+    <div class="pagehead"><div><h1>${id ? esc(d.company) : "Share a deal"}</h1>${id ? "" : '<div class="small muted">Share only a deal you\'ve invested in, or are investing in, with your own money. Your hunt sees what you already backed and decides whether to join you.</div>'}</div></div>
     ${!id && !rd && !app ? `<a class="rec-cta" href="#/record"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="tx"><b>Or let the founder pitch it out loud</b><span>Send them a link, or record the call in person. AI drafts the deal for you to check.</span></span><span class="go">Start →</span></a>` : ""}
     <form id="dealform" class="stack-lg" style="max-width:760px">
       ${app ? `<div class="notice"><p style="margin:0"><b>From ${esc(app.founder_name)}'s application.</b> Their answers are filled in. Check them against what you heard on the call, say how the call went under How did you find it, then make your own call. The deal will show that the founder applied.</p></div>` : ""}
@@ -565,10 +564,9 @@ async function viewDealForm(id) {
           ? `<div><label>Which hunt sees it?</label><div class="huntpick">${hunts.map((h) => `<label><input type="radio" name="home_hunt" value="${h.id}" required ><span>${esc(h.name)}</span></label>`).join("")}</div><div class="hint">Members outside this hunt don't see the deal.</div></div>`
           : "<div></div>"}</div>
         ${!id && !hunts.length ? `<div class="whosees"><label>Who sees it?</label>
-          <div class="hint" style="margin:0 0 8px">Pick people from Hunters. They're saved as a new hunt you lead, and each gets an invite. The deal shows to each person once they join. Nobody else sees it.</div>
-          ${others.length ? `<div class="huntpick">${others.map((m) => `<label><input type="checkbox" name="pick" value="${esc(m.id)}"><span>${esc(m.name || "A member")}</span></label>`).join("")}</div>`
-            : '<div class="small muted">Nobody else is on Stag Hunt yet. You can still share it: it stays in your own hunt until you invite people from Hunts.</div>'}
-          <div style="margin-top:10px;max-width:360px"><label for="f-newhunt">Name the hunt</label><input id="f-newhunt" name="new_hunt" required maxlength="60" placeholder="The Tuesday table"></div></div>` : ""}
+          <div class="hint" style="margin:0 0 8px">Name a hunt and add the emails of the people you want to see it. It's saved as a new hunt you lead, and each person gets an invite. The deal shows to each person once they join. Nobody else sees it.</div>
+          <div style="max-width:360px"><label for="f-newhunt">Name the hunt</label><input id="f-newhunt" name="new_hunt" required maxlength="60" placeholder="The Tuesday table"></div>
+          <div style="margin-top:10px;max-width:520px"><label for="f-invites">Their emails (optional)</label><textarea id="f-invites" name="invite_emails" maxlength="2000" placeholder="ana@example.com, sam@example.com"></textarea><div class="hint">Separate with commas or new lines. You can also invite people later from the hunt's page.</div></div></div>` : ""}
         ${f("invest_url", "Where members invest (optional)", { ph: "https://… the company's SAFE signing page, Wefunder page or wire instructions", max: 300, hint: "The founder's own link. Members invest straight with the company; Stag Hunt never holds or moves money. Share it only if the founder is happy for the hunt to have it." })}
         <label class="check"><input type="checkbox" name="accredited_only" ${d.accredited_only ? "checked" : ""}>Only open to accredited investors</label>
         <label class="check"><input type="checkbox" name="round_public" ${d.round_public ? "checked" : ""}>This round is already public (fine to mention outside the hunt)</label>
@@ -656,9 +654,14 @@ async function viewDealForm(id) {
       const o = formData(form);
       o.materials = readMats();
       if (!id && !hunts.length) {   // make the hunt once, even if the deal itself needs a second try
-        const picks = $$("input[name=pick]:checked", form).map((x) => x.value);
-        if (!form._hunt) form._hunt = (await api("/api/hunts", { name: o.new_hunt, invite: picks })).id;
-        o.home_hunt = form._hunt; delete o.new_hunt; delete o.pick;
+        const emails = [...new Set(String(o.invite_emails || "").split(/[\s,;]+/).map((x) => x.trim().toLowerCase()).filter(Boolean))];
+        const badEmail = emails.find((x) => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+        if (badEmail) throw new Error(`"${badEmail}" doesn't look like an email.`);
+        if (!form._hunt) {
+          form._hunt = (await api("/api/hunts", { name: o.new_hunt })).id;
+          for (const email of emails) { try { await api(`/api/hunts/${form._hunt}/invite`, { email }); } catch {} }
+        }
+        o.home_hunt = form._hunt; delete o.new_hunt; delete o.invite_emails;
       }
       if (o.materials.some((m) => !/^https:\/\//i.test(m.url) && !/^[\w.-]+\.[a-z]{2,}/i.test(m.url))) throw new Error("One of the links doesn't look right. Paste the full link, starting with https://");
       if (id) { await api("/api/deals/" + id, o); location.hash = "#/deals/" + id; }
@@ -1194,7 +1197,7 @@ async function viewMembers(_, seq) {
   const ratingCell = (m) => !("rating" in m) ? "–" : m.rating == null ? '<span class="faint">–</span>'
     : `${m.rating}${m.rating_new ? ` <span class="faint small" title="Fewer than 10 calls with a known outcome">new</span>` : ""}`;
   $("#view").innerHTML = `
-    <div class="pagehead"><div><h1>Members</h1></div></div>
+    <div class="pagehead"><div><h1>Members</h1><div class="small muted">${state.me.role === "admin" ? "Everyone on Stag Hunt (you're an admin)." : 'People who share a hunt with you. To add someone, invite them by email from <a href="#/hunts">Hunts</a>.'}</div></div></div>
     <div class="tablewrap"><table class="mtable"><thead><tr><th>Member</th><th class="num" title="Deals brought to the group">Deals</th><th class="num" title="Share of other members' deals at their check size they've said yes or no to">Calls made</th><th class="num" title="Pledges they followed through on">Pledges kept</th><th class="num" title="A yes on a company that did well, or a no on one that didn't">Good calls</th>${rated ? '<th class="num" title="A chess-style rating of their calls on deals with a known outcome">Rating</th>' : ""}<th class="num">Invested</th></tr></thead><tbody>
     ${members.map((m) => {
       const called = m.scores_possible ? `${Math.min(100, Math.round((m.scores_on_others / m.scores_possible) * 100))}%` : "–";
@@ -1704,9 +1707,9 @@ async function apiKeyPanel(fresh) {
 // ------------------------------------------------------------ hunts
 // A hunt is a group that shares deals. One account can be in many.
 async function viewHunts(_, seq) {
-  // Dec 11 (Jonathan): Hunters lists everyone on Stag Hunt so you can see who's doing it. It is a list, not a
-  // group: nobody is put in a hunt by default, and a deal goes only to the hunt its bringer picks.
-  const [{ hunts, invites }, { members: hunters }] = await Promise.all([api("/api/hunts"), api("/api/members")]);
+  // Dec 14 (Jonathan, after a user review): the Hunters list of everyone on Stag Hunt is gone. You see only the
+  // people in your own hunts, and you add people by email. Nobody is put in a hunt by default.
+  const { hunts, invites } = await api("/api/hunts");
   if (seq !== renderSeq) return;
   const people = (n) => `${n} member${n === 1 ? "" : "s"}`;
   let n = 0; const step = (t, d) => `<li><span class="mk num">${++n}</span><span class="grow"><b>${t}</b><span>${d}</span></span></li>`;
@@ -1722,10 +1725,6 @@ async function viewHunts(_, seq) {
             <span class="small faint">${people(h.members)} · ${h.deals} deal${h.deals === 1 ? "" : "s"}</span></a>`).join("")
           : emptyState("No hunts yet", "Start one with the people you already trade deals with, or accept an invite. Until you're in a hunt, nobody else sees the deals you bring.",
             `<button class="btn sm" type="button" id="gostart" style="margin-top:14px">Start a hunt</button>`)}</div></div>
-        <div class="panel" id="hunterspanel"><div class="ph"><h3>Hunters</h3><span class="small faint">${hunters.length} on Stag Hunt</span></div>
-          <p class="small muted" style="margin:0;padding:0 18px 10px">Everyone on Stag Hunt. This is a list, not a group, and it sees no deals. To share with someone, start a hunt and invite them.</p>
-          <div class="list">${hunters.map((m) => `
-          <a href="#/members/${esc(m.id)}">${avatar(m.name, m.id)}<span class="grow"><b>${esc(m.name || "A member")}</b>${m.headline ? `<div class="small faint">${esc(m.headline)}</div>` : ""}</span></a>`).join("")}</div></div>
       </div>
       <div class="stack-lg">
         <div class="panel" id="startpanel"><div class="ph"><h3>Start a hunt</h3></div><div class="pb">
@@ -1761,11 +1760,10 @@ async function viewHunts(_, seq) {
 // Runs once on its own (localStorage sh_tour_hunts), can be skipped, and "Take the tour" replays it.
 const HUNT_TOUR = [
   { at: "#view .pagehead > div", t: "Welcome to Hunts", d: "A hunt is a small group of investors you choose. Deals move only inside hunts, never to everyone. This takes about a minute." },
-  { at: "#yourhunts", t: "Your hunts", d: "The groups you started or joined. A new account starts with none: nobody is put in a group for you." },
-  { at: "#hunterspanel", t: "Hunters", d: "Everyone on Stag Hunt, so you can see who's here. It's a list, not a group. It never sees your deals." },
+  { at: "#yourhunts", t: "Your hunts", d: "The groups you started or joined. Click one to open it. A new account starts with none: nobody is put in a group for you, and you only see people who share a hunt with you." },
   { at: "#huntform input[name=name]", box: "#startpanel", t: "Start a hunt", d: "Type a name, like The Tuesday table, and press Start the hunt. You lead it, and you can rename it later." },
   { at: "#guidepanel", t: "Invite your people", d: "Open your hunt and invite people by email. Joining is each person's choice, and anyone can leave any time. These steps stay here for later." },
-  { at: "nav a[href='#/deals/new'], .tabbar a[href='#/deals/new']", t: "Share a deal", d: "When you share a deal, you pick which hunt sees it. Nothing is picked for you. No hunt yet? Pick people from Hunters right on the form." },
+  { at: "nav a[href='#/deals/new'], .tabbar a[href='#/deals/new']", t: "Share a deal", d: "Share only deals you've put your own money into, so your hunt sees what you already backed. You pick which hunt sees it. Nothing is picked for you. No hunt yet? Name one and add emails right on the form." },
   { at: "#tourbtn", t: "That's the tour", d: "Take it again any time with this button." },
 ];
 
@@ -1815,11 +1813,15 @@ function startTour(steps, key) {
     setTimeout(() => { place(); if (!calm) setTimeout(() => { ptr.classList.add("tap"); }, 650); }, calm ? 0 : 380);
     card.querySelector("[data-k=next]").focus({ preventScroll: true });
   };
-  const end = () => { try { localStorage.setItem(key, "1"); } catch {} removeEventListener("resize", place); removeEventListener("scroll", place, true); removeEventListener("keydown", keys); o.remove(); };
+  // Dec 14: on scroll or resize the box, pointer and card follow the page at once instead of easing behind it
+  // (the eased chase looked like a buggy cursor). Easing is kept only for moving between steps.
+  let stillT;
+  const follow = () => { o.classList.add("still"); place(); clearTimeout(stillT); stillT = setTimeout(() => o.classList.remove("still"), 120); };
+  const end = () => { try { localStorage.setItem(key, "1"); } catch {} removeEventListener("resize", follow); removeEventListener("scroll", follow, true); removeEventListener("keydown", keys); o.remove(); };
   const go = (d) => { if (i + d >= shown.length) return end(); i = Math.max(0, i + d); show(); };
   const keys = (e) => { if (e.key === "Escape") end(); else if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); };
   o.addEventListener("click", (e) => { const k = e.target.closest("[data-k]")?.dataset.k; if (k === "skip") end(); else if (k === "next") go(1); else if (k === "back") go(-1); });
-  addEventListener("resize", place); addEventListener("scroll", place, true); addEventListener("keydown", keys);
+  addEventListener("resize", follow); addEventListener("scroll", follow, true); addEventListener("keydown", keys);
   if (!shown.length) return end();
   ptr.style.transform = `translate(${innerWidth / 2}px, ${innerHeight / 2}px)`;
   requestAnimationFrame(show);
@@ -2118,8 +2120,8 @@ async function viewProfile() {
 // (any CRM, through Zapier or Make) and by email. It works once an admin has approved it.
 async function firmPanel() {
   const box = $("#firmpanel"); if (!box) return;
-  const { firm } = await api("/api/me/firm");
-  box.innerHTML = `<div class="ph"><h3>Firm link</h3><span class="small muted">For investment firms. Free.</span></div><div class="pb stack">
+  const { firm, sample } = await api("/api/me/firm");
+  box.innerHTML = `<div class="ph"><h3>Firm link</h3><span class="small muted">For investment firms · <a href="/pricing/">Plans</a></span></div><div class="pb stack">
     <div class="small muted">Founders apply through your own link. Those who tick the box to send it to you go straight into your CRM through a webhook, and to your inbox. Nothing else is sent: no member deals, and nothing the founder didn't type.</div>
     ${firm ? codeBox(`<b>Your firm link</b> · <span class="cstat ${firm.approved ? "on" : ""}">${firm.approved ? "Live" : "Waiting for approval"}</span>`, firm.link,
       `<div class="small muted">${firm.approved ? "" : "We check you work at the firm, so nobody can pose as one. Usually within a day."}${firm.last_sent_at ? ` Last sent ${ago(firm.last_sent_at)}.` : ""}</div>`) : ""}
@@ -2129,7 +2131,8 @@ async function firmPanel() {
       <div><label for="fl-slug">Link</label><input id="fl-slug" name="slug" maxlength="40" value="${esc(firm ? firm.slug : "")}" placeholder="acme-ventures"><div class="hint">staghunts.com/f/<span id="fl-show">${esc(firm ? firm.slug : "your-firm")}</span></div></div>
       <div class="span2"><label>What you invest in</label><div class="row" style="flex-wrap:wrap;gap:6px 16px">${[["startup", "Startups"], ["Private equity", "Private equity"], ["Real estate", "Real estate"], ["Private credit", "Private credit"], ["Other", "Funds and other"]].map(([v, l]) => `<label class="check"><input type="checkbox" name="fl-kind" value="${v}" ${firm && firm.deal_types && firm.deal_types.includes(v) ? "checked" : ""}>${l}</label>`).join("")}</div><div class="hint">The AI interviewer on your link asks only about these. Tick one and it skips "what are you raising for?". None ticked means any private raise.</div></div>
       <div class="span2"><label for="fl-hook">Webhook address <span class="faint">(optional)</span></label><input id="fl-hook" name="webhook_url" maxlength="500" inputmode="url" placeholder="${firm && firm.webhook_host ? "Paste a new address to replace the saved one" : "https://hooks.zapier.com/hooks/catch/…"}">
-        <div class="hint">In Zapier or Make, start with "Catch hook" (Webhooks), paste its address here, then add a step that creates a contact or deal in your CRM: Affinity, HubSpot, Salesforce, Attio, or a Google Sheet.</div></div>
+        <div class="hint">In Zapier or Make, start with "Catch hook" (Webhooks), paste its address here, then add a step that creates a contact or deal in your CRM: Affinity, HubSpot, Salesforce, Attio, or a Google Sheet. Save, then press Send a test: we send the example below, marked <code>"test": true</code>.</div>
+        ${sample ? `<details class="hookdemo" style="margin-top:10px"><summary class="small">See what we send</summary><div class="small muted" style="margin:8px 0 6px">One POST per founder, as JSON. Empty answers come as <code>null</code>. This is a made-up founder.</div><pre style="max-height:320px;overflow:auto;font-size:12px;line-height:1.45;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);white-space:pre-wrap;word-break:break-word">${esc(JSON.stringify(sample, null, 2))}</pre><button class="link small" type="button" id="fl-copy">Copy example</button></details>` : ""}</div>
       <div class="row span2"><button class="btn sm" type="submit">${firm ? "Save" : "Make my link"}</button>${firm && firm.webhook_host ? '<button class="link small" type="button" id="fl-test">Send a test</button><button class="link small faint" type="button" id="fl-unhook">Remove webhook</button>' : ""}${firm ? '<button class="link small faint" type="button" id="fl-del">Turn off link</button>' : ""}</div>
     </form>
   </div>`;
@@ -2141,6 +2144,7 @@ async function firmPanel() {
     try { await api("/api/me/firm", { name: $("#fl-name").value, slug: $("#fl-slug").value, webhook_url: hook || "keep", deal_types: [...document.querySelectorAll('input[name="fl-kind"]:checked')].map((x) => x.value) }); toast("Firm link saved"); firmPanel(); }
     catch (err) { toast(err.message); }
   };
+  $("#fl-copy")?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(JSON.stringify(sample, null, 2)); toast("Example copied"); } catch { toast("Couldn't copy. Select the text instead."); } });
   $("#fl-test")?.addEventListener("click", async (e) => {
     e.target.disabled = true;
     try { const r = await api("/api/me/firm/test", {}); toast(r.ok ? "Test sent. Check your Zap or scenario." : `The webhook ${r.status}.`); firmPanel(); }
@@ -2307,7 +2311,7 @@ const HELP = [
   { q: "How do I meet the founders?", a: "On the deal page, below your call, use the button that asks the member who brought the deal for an intro. They see your name and note, not your email address. If they accept, you each get the other's.", go: "#/deals", at: "tr[data-id], .list a", btn: "Show me the deals" },
   { q: "How do I invest?", a: "If the company shared its own invest link, the deal page has an Invest button. You invest straight with the company. Stag Hunt never holds or moves money. If there's no button, ask the member who brought the deal." },
   { q: "How do I share a deal?", a: "Make your investor statement first. Then click Share a deal and fill in what the company does, its space, stage and where it is based, where it is today, and the round. It goes only to the hunt you pick.", go: "#/deals/new", at: "#view form input, #view form textarea", btn: "Show me" },
-  { q: "What is a hunt?", a: "A small group you choose that shares deals. Nobody is put in one for you: start your own and invite people by email, or accept an invite. Joining and leaving are always each person's choice. Hunters, on the same page, lists everyone on Stag Hunt.", go: "#/hunts", at: "#huntform input[name=name]", btn: "Show me" },
+  { q: "What is a hunt?", a: "A small group you choose that shares deals. Nobody is put in one for you: start your own and invite people by email, or accept an invite. Joining and leaving are always each person's choice. You only see members who share a hunt with you.", go: "#/hunts", at: "#huntform input[name=name]", btn: "Show me" },
   { q: "How do I change my check size?", a: "In your profile, under How you invest. You see deals that take a check that size or smaller. Leave it empty to see every check size.", go: "#/profile", at: "#pf-tier", btn: "Show me" },
   { q: "How do I change my emails?", a: "In your profile, under Sign-in and email, you choose whether to get new-deal emails and the Monday digest.", go: "#/profile", at: "#n-deals", btn: "Show me" },
   { q: "What does Your record show?", a: "Every deal you bring, every call you make, and every check you log. When outcomes are known, it can show how your calls turned out.", go: "#/history", at: "#view h1", btn: "Show me" },
@@ -2315,7 +2319,7 @@ const HELP = [
   { q: "What is the call rating?", a: "A chess-style rating of your yes and no calls on other members' deals with a known outcome. Everyone starts at 1200. A yes is right when the company became a unicorn, broke out, or is on track; a no is right when it's struggling or shut down. When two members called a deal differently, the one who was right takes points from the one who wasn't, more for beating a higher rating. It's marked new under 10 calls with a known outcome. Only you and people in your hunts see it, and it never changes which deals anyone sees.", go: "#/members", at: ".mtable, #view h1", btn: "Show me the Members page" },
 ];
 async function viewHelp() {
-  const groups = [["Getting in", [1, 8, 9]], ["Deals", [2, 3, 4, 5, 12]], ["Sharing and hunts", [6, 7, 0]], ["Your account", [10, 11]]];
+  const groups = [["Getting in", [1, 8, 9]], ["Deals", [2, 3, 4, 5, 12]], ["Sharing and hunts", [6, 7]], ["Your account", [10, 11]]];
   const row = (i) => { const h = HELP[i]; return `<details class="helpq" data-i="${i}"><summary><span>${esc(h.q)}</span><i aria-hidden="true"></i></summary><div class="helpa"><p>${esc(h.a)}</p>${h.go ? `<button class="btn sm ghost" type="button" data-showme="${i}">${esc(h.btn)} →</button>` : ""}</div></details>`; };
   $("#view").innerHTML = `<div class="helpwrap">
     <div class="helphead"><h1>Need help?</h1><p class="muted">Quick answers to the usual questions. Show me takes you to the spot.</p>
