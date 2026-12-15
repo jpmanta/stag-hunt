@@ -12,14 +12,13 @@ function watch(o){o=o||{};n++;var p="w"+n+"-";var ring="";for(var i=0;i<30;i++){
  '<g class="sky"><circle class="glow" cx="64" cy="60" r="28"/><g class="ring">'+ring+'</g><circle class="moon-dark" cx="64" cy="60" r="20"/><path class="moon-lit" d=""/><g class="sun"><circle cx="64" cy="60" r="15"/></g></g>'+
  '<g filter="url(#'+p+'paint)" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'+
  '<path fill="var(--ochre)" stroke-width="4" d="M44,214 C54,188 92,176 122,177 C156,176 186,190 198,214 Z"/>'+
- '<circle cx="124" cy="94" r="9" stroke="none"/>'+
+ '<g class="w-body"><g class="w-head"><circle cx="124" cy="94" r="9" stroke="none"/></g>'+
  '<path stroke="none" d="M112,106 L136,106 L130,148 L118,148 Z"/>'+
  '<g fill="none"><path stroke-width="5.5" d="M124,146 L113,163 L106,178"/><path stroke-width="5.5" d="M124,146 L133,163 L139,178"/>'+
- '<path stroke-width="4.5" d="M133,111 L150,122"/><path stroke-width="4.5" d="M115,111 L106,100 L114,88"/>'+
- '<path stroke-width="3" d="M152,58 L152,180"/></g>'+
- '<path stroke="none" d="M152,44 L146,60 L158,60 Z"/>'+
+ '<path class="w-brow" stroke-width="4.5" d="M115,111 L106,100 L114,88"/></g>'+
+ '<g class="w-spear" fill="none"><path stroke-width="4.5" d="M133,111 L150,122"/><path stroke-width="3" d="M152,58 L152,180"/><path fill="currentColor" stroke="none" d="M152,44 L146,60 L158,60 Z"/></g></g>'+
  '<g stroke="none"><circle cx="80" cy="196" r="3"/><circle cx="96" cy="190" r="2.6"/><circle cx="160" cy="194" r="3"/><circle cx="174" cy="200" r="2.4"/></g>'+
- '</g></svg>';}
+ '</g><g class="w-embers"><circle cx="96" cy="182" r="1.6"/><circle cx="150" cy="186" r="1.3"/><circle cx="172" cy="190" r="1.5"/></g><g class="w-stars"><circle cx="196" cy="34" r="1.4"/><circle cx="218" cy="70" r="1.1"/><circle cx="182" cy="96" r="1"/></g></svg>';}
 /* Moon age in days and phase 0..1 (0 new, .5 full), from the mean synodic month and a known new moon
    (Jan 6, 2000, 18:14 UTC). Good to about half a day, which is all a drawing needs. */
 function moon(d){var syn=29.530588853,ref=Date.UTC(2000,0,6,18,14);var age=((d.getTime()-ref)/864e5)%syn;if(age<0)age+=syn;var ph=age/syn;

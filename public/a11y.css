@@ -38,7 +38,8 @@
 #a11y-panel *,#a11y-bar *,#a11y-toggle *{text-transform:none!important;letter-spacing:normal!important;word-spacing:normal!important;font-variant:normal!important;box-sizing:border-box}
 #a11y-panel label,#a11y-panel small,#a11y-panel b,#a11y-panel span,#a11y-panel p,#a11y-panel button,#a11y-panel select,#a11y-panel h2,#a11y-panel h3,#a11y-panel output{font-family:var(--serif)!important;margin:0}
 #a11y-panel .seg .f-atk{font-family:"Atkinson Hyperlegible",sans-serif!important;font-size:13px}
-#a11y-panel .seg .f-dys{font-family:"OpenDyslexic",sans-serif!important;font-size:11px}
+#a11y-panel .seg .f-dys{font-family:"OpenDyslexic",sans-serif!important;font-size:10px;letter-spacing:0!important;word-spacing:0!important}
+#a11y-panel .seg button{min-width:0;flex:1 1 auto;padding-left:8px;padding-right:8px;white-space:nowrap}
 @media(max-width:600px){#a11y-panel{right:12px;left:12px;bottom:12px;width:auto}}
 #a11y-panel .a11y-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 #a11y-panel h2{font:500 24px/1.1 var(--serif);color:var(--forest)}
@@ -219,3 +220,9 @@ html[data-a11y-calm] #i18n-pick{transition:none}
 #rp-panel .rp-done p{font-size:16px;line-height:1.45}
 #rp-panel :focus-visible{outline:2px solid var(--gold-line,#b89a5e);outline-offset:2px}
 @media print{#rp-toggle,#rp-panel{display:none}}
+
+/* language picker: tighter rows, a softer open */
+#i18n-pick li{padding:7px 12px 7px 30px}
+#i18n-pick li .n{font-size:16px}
+#i18n-pick li.on{box-shadow:none;background:color-mix(in srgb,var(--gold,#9a7b3f) 10%,var(--panel))}
+@media (min-width:601px){#i18n-pick{transform:translateX(8px) scale(.98);box-shadow:0 18px 40px -18px rgba(22,35,63,.35)}#i18n-pick.in{transform:none}}

@@ -3,6 +3,9 @@
    Seasons shift the paper and pigment and the time of day shifts the light (ledger.js sets data-season and data-tod on <html>).
    Reading help's dark and high-contrast themes keep their own colours: everything here is scoped to the default theme. */
 
+/* one typeface across the site: Cormorant Garamond. Text sizes use a slightly enlarged copy ("SH Text") so small print stays readable. */
+html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]),html{--sans:"SH Text","Cormorant Garamond",Georgia,serif;--mono:"SH Text","Cormorant Garamond",Georgia,serif}
+body{font-family:var(--sans)}
 html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){
   --paper:#F7F2E7;--paper-2:#EFE7D6;--ink:#16233F;--ink-2:#46506A;--ochre:#C59B57;--brass:#9C7C3C;--brass-ink:#7A5F2B;--moss:#2E4A3A;--pigment:#5B3A22;
   --glow:rgba(197,155,87,0);
@@ -106,3 +109,26 @@ html[data-tod=night] .lg-band .lg-moon{color:#D6CCB7!important}html[data-tod=nig
 html[data-a11y-theme=dark] .lg-band,html[data-a11y-theme=contrast] .lg-band{background:var(--sunk)}
 /* cards on the public pages get a hand-drawn brass edge */
 .home .card,.home .pick,.home .door{position:relative}
+/* the Watchman, alive: he breathes, scans the horizon, his spear sways; stars wink and embers rise after dark */
+.watch .w-embers circle{fill:var(--ochre);opacity:0}
+.watch .w-stars circle{fill:currentColor;opacity:0;transition:opacity .9s}
+html:is([data-tod=night],[data-tod=dusk]) .watch .w-stars circle{opacity:.6}
+@media (prefers-reduced-motion:no-preference){
+ .watch .w-body{transform-box:view-box;transform-origin:124px 178px;animation:w-breathe 4.6s ease-in-out infinite}
+ .watch .w-head{transform-box:view-box;transform-origin:124px 102px;animation:w-scan 9s ease-in-out infinite}
+ .watch .w-spear{transform-box:view-box;transform-origin:152px 180px;animation:w-sway 6.2s ease-in-out infinite}
+ .watch .sun circle{transform-box:view-box;transform-origin:64px 60px;animation:w-turn 40s linear infinite}
+ .watch .wd.now{transform-box:fill-box;transform-origin:center;animation:w-pulse 2.4s ease-in-out infinite}
+ html:is([data-tod=night],[data-tod=dusk]) .watch .w-embers circle{animation:w-ember 5s ease-out infinite}
+ .watch .w-embers circle:nth-child(2){animation-delay:-1.7s!important}.watch .w-embers circle:nth-child(3){animation-delay:-3.4s!important}
+ html:is([data-tod=night],[data-tod=dusk]) .watch .w-stars circle{animation:w-wink 3.8s ease-in-out infinite}
+ .watch .w-stars circle:nth-child(2){animation-delay:-1.3s}.watch .w-stars circle:nth-child(3){animation-delay:-2.6s}
+ .watch:hover .w-spear{animation:w-raise .9s cubic-bezier(.3,1.6,.45,1) both}}
+@keyframes w-breathe{50%{transform:scaleY(1.018)}}
+@keyframes w-scan{0%,18%,100%{transform:translateX(0)}28%,44%{transform:translateX(-2.2px) rotate(-6deg)}58%,74%{transform:translateX(1.8px) rotate(5deg)}}
+@keyframes w-sway{50%{transform:rotate(2.2deg)}}
+@keyframes w-turn{to{transform:rotate(360deg)}}
+@keyframes w-pulse{50%{transform:scale(1.6)}}
+@keyframes w-ember{0%{opacity:0;transform:translate(0,0)}15%{opacity:.9}100%{opacity:0;transform:translate(6px,-46px)}}
+@keyframes w-wink{50%{opacity:.15}}
+@keyframes w-raise{40%{transform:translateY(-7px) rotate(-3deg)}100%{transform:translateY(0)}}

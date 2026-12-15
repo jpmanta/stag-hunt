@@ -65,3 +65,17 @@ p{margin:0}
  .lbar .sea{height:36px!important;padding:0 8px!important;font-size:15px!important}
  .tods svg,.lbar .live svg{width:19px!important;height:19px!important}
 }
+
+/* one typeface across the site */
+:root{--sans:"SH Text","Cormorant Garamond",Georgia,serif}
+
+/* Reading help, Dark page: the homepage turns to night. The sample deal stays a lit page of cave paper, so it keeps dark ink. */
+html[data-a11y-theme=dark][data-a11y-theme]{color-scheme:dark;
+  --paper:#121A2B;--paper-2:#18223A;--ink:#ECE4D2;--ink-2:#C2BAA8;--line:#33405A;--panel:#1A2440;--forest:#B5D1B9;
+  --brass:#D2B272;--brass-ink:#E2C68E;--pigment:#E6CFA6;--ochre:#CDA262;--glow:rgba(0,0,0,0);
+  --bg:var(--paper);--fg:var(--ink);--muted:var(--ink-2);--faint:#9EA3B2;--sunk:var(--paper-2)}
+html[data-a11y-theme=dark] .wall{background:radial-gradient(70% 60% at 50% 60%,#22304A,#0F1726);color:#EFE6D2;--wallbg:#16203A}
+html[data-a11y-theme=dark] footer,html[data-a11y-theme=dark] .door.dark,html[data-a11y-theme=dark] .film .fbox{background:#0B111E}
+html[data-a11y-theme=dark] header{background:color-mix(in srgb,#121A2B 92%,transparent)}
+html[data-a11y-theme=dark] .deal{--ink:#16233F;--ink-2:#46506A;--line:#C9B892;--forest:#2E4A3A;--paper:#F7F2E7;--brass:#9C7C3C;--brass-ink:#7A5F2B;color:#16233F}
+html[data-a11y-theme=dark] .deal .yn button[aria-pressed=true]{background:#16233F;color:#F7F2E7}
