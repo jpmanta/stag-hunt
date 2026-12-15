@@ -55,8 +55,9 @@
 #a11y-panel button.b.go{flex:3;background:var(--forest);border-color:var(--forest);color:var(--panel)}
 #a11y-panel .seg{display:flex;gap:5px}
 #a11y-panel .seg button{flex:1;min-height:32px;padding:4px 6px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--fg);font:500 14px var(--serif);cursor:pointer;transition:background-color .2s,border-color .2s}
-#a11y-panel .seg button:hover{border-color:var(--forest)}
-#a11y-panel .seg button[aria-pressed=true]{background:var(--forest);border-color:var(--forest);color:var(--panel)}
+#a11y-panel .seg button:hover{border-color:var(--gold-line,#b89a5e)}
+/* Dec 15 (Jonathan: no navy buttons): chosen options are gold, not navy */
+#a11y-panel .seg button[aria-pressed=true]{background:color-mix(in srgb,var(--gold,#9a7b3f) 14%,var(--panel));border-color:var(--gold,#9a7b3f);color:var(--fg);box-shadow:inset 0 0 0 1px var(--gold,#9a7b3f)}
 #a11y-panel .step{display:flex;align-items:center;justify-content:space-between;padding:3px;border-radius:19px;background:var(--sunk,#F3EFE7)}
 #a11y-panel .step button{width:40px;height:30px;border:0;border-radius:15px;background:var(--panel);color:var(--fg);font:500 15px var(--serif);cursor:pointer;box-shadow:0 1px 2px rgba(20,36,74,.12)}
 #a11y-panel .step output{flex:1;text-align:center;font:500 15px var(--serif)}
@@ -196,8 +197,8 @@ html[data-a11y-calm] #i18n-pick{transition:none}
 #rp-panel .rp-email .lbl{margin-top:10px!important}
 #rp-panel .seg{display:flex;flex-wrap:wrap;gap:5px}
 #rp-panel .seg button{flex:1 1 auto;min-height:32px;padding:4px 12px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--fg);font:500 14px var(--serif);cursor:pointer;transition:background-color .2s,border-color .2s}
-#rp-panel .seg button:hover{border-color:var(--forest)}
-#rp-panel .seg button[aria-checked=true]{background:var(--forest);border-color:var(--forest);color:var(--panel)}
+#rp-panel .seg button:hover{border-color:var(--gold-line,#b89a5e)}
+#rp-panel .seg button[aria-checked=true]{background:color-mix(in srgb,var(--gold,#9a7b3f) 14%,var(--panel));border-color:var(--gold,#9a7b3f);color:var(--fg);box-shadow:inset 0 0 0 1px var(--gold,#9a7b3f)}
 #rp-panel textarea,#rp-panel input[type=email]{display:block;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);font:400 15px/1.45 var(--serif);resize:vertical;box-shadow:none;-webkit-appearance:none;appearance:none}
 #rp-panel textarea{min-height:110px}
 #rp-panel textarea::placeholder{color:var(--faint,#8C8E98);font-style:italic}
@@ -208,8 +209,9 @@ html[data-a11y-calm] #i18n-pick{transition:none}
 #rp-panel .rp-out:empty{display:none}
 #rp-panel .rp-out.err{color:#9b3b2e}
 #rp-panel button.b{display:block;width:100%;min-height:40px;margin-top:12px;padding:6px 14px;border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--fg);font:500 16px var(--serif);cursor:pointer;transition:border-color .2s,background-color .2s}
-#rp-panel button.b:hover{border-color:var(--forest)}
-#rp-panel button.b.go{background:var(--forest);border-color:var(--forest);color:var(--panel)}
+#rp-panel button.b:hover{border-color:var(--gold,#9a7b3f)}
+#rp-panel button.b.go{background:var(--panel);border-color:var(--gold,#9a7b3f);color:var(--accent,var(--fg))}
+#rp-panel button.b.go:hover:not(:disabled){background:color-mix(in srgb,var(--gold,#9a7b3f) 12%,var(--panel))}
 #rp-panel button.b:disabled{opacity:.6;cursor:default}
 #rp-panel .rp-done{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 #rp-panel .rp-done p{font-size:16px;line-height:1.45}
