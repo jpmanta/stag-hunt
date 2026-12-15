@@ -9,13 +9,17 @@
 import { rate, GOOD, NEW_UNDER, START } from "./rating.js";
 
 export const STAG = "unicorn";             // a company worth $1B or more, with a public source
-// Dec 13 (Jonathan): milestone awards, like YouTube play buttons. A stag is $1B, a white swan $10B, a black swan $100B.
-export const SWANS = { unicorn: "Stag", white_swan: "White Swan", black_swan: "Black Swan" };
-export const isStag = (o) => Object.hasOwn(SWANS, o);
+// Dec 13 (Jonathan): milestone awards, like YouTube play buttons. Dec 15 (Jonathan): six plaques, each an animal from
+// hunting history or legend, rarer as the company gets bigger. The valuation is from a priced round or a sale, with a
+// public source, reached after the deal was shared. Honors only, never money.
+export const SWANS = { hare: "Hare", fox: "Fox", boar: "Boar", unicorn: "Unicorn", black_swan: "Black Swan", white_stag: "White Stag" };
+export const AMOUNTS = { hare: "$10M", fox: "$50M", boar: "$100M", unicorn: "$1B", black_swan: "$10B", white_stag: "$100B" };
+export const isStag = (o) => Object.hasOwn(SWANS, o);      // any plaque
+export const isUnicornPlus = (o) => ["unicorn", "black_swan", "white_stag"].includes(o);   // $1B or more
 export const RANK_AT = NEW_UNDER;          // known outcomes before a member or hunt is ranked
 // Titles on the call rating, like chess. Only once a member has RANK_AT calls with an outcome. Names and lines are easy to change.
 export const TITLES = [[1800, "Grandmaster"], [1600, "Master"], [1400, "Expert"]];
-export const EARLY = ["idea", "pre_seed"];  // "earliest" feat: shared at this stage and it became a stag
+export const EARLY = ["idea", "pre_seed"];  // "earliest" feat: shared at this stage and it reached $1B or more
 
 export const good = (o) => GOOD.includes(o);
 export const titleFor = (rating, n) => (n < RANK_AT || rating == null ? null : (TITLES.find(([at]) => rating >= at) || [])[1] || null);
@@ -50,7 +54,7 @@ export function play({ calls, deals, now }) {
     if (!d.outcome) continue;
     const x = get(d.poster); x.shared++;
     if (good(d.outcome)) x.shared_good++;
-    if (isStag(d.outcome)) { x.stags++; x.first.push(d.id); if (EARLY.includes(d.stage)) x.earliest++; }
+    if (isStag(d.outcome)) { x.stags++; x.first.push(d.id); if (EARLY.includes(d.stage) && isUnicornPlus(d.outcome)) x.earliest++; }
     if (d.hunt) {
       if (!hunts.has(d.hunt)) hunts.set(d.hunt, { n: 0, good: 0, stags: 0 });
       const h = hunts.get(d.hunt); h.n++; if (good(d.outcome)) h.good++; if (isStag(d.outcome)) h.stags++;

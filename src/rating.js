@@ -10,7 +10,8 @@
 export const START = 1200;
 export const K = 32;
 export const NEW_UNDER = 10; // marked "new" until this many calls with an outcome (framework I11: show n)
-export const GOOD = ["black_swan", "white_swan", "unicorn", "breakout", "on_track"];   // Dec 8: unicorn ($1B+) is the stag
+export const GOOD = ["white_stag", "black_swan", "unicorn", "boar", "fox", "hare", "breakout", "on_track"];   // Dec 15: the six plaque tiers, best first
+export const GOOD_SQL = "(" + GOOD.map((o) => `'${o}'`).join(",") + ")";
 
 const expected = (a, b) => 1 / (1 + 10 ** ((b - a) / 400));
 
