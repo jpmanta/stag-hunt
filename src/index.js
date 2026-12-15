@@ -510,8 +510,8 @@ function linkPage(url) {
   const e = String(url.searchParams.get("e") || "").slice(0, 254), t = String(url.searchParams.get("t") || "").slice(0, 100);
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><title>Signing in · Stag Hunt</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FAF9F6;color:#14244A;font:16px/1.5 Georgia,serif;text-align:center}
-button{margin-top:18px;padding:14px 28px;border:0;background:#14244A;color:#FAF9F6;font:500 13px/1 Georgia,serif;letter-spacing:.3em;text-transform:uppercase;cursor:pointer}</style></head>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F7F2E7;color:#16233F;font:16px/1.5 Georgia,serif;text-align:center}
+button{margin-top:18px;padding:8px 2px;border:0;border-bottom:1.5px solid #9C7C3C;background:none;color:#16233F;font:italic 500 21px/1.1 Georgia,serif;cursor:pointer}</style></head>
 <body><form method="post" action="/api/auth/link"><input type="hidden" name="e" value="${escHtml(e)}"><input type="hidden" name="t" value="${escHtml(t)}">
 <p>Signing you in to Stag Hunt…</p><noscript><button type="submit">Sign in</button></noscript></form>
 <script>document.forms[0].submit()</script></body></html>`;
@@ -1355,8 +1355,8 @@ async function newsletterUnsubscribe(env, url, method) {
   if (/^[A-Za-z0-9_-]{43}$/.test(t)) await env.DB.prepare("UPDATE newsletter SET unsubscribed_at = COALESCE(unsubscribed_at, ?) WHERE token = ?").bind(now(), t).run();
   if (method === "POST") return json({ ok: true });              // one-click unsubscribe from the mail app
   return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsubscribed · Stag Hunt</title>
-<body style="font:17px/1.6 Georgia,serif;color:#1B2233;background:#FAF9F6;max-width:520px;margin:80px auto;padding:0 20px;text-align:center">
-<h1 style="font-weight:500">You're unsubscribed</h1><p>You won't get the Stag Hunt weekly email again.</p><p><a href="/" style="color:#14244A">Back to Stag Hunt</a></p></body>`,
+<body style="font:17px/1.6 Georgia,serif;color:#16233F;background:#F7F2E7;max-width:520px;margin:80px auto;padding:0 20px;text-align:center">
+<h1 style="font-weight:500">You're unsubscribed</h1><p>You won't get the Stag Hunt weekly email again.</p><p><a href="/" style="color:#16233F">Back to Stag Hunt</a></p></body>`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 
@@ -1461,7 +1461,7 @@ async function founderCode(request, env) {
       mailTitle("Your code") +
       mailPara("Tap the button to continue your application, or type this code on the page. It works for 30 minutes.") +
       mailBtn(link, "Continue your application") +
-      `<tr><td align="center" style="padding:14px 0 18px;font:600 34px/1.2 Georgia,serif;letter-spacing:.2em;color:#14244A">${code}</td></tr>` +
+      `<tr><td align="center" style="padding:14px 0 18px;font:600 34px/1.2 Georgia,serif;letter-spacing:.2em;color:#16233F">${code}</td></tr>` +
       mailNote("If you didn't ask for it, ignore this email.", 0)));
   return json({ id });
 }
@@ -3546,9 +3546,9 @@ function json(data, status = 200, headers = {}) {
 const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // Emails: one centered card that matches the site (navy, gold hairlines, serif type)
-// The site's own palette (public/style.css :root): ivory page, white card, navy ink, gold lines.
-const M_INK = "#1B2233", M_NAVY = "#14244A", M_MUTED = "#57596A", M_RULE = "#DDD6C9", M_GOLD = "#9A7B3F";
-const M_PAPER = "#F9F7F2", M_TINT = "#FDFBF6", M_GOLD_LINE = "#B89A5E", M_GOLD_INK = "#7F6430", M_FAINT = "#8C8E98";
+// The site's own palette (public/ledger.css): ivory paper, ink navy, brass lines.
+const M_INK = "#16233F", M_NAVY = "#16233F", M_MUTED = "#46506A", M_RULE = "#DACFB8", M_GOLD = "#9C7C3C";
+const M_PAPER = "#F7F2E7", M_TINT = "#FFFCF5", M_GOLD_LINE = "#B8975A", M_GOLD_INK = "#7A5F2B", M_FAINT = "#8A8778";
 const M_SERIF = "'Cormorant Garamond',Georgia,'Times New Roman',serif";
 const M_SANS = "Inter,-apple-system,'Helvetica Neue',Arial,sans-serif";
 

@@ -1,0 +1,134 @@
+/* ledger.css: the "regal but caveman" theme layer. Loaded last on every page, so it wins over style.css, home.css and polish.css.
+   Earth palette (ivory paper, ink navy, ochre, forest, brass), paper grain, hand-drawn rules, italic serif buttons with a brass underline.
+   Seasons shift the paper and pigment and the time of day shifts the light (ledger.js sets data-season and data-tod on <html>).
+   Reading help's dark and high-contrast themes keep their own colours: everything here is scoped to the default theme. */
+
+/* one typeface across the site: Cormorant Garamond. Text sizes use a slightly enlarged copy ("SH Text") so small print stays readable. */
+html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]),html{--sans:"SH Text","Cormorant Garamond",Georgia,serif;--mono:"SH Text","Cormorant Garamond",Georgia,serif}
+body{font-family:var(--sans)}
+html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){
+  --paper:#F7F2E7;--paper-2:#EFE7D6;--ink:#16233F;--ink-2:#46506A;--ochre:#C59B57;--brass:#9C7C3C;--brass-ink:#7A5F2B;--moss:#2E4A3A;--pigment:#5B3A22;
+  --glow:rgba(197,155,87,0);
+  --bg:var(--paper);--panel:#FFFDF8;--sunk:var(--paper-2);--fg:var(--ink);--muted:var(--ink-2);--faint:#62677A;--line:#DACFB8;--line-strong:#C4B48F;
+  --accent:var(--ink);--accent-soft:#F1E9D8;--accent-fg:#FBF8F0;
+  --forest:var(--ink);--oak:var(--ochre);--oak-dark:var(--brass-ink);--gilt:var(--brass);--sq:#DCD1BA;
+  --gold:var(--brass);--gold-line:#B8975A;--gold-ink:var(--brass-ink);
+  --hit:var(--moss);--hit-soft:#DCE5DA;--field:#FFFCF5;
+  --h-warm:#FBF6EA;--h-cream:#F8F2E4;--h-chip:#F8F1E2;--h-track:#ECE3D0;--h-prog:#ECE1CA;--h-pip:#DFD2B5;--h-edge:#D4C29A;--h-hint:#968D7C;
+  --lt:.9s}
+html[data-season=spring]:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){--paper:#F5F2E4;--paper-2:#EAE8D4;--ochre:#C9A45E;--pigment:#4E3A24;--moss:#33553F}
+html[data-season=summer]:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){--paper:#F8F1E0;--paper-2:#F0E4C8;--ochre:#D0A24E;--pigment:#5E3A1E}
+html[data-season=autumn]:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){--paper:#F5EDDF;--paper-2:#EDE0C9;--ochre:#BF8845;--pigment:#64341C}
+html[data-season=winter]:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){--paper:#F3F1EC;--paper-2:#E6E3DA;--ochre:#B8A27C;--pigment:#3E3A3A;--moss:#2C4440}
+html[data-tod=dawn]{--glow:rgba(222,168,140,.20)}
+html[data-tod=dusk]{--glow:rgba(200,130,60,.18)}
+html[data-tod=night]{--glow:rgba(22,35,63,.09)}
+
+html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) body{background-color:var(--paper);transition:background-color var(--lt)}
+/* the light of the hour, falling from the top of the page */
+html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) body{background-image:radial-gradient(120% 60% at 50% 0,var(--glow),transparent 70%);background-repeat:no-repeat;background-attachment:fixed}
+/* paper grain, drawn once */
+html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:2147483000;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .28  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media print{body::before{display:none!important}}
+
+/* headers sit on the paper, not on white */
+html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) .home header{background:color-mix(in srgb,var(--paper) 86%,transparent)}
+
+/* hand-drawn rules in place of straight lines between sections */
+html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) .home .sec{border-top:0;background:no-repeat top center/100% 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 8' preserveAspectRatio='none'%3E%3Cpath d='M1 4.6C60 3.2 120 5.4 190 4.1S330 2.9 400 4.6 520 5.6 599 3.6' fill='none' stroke='%239C7C3C' stroke-width='1.3' stroke-linecap='round' stroke-opacity='.7'/%3E%3C/svg%3E")}
+html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) .home .sec:first-child{background:none}
+html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) .home hr,html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) .pub hr{border:0;height:8px;background:no-repeat center/100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 8' preserveAspectRatio='none'%3E%3Cpath d='M1 4.6C60 3.2 120 5.4 190 4.1S330 2.9 400 4.6 520 5.6 599 3.6' fill='none' stroke='%239C7C3C' stroke-width='1.3' stroke-linecap='round' stroke-opacity='.7'/%3E%3C/svg%3E")}
+.learnpage .learn-h1::after{width:72px;height:6px;background:no-repeat center/100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.4C14 2.2 26 4.2 38 3.1S60 2.4 71 3.6' fill='none' stroke='%239C7C3C' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E")!important}
+
+/* italic accents in headings take the forest pigment */
+.home h1 em,.home h2 em{color:var(--moss)}
+
+/* Buttons on the public pages: italic serif with a brass arrow and a brass underline that inks in on hover, like "Enter the hunt". */
+.home .btn:not(.sm):not(.danger),.pub .btn:not(.sm):not(.danger):not(.gbtn){
+  background:transparent!important;color:var(--ink)!important;border:0!important;border-bottom:1.5px solid var(--brass)!important;border-radius:0!important;outline:0!important;
+  font:italic 500 21px/1.1 var(--serif)!important;letter-spacing:.005em!important;text-transform:none!important;padding:8px 2px 9px!important;min-height:0;
+  background-image:linear-gradient(var(--ink),var(--ink))!important;background-repeat:no-repeat!important;background-position:0 100%!important;background-size:0 1.5px!important;
+  transition:background-size .35s cubic-bezier(.2,.8,.2,1),transform .15s!important}
+.home .btn:not(.sm):not(.danger):hover,.pub .btn:not(.sm):not(.danger):not(.gbtn):hover{background-size:100% 1.5px!important;outline:0!important}
+.home .btn:not(.sm):not(.danger):active,.pub .btn:not(.sm):not(.danger):not(.gbtn):active{transform:translateY(1px)}
+.home .btn:not(.sm):not(.danger):focus-visible,.pub .btn:not(.sm):not(.danger):not(.gbtn):focus-visible{outline:2px solid var(--brass)!important;outline-offset:4px!important}
+.home .btn.ghost,.pub .btn.ghost{border-bottom-color:var(--line-strong)!important;color:var(--ink-2)!important}
+.home .btn:disabled,.pub .btn:disabled{opacity:.45}
+/* block buttons in forms keep a fine brass frame so they read as the place to press */
+.home .btn.block,.pub .btn.block{border:1px solid var(--brass)!important;padding:13px 18px!important;font-size:20px!important;letter-spacing:.005em!important;justify-content:center;background-color:var(--field)!important}
+.home .btn.block:hover,.pub .btn.block:hover{background-color:var(--paper-2)!important}
+.harr,.btn .ar{color:var(--brass);font-style:normal;display:inline-block;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.btn:hover .harr,.btn:hover .ar,a:hover>.harr{transform:translateX(4px)}
+
+/* Fields: warm paper, brass focus */
+html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) .home input:focus,html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) .home textarea:focus,html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) .pub input:focus{outline:1.5px solid var(--brass);outline-offset:0;border-color:var(--brass)}
+
+/* the members' app: same paper and pigment; its own controls stay as they are */
+html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) body:not(.home):not(.pub) .yesno input:checked+span{background:var(--ink);border-color:var(--ink)}
+
+@media (prefers-reduced-motion:reduce){html{--lt:0s}.harr,.btn .ar,.home .btn,.pub .btn{transition:none!important}}
+
+/* The cave drawing band above the footer (built by ledger.js) */
+.lg-band{position:relative;padding:clamp(40px,6vw,80px) 0 clamp(28px,4vw,48px);background:var(--paper-2);overflow:hidden;transition:background-color var(--lt)}
+.lg-band::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:no-repeat center/100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 8' preserveAspectRatio='none'%3E%3Cpath d='M1 4.6C60 3.2 120 5.4 190 4.1S330 2.9 400 4.6 520 5.6 599 3.6' fill='none' stroke='%239C7C3C' stroke-width='1.3' stroke-linecap='round' stroke-opacity='.7'/%3E%3C/svg%3E")}
+.lg-in{max-width:1180px;margin:0 auto;padding:0 24px;text-align:center}
+.lg-motto{font:500 clamp(28px,3.6vw,46px)/1.1 var(--serif);color:var(--ink);max-width:22ch;margin:0 auto}
+.lg-motto em{color:var(--brass-ink)}
+.lg-band .cave{display:block;width:100%;height:auto;margin:clamp(20px,3vw,36px) auto 0;color:var(--pigment);transition:color var(--lt)}
+.lg-watch{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:18px}
+.lg-watch .watch{width:92px;height:auto;color:var(--pigment)}@media(max-width:600px){.lg-watch .watch{width:62px}.lg-moon{font-size:15.5px!important}}
+.lg-moon{font:italic 500 17px/1.3 var(--serif)!important;color:var(--ink-2)!important;margin:0}
+.lg-band .watch .moon-dark{fill:none;stroke:var(--ink);stroke-opacity:.25;stroke-width:1}
+.lg-band .watch .glow{fill:var(--ochre);opacity:.12}
+.lg-band .watch .moon-lit{fill:var(--ochre)}
+.lg-band .watch .wd{fill:var(--ink);opacity:.18}.lg-band .watch .wd.on{opacity:.55}.lg-band .watch .wd.now{fill:var(--brass);opacity:1}
+.lg-band .watch .sun{opacity:0}.lg-band .watch .sun circle{fill:none;stroke:var(--brass);stroke-width:1.5;stroke-dasharray:2 3}
+html[data-tod=noon] .lg-band .watch .sun{opacity:1}html[data-tod=noon] .lg-band .watch .glow{opacity:0}
+/* at night the band turns to the night sky */
+html[data-tod=night]:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) .lg-band{background:radial-gradient(70% 70% at 50% 60%,#26324A,#141E33)}
+html[data-tod=night] .lg-band .lg-motto{color:#EFE6D2}html[data-tod=night] .lg-band .lg-motto em{color:#E2C27E}
+html[data-tod=night] .lg-band .cave,html[data-tod=night] .lg-band .watch{color:#E9DCC0}html[data-tod=night] .lg-band .cave{--brass:#C9A866}
+html[data-tod=night] .lg-band .lg-moon{color:#D6CCB7!important}html[data-tod=night] .lg-band .watch .wd{fill:#EFE6D2}html[data-tod=night] .lg-band .watch .moon-lit{fill:#F1DFAF}
+@media (prefers-reduced-motion:no-preference){
+ .lg-band .watch .glow{animation:lgbreathe 5s ease-in-out infinite;transform-origin:64px 60px}
+ @keyframes lgbreathe{50%{opacity:.26;transform:scale(1.08)}}
+ .lg-mo .lg-band{--p:0}
+ .lg-mo .lg-band .act-alone{opacity:calc(1 - .5 * var(--p))}
+ .lg-mo .lg-band .act-stag{opacity:calc(.16 + .84 * var(--p))}
+ .lg-mo .lg-band .mv-l{transform:translateX(calc((1 - var(--p)) * -170px))}
+ .lg-mo .lg-band .mv-r{transform:translateX(calc((1 - var(--p)) * 170px))}
+ .lg-mo .lg-band .hop-l{transform:translateX(calc(var(--p) * -28px))}
+ .lg-mo .lg-band .hop-r{transform:translateX(calc(var(--p) * 28px))}
+ .lg-mo .lg-band .hop>*{animation:lgbob 1.5s ease-in-out infinite}.lg-mo .lg-band .hop-r>*{animation-delay:-.7s}
+ @keyframes lgbob{50%{translate:0 -7px}}
+ .lg-mo .lg-band.held .k-stag circle{animation:lgglim 3.2s ease-in-out infinite}
+ .lg-mo .lg-band.held .k-stag circle:nth-child(2n){animation-delay:-1.1s}
+ @keyframes lgglim{50%{opacity:.45}}
+}
+html[data-a11y-theme=dark] .lg-band,html[data-a11y-theme=contrast] .lg-band{background:var(--sunk)}
+/* cards on the public pages get a hand-drawn brass edge */
+.home .card,.home .pick,.home .door{position:relative}
+/* the Watchman, alive: he breathes, scans the horizon, his spear sways; stars wink and embers rise after dark */
+.watch .w-embers circle{fill:var(--ochre);opacity:0}
+.watch .w-stars circle{fill:currentColor;opacity:0;transition:opacity .9s}
+html:is([data-tod=night],[data-tod=dusk]) .watch .w-stars circle{opacity:.6}
+@media (prefers-reduced-motion:no-preference){
+ .watch .w-body{transform-box:view-box;transform-origin:124px 178px;animation:w-breathe 4.6s ease-in-out infinite}
+ .watch .w-head{transform-box:view-box;transform-origin:124px 102px;animation:w-scan 9s ease-in-out infinite}
+ .watch .w-spear{transform-box:view-box;transform-origin:152px 180px;animation:w-sway 6.2s ease-in-out infinite}
+ .watch .sun circle{transform-box:view-box;transform-origin:64px 60px;animation:w-turn 40s linear infinite}
+ .watch .wd.now{transform-box:fill-box;transform-origin:center;animation:w-pulse 2.4s ease-in-out infinite}
+ html:is([data-tod=night],[data-tod=dusk]) .watch .w-embers circle{animation:w-ember 5s ease-out infinite}
+ .watch .w-embers circle:nth-child(2){animation-delay:-1.7s!important}.watch .w-embers circle:nth-child(3){animation-delay:-3.4s!important}
+ html:is([data-tod=night],[data-tod=dusk]) .watch .w-stars circle{animation:w-wink 3.8s ease-in-out infinite}
+ .watch .w-stars circle:nth-child(2){animation-delay:-1.3s}.watch .w-stars circle:nth-child(3){animation-delay:-2.6s}
+ .watch:hover .w-spear{animation:w-raise .9s cubic-bezier(.3,1.6,.45,1) both}}
+@keyframes w-breathe{50%{transform:scaleY(1.018)}}
+@keyframes w-scan{0%,18%,100%{transform:translateX(0)}28%,44%{transform:translateX(-2.2px) rotate(-6deg)}58%,74%{transform:translateX(1.8px) rotate(5deg)}}
+@keyframes w-sway{50%{transform:rotate(2.2deg)}}
+@keyframes w-turn{to{transform:rotate(360deg)}}
+@keyframes w-pulse{50%{transform:scale(1.6)}}
+@keyframes w-ember{0%{opacity:0;transform:translate(0,0)}15%{opacity:.9}100%{opacity:0;transform:translate(6px,-46px)}}
+@keyframes w-wink{50%{opacity:.15}}
+@keyframes w-raise{40%{transform:translateY(-7px) rotate(-3deg)}100%{transform:translateY(0)}}

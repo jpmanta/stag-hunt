@@ -236,6 +236,9 @@
   function place() {
     if (matchMedia("(max-width: 600px)").matches) { pick.style.cssText = ""; return; }
     const r = opener.getBoundingClientRect(), w = 300, h = Math.min(420, innerHeight - 32);
+    if (opener.id === "i18n-globe") { // the corner globe: open beside it, bottoms lined up, never over the corner buttons
+      pick.style.cssText = `right:${Math.round(innerWidth - r.left + 12)}px;left:auto;width:280px;bottom:${Math.round(innerHeight - r.bottom)}px;top:auto;max-height:${Math.round(Math.min(400, r.bottom - 24))}px;transform-origin:right bottom`; return;
+    }
     const below = innerHeight - r.bottom - 12, above = r.top - 12;
     const left = Math.min(Math.max(12, r.left), innerWidth - w - 12);
     pick.style.cssText = `left:${left}px;width:${w}px;max-height:${Math.min(h, Math.max(below, above))}px;` + (below >= Math.min(h, 360) || below > above ? `top:${r.bottom + 8}px` : `bottom:${innerHeight - r.top + 8}px`);

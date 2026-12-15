@@ -1,0 +1,81 @@
+/* home-ledger.css: base styles for the Ledger homepage (index.html). The page styles sit in its own <style> block. */
+
+/* Palette: warm ivory paper, ink navy, muted ochre; forest green and antique brass as accents.
+   Seasons shift the paper and pigment; the time of day shifts the light. */
+:root{color-scheme:light;
+  --paper:#F7F2E7;--paper-2:#EFE7D6;--ink:#16233F;--ink-2:#46506A;--ochre:#C59B57;--brass:#9C7C3C;--brass-ink:#7A5F2B;--forest:#2E4A3A;
+  --line:#D8CDB6;--pigment:#5B3A22;--glow:rgba(197,155,87,0);
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;--sans:Inter,-apple-system,"Segoe UI",system-ui,sans-serif;
+  --t:.9s}
+:root[data-season=spring]{--paper:#F5F2E4;--paper-2:#EAE8D4;--ochre:#C9A45E;--pigment:#4E3A24;--forest:#33553F}
+:root[data-season=summer]{--paper:#F8F1E0;--paper-2:#F0E4C8;--ochre:#D0A24E;--pigment:#5E3A1E}
+:root[data-season=autumn]{--paper:#F5EDDF;--paper-2:#EDE0C9;--ochre:#BF8845;--pigment:#64341C}
+:root[data-season=winter]{--paper:#F3F1EC;--paper-2:#E6E3DA;--ochre:#B8A27C;--pigment:#3E3A3A;--forest:#2C4440}
+:root[data-tod=dawn]{--glow:rgba(222,168,140,.22)}
+:root[data-tod=noon]{--glow:rgba(255,250,235,0)}
+:root[data-tod=dusk]{--glow:rgba(200,130,60,.20)}
+:root[data-tod=night]{--glow:rgba(22,35,63,.10)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16.5px/1.6 var(--sans);font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased;overflow-x:clip;transition:background-color var(--t)}
+/* paper grain, drawn once */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .28  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:var(--ink)}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.05;letter-spacing:-.01em;margin:0}
+p{margin:0}
+.cave{display:block;width:100%;height:auto;color:var(--pigment);transition:color var(--t)}
+.cave .k-alone,.cave .k-stag{transition:opacity .4s}
+.watch{display:block;color:var(--pigment)}
+.watch .moon-dark{fill:none;stroke:var(--ink);stroke-opacity:.25;stroke-width:1}
+.watch .glow{fill:var(--ochre);opacity:.12}
+:root[data-tod=noon] .watch .glow{opacity:0}
+@media (prefers-reduced-motion:no-preference){.watch .glow{animation:breathe 5s ease-in-out infinite;transform-origin:64px 60px}@keyframes breathe{50%{opacity:.26;transform:scale(1.08)}}}
+.watch .moon-lit{fill:var(--ochre);transition:fill var(--t)}
+.watch .wd{fill:var(--ink);opacity:.18}
+.watch .wd.on{opacity:.55}
+.watch .wd.now{fill:var(--brass);opacity:1}
+.watch .sun{opacity:0;transition:opacity var(--t)}
+.watch .sun circle{fill:none;stroke:var(--brass);stroke-width:1.5;stroke-dasharray:2 3}
+:root[data-tod=noon] .watch .sun{opacity:1}
+:root[data-tod=noon] .watch .glow{fill:var(--ochre);opacity:.12}
+:root[data-tod=noon] .watch .glow{opacity:0}
+@media (prefers-reduced-motion:no-preference){.watch .glow{animation:breathe 5s ease-in-out infinite;transform-origin:64px 60px}@keyframes breathe{50%{opacity:.26;transform:scale(1.08)}}}
+.watch .moon-lit{fill:var(--paper-2)}
+:root[data-tod=night] .watch .glow{fill:var(--ochre);opacity:.12}
+:root[data-tod=noon] .watch .glow{opacity:0}
+@media (prefers-reduced-motion:no-preference){.watch .glow{animation:breathe 5s ease-in-out infinite;transform-origin:64px 60px}@keyframes breathe{50%{opacity:.26;transform:scale(1.08)}}}
+.watch .moon-lit{fill:#F1DFAF}
+/* the gold mark */
+.mark{width:22px;height:22px;flex:none}
+.wm{font:500 22px/1 var(--serif);letter-spacing:.01em}
+.wm em{font-style:italic}
+/* a hand-drawn rule */
+.rule{height:8px;border:0;margin:0;background:no-repeat center/100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 8' preserveAspectRatio='none'%3E%3Cpath d='M1 4.6C60 3.2 120 5.4 190 4.1S330 2.9 400 4.6 520 5.6 599 3.6' fill='none' stroke='%239C7C3C' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
+.dots{display:inline-flex;gap:6px;vertical-align:middle}
+.dots i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ink);opacity:.8}
+@media (prefers-reduced-motion:reduce){:root{--t:0s}*{transition:none!important;animation:none!important}}
+/* the shared site variables, so Reading help, Get help and the language picker match this page */
+:root{--bg:var(--paper);--panel:#FFFDF8;--sunk:var(--paper-2);--fg:var(--ink);--muted:var(--ink-2);--faint:#62677A;--line-strong:#C4B48F;
+  --accent:var(--ink);--accent-soft:#F1E9D8;--accent-fg:#FBF8F0;--gold:var(--brass);--gold-line:#B8975A;--gold-ink:var(--brass-ink);--field:#FFFCF5;--r:4px;--mono:var(--sans)}
+/* on a phone the light bar sits between the language button and the help buttons */
+@media (max-width:720px){
+ .lbar{bottom:14px!important;max-width:calc(100vw - 124px)}
+ .tods button,.lbar .live{width:36px!important;height:36px!important}.tods .ind{width:36px!important;height:36px!important}
+ .lbar .sea{height:36px!important;padding:0 8px!important;font-size:15px!important}
+ .tods svg,.lbar .live svg{width:19px!important;height:19px!important}
+}
+
+/* one typeface across the site */
+:root{--sans:"SH Text","Cormorant Garamond",Georgia,serif}
+
+/* Reading help, Dark page: the homepage turns to night. The sample deal stays a lit page of cave paper, so it keeps dark ink. */
+html[data-a11y-theme=dark][data-a11y-theme]{color-scheme:dark;
+  --paper:#121A2B;--paper-2:#18223A;--ink:#ECE4D2;--ink-2:#C2BAA8;--line:#33405A;--panel:#1A2440;--forest:#B5D1B9;
+  --brass:#D2B272;--brass-ink:#E2C68E;--pigment:#E6CFA6;--ochre:#CDA262;--glow:rgba(0,0,0,0);
+  --bg:var(--paper);--fg:var(--ink);--muted:var(--ink-2);--faint:#9EA3B2;--sunk:var(--paper-2)}
+html[data-a11y-theme=dark] .wall{background:radial-gradient(70% 60% at 50% 60%,#22304A,#0F1726);color:#EFE6D2;--wallbg:#16203A}
+html[data-a11y-theme=dark] footer,html[data-a11y-theme=dark] .door.dark,html[data-a11y-theme=dark] .film .fbox{background:#0B111E}
+html[data-a11y-theme=dark] header{background:color-mix(in srgb,#121A2B 92%,transparent)}
+html[data-a11y-theme=dark] .deal{--ink:#16233F;--ink-2:#46506A;--line:#C9B892;--forest:#2E4A3A;--paper:#F7F2E7;--brass:#9C7C3C;--brass-ink:#7A5F2B;color:#16233F}
+html[data-a11y-theme=dark] .deal .yn button[aria-pressed=true]{background:#16233F;color:#F7F2E7}
