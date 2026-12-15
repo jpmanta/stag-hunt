@@ -1,5 +1,5 @@
-/* polish.css (Nov 26): quieter ornaments, cleaner labels, slow motion. Loaded last on the public pages, the pitch and track pages included.
-   Undo: remove the polish.css / polish.js lines from each page (copies in backups/before-polish-nov26).
+/* Polish.css: quieter ornaments, cleaner labels, slow motion. Loaded last on the public pages, the pitch and track pages included.
+   Undo: remove the polish.css / polish.js lines from each page.
 
    CONTENTS, in file order (the sections are numbered below)
      1. Pages cross-fade into each other     5. More air between sections
@@ -7,8 +7,8 @@
      3. One ornament per title               7. Reading help's round button
      4. The two doors                        then: Motion, and the three-step row on For Founders */
 
-/* 1. Pages cross-fade into each other (browsers that support it; others just load as before) */
-/* Dec 14: the cross-fade itself is set once, in style.css */
+/* 1. Pages cross-fade into each other (browsers that support it; others load normally) */
+/* The cross-fade itself is set once, in style.css */
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 html[data-a11y-calm]::view-transition-group(*),html[data-a11y-calm]::view-transition-old(*),html[data-a11y-calm]::view-transition-new(*){animation:none!important}
 
@@ -41,7 +41,7 @@ html:not(.scrolled) body.home header{border-bottom-color:transparent!important}
   #a11y-toggle span{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .45s cubic-bezier(.22,.61,.36,1),opacity .3s}
   #a11y-toggle:hover,#a11y-toggle:focus-visible{gap:9px;padding:0 18px 0 14px;border-color:var(--gold-line,#b89a5e)}
   #a11y-toggle:hover span,#a11y-toggle:focus-visible span{max-width:140px;opacity:1}
-  /* Dec 14: Get help, just above it, behaves the same */
+  /* Get help, just above it, behaves the same */
   #rp-toggle{gap:0;padding:0 12px;border-color:var(--line);transition:box-shadow .3s,gap .4s,padding .4s}
   #rp-toggle span{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .45s cubic-bezier(.22,.61,.36,1),opacity .3s}
   #rp-toggle:hover,#rp-toggle:focus-visible{gap:9px;padding:0 18px 0 14px;border-color:var(--gold-line,#b89a5e)}
@@ -60,7 +60,7 @@ html:not(.scrolled) body.home header{border-bottom-color:transparent!important}
   .door:hover .go::after,.door:focus-visible .go::after{transform:translateX(6px)}
 }
 
-/* Dec 5: three-step row (For Founders) */
+/* Three-step row (For Founders) */
 .steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:44px 0 18px;text-align:left}
 .steps3 .st{border-top:1px solid var(--oak);padding-top:16px}
 .steps3 .n{font:500 34px/1 var(--serif);color:var(--oak)}
@@ -71,11 +71,11 @@ html:not(.scrolled) body.home header{border-bottom-color:transparent!important}
 .ready b{color:var(--accent)}
 @media (max-width:600px){.steps3{grid-template-columns:1fr;gap:22px}}
 
-/* Dec 9 (Jonathan: "when you go over the button it should have the gold, not the blue... keep the themes consistent throughout the site").
+/*
    Every button on the public pages fills gold on hover, with white text. */
 html body.home .btn:not(.ghost):not(:disabled):not(#_):hover,html body.home .btn:not(.ghost):not(:disabled):not(#_):focus-visible{background:var(--gold-ink)!important;border-color:var(--gold-ink)!important;color:#fff!important}
 
-/* Dec 10 (Jonathan: "make sure all drop downs fit the themes"): the public pages' dropdowns open a cream panel
+/* The public pages' dropdowns open a cream panel
    with a gold edge and navy text, not the browser's grey and blue menu. Built by polish.js; the members' app has the same look. */
 .pubcs{display:block;position:relative}
 label .pubcs,.sc-field .pubcs{margin-top:6px}

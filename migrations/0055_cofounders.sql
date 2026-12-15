@@ -1,4 +1,4 @@
--- Dec 14 (Jonathan: "Co-founders first", after YC's application asks for every founder): a founder can add
+-- A founder can add
 -- co-founders to an application by email. A co-founder sees and updates it from My applications once they
 -- confirm their email; members see only the names of co-founders who have confirmed (joined_at).
 CREATE TABLE IF NOT EXISTS app_founders (

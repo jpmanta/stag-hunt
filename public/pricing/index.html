@@ -25,7 +25,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 </div></header>
 <main class="wrap legal datapage pricepage">
 <style>
-/* Dec 9 (Jonathan): one pricing page with everything on it. Plan cards reuse the Data page's styles. */
+/* One pricing page with everything on it. Plan cards reuse the Data page's styles. */
 main.datapage{max-width:1040px}
 .datapage .dhead{max-width:680px;margin:0 auto;text-align:center}
 .datapage h1.learn-h1{font-size:44px!important;line-height:1.15!important}
@@ -59,9 +59,7 @@ main.datapage.pricepage p.pnote{max-width:660px;margin:0 auto 6px;font-size:17px
 .pricepage .step span{display:block;font-size:16px;color:var(--muted);margin-top:4px}
 @media(max-width:900px){.datapage .plans,.pricepage .steps{grid-template-columns:1fr;max-width:440px}.pricepage h2.ph{font-size:28px!important}}
 
-/* Dec 9 (Jonathan): Free and Deal flow setup side by side */
-/* Dec 13: the two no longer sit side by side, so the .ppair styles went. */
-/* Dec 13 (Jonathan): three firm plans (Free, Growth, Custom) and the math behind the price. */
+/* Three firm plans (Free, Growth, Custom) and the math behind the price. */
 .pricepage #setup .plans{margin-top:28px}
 .pricepage #setup .plan .pprice.pconv{font-size:30px;line-height:1.1}
 .pricepage #setup .plan:last-child .pfor{flex:1}
@@ -171,16 +169,16 @@ main.datapage .mcards .mcard .mwhy.mfine{font-size:14.5px!important;color:var(--
 <script src="/pricing/hunt.js?v=8" defer></script>
 <script>
 (function(){
-  // Dec 10 (Jonathan approved): Data prices raised to $250 / $1,000 / $5,000 a month. Everyone sees $250, as printed above.
-  // Views and reservations are still counted, now under 250. ?price=50 or 100 still previews an old price without counting.
+  // Data prices are $250 / $1,000 / $5,000 a month. Everyone sees $250, as printed above.
+  // Views and reservations are counted under 250. ?price=50 or 100 still previews an old price without counting.
   var q=(location.search.match(/[?&]price=(50|100|250)\b/)||[])[1], v=q||"250", seen=false;
   if(!q){try{seen=localStorage.getItem("sh_dp2_seen")==="1";}catch(e){}}
   document.querySelectorAll("[data-p]").forEach(function(el){el.textContent=v;});
   function send(body){return fetch("/api/data-interest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});}
-  // Dec 9: Data moved onto Pricing. A view counts once the Data section is on screen, not on every Pricing visit.
+  // A view counts once the Data section is on screen, not on every Pricing visit.
   if(!q&&!seen){var sec=document.getElementById("data"),go=function(){send({variant:v,event:"view"}).then(function(){try{localStorage.setItem("sh_dp2_seen","1");}catch(e){}}).catch(function(){});};
     if(sec&&"IntersectionObserver" in window){var io=new IntersectionObserver(function(es){if(es.some(function(x){return x.isIntersecting;})){io.disconnect();go();}});io.observe(sec);}else go();}
-  // Dec 14 (Jonathan's pick): pay the first month today to keep today's price. Each plan's form opens Stripe Checkout.
+  // Pay the first month today to keep today's price. Each plan's form opens Stripe Checkout.
   // Monthly billing starts when Data opens; full refund any time before then.
   var names={individual:"Individual investor",family:"Family office or small team",institutional:"Institutional firm"},prices={individual:"$250",family:"$1,000",institutional:"$5,000"};
   document.querySelectorAll("[data-tier-pay]").forEach(function(f){var m=f.querySelector(".pmsg"),b=f.querySelector("button"),tier=f.getAttribute("data-tier-pay");
@@ -202,7 +200,7 @@ main.datapage .mcards .mcard .mwhy.mfine{font-size:14.5px!important;color:var(--
 <script>(function(){const set=(on)=>document.querySelectorAll("[data-signin]").forEach(a=>{a.innerHTML=on?"Enter the hunt <span class=\"harr\">→</span>":"Sign in";a.href=on?"/app":"/login";});
 let k;try{k=localStorage.getItem("sh_in")}catch(e){} if(k==="1")set(true);
 fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStorage.setItem("sh_in","1"):localStorage.removeItem("sh_in")}catch(e){}}).catch(()=>{});})();</script>
-<script>/* Dec 14: the real counts beside the simulated ones, from the public record */
+<script>/* The real counts beside the simulated ones, from the public record */
 fetch("/api/paper/record").then(function(r){return r.ok?r.json():null}).then(function(d){var e=document.getElementById("realrec");if(!d||!e||typeof d.members!=="number")return;
 e.textContent="Real today: "+d.members.toLocaleString("en-US")+(d.members===1?" member, ":" members, ")+d.deals_shared.toLocaleString("en-US")+(d.deals_shared===1?" deal shared.":" deals shared.");}).catch(function(){});</script>
 </body>

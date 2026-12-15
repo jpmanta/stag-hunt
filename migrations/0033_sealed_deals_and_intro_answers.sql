@@ -1,4 +1,4 @@
--- Trust, step one (Nov 28). Nobody can backdate a deal, quietly rewrite it, or hide that they said
+-- Trust, step one. Nobody can backdate a deal, quietly rewrite it, or hide that they said
 -- they were investing. And Contact the sharer shares no email address until the sharer says yes.
 
 -- The deal as it was the moment it was shared: the facts that matter for a record (company, website,

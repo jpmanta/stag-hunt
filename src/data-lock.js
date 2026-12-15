@@ -1,9 +1,9 @@
-// Stag Hunt Data: pay today to keep today's price (Dec 14, 2026, Jonathan's pick: "refundable first month").
+// Stag Hunt Data: pay today to keep today's price.
 // Data isn't open yet. Someone pays their first month now through Stripe Checkout; monthly billing starts
 // when Data opens, and they can get a full refund any time before then.
 // Prices are sent inline (price_data), so nothing has to be set up in Stripe first.
 // Needs the secret STRIPE_CHECKOUT_KEY: a restricted Stripe key with Write on Checkout Sessions
-// (rk_test_... while testing, rk_live_... once Jonathan says go). Without it the button says payments aren't on yet.
+// (rk_test_... while testing, rk_live_... in production). Without it the button says payments aren't on yet.
 
 const STRIPE_VERSION = "2024-06-20";
 

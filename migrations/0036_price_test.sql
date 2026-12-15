@@ -1,4 +1,4 @@
--- Dec 3, 2026: the Stag Hunt Data price test on /data.
+-- The Stag Hunt Data price test on /data.
 -- One row per page view or reservation, with the price shown. No emails, names or IP addresses:
 -- a reservation's email goes to the admins by email only and is never stored here.
 CREATE TABLE IF NOT EXISTS price_test (

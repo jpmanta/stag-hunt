@@ -1,4 +1,4 @@
-/* Dec 2: the season wheel follows the real sun.
+/* The season wheel follows the real sun.
    The hand points to where the sun is on its yearly path (its ecliptic longitude, worked out from the date
    with the standard low-precision formula, good to about a hundredth of a degree), so it crosses the
    solstices and equinoxes at the right moment and moves a little every day.
@@ -32,7 +32,7 @@
   };
 })();
 
-/* Dec 2: day and night on the wheel's face. It is light by day and navy by night, fading through dawn and
+/* Day and night on the wheel's face. It is light by day and navy by night, fading through dawn and
    dusk, from the sun's height for the visitor. We only know their time zone, not where they are, so it
    assumes a latitude of 40 degrees in their hemisphere and reads the clock as local sun time (summer time
    taken off). Close enough to put dawn and dusk within about an hour. */
@@ -55,8 +55,8 @@
   window.skyPaint = function (svg, t) {
     if (!svg) return;
     var q = /[?&]sky=(\d+(\.\d+)?)/.exec(location.search); if (q) t = Math.min(1, +q[1]);
-    /* Dec 3: no muddy middle. Before, dusk faded the face through gray while the pictures faded too, so both
-       went gray together and the wheel was hard to read. Now the face is navy (deepening to twilight blue)
+    /* No muddy middle: if the face faded through gray while the pictures faded too, both
+       would go gray together and the wheel would be hard to read. So the face is navy (deepening to twilight blue)
        until the sun is about up, then cream, and the pictures flip with it so they always stand out. */
     var day = t >= 0.5;
     svg.style.setProperty("--face", day ? mix("#EFE3C6", "#FAF6EC", (t - 0.5) / 0.5) : mix("#14244A", "#2C3F6E", t / 0.5));

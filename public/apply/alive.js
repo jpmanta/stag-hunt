@@ -1,4 +1,4 @@
-/* Dec 14 (Jonathan: "a little bit more interactive, not like a typeform"): the apply form answers back.
+/* The apply form answers back.
    Every answer gets a small gold check, a section's number fills in once its required answers are in,
    a thin gold line at the top and a quiet pill at the bottom show how much is left, and parts of the form
    rise in as they reach the screen. It only reads the form; what is sent is unchanged. Loaded by /apply only. */

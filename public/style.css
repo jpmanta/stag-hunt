@@ -17,11 +17,11 @@
      Members, records, hunts ............ "A member's face", "your record", "the hunt: conditional pledges", "admin: a clean"
      Recording a founder call ........... "Record a founder call", "voice dictation"
      Getting started and Help ........... "Getting started", "Help page and Show me pointer"
-     Applications and founder calls ..... "Applications by sector folder", "Founder calls (Dec 6)", "the time picker in the call box"
+     Applications and founder calls ..... "Applications by sector folder", "Founder calls", "the time picker in the call box"
      Share a deal form .................. "one continuous sheet", "hunt picker on the deal form"
-     Phone layout ....................... "phone" (one block of small-screen rules), "Phones (Nov 15)" */
+     Phone layout ....................... "phone" (one block of small-screen rules), "Phones: steadier" */
 :root{
-  /* The palette, in one place. Regal (Oct 2026): ivory paper, deep navy ink, gold accents.
+  /* The palette, in one place. Regal: ivory paper, deep navy ink, gold accents.
      Reading help's dark and high-contrast themes swap these in a11y.css; the public pages add their warm tints at the top of home.css. */
   --bg:#F9F7F2;--panel:#FFFFFF;--sunk:#F3EFE7;--fg:#1B2233;--muted:#57596A;--faint:#6B6E79;--line:#DDD6C9;
   --accent:#14244A;--accent-soft:#F3EDE1;--accent-fg:#FAF9F6;
@@ -55,7 +55,7 @@ p{color:var(--muted)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .between{justify-content:space-between} .grow{flex:1}
 .stack>*+*{margin-top:12px} .stack-lg>*+*{margin-top:24px}
 
-/* ---------- public / auth pages ---------- */
+/* Public / auth pages */
 .pub header{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;max-width:1000px;margin:0 auto}
 .brand{text-decoration:none;display:flex;align-items:center}
 .pub main{max-width:1000px;margin:0 auto;padding:24px}
@@ -63,7 +63,7 @@ p{color:var(--muted)}
 .center{display:flex;flex-direction:column}
 .center main{flex:1;display:grid;place-items:center;padding:24px 16px}
 
-/* ---------- forms ---------- */
+/* Forms */
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px}
 .auth{max-width:420px;width:100%}
 label,.label{display:block;font:12px/1.2 var(--mono);color:var(--muted);margin:16px 0 6px;letter-spacing:.02em}
@@ -86,7 +86,7 @@ input.code{font:600 28px/1.2 var(--mono);letter-spacing:.3em;text-align:center}
 .link{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;text-decoration:underline;font:inherit}
 .msg{min-height:1.3em;margin-top:12px;font-size:14px}.msg.err{color:var(--err)}
 
-/* ---------- app shell ---------- */
+/* App shell */
 .app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
 .side{border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh}
 .side .brand{padding:6px 10px 20px}
@@ -120,7 +120,7 @@ input.code{font:600 28px/1.2 var(--mono);letter-spacing:.3em;text-align:center}
   .view{padding:20px 16px 56px}
 }
 
-/* ---------- content blocks ---------- */
+/* Content blocks */
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
 .panel .ph{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
 .panel .ph h3{font-size:18px}
@@ -212,7 +212,7 @@ td .co{font-weight:600} td .sub{color:var(--muted);font-size:13px;max-width:340p
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 #pkmsg:empty{min-height:0;margin:0}
 
-/* ---------- form fields: flat, consistent, no native chrome ---------- */
+/* Form fields: flat, consistent, no native chrome */
 input,textarea,select{background-color:var(--bg);border:1px solid var(--line);border-radius:var(--r);transition:border-color .15s,box-shadow .15s}
 input:hover,textarea:hover,select:hover{border-color:var(--line-strong)}
 input:focus,textarea:focus,select:focus{outline:none!important;border-color:var(--forest)!important;box-shadow:0 0 0 3px rgba(184,154,94,.22)}   /* a soft gold halo, the same gold as the frames */
@@ -224,7 +224,7 @@ select option{color:var(--fg);background:var(--panel)}
 input[type=checkbox]{box-shadow:none!important}
 input[type=range]{border:0!important;box-shadow:none!important;background:none}
 
-/* ---------- friendlier forms inside the members' app ---------- */
+/* Friendlier forms inside the members' app */
 .app label,.app .label{font:500 14px/1.3 var(--sans);color:var(--fg);letter-spacing:0;margin:18px 0 7px}
 .app .hint{font-size:13px;color:var(--muted)}
 .app input,.app select,.app textarea{border-radius:8px;background-color:var(--field);font-size:15.5px;padding:11px 13px}
@@ -320,7 +320,7 @@ input[type=range]{border:0!important;box-shadow:none!important;background:none}
 @media (max-width:640px){.stwrap{padding:12px}.stcard{padding:24px 18px 20px}.stcard h2{font-size:28px}}
 .terms-card form .btn{margin-top:8px}
 
-/* ===================== phone ===================== */
+/* Phone */
 .tabbar{display:none}
 .dealcards{display:none}
 .nav-profile{margin-top:auto}
@@ -393,7 +393,7 @@ input[type=range]{border:0!important;box-shadow:none!important;background:none}
 .repkey{display:grid;gap:4px;margin-top:14px;color:var(--muted)}
 .repkey b{color:var(--fg);font-weight:600}
 
-/* ===== Classic refinement: banker's caps instead of typewriter, finer edges, paper grain ===== */
+/* Classic refinement: banker's caps instead of typewriter, finer edges, paper grain */
 .mono,td.num,.score,.num-big{font-variant-numeric:lining-nums tabular-nums!important}
 body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .25 0 0 0 0 .13 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .btn{border-radius:2px!important;letter-spacing:.16em!important;font-weight:500!important;font-size:11.5px!important;padding:13px 22px}
@@ -440,7 +440,7 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 .hsteps li::before,.hsoon li::before{content:counter(h);position:absolute;left:0;top:0;width:24px;height:24px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font:12px var(--mono);color:var(--muted)}
 .hsteps span{font-size:13.5px;color:var(--muted)}
 .hwhy{font-style:italic;color:var(--muted);margin-top:3px;max-width:46ch}
-/* code boxes (Dec 11): a label, Show/Copy buttons, and the link, key or code in a real monospace font */
+/* Code boxes: a label, Show/Copy buttons, and the link, key or code in a real monospace font */
 .cbox{display:grid;gap:6px}.notice .cbox{margin-top:12px}
 .cbox-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .cbox-l{font-size:13px;color:var(--muted)}.cbox-l b{color:var(--fg);font-weight:600}
@@ -514,7 +514,7 @@ body.observer [href="#/deals/new"],body.observer #score,body.observer #hunt .hun
 @media(max-width:900px){.mhead{display:none}.mrow{grid-template-columns:1fr 1fr;gap:10px}.mwho{grid-column:1/-1}.macts2{grid-column:1/-1;justify-content:flex-start}.mlist{max-height:none}}
 
 
-/* ---------- Record a founder call ---------- */
+/* Record a founder call */
 /* The other way to share a deal: a quiet card under the title, never louder than the page */
 .rec-cta{display:flex;align-items:center;gap:16px;max-width:780px;margin:0 0 28px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);color:var(--fg);text-decoration:none;transition:border-color .2s var(--ease)}
 .rec-cta .ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--forest) 8%,var(--panel));color:var(--forest)}
@@ -567,12 +567,12 @@ body.observer [href="#/record"]{display:none!important}
 .rec-fill .small{color:var(--fg)}
 .ai-filled{background:var(--prom-soft)!important}
 
-/* Numbered lists: engraved Roman numerals, Declaration style (Oct 29, 2026) */
+/* Numbered lists: engraved Roman numerals, Declaration style */
 ol:not([class]){list-style:upper-roman;padding-left:2.4em!important}
 ol:not([class])>li::marker{font-family:var(--serif);font-style:normal;font-weight:600;color:var(--fg);letter-spacing:.04em}
 ol:not([class])>li{padding-left:.35em}
 
-/* ===== Regal system: gold hairlines, crests, gilded buttons (site-wide) ===== */
+/* Regal system: gold hairlines, crests, gilded buttons (site-wide) */
 .crest{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 6px;font:500 12px/1 var(--serif)!important;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-ink)!important}
 .crest::before,.crest::after{content:"";height:1px;width:36px;background:var(--gold-line)}
 /* gold rule under page titles */
@@ -594,7 +594,7 @@ ol:not([class])>li{padding-left:.35em}
 .pub .or span{font-family:var(--serif);letter-spacing:.3em}
 .pub .btn.block,.home .btn.block{letter-spacing:.18em!important;font-size:13px!important}
 
-/* Home scorecard: the memo's 90-day test (Nov 9) */
+/* Home scorecard: the memo's 90-day test */
 .scorecard{margin-bottom:22px}
 .scorecard .sc-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);margin-top:12px}
 .scorecard .sc-row{padding:16px 18px;border-right:1px solid var(--line)}
@@ -630,13 +630,13 @@ ol:not([class])>li{padding-left:.35em}
 .tenq .scrow{margin-bottom:14px}
 .who .w .callwhy{margin-top:6px;font-size:14.5px}
 
-/* Phones (Nov 15): steadier yes/no buttons and tap targets a thumb can hit */
+/* Phones: steadier yes/no buttons and tap targets a thumb can hit */
 .yesno label{position:relative}
 .yesno input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;pointer-events:auto}
 .yesno span{min-height:48px;display:flex;align-items:center;justify-content:center}
-/* Nov 26: both answers the same size, even when one wraps to two lines */
+/* Both answers the same size, even when one wraps to two lines */
 .yesno label{display:flex}.yesno label>span{flex:1}
-/* Nov 26: a hunt's Rename and Leave sit centered beside its name */
+/* A hunt's Rename and Leave sit centered beside its name */
 .pagehead .hunt-acts{align-self:center}
 @media(max-width:860px){
   .micbtn{width:40px;height:40px;right:4px}
@@ -699,7 +699,7 @@ ol:not([class])>li{padding-left:.35em}
 .pitchlink .row{margin-top:10px;align-items:center}
 .pitchlink .msg:empty{display:none}
 
-/* ---------- Nov 18: the phone app behaves like an app ---------- */
+/* The phone app behaves like an app */
 /* Our own "are you sure" sheet (replaces the built-in pop-ups, which don't show inside the iPhone app) */
 .sheetwrap{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(20,36,74,.32);animation:sheetfade .15s ease}
 .sheet{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 20px 18px;box-shadow:0 24px 60px -20px rgba(20,36,74,.45)}
@@ -746,7 +746,7 @@ ol:not([class])>li{padding-left:.35em}
   .tabbar a,.tabbar button{border-radius:10px;min-height:46px}
 }
 
-/* ===================== motion =====================
+/* Motion
    One quiet system. Things arrive by rising a few pixels and fading in, on one slow curve.
    Nothing bounces, nothing loops, and all of it switches off for people who ask for less motion. */
 :root{--ease:cubic-bezier(.22,.61,.36,1);--ease-out:cubic-bezier(.16,1,.3,1)}
@@ -815,10 +815,10 @@ ol:not([class])>li{padding-left:.35em}
   .startcard .steps li:nth-child(3){animation-delay:.16s}
 }
 
-/* Nov 26: the investor walkthrough video on Home, for new members */
+/* The investor walkthrough video on Home, for new members */
 .wtvid{padding:4px 18px 14px}.wtvid video{display:block;width:100%;max-width:560px;aspect-ratio:16/9;background:var(--bg);border:1px solid var(--line);border-radius:var(--r)}.wtvid p{margin:8px 0 0}
 
-/* Nov 26: Help page and Show me pointer */
+/* Help page and Show me pointer */
 .helpwrap{max-width:720px}
 .helphead h1{font-size:40px;margin:8px 0 4px}
 .helphead p{margin:0 0 22px}
@@ -850,13 +850,13 @@ ol:not([class])>li{padding-left:.35em}
 @keyframes hlp{0%,100%{outline-color:var(--accent,#B39556)}50%{outline-color:transparent}}
 @media (prefers-reduced-motion:reduce){.hl-pulse{animation:none}}
 .helplink{color:var(--muted);text-decoration:underline;text-underline-offset:3px}.helplink:hover{color:var(--fg)}
-/* Changes to a sealed deal (Nov 28) */
+/* Changes to a sealed deal */
 .sealed-edits{display:inline}
 .sealed-edits summary{display:inline;cursor:pointer;color:var(--accent)}
 .sealed-edits ul{margin:6px 0 0;padding-left:18px}
 .pills{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
 
-/* Dec 5: Applications by sector folder, with search */
+/* Applications by sector folder, with search */
 .ib-search{margin:6px 0 16px}
 .ib-search input{width:100%;font:16px/1.4 var(--sans);padding:12px 14px;border:1px solid var(--line-strong);border-radius:4px;background:var(--field)}
 .ib-folders{display:flex;flex-direction:column;gap:10px}
@@ -877,8 +877,8 @@ ol:not([class])>li{padding-left:.35em}
 .ib-facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .ib-facts span{font:500 12px/1 var(--sans);color:var(--oak-dark);background:var(--accent-soft);border-radius:3px;padding:5px 7px}
 
-/* Dec 5 (Jonathan: "I don't like the blue buttons, do it like the Subscribe button"): every filled button, on every
-   page and in the member app, matches the Subscribe buttons the old /data page had: white, navy serif text, a thin gold border,
+/* Every filled button, on every
+   page and in the member app, is white with navy serif text, a thin gold border,
    rounded corners and a soft lift on hover. Outline (ghost) and danger buttons keep their own look.
    :not(#_) raises specificity above the older page rules in home.css. */
 .btn:not(.ghost):not(.danger):not(.gbtn):not(#_){border-radius:10px!important;outline:none!important;font:500 19px/1.2 var(--serif)!important;letter-spacing:0!important;word-spacing:normal!important;text-transform:none!important;background:var(--panel)!important;color:var(--accent)!important;border:1px solid #B08D3E!important;box-shadow:0 1px 2px rgba(20,36,74,.06)!important;padding:14px 28px;transition:transform .25s,box-shadow .25s}
@@ -892,10 +892,10 @@ ol:not([class])>li{padding-left:.35em}
 html body .filters button.on,html body .callbar button[data-pick="yes"],html body #a11y-panel button.b.go,html body #a11y-panel .seg button[aria-pressed=true]{background:#fff!important;color:#14244A!important;border-color:#B08D3E!important;box-shadow:0 0 0 1px #B08D3E inset!important}
 .tabbar .share .ic{background:var(--panel)!important;color:var(--accent)!important;border:1px solid #B08D3E;box-shadow:0 8px 18px -8px rgba(20,36,74,.25)!important}
 
-/* Dec 5 (Jonathan: "make it continuous, regal looking"): Share a deal / edit deal is one continuous sheet instead of
+/* Share a deal / edit deal is one continuous sheet instead of
    separate boxes. One white page with a thin gold inner frame; each part opens with a centered serif title between
    two gold hairlines; parts are divided by a gold hairline that fades at both ends. Scoped to #dealform. Colours come
-   from the palette variables so Reading help themes still work. Copy before: backups/before-deal-sheet-2026-12-05/ */
+   from the palette variables so Reading help themes still work. */
 #dealform{position:relative;max-width:780px!important;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 48px 44px;box-shadow:0 1px 2px rgba(20,36,74,.04),0 24px 48px -32px rgba(20,36,74,.22)}
 #dealform::before{content:"";position:absolute;inset:7px;border:1px solid color-mix(in srgb,var(--gold-line) 55%,transparent);border-radius:9px;pointer-events:none}
 #dealform.stack-lg>*+*{margin-top:0}
@@ -934,7 +934,7 @@ html body .filters button.on,html body .callbar button[data-pick="yes"],html bod
 }
 @media (max-width:360px){#dealform>.panel>.ph h3::before,#dealform>.panel>.ph h3::after{display:none}}
 
-/* Dec 5: hunt picker on the deal form (replaces the native dropdown) */
+/* Hunt picker on the deal form (replaces the native dropdown) */
 .huntpick{display:flex;flex-wrap:wrap;gap:8px}
 #dealform .huntpick label{margin:0;cursor:pointer}
 .huntpick input{position:absolute;opacity:0;pointer-events:none}
@@ -943,13 +943,13 @@ html body .filters button.on,html body .callbar button[data-pick="yes"],html bod
 .huntpick input:checked+span{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--panel));color:var(--fg);font-weight:600}
 .huntpick input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
 
-/* Founder calls (Dec 6): offer times, then the booked call, inside the "You are taking this call" notice */
+/* Founder calls: offer times, then the booked call, inside the "You are taking this call" notice */
 .callbox{margin:10px 0 12px;padding-top:10px;border-top:1px solid var(--line)}
 .callbox .stack{display:flex;flex-direction:column;gap:6px}
 .callbox .slot{max-width:280px;font:inherit;padding:6px 8px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--panel);color:inherit}
 .callbox select{font:inherit;margin-left:4px}
 .callbox ul{padding-left:18px}
-/* Dec 6: the call box uses the gold-line look of the homepage and the founder page: plain-case serif buttons, white with a gold border. */
+/* The call box uses the gold-line look of the homepage and the founder page: plain-case serif buttons, white with a gold border. */
 #view .callbox .btn:not(#_){border-radius:10px!important;border:1px solid #B08D3E!important;background:var(--panel)!important;color:var(--accent)!important;font:500 17px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;padding:10px 18px!important;box-shadow:none!important;transition:transform .15s,box-shadow .15s}
 #view .callbox .btn:not(#_):hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(20,36,74,.10)!important}
 .callbox .link{background:none;border:0;border-bottom:1px solid #B08D3E;padding:1px 0;font:400 15px/1.3 var(--serif);color:var(--muted);text-decoration:none;cursor:pointer}
@@ -957,14 +957,14 @@ html body .filters button.on,html body .callbar button[data-pick="yes"],html bod
 #view .callbox .slot:not(#_){border-radius:10px!important;border-color:#B08D3E!important;font-family:var(--serif)!important;font-size:16px!important}
 .callbox select{border-radius:8px;border:1px solid var(--line-strong);padding:4px 6px;background:var(--panel);color:inherit}
 .callbox p,.callbox li{font-family:var(--serif);font-size:16px}
-/* Dec 6: every dropdown on the site in the gold-line look: rounded, a gold arrow, a gold line on focus. */
+/* Every dropdown on the site in the gold-line look: rounded, a gold arrow, a gold line on focus. */
 select:not(#_){-webkit-appearance:none!important;-moz-appearance:none!important;appearance:none!important;border-radius:10px!important;padding-right:40px!important;cursor:pointer;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23B08D3E' stroke-width='1.6'/%3E%3C/svg%3E")!important;
   background-repeat:no-repeat!important;background-position:right 15px center!important;background-size:12px 8px!important}
 select:not(#_):hover{border-color:#B08D3E!important}
 select:not(#_):focus{outline:none!important;border-color:#B08D3E!important;box-shadow:0 0 0 3px color-mix(in srgb,#B08D3E 22%,transparent)!important}
 body.home main select:not(#_),body.learnpage main select:not(#_){font-family:var(--serif)!important;font-size:18px!important}
-/* Dec 6: the form in the gold-line look of the homepage cards: rounded white fields, serif text, a gold line on focus, gold-bordered plain-case buttons. */
+/* The form in the gold-line look of the homepage cards: rounded white fields, serif text, a gold line on focus, gold-bordered plain-case buttons. */
 body.learnpage main .cform label:not(.check):not(#_){font:400 18px/1.4 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;color:var(--fg)!important}
 body.learnpage main .cform :is(input:not([type=checkbox]):not([type=hidden]),select,textarea):not(#_){border-radius:10px!important;border:1px solid var(--line-strong)!important;background-color:var(--panel)!important;color:var(--fg)!important;font:400 18px/1.4 var(--serif)!important;padding:12px 14px!important;box-shadow:none!important;transition:border-color .15s,box-shadow .15s}
 body.learnpage main .cform :is(input,select,textarea):not(#_)::placeholder{color:var(--faint,#9a9a9a);opacity:1}
@@ -973,7 +973,7 @@ body.learnpage main .cform select:not(#_){appearance:none;-webkit-appearance:non
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23B08D3E' stroke-width='1.6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 16px center!important}
 body.learnpage main:is(.applypage,.contactpage) .btn:not(.sm):not(#_){border-radius:10px!important;border:1px solid #B08D3E!important;background:var(--panel)!important;color:var(--accent)!important;font:500 19px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;padding:15px 26px!important;box-shadow:none!important;transition:transform .15s,box-shadow .15s}
 body.learnpage main:is(.applypage,.contactpage) .btn:not(.sm):not(#_):hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,36,74,.10)!important}
-/* Dec 6: the time picker in the call box: days, then times, then the picked times. Gold-line look. */
+/* The time picker in the call box: days, then times, then the picked times. Gold-line look. */
 .picker{margin:6px 0 4px}
 .pk-days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
 .pk-day{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:74px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-strong);background:var(--panel);color:var(--fg);cursor:pointer;font:400 13px/1.2 var(--serif)}
@@ -991,7 +991,7 @@ body.learnpage main:is(.applypage,.contactpage) .btn:not(.sm):not(#_):hover{tran
 .pk-chip button:hover{color:var(--accent)}
 /* the buttons next to the call box (Share as my deal, Email) in the same look */
 #view .notice:has(.callbox) .btn:not(#_){border-radius:10px!important;border:1px solid #B08D3E!important;background:var(--panel)!important;color:var(--accent)!important;font:500 17px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;padding:10px 18px!important}
-/* Dec 6: the app's dropdowns in the gold-line look. The menu is as wide as its longest choice, so nothing spills out. */
+/* The app's dropdowns in the gold-line look. The menu is as wide as its longest choice, so nothing spills out. */
 .cs-btn:not(#_){border-radius:10px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23B08D3E' stroke-width='1.6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 15px center!important;background-size:12px 8px!important}
 .cs-btn:not(#_):hover{border-color:#B08D3E}
 .cs.open .cs-btn:not(#_),.cs-btn:not(#_):focus-visible{border-color:#B08D3E!important;box-shadow:0 0 0 3px color-mix(in srgb,#B08D3E 22%,transparent)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 6.5l5-5 5 5' fill='none' stroke='%23B08D3E' stroke-width='1.6'/%3E%3C/svg%3E")!important}
@@ -1001,13 +1001,13 @@ body.learnpage main:is(.applypage,.contactpage) .btn:not(.sm):not(#_):hover{tran
 .cs-opt.kb:not(#_){background:color-mix(in srgb,#B08D3E 12%,var(--panel))}
 .cs-opt.on:not(#_){color:var(--accent)}
 .cs-opt.on:not(#_)::before{border-color:#B08D3E}
-/* Dec 6: every button in the members' app in the gold-line look (no navy, no all-capitals): white, rounded, a thin gold line, serif, plain case. Danger buttons keep their red. */
+/* Every button in the members' app in the gold-line look (no navy, no all-capitals): white, rounded, a thin gold line, serif, plain case. Danger buttons keep their red. */
 #app .btn:not(.danger):not(.rec-stop):not(#_):not(#__){border-radius:10px!important;border:1px solid #B08D3E!important;background:var(--panel)!important;color:var(--accent)!important;font:500 17px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;padding:11px 20px!important;box-shadow:none!important;transition:transform .15s,box-shadow .15s,background .15s}
 #app .btn.sm:not(.danger):not(.rec-stop):not(#_):not(#__){font-size:16px!important;padding:8px 16px!important}
 #app .btn:not(.danger):not(.rec-stop):not(#_):not(#__):hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(20,36,74,.10)!important;background:color-mix(in srgb,#B08D3E 6%,var(--panel))!important}
 #app .btn:not(.danger):not(.rec-stop):not(#_):not(#__):disabled{opacity:.5;transform:none}
 #app .btn.danger:not(#_):not(#__){border-radius:10px!important;font:500 16px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important}
-/* Dec 7 (Jonathan: "classy"): typeset lines (no lone word at the end of a paragraph, balanced headings),
+/* Typeset lines (no lone word at the end of a paragraph, balanced headings),
    soft gold when text is selected, and a gentle cross-fade between pages (off for reduced motion; Calm motion skips it in a11y.js). */
 p,li,dd,blockquote,figcaption{text-wrap:pretty}
 h1,h2,h3{text-wrap:balance}
@@ -1016,14 +1016,14 @@ h1,h2,h3{text-wrap:balance}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.3s;animation-timing-function:cubic-bezier(.22,.61,.36,1)}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 
-/* Dec 7 (Jonathan: the blue buttons become the new gold): a chosen Yes/No and a ticked statement line are gold, like the hunt picker */
+/* A chosen Yes/No and a ticked statement line are gold, like the hunt picker */
 .yesno input:checked+span:not(#_){background:color-mix(in srgb,var(--gold) 12%,var(--panel));color:var(--fg);border-color:var(--gold);font-weight:600}
 .stopt:has(input:checked){border-color:var(--gold);background:color-mix(in srgb,var(--gold) 6%,transparent)}
 .stopt:has(input:checked) .stmark{border-color:var(--gold)}
 .stopt:has(input:checked) .stmark::after{background:var(--gold)}
 .stopt:has(input:checked) .stmark.sq{background:var(--gold)}
 
-/* The math behind it: one card per equation (Dec 10) */
+/* The math behind it: one card per equation */
 .mcards{display:grid!important;gap:20px;margin:32px auto 8px!important;max-width:720px!important;text-align:center!important}
 .mcard{background:var(--panel)!important;border:1px solid var(--line);border-radius:12px;padding:30px clamp(20px,4vw,44px) 28px!important}
 .mcards .mcard .mk{font:600 12.5px/1 var(--sans)!important;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)!important;margin:0 0 16px!important}
@@ -1035,7 +1035,7 @@ h1,h2,h3{text-wrap:balance}
 .mcards .mcard .mwhy{font:400 16.5px/1.6 var(--serif)!important;color:var(--fg)!important;margin:14px auto 0!important;max-width:34em!important;text-align:left!important}
 .mcard sup{font-size:.68em;line-height:0}
 
-/* Page tours (Dec 11, rebuilt Dec 15): dimmed page, a gold-edged lit box around the part being explained, one card.
+/* Page tours: dimmed page, a gold-edged lit box around the part being explained, one card.
    No cursor. app.js moves the box and scrolls the page in the same frames, so they glide together; the card fades
    out, its words change while hidden, and it fades back in beside the box. A soft gold ring settles on each stop. */
 .tour{position:fixed;inset:0;z-index:80;animation:tourin .22s ease both}
@@ -1053,10 +1053,9 @@ h1,h2,h3{text-wrap:balance}
 .tour-card .row{gap:8px}
 @media (prefers-reduced-motion:reduce){.tour,.tour.bye,.tour-spot.land::after{animation:none}.tour-card,.tour-card.out{transition:none}}
 #yourhunts,#hunterspanel,#guidepanel,#startpanel{scroll-margin-top:calc(72px + env(safe-area-inset-top))}
-/* ===== Dec 11 (Jonathan: "make sure everything looks really modern... not basic Apple" controls):
-   one set of Stag Hunt controls on every page and in the app. No browser-grey checkboxes, blue focus rings,
+/* One set of Stag Hunt controls on every page and in the app. No browser-grey checkboxes, blue focus rings,
    flat grey sliders, black ▶ arrows or navy pop-ups. Everything takes its colours from the palette above,
-   so Reading help's dark and high-contrast themes still swap them. ===== */
+   so Reading help's dark and high-contrast themes still swap them. */
 
 /* Ticks and choices: an ivory square (a circle for a choice of one) with a thin line; ticked, it fills gold with a white check.
    Inputs a component already hides and draws itself (the hunt picker, Yes/No, statement options, the homepage form) are left alone. */
@@ -1157,12 +1156,11 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:1;wid
 .sheet .btn.ghost:not(#_):not(#__){border-color:var(--line-strong)!important;color:var(--muted)!important}
 .sheet .btn:not(#_):not(#__):hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(20,36,74,.10)!important}
 .sheet .btn.ghost:not(#_):not(#__):hover{border-color:var(--gold-line)!important;color:var(--accent)!important}
-/* Dec 11: the Reset button under the sliders on the Learn pages, in the gold-line look (it was boxy navy capitals) */
+/* The Reset button under the sliders on the Learn pages, in the gold-line look */
 body.learnpage .tool .btn.ghost:not(#_):not(#__){border-radius:10px!important;border:1px solid var(--line-strong)!important;background:var(--panel)!important;color:var(--muted)!important;font:500 16px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;padding:7px 16px!important;box-shadow:none!important;transition:border-color .15s,color .15s,transform .15s}
 body.learnpage .tool .btn.ghost:not(#_):not(#__):hover{border-color:var(--gold-line)!important;color:var(--accent)!important;transform:translateY(-1px)}
 
-/* Dec 13, 7:20 PM, icon motion (Jonathan: "make it also have an animation", "make all the emojis have an animation";
-   then asked for it calm: slow, small, soft, no bounce or spin). On hover, focus or tap: the swan glides a couple of pixels
+/* Icon motion: slow, small, soft, no bounce or spin. On hover, focus or tap: the swan glides a couple of pixels
    and lifts its neck; every other icon eases up one pixel and back. 2.4 to 3.2 s, ease-in-out. Off with reduced motion. */
 svg .i-neck,svg .i-beak{transform-box:fill-box;transform-origin:70% 100%}
 @media (prefers-reduced-motion:no-preference){
@@ -1173,11 +1171,11 @@ svg .i-neck,svg .i-beak{transform-box:fill-box;transform-origin:70% 100%}
 @keyframes i-ease{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
 @keyframes i-glide{0%,100%{transform:translateX(0)}50%{transform:translateX(-2px)}}
 @keyframes i-lift-neck{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
-/* Dec 15: the app's Data page (viewData in app.js). "Soon" beside Data in the side menu; the dashboard itself is /pricing/dash.css. */
+/* The app's Data page (viewData in app.js). "Soon" beside Data in the side menu; the dashboard itself is /pricing/dash.css. */
 .nav .navsoon{margin-left:auto;font:500 11px/1 var(--serif);letter-spacing:.04em;color:var(--gold-ink);border:1px solid var(--gold-line);border-radius:99px;padding:3px 8px}
 .datastatus .pb p,.datasample .pb p{margin:0 0 10px;max-width:68ch}
 .datastatus.paid{border-color:var(--gold-line)}
 .datasample .datawarn{font:400 16px/1.5 var(--serif);color:var(--muted);text-align:center;max-width:none!important;margin:0 0 18px!important}
 .datasample #dash{margin-top:4px}
-/* Dec 15: the Stag List's deer emoji sits in the same 17px slot as the line icons. */
+/* The Stag List's deer emoji sits in the same 17px slot as the line icons. */
 .navemoji{display:inline-flex;width:17px;height:17px;flex:none;align-items:center;justify-content:center;font-size:15px;line-height:1}

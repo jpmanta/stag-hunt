@@ -1,4 +1,4 @@
-// Founder calls (Dec 6). A member who took the call offers a few times; the founder picks one on a
+// Founder calls. A member who took the call offers a few times; the founder picks one on a
 // private link (/call/#<token>), and Stag Hunt's own Google calendar makes the event with a Meet link
 // and invites both. These helpers are pure so they can be tested without Google or the database.
 

@@ -1,4 +1,4 @@
-// Dec 10: the interviewer doesn't ask for runway; it's the raise divided by monthly burn.
+// The interviewer doesn't ask for runway; it's the raise divided by monthly burn.
 // The drafting model was asked to do the division but skipped it in 2 of 7 test transcripts, so code does it.
 
 // "$1.5M", "1,5 millones", "$400K", "$40k a month", "250,000" -> dollars, or null when it can't tell

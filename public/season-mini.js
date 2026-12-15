@@ -1,4 +1,4 @@
-/* Dec 2: Hunting Season at the bottom of every chapter, like a clock. Same wheel as the homepage; its hand follows the sun for the visitor's hemisphere (season-earth.js). */
+/* Hunting Season at the bottom of every chapter, like a clock. Same wheel as the homepage; its hand follows the sun for the visitor's hemisphere (season-earth.js). */
 (function () {
   var at = document.querySelector("main nav.pager") || document.querySelector("footer");
   if (!at) return;

@@ -27,8 +27,8 @@ The full design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 | `public/` | The site and the members' app, plain HTML, CSS and JavaScript with no build step |
 | `migrations/` | The database, one numbered file per change |
 | `scripts/` | Tools run by hand: the AI interviewer setup, a record checker anyone can run (`verify-record.mjs`), made-up members for local tests, a live-updates load test |
-| `docs/` | Notes kept for reference: how the site holds up under a traffic spike (Dec 5, 2026), and a cave-painting illustration |
-| `mastra-core/` | An earlier Mastra project with Stag Hunt's agents and workflows. The site has not used it since Dec 7, 2026, when drafting moved straight to Claude |
+| `docs/` | Notes kept for reference: how the site holds up under a traffic spike (`scaling.md`), and a cave-painting illustration |
+| `mastra-core/` | An earlier Mastra project with Stag Hunt's agents and workflows. Not in use: the site sends drafting straight to the Claude API |
 
 It runs as one Cloudflare Worker with a D1 (SQLite) database.
 

@@ -1,4 +1,4 @@
-/* Dec 6: Stag Hunt Data, the playable example on Pricing. Loaded by /pricing/ only.
+/* Stag Hunt Data, the playable example on Pricing. Loaded by /pricing/ only.
    Everything here is SIMULATED. No real deal, member or company is in it, and nothing is sent or saved.
 
    One simulated world drives every chart, so the numbers agree with each other:
@@ -12,7 +12,7 @@
    Moving the season bar shows the world as it stood at the end of that season. */
 (function(){
 const host=document.getElementById("dash");if(!host)return;
-/* Dec 10: one simulated world per deal type (Jonathan: "it's not only going to show just venture-backed deals").
+/* One simulated world per deal type.
    Same model for each; only the spaces, their groups, how many deals, and the "what happened next" event differ. */
 // name, short name, starting weight, drift per season, group, quality tilt
 const TYPES={
@@ -55,7 +55,7 @@ const sum=a=>a.reduce((x,y)=>x+y,0),mean=a=>a.length?sum(a)/a.length:0;
 const sdev=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)*(x-m))))};
 const median=a=>{const b=a.slice().sort((x,y)=>x-y);return b.length?b[b.length>>1]:0};
 
-/* ---------------- the simulated world ---------------- */
+/* The simulated world */
 let seed=TY.seed;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
 const gauss=()=>{const u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
 const SEAS=["winter","spring","summer","fall"],Q=12,WK=13;
@@ -120,7 +120,7 @@ function snap(s){
 }
 function corr(a,b){const ma=mean(a),mb=mean(b);let n=0,x=0,y=0;for(let k=0;k<a.length;k++){n+=(a[k]-ma)*(b[k]-mb);x+=(a[k]-ma)**2;y+=(b[k]-mb)**2}return x&&y?n/Math.sqrt(x*y):0}
 
-/* ---------------- page ---------------- */
+/* Page */
 const st={q:11,sel:2,thr:40,play:false,spin:11*90,sort:"z",dir:-1};
 const TAG='<span class="hd-tag">Simulated</span>';
 const card=(id,title,note,body,cls)=>`<div class="hd-card ${cls||""}" id="${id}"><div class="hd-h"><span>${title}</span>${TAG}</div>${note?`<div class="hd-note">${note}</div>`:""}${body}</div>`;
@@ -173,7 +173,7 @@ const sp=(vals,hi,col)=>{const mn=Math.min(...vals),mx=Math.max(...vals),n=Q-1;r
 const div=z=>{const t=Math.max(-1,Math.min(1,z/2.5));return t===0?"var(--sunk)":`color-mix(in srgb,${t>0?"var(--gold)":"var(--cool)"} ${Math.round(Math.abs(t)*100)}%,var(--sunk))`};
 const svg=(W,H,lab,body)=>`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${lab}">${body}</svg>`;
 
-/* ---------------- market ---------------- */
+/* Market */
 function kpis(){const s=st.q,S=snap(s),p=Math.max(0,s-1),ser=f=>[...Array(Q)].map((_,k)=>f(k));
   const ch=(a,b)=>s?`<span class="${a>=b?"hd-up":"hd-dn"}">${sg(a/b-1,x=>pct(x,0))}</span> vs last season`:"First season";
   const medS=k=>median(SP.map((_,i)=>yesRate(k,i))),dispS=k=>sdev(SP.map((_,i)=>yesRate(k,i)));
@@ -191,7 +191,7 @@ function wheelInit(){const P=(r,a)=>{a=a*Math.PI/180;return[(200+r*Math.sin(a)).
   h+='<g id="hdHand"><path class="hd-hand"/></g>';SEAS.forEach((n,k)=>{const[x,y]=P(196,k*90);h+=`<text class="hd-wl" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle">${cap(n)}</text>`});
   h+='<text class="hd-wc1" x="200" y="190" text-anchor="middle" id="hdW1"></text><text class="hd-wc2" x="200" y="211" text-anchor="middle" id="hdW2"></text><text class="hd-wc3" x="200" y="238" text-anchor="middle" id="hdW3"></text>';
   $("hdWheel").innerHTML=h;$("hdWheel").querySelectorAll(".hd-seg").forEach(p=>p.addEventListener("click",()=>{stop();go(+p.dataset.q)}))}
-function wheel(){if(!$("hdHand"))return;/* Dec 14: the wheel can be asked to redraw before wheelInit has built it */const mx=Math.max(...cnt.map((_,q)=>tot(q)));
+function wheel(){if(!$("hdHand"))return;/* The wheel can be asked to redraw before wheelInit has built it */const mx=Math.max(...cnt.map((_,q)=>tot(q)));
   $("hdWheel").querySelectorAll(".hd-seg").forEach(p=>{const q=+p.dataset.q;p.style.fillOpacity=q>st.q?.05:(.14+.86*tot(q)/mx).toFixed(2);p.classList.toggle("on",q===st.q)});
   const y=Math.floor(st.q/4);$("hdHand").firstChild.setAttribute("d",wheelInit.arc(74+y*33+33,74+y*33+38,-43.5,43.5));$("hdHand").style.transform=`rotate(${st.spin}deg)`;
   $("hdW1").textContent=cap(SEAS[st.q%4]);$("hdW2").textContent="Year "+(y+1);$("hdW3").textContent=fmt(tot(st.q))+" deals"}
@@ -207,7 +207,7 @@ function flow(W){const n=(st.q+1)*WK,H=W<520?190:230,P={l:44,r:10,t:10,b:24},iw=
   $("hdOut").innerHTML=`<i class="hd-ln ring"></i>Outside the range (${out})`;
   return svg(W,H,"Weekly deals shared, with the 13-week average and its normal range",g)}
 
-/* ---------------- spaces ---------------- */
+/* Spaces */
 function barsInit(){$("hdRows").innerHTML=SP.map((p,i)=>`<div class="hd-row" data-i="${i}" role="button" tabindex="0"><span class="hd-nm">${esc(p[0])}</span><span class="hd-tr"><span class="hd-fl"></span></span><span class="hd-vl"></span></div>`).join("");
   $("hdRows").style.height=N*32+"px";$("hdRows").querySelectorAll(".hd-row").forEach(r=>{r.addEventListener("click",()=>pick(+r.dataset.i));r.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(+r.dataset.i)}})})}
 function bars(){const q=st.q,ord=[...Array(N).keys()].sort((a,b)=>cnt[q][b]-cnt[q][a]),mx=cnt[q][ord[0]];
@@ -253,7 +253,7 @@ function screener(){const s=st.q,S=snap(s),rows=SP.map((p,i)=>{const r=dl[i].sli
   $("hdScr").querySelectorAll("th button").forEach(b=>b.addEventListener("click",()=>{const c=b.dataset.s;if(st.sort===c)st.dir*=-1;else{st.sort=c;st.dir=c==="name"?1:-1}screener()}));
   $("hdScr").querySelectorAll("tbody tr").forEach(t=>t.addEventListener("click",()=>pick(+t.dataset.i)))}
 
-/* ---------------- member calls ---------------- */
+/* Member calls */
 function ratings(){const q=st.q,i=st.sel,y=Math.round(yesRate(q,i)*100);$("hdRsp").textContent=SP[i][0];$("hdSkn").textContent=SP[i][0];$("hdSkl").style.background=GC(i);
   const w=$("hdWaf");w.style.setProperty("--wc",GC(i));if(!w.children.length)w.innerHTML="<i></i>".repeat(100);[...w.children].forEach((c,k)=>{c.style.transitionDelay=reduce?"0s":k*6+"ms";c.classList.toggle("on",k<y)});
   tween($("hdYes"),y);$("hdAll").textContent=Math.round(yesAll(q)*100);
@@ -285,7 +285,7 @@ function surv(W){const S=snap(st.q),H=W<520?210:250,P={l:40,r:W<520?12:92,t:14,b
     g+=`<path class="hd-l ${cl[gi]}" d="${d}"/>`;if(last&&P.r>40)g+=`<text class="hd-lbl" x="${X(last)+6}" y="${Y(k.v[last])+4}">${nm[gi]}</text>`});
   return svg(W,H,"Share of deals that "+TY.ev.past+" over time, by member yes rate",g)}
 
-/* ---------------- wiring ---------------- */
+/* Wiring */
 const CH={flow,heat,rot,corr:corrC,cal,surv};
 function charts(){root.querySelectorAll(".hd-fig").forEach(f=>{const W=Math.max(260,Math.floor(f.clientWidth));f.innerHTML=CH[f.dataset.c](W)})}
 root.addEventListener("click",e=>{const t=e.target.closest("[data-i]");if(!t||t.closest("#hdRows,#hdScr,#hdProf"))return;if(t.dataset.q){stop();st.sel=+t.dataset.i;go(+t.dataset.q)}else pick(+t.dataset.i)});
@@ -300,7 +300,7 @@ $("hdPlay").addEventListener("click",()=>st.play?stop():start());
 $("hdSeason").addEventListener("input",e=>{stop();go(+e.target.value)});
 $("hdThr").addEventListener("input",e=>{stop();st.thr=+e.target.value;next()});
 root.addEventListener("keydown",e=>{if(/INPUT|BUTTON/.test(e.target.tagName)&&e.target.type!=="button")return;if(e.key==="ArrowRight"){e.preventDefault();stop();go(st.q+1)}if(e.key==="ArrowLeft"){e.preventDefault();stop();go(st.q-1)}});
-/* Dec 7: everything below waits until the dashboard is about to scroll into view, so /data opens without drawing every chart first. */
+/* Everything below waits until the dashboard is about to scroll into view, so /data opens without drawing every chart first. */
 function boot(){
 wheelInit();barsInit();$("hdPi").innerHTML=PLAY;render();
 let rw=0;const ro=new ResizeObserver(()=>{const w=root.clientWidth;if(w!==rw){rw=w;charts()}});ro.observe(root);live.push(ro);
@@ -318,6 +318,6 @@ host.appendChild(bar);
 bar.addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b||b.getAttribute("aria-pressed")==="true")return;
   bar.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));if(cur)cur();cur=mount(b.dataset.t)});
 cur=mount("venture");
-/* Dec 15: the member app opens this on its Data page and calls this when you leave the page. */
+/* The member app opens this on its Data page and calls this when you leave the page. */
 window.shDashStop=()=>{if(cur)cur();cur=null;bar.remove();window.shDashStop=null};
 })();

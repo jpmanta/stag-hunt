@@ -1,4 +1,4 @@
--- Dec 10, 2026 (Jonathan: "the cathedral first, then brick by brick"): deeper startup answers from /apply and the AI interview.
+-- Deeper startup answers from /apply and the AI interview.
 -- All optional, startup rounds only. Free text in the founder's words.
 ALTER TABLE applications ADD COLUMN specific_knowledge TEXT;  -- what they know about the problem that most people don't, and where it came from
 ALTER TABLE applications ADD COLUMN team TEXT;                -- co-founders, how long together, full-time or not

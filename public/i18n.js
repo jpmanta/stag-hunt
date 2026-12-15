@@ -1,4 +1,4 @@
-// Dec 7 (Jonathan: "make the entire site translatable in every language"). Reading help's Language:
+// Reading help's Language:
 // shows a public page in the reader's language with the site's own saved machine translations (/api/translate).
 // Only text that is on the page is sent. The members' app never loads this file. The choice is saved on this device.
 "use strict";
@@ -185,7 +185,7 @@
     document.querySelector("#i18n-bar [data-i18n-en]").onclick = () => set("en");
   }
 
-  // Dec 7 (Jonathan: "an easy way of making it toggleable", then "classier and cleaner… no old Apple browser stuff"):
+  //
   // a globe button bottom left, and the site's own language picker (white card, gold line, serif, search box) in place of
   // the device's list. Reading help's Language row opens the same picker. On phones it rises from the bottom.
   const icon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';

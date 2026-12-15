@@ -36,7 +36,7 @@ test("each file has one version number on every page", () => {
     }
 });
 
-// Dec 15: the fit-to-screen script reads the window width, so the phone line must come first.
+// The fit-to-screen script reads the window width, so the phone line must come first.
 // When it came after, iPhones measured a 980px desktop width and shrank pages to 80%.
 test("the phone viewport line comes before any script", () => {
   for (const [name, html] of pages) {

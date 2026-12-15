@@ -1,4 +1,4 @@
-// Hunt league and season awards (Dec 8, 2026; Jonathan: hunts against each other, team chess ratings, awards each season).
+// Hunt league and season awards.
 // Pure functions, so the tests can check them without a database.
 //
 // How hunts play: hunts never call the same deal, so they play board by board, like a chess team match.
@@ -7,7 +7,7 @@
 // both hunts' Elo ratings once, at the season's end (all matches in a season use the ratings from before it).
 // A season belongs to the year an outcome was confirmed, so a later confirmation never rewrites a past season.
 //
-// Awards are honors only: a mark on the page. No prizes and no money (claude/stag-list.md).
+// Awards are honors only: a mark on the page. No prizes and no money.
 import { rate, START, K } from "./rating.js";
 import { seasonStart, isUnicornPlus, RANK_AT } from "./game.js";
 

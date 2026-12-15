@@ -1,4 +1,4 @@
--- Dec 6: founder calls. The member who took an application's call offers a few times; the founder picks
+-- Founder calls. The member who took an application's call offers a few times; the founder picks
 -- one on a private link, and Stag Hunt's Google calendar makes the event with a Meet link and invites both.
 CREATE TABLE IF NOT EXISTS founder_calls (
   id             TEXT PRIMARY KEY,

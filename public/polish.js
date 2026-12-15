@@ -1,7 +1,7 @@
-/* Polish (Nov 26): mark the page once it has scrolled, so the header's hairline can fade in. */
+/* Polish: mark the page once it has scrolled, so the header's hairline can fade in. */
 (function(){var r=document.documentElement,f=function(){r.classList.toggle("scrolled",scrollY>8)};f();addEventListener("scroll",f,{passive:true});})();
 
-/* Dec 10 (Jonathan: "make sure all drop downs fit the themes"): native dropdown menus open in the browser's own
+/* Native dropdown menus open in the browser's own
    grey and blue and can't be styled, so each <select> on the public pages gets a cream, navy and gold menu.
    The real <select> stays in the form (hidden) and remains the source of truth: forms, validation and change
    events work as before. Keyboard: arrows, Home/End, Enter/Space, Escape, Tab and type-to-find. */
@@ -95,7 +95,7 @@
   var t; new MutationObserver(function () { clearTimeout(t); t = setTimeout(all, 40); }).observe(document.body, { childList: true, subtree: true });
 })();
 
-/* Dec 11: sliders fill gold up to the handle (style.css draws them). Keeps --p in step with the value;
+/* Sliders fill gold up to the handle (style.css draws them). Keeps --p in step with the value;
    pages that set it themselves (Pricing) still win, since they set it after each change. */
 (function () {
   function fill(r) { var lo = +r.min || 0, hi = r.max === "" ? 100 : +r.max, v = +r.value; r.style.setProperty("--p", ((v - lo) / ((hi - lo) || 1)) * 100 + "%"); }

@@ -1,4 +1,4 @@
--- Investor statements (Nov 19). Anyone can make an account, so deals go only to people who
+-- Investor statements. Anyone can make an account, so deals go only to people who
 -- have said, in writing, that they are accredited and will keep deals confidential.
 -- Every statement is kept as it was made, word for word, and can never be edited or deleted.
 CREATE TABLE investor_statements (

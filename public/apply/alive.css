@@ -1,4 +1,4 @@
-/* Dec 14: the apply form answers back (public/apply/alive.js). Gold only, no navy fills. */
+/* The apply form answers back (public/apply/alive.js). Gold only, no navy fills. */
 
 /* A small gold check beside the label of every answered question. */
 .applypage .cform .aok > label:not(.check)::after{content:"";display:inline-block;width:17px;height:17px;margin-left:9px;vertical-align:-2px;

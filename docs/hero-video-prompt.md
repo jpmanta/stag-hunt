@@ -1,8 +1,6 @@
 # Homepage film prompt
 
-The prompt for the film at the top of the homepage (`public/video/hero.mp4`). Keep it here so the film can be made again.
-
-Dec 13, 2026: the film left the homepage on Dec 3, and its web files left public/video/ on Dec 7. This prompt stays so the film can be made again.
+The prompt for the homepage film. The film is no longer on the site; the prompt is kept so it can be made again.
 
 A single unbroken journey through the stag hunt across history and across the world. No dialogue. Anamorphic lens, 65mm film look with fine grain, natural motivated light only.
 

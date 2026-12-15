@@ -1,4 +1,4 @@
--- Founder filters (Dec 5, Jonathan: members browse applications by sector folder and filter like a VC screens).
+-- Founder filters.
 -- New questions on /apply. All optional at the database level; the form asks for all but school.
 ALTER TABLE applications ADD COLUMN stage TEXT;            -- idea | pre_seed | seed | series_a | later (STAGES)
 ALTER TABLE applications ADD COLUMN region TEXT;           -- REGIONS keys

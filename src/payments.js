@@ -1,4 +1,4 @@
-// Payments for the admin page (Dec 8, 2026). Reads Stripe directly; nothing is stored in D1.
+// Payments for the admin page. Reads Stripe directly; nothing is stored in D1.
 // Needs the secret STRIPE_SECRET_KEY: a restricted, read-only Stripe key (rk_live_...) with Read on
 // Charges, Customers, Invoices, Products, Prices, Subscriptions and Balance. Without it the page says how to connect.
 // Weeks run Monday to Sunday, Eastern time. Money is in cents until the page formats it.

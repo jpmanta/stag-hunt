@@ -1,9 +1,9 @@
-// The page a founder opens from a "pick a time" email (Dec 6). They pick one of the times the member
+// The page a founder opens from a "pick a time" email. They pick one of the times the member
 // offered, or say none work. Booking makes a Google Calendar invite with a Meet link for both of them.
 // Times show in this browser's own time zone. Looks: the gold-line cards of the homepage (styles in index.html).
 "use strict";
 (function () {
-  // Dec 11: our own "are you sure" sheet (style.css .sheet), in place of the browser's grey confirm box.
+  // Our own "are you sure" sheet (style.css .sheet), in place of the browser's grey confirm box.
   function askSheet(text, ok, cancel) {
     return new Promise((done) => {
       const w = document.createElement("div"); w.className = "sheetwrap"; w.style.zIndex = "1000";

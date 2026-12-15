@@ -1,10 +1,9 @@
 // The Game, chapters one to three: the interactive figures (the payoff table, the two belief charts and the group-size chart).
-// Loaded by /learn/the-game/, /learn/the-proof/ and /learn/why-groups-settle/. The homepage no longer loads this file.
-// (The old homepage board animation lived here until Dec 7, 2026; nothing showed it any more. A copy is in backups/2026-12-07-deep-clean/.)
+// Loaded by /learn/the-game/, /learn/the-proof/ and /learn/why-groups-settle/.
 "use strict";
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-/* =========================================================== the payoff lab */
+/* The payoff lab */
 (function lab() {
   const st = { S: 4, H: 1, L: 0, p: 0.5 };
   // Each page can set its own starting values on the sliders

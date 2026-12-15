@@ -1,4 +1,4 @@
--- Data collection (Dec 3, Jonathan: lock in the data collection). Cleaner facts on every deal and call, so the record
+-- Data collection. Cleaner facts on every deal and call, so the record
 -- can be counted: stage, region and a fixed sector list on deals; an optional pass reason on a no; an optional investor
 -- type and years investing on each account; and when the sharer was last asked how a deal turned out.
 -- Collection only. Nothing here is shared or sold; consent and any export stay on the data-sale branch, whose

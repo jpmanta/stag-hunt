@@ -2,7 +2,7 @@
 // Public pages can be read by ElevenLabs voices (/api/voice); the members' app uses only the device's own voice,
 // so deals and calls never leave the device.
 "use strict";
-// Dec 14: Chrome cancels a page cross-fade when the reader scrolls or resizes mid-change, and reports it as an error.
+// Chrome cancels a page cross-fade when the reader scrolls or resizes mid-change, and reports it as an error.
 // The page is fine either way, so the cancelled fade is caught here.
 for (const ev of ["pageswap", "pagereveal"]) addEventListener(ev, (e) => {
   const t = e.viewTransition; if (t) for (const p of [t.ready, t.finished, t.updateCallbackDone]) if (p) p.catch(() => {});
@@ -26,14 +26,14 @@ for (const ev of ["pageswap", "pagereveal"]) addEventListener(ev, (e) => {
   }
   const TINTS = { none: "", turquoise: "#BFE4E4", blue: "#C8DAFF", green: "#D3EFC8", yellow: "#FFF0A6", peach: "#FFD9BD", rose: "#FFD0DC", lilac: "#E3D5FA", grey: "#D6D6D6" };
   apply();
-  // Dec 7: Calm motion also skips the cross-fade between pages.
+  // Calm motion also skips the cross-fade between pages.
   addEventListener("pagereveal", (e) => { if (prefs.calm) e.viewTransition?.skipTransition(); });
   addEventListener("pageswap", (e) => { if (prefs.calm) e.viewTransition?.skipTransition(); });
 
   const inApp = location.pathname === "/app" || location.pathname.startsWith("/app/");
-  // Dec 7: public pages can be shown in other languages (i18n.js). The members' app stays out of it.
+  // Public pages can be shown in other languages (i18n.js). The members' app stays out of it.
   if (!inApp) { const s = document.createElement("script"); s.src = "/i18n.js?v=6"; document.head.appendChild(s); }
-  // Dec 14: "Report a problem", on every page (report.js).
+  // "Report a problem", on every page (report.js).
   { const s = document.createElement("script"); s.src = "/report.js?v=1"; s.defer = true; document.head.appendChild(s); }
   const curLang = () => window.SHi18n?.lang() || "en";
   const changed = () => Object.keys(prefs).some((k) => k !== "voice" && k !== "rate" && k !== "lang" && prefs[k] !== undefined && prefs[k] !== DEFAULTS[k] && prefs[k] !== false);
@@ -122,14 +122,14 @@ for (const ev of ["pageswap", "pagereveal"]) addEventListener(ev, (e) => {
     });
   }
 
-  // ---------- Voices ----------
+  // Voices
   let cloud = [], cloudLangs = ["en"], voicesLoaded = false;
   // Five studio voices on public pages; the app (or a page with studio voices off) reads in the device's own voice.
   async function loadVoices() {
     const sel = document.getElementById("a11y-voice");
     if (!inApp && !voicesLoaded) { try { const r = await fetch("/api/voices"); if (r.ok) { const j = await r.json(); cloud = j.voices || []; cloudLangs = j.langs || ["en"]; } } catch {} }
     voicesLoaded = true;
-    const box = sel.closest(".cs") || sel; sel.hidden = box.previousElementSibling.hidden = !cloud.length;   // Dec 10: the themed dropdown wraps the select
+    const box = sel.closest(".cs") || sel; sel.hidden = box.previousElementSibling.hidden = !cloud.length;   // The themed dropdown wraps the select
     sel.innerHTML = cloud.map((v) => `<option value="cloud:${v.key}">${v.name}</option>`).join("");
     const want = get("voice");
     sel.value = cloud.some((v) => "cloud:" + v.key === want) ? want : cloud.length ? "cloud:" + cloud[0].key : "";
@@ -142,7 +142,7 @@ for (const ev of ["pageswap", "pagereveal"]) addEventListener(ev, (e) => {
     if (inApp && !sel.nextElementSibling?.classList.contains("hint")) sel.insertAdjacentHTML("afterend", '<p class="hint">In the app, pages are read in your device\'s own voice, so deals never leave it.</p>');
   }
 
-  // ---------- Reading aloud ----------
+  // Reading aloud
   const BLOCKS = "h1,h2,h3,h4,p,li,blockquote,figcaption,dt,dd,td,.notice,.empty .et";
   const Reader = (() => {
     let queue = [], i = 0, playing = false, paused = false, audio = null, current = null, token = 0;

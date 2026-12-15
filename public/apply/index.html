@@ -16,13 +16,13 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <link rel="stylesheet" href="/style.css?v=1798500006"><link rel="stylesheet" href="/a11y.css?v=1798500004"><script src="/a11y.js?v=1798500002"></script>
 <link rel="stylesheet" href="/home.css?v=1798500003"><link rel="stylesheet" href="/polish.css?v=11"><script src="/polish.js?v=3" defer></script>
 <link rel="stylesheet" href="/apply/alive.css?v=1"><script src="/apply/alive.js?v=1" defer></script>
-<script>/* Dec 11: shown inside a firm's own site (?embed=1): no Stag Hunt header, intro or footer, and the frame
+<script>/* Shown inside a firm's own site (?embed=1): no Stag Hunt header, intro or footer, and the frame
    tells the firm's page how tall it is, so it never scrolls inside itself. */
 if (new URLSearchParams(location.search).get("embed") === "1" && window.parent !== window) document.documentElement.classList.add("embed", "hideform");</script>
 <style>
 html.embed header, html.embed footer, html.embed .crest, html.embed .learn-h1, html.embed .asub, html.embed .steps3, html.embed .stnote, html.embed #firmbox .aprep-h { display: none !important; }
 html.embed body { background: transparent; }
-/* Dec 11 (Jonathan: "just press this link to pitch"): inside a firm's site, one button. The form appears once the
+/* Inside a firm's site, one button. The form appears once the
    interview fills it in, or when the founder chooses to type. */
 html.embed #firmbox, html.embed .ready, html.embed #talk .aprep-h, html.embed #tintro, html.embed .marg, html.embed .belief, html.embed #a11y-toggle, html.embed #i18n-globe { display: none !important; }
 html.embed body.learnpage main.applypage #talk.aprep { border: 0 !important; background: transparent !important; padding-top: 0 !important; margin-top: 0 !important; text-align: center !important; }
@@ -31,7 +31,7 @@ html.embed.hideform #aform { display: none; }
 html.embed.hideform .typeit { display: block; text-align: center; margin: 4px 0 0; }
 html.embed main.applypage { padding-top: 8px; padding-bottom: 8px; }
 .embedfoot { display: none; }
-/* Dec 14: the email door. While gated, only the door shows; afterwards the door is gone. */
+/* The email door. While gated, only the door shows; afterwards it is hidden. */
 html.gated #talk, html.gated #consent, html.gated .typeit, html.gated .ready, html.gated #aform { display: none !important; }
 html:not(.gated) #gate { display: none !important; }
 .gate .gaterow { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
@@ -41,7 +41,7 @@ html:not(.gated) #gate { display: none !important; }
 .gate .g-mine { margin: 6px 0 0; font-size: .92em; }
 .againbox { border: 1px solid #B08D3E; border-radius: 10px; padding: 18px 20px; margin: 0 0 24px; background: var(--panel); }
 .againbox .aprep-h { text-align: center; }
-/* Dec 15: the three boxes every founder ticks before the interview or the form. */
+/* The three boxes every founder ticks before the interview or the form. */
 .consent .aprep-h { text-align: center; }
 .consent .cnda { text-align: center; margin: 0 0 14px; }
 .consent .cdata { margin: 12px 0 0 34px; }
@@ -77,7 +77,7 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
 </section>
 <script src="/apply/gate.js?v=2"></script>
 <script>
-/* Dec 14 (Jonathan: "reapply, like with seasons"): /apply/?again=<id> fills the form from the founder's last
+/* /apply/?again=<id> fills the form from the founder's last
    application and asks one new question, what's changed. The server checks the earlier one is theirs. */
 document.addEventListener("sh-pass", async () => {
   const again = new URLSearchParams(location.search).get("again");
@@ -108,7 +108,7 @@ document.addEventListener("sh-pass", async () => {
 <p class="cmsg" id="c-msg" role="status"></p>
 </section>
 <script>
-/* Dec 15 (Jonathan): (a) and (b) are required before the interview starts or the form sends. Since Dec 15, ~12:40 AM ET,
+/* (a) and (b) are required before the interview starts or the form sends.
    Stag Hunt Data is a condition of applying (a plain note, no box). */
 window.shConsent = () => ({ consent_sharing: document.getElementById("c-share").checked, consent_standard: document.getElementById("c-std").checked });
 window.shConsentOk = () => { const c = window.shConsent(); if (c.consent_sharing && c.consent_standard) { document.getElementById("c-msg").textContent = ""; return true; }
@@ -170,7 +170,7 @@ document.addEventListener("change", (e) => { if (e.target.closest && e.target.cl
   let conv = null, ivId = null;
   const say = (t, err) => { note.textContent = t; note.className = "ahint" + (err ? " err" : ""); };
   const idle = (label) => { conv = null; now.hidden = true; delete now.dataset.mode; go.disabled = false; go.textContent = label; };
-  // Dec 14: the wave follows the real sound, the interviewer's voice while it speaks and the founder's while it listens.
+  // The wave follows the real sound, the interviewer's voice while it speaks and the founder's while it listens.
   const bars = [...now.querySelectorAll(".twave i")], shape = [0.55, 0.85, 1, 0.8, 0.6];
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   let lvl = bars.map(() => 0);
@@ -212,8 +212,8 @@ document.addEventListener("change", (e) => { if (e.target.closest && e.target.cl
     if (!window.shConsentOk()) return;
     go.disabled = true; now.hidden = false; st.textContent = "Connecting"; say("Allow the microphone when your browser asks.");
     try {
-      const fs = new URLSearchParams(location.search).get("firm");   // Dec 11: the interviewer speaks for the firm
-      const ag = new URLSearchParams(location.search).get("again");   // Dec 14: applying again, the interviewer asks what's changed
+      const fs = new URLSearchParams(location.search).get("firm");   // The interviewer speaks for the firm
+      const ag = new URLSearchParams(location.search).get("again");   // Applying again, the interviewer asks what's changed
       const r = await fetch("/api/interview" + (fs && /^[a-z0-9-]{1,40}$/.test(fs) ? "?firm=" + fs : ag && /^[0-9a-f-]{36}$/.test(ag) ? "?again=" + ag : ""), { method: "POST", headers: { "Content-Type": "application/json", "X-Founder-Pass": window.shPass || "" }, body: JSON.stringify(window.shConsent()) });
       if (r.status === 401) { window.shNeedEmail(); throw new Error("Confirm your email first."); }
       const d = await r.json().catch(() => ({}));
@@ -221,11 +221,11 @@ document.addEventListener("change", (e) => { if (e.target.closest && e.target.cl
       ivId = d.id;
       const { Conversation } = await import("https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.42.1/+esm");
       let cid = null, closed = false;
-      // Dec 14: WebRTC first (stronger echo cancellation and noise removal, so the interviewer stops less when it
+      // WebRTC first (stronger echo cancellation and noise removal, so the interviewer stops less when it
       // hears itself or the room); the older websocket link if WebRTC can't connect.
       const opts = {
         dynamicVariables: d.vars || undefined,
-        // Dec 11: the interviewer can't hang up (a stray hang-up cut 1 in 25 interviews short). After its closing line it
+        // The interviewer can't hang up (a stray hang-up cut 1 in 25 interviews short). After its closing line it
         // calls this, and the page points to I'm done. Anything the founder says next puts the usual line back.
         clientTools: { show_done_button: () => { closed = true; say("All set. Tap I'm done to see your form and send it."); go.focus(); return "ok"; } },
         onMessage: ({ source }) => { if (source === "user" && closed) { closed = false; say("Speak naturally. Tap I'm done whenever you've finished."); } },
@@ -250,14 +250,14 @@ document.addEventListener("change", (e) => { if (e.target.closest && e.target.cl
     }
   };
 })();
-// Dec 10: opened through a firm's link (staghunts.com/f/<name>). Name the firm and offer the box.
+// Opened through a firm's link (staghunts.com/f/<name>). Name the firm and offer the box.
 (function () {
   const slug = new URLSearchParams(location.search).get("firm");
   if (!slug || !/^[a-z0-9-]{1,40}$/.test(slug)) return;
   fetch("/api/firm-link/" + slug).then((r) => (r.ok ? r.json() : null)).then((d) => {
     if (!d) return;
     window.shFirm = d.slug;
-    // Dec 11: a firm that invests in one kind of raise: that kind is set and the question is gone.
+    // A firm that invests in one kind of raise: that kind is set and the question is gone.
     const kind = document.getElementById("a-kind"), kinds = d.deal_types || [];
     if (kind && kinds.length) {
       [...kind.options].forEach((o) => { if (!kinds.includes(o.value)) o.remove(); });
@@ -269,13 +269,13 @@ document.addEventListener("change", (e) => { if (e.target.closest && e.target.cl
     }
     document.querySelectorAll("[data-firm]").forEach((el) => (el.textContent = d.name));
     document.getElementById("firmbox").hidden = false; document.getElementById("firmconsent").hidden = false;
-    // Dec 15: on a firm's link the pitch goes to that firm only, so box (a) says so.
+    // On a firm's link the pitch goes to that firm only, so box (a) says so.
     document.getElementById("c-share-t").textContent = "I understand my pitch goes only to " + d.name + ", and not to Stag Hunt members.";
     const tn = document.getElementById("tnote");
     if (tn) tn.innerHTML = "About ten minutes, out loud. It fills in your pitch, and you check it before sending. By starting, you agree to be recorded. Only " + d.name.replace(/[<>&"]/g, "") + " and Stag Hunt's admins hear it and read it. <a href=\"/privacy/\" target=\"_blank\" rel=\"noopener\">How we handle it</a>";
   }).catch(() => {});
 })();
-// Dec 11: inside a firm's site, keep the frame as tall as the page.
+// Inside a firm's site, keep the frame as tall as the page.
 (function () {
   if (!document.documentElement.classList.contains("embed")) return;
   let last = 0;
@@ -311,7 +311,7 @@ document.getElementById("aform").addEventListener("submit", async (e) => {
 </script>
 <style>.applypage label.check[hidden],.applypage [hidden]{display:none!important}</style>
 <script>
-/* Dec 10 (Jonathan: "do it for anything raising private capital"): startup questions show only for startup rounds.
+/* Startup questions show only for startup rounds.
    Hidden fields are skipped by the required check above and by the server. */
 (function () {
   const f = document.getElementById("aform"), kind = document.getElementById("a-kind"); if (!f || !kind) return;
@@ -323,7 +323,7 @@ document.getElementById("aform").addEventListener("submit", async (e) => {
               "a-one_liner": ["What does it do?", "What is it?"],
               "a-region": ["Where is the company based?", "Where is it based?"],
               "a-valuation_cap": ["Price (valuation cap)", "Key terms (price, rate or fees)"] };
-  // Dec 10 (Jonathan: "make sure this is changed [for] all types"): examples and notes fit the raise type too.
+  // Examples and notes fit the raise type too.
   const P = { "a-company": ["Acme Robotics", "Maple Street Apartments"], "a-one_liner": ["Explain it like you would to a friend", "Explain it like you would to a friend"],
               "a-next_goal": ["The milestone you're chasing now: 10 paying hospitals", "The milestone you're chasing now: close the purchase by March"],
               "a-valuation_cap": ["$12M post", "8% preferred return, 5-year hold"], "a-raise_amount": ["$1.5M", "$4M"], "a-website": ["acme.com", "maplestreetapts.com"] };

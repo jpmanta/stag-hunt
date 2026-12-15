@@ -1,4 +1,4 @@
-/* Dec 14 (Jonathan: "fun names", "Yes, the moon names"): founder seasons are named for their full moons, with the
+/* Founder seasons are named for their full moons, with the
    homepage dial's own icons: Winter is the Wolf Moon, Spring the Flower Moon, Summer the Buck Moon (when stags grow
    their antlers) and Fall the Hunter's Moon. The stored season stays "Fall 2026"; only the label changes.
    Used by /apply/mine and the members' app. */
