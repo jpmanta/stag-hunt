@@ -261,7 +261,7 @@ input[type=range]{border:0!important;box-shadow:none!important;background:none}
 /* custom dropdowns */
 .cs{position:relative;display:block}
 .cs.inline{display:inline-block;min-width:160px;vertical-align:middle}
-.cs-native{position:absolute!important;opacity:0;pointer-events:none;width:1px!important;height:1px!important;left:0;bottom:0}
+.cs-native{position:absolute!important;opacity:0;visibility:hidden;pointer-events:none;width:1px!important;height:1px!important;min-width:0!important;padding:0!important;border:0!important;left:0;bottom:0}
 .cs-btn{width:100%;display:block;text-align:left;font:400 15.5px/1.4 var(--sans);color:var(--fg);padding:11px 40px 11px 13px;border:1px solid var(--line);border-radius:8px;cursor:pointer;
   background:var(--field) var(--chev) no-repeat right 14px center/11px 8px;
   transition:border-color .15s,box-shadow .15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
