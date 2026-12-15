@@ -43,13 +43,15 @@ body.pub main .card.auth .btn:hover{transform:translateY(-2px);box-shadow:0 8px 
       <div class="msg err" id="pkmsg" role="alert"></div>
       <label for="email" class="sr">Email address</label>
       <input id="email" type="email" autocomplete="email webauthn" inputmode="email" required placeholder="you@example.com">
+      <div id="ts" style="display:flex;justify-content:center"></div>
+      <p class="small" id="tsnote" role="status" hidden style="text-align:center;margin:0 0 10px">Tick the box above to show you're a person, then tap the button.</p>
       <button class="btn block" id="send" type="submit">Email me a sign-in link</button>
       <div class="msg err" id="msg1" role="alert"></div>
       <div id="gwrap" hidden><div class="or"><span>or</span></div>
       <a class="btn block gbtn" id="google" href="/api/auth/google"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59A14.5 14.5 0 0 1 9.5 24c0-1.59.28-3.14.76-4.59l-7.98-6.19A23.94 23.94 0 0 0 0 24c0 3.77.9 7.35 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></a></div>
       <p class="legal-agree">By signing in you agree to the <a href="/terms/">Terms</a> and <a href="/privacy/">Privacy Policy</a>.<br>New here? Enter your email and you're in.</p>
       <p class="legal-agree"><a href="/apply/mine/">Applied as a founder? See your applications</a></p>
-    <div id="ts" style="display:flex;justify-content:center;margin-top:12px"></div></form>
+    </form>
     <form id="step-code" hidden>
       <div class="tag">Check your inbox</div>
       <h2 style="margin:10px 0 6px">Tap the link in your email</h2>
@@ -117,14 +119,22 @@ async function post(path, body) {
 async function sendCode() {
   $("msg1").textContent = ""; $("msg2").textContent = "";
   $("send").disabled = true; $("send").textContent = "Sending…";
-  for (let i = 0; i < 20 && tsId != null && !tsToken; i++) await new Promise((ok) => setTimeout(ok, 200));   // give the bot check up to 4s
+  // Dec 15 (a new member on a phone couldn't join): the check could still be loading when they tapped, which sent no token
+  // and dead-ended them. Wait for it (up to 10s) unless it failed to load or is waiting for them to tick its box.
+  for (let i = 0; i < 50 && !tsToken && !tsDead && !tsAsk; i++) await new Promise((ok) => setTimeout(ok, 200));
+  if (tsAsk && !tsToken) {
+    $("send").disabled = false; $("send").textContent = "Email me a sign-in link";
+    $("tsnote").hidden = false; $("ts").scrollIntoView({ block: "center", behavior: "smooth" }); return;
+  }
   const r = await post("/api/auth/request", { email, ts: tsToken });
   try { if (window.turnstile && tsId != null) { turnstile.reset(tsId); tsToken = ""; } } catch {}
   $("send").disabled = false; $("send").textContent = "Email me a sign-in link";
   if (r.ok) { $("sent-to").textContent = email; $("step-email").hidden = true; $("step-code").hidden = false; $("code").value = ""; $("code").focus(); return; }
   const m = r.data.error === "invalid_email" ? "That doesn't look like an email address."
           : r.data.error === "too_soon" ? "Please wait " + r.data.retry_after + "s before requesting another code."
+          : r.data.error === "bot_check" ? botMsg()
           : r.data.message || "Something went wrong. Try again in a moment.";
+  if (r.data.error === "bot_check") tsRetry();
   ($("step-code").hidden ? $("msg1") : $("msg2")).textContent = m;
 }
 $("step-email").addEventListener("submit", e => { e.preventDefault(); email = $("email").value.trim(); sendCode(); });
@@ -176,9 +186,22 @@ if (!/StagHuntApp/.test(navigator.userAgent)) fetch("/api/auth/config").then(r =
 </script>
 <script>
 /* Dec 7: Cloudflare's bot check for new accounts. Usually invisible; a box shows only when Cloudflare is unsure. */
-let tsToken = "", tsId = null;
-window.tsReady = function () { try { tsId = turnstile.render("#ts", { sitekey: "0x4AAAAAAGlC-FgkR__Qdsn9", appearance: "interaction-only", callback: (t) => { tsToken = t; }, "expired-callback": () => { tsToken = ""; } }); } catch {} };
+let tsToken = "", tsId = null, tsDead = false, tsAsk = false;
+const TS_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=tsReady";
+window.tsReady = function () { try { tsDead = false; tsId = turnstile.render("#ts", { sitekey: "0x4AAAAAAGlC-FgkR__Qdsn9", appearance: "interaction-only",
+  callback: (t) => { tsToken = t; tsAsk = false; $("tsnote").hidden = true; $("ts").style.margin = ""; },
+  "expired-callback": () => { tsToken = ""; },
+  // Dec 15: when Cloudflare wants a tick, the box shows right above the button (it used to sit under the legal lines, where the floating buttons covered it on phones)
+  "before-interactive-callback": () => { tsAsk = true; $("ts").style.margin = "2px 0 10px"; },
+  "error-callback": () => { tsDead = true; } }); } catch { tsDead = true; } };
+// If the check didn't load (a content blocker, a dropped connection), load it again rather than asking for a page refresh
+function tsRetry() {
+  if (window.turnstile && tsId != null) return;
+  const s = document.createElement("script"); s.src = TS_SRC; s.async = true; s.onerror = () => { tsDead = true; }; document.head.appendChild(s);
+}
+const botMsg = () => "We couldn't run the quick check that you're a person. Tap the button again. If it keeps happening, turn off any content blocker for this page" +
+  ($("gwrap").hidden ? "." : ", or use Continue with Google.");
 </script>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=tsReady" async defer></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=tsReady" async defer onerror="tsDead = true"></script>
 </body>
 </html>
