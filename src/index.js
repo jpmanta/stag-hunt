@@ -1641,6 +1641,9 @@ async function applyFounder(request, env, ctx) {
   if (iv ? a.video_url && !/^https:\/\//i.test(a.video_url) : !a.video_url || !/^https:\/\//i.test(a.video_url)) bad("Add a link to your one-minute video.");
   if (a.deck_url && !/^https:\/\//i.test(a.deck_url)) bad("The deck link should start with https://");
   if (b.meets_standard !== true) bad("Confirm the company meets our standard.");
+  // Dec 15 (Jonathan): the three boxes at the top of /apply. (a) and (b) are required; (c), Stag Hunt Data, is optional.
+  if (b.consent_sharing !== true || b.consent_standard !== true) bad(CONSENT_MISSING, "consent_missing");
+  Object.assign(a, consentRow(b));
   // Dec 14: one application per company per Hunting Season (src/season.js), like a YC batch but with no deadline.
   a.season = seasonOf(now());
   const dup = await env.DB.prepare(`SELECT 1 FROM applications a WHERE (a.founder_email = ? OR a.id IN (SELECT application_id FROM app_founders WHERE email = ?)) AND lower(a.company) = lower(?) AND a.status != 'replaced' AND (a.season = ? OR (a.season IS NULL AND a.created_at > ?))`)
@@ -3308,9 +3311,19 @@ async function interviewAvailable(env) {
     FROM interviews WHERE created_at >= ?1`).bind(monthStart, now() - 900).first()).s;
   return spent + INTERVIEW_HOLD_USD <= Number(env.INTERVIEW_BUDGET_USD || 0);
 }
+// Dec 15 (Jonathan): before the interview or the typed form, a founder ticks (a) how their pitch is shared and
+// (b) the build-not-extract standard, both required, and may tick (c) to be included in Stag Hunt Data. Each answer
+// is kept with the time it was given; an unticked (c) is kept as a "no" with its time and blocks nothing.
+const CONSENT_MISSING = "Tick the first two boxes under Before you start.";
+function consentRow(b) {
+  const t = now();
+  return { consent_sharing_at: t, consent_standard_at: t, data_ok: b.data_include === true ? 1 : 0, data_ok_at: t };
+}
 async function startInterview(request, env, ctx) {
   const ip = clientIp(request);
   if (!(await founderEmail(request, env))) return NEED_EMAIL();   // Dec 14: no interview (or credits spent) without a confirmed email
+  const cb = (await readJson(request)) || {};
+  if (cb.consent_sharing !== true || cb.consent_standard !== true) return json({ error: "consent_missing", message: CONSENT_MISSING }, 400);
   if (!(await interviewAvailable(env))) return json({ error: "unavailable", message: "The interviewer is resting for now. The form below works the same." }, 503);
   if (!(await allow(env, `interview:${ip}`, 2, 3600))) return json({ error: "rate_limited", message: "You've started two interviews in the last hour. Use the form below, or try again later." }, 429);
   // Dec 14: a WebRTC token too (Jonathan's test call: the interviewer stopped mid-question when it heard its own
@@ -3322,8 +3335,9 @@ async function startInterview(request, env, ctx) {
   if (!signed_url) ctx.waitUntil(interviewAlert(env, "elevenlabs"));
   if (!signed_url) return json({ error: "unavailable", message: "The interviewer isn't answering right now. The form below works the same." }, 503);
   const id = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO interviews (id, ip_hash, cost_usd, created_at) VALUES (?, ?, ?, ?)")
-    .bind(id, await sha256("iv:" + ip), INTERVIEW_HOLD_USD, now()).run();
+  const c = consentRow(cb);
+  await env.DB.prepare("INSERT INTO interviews (id, ip_hash, cost_usd, created_at, consent_sharing_at, consent_standard_at, data_ok, data_ok_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(id, await sha256("iv:" + ip), INTERVIEW_HOLD_USD, now(), c.consent_sharing_at, c.consent_standard_at, c.data_ok, c.data_ok_at).run();
   // Dec 11: on a firm's link the interviewer speaks for that firm and skips the raise-type question when the firm
   // invests in one kind only. The page passes these on; only an approved firm's own name and kinds are used.
   const slug = new URL(request.url).searchParams.get("firm");
