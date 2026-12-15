@@ -32,7 +32,7 @@ html.embed.hideform .typeit { display: block; text-align: center; margin: 4px 0 
 html.embed main.applypage { padding-top: 8px; padding-bottom: 8px; }
 .embedfoot { display: none; }
 /* Dec 14: the email door. While gated, only the door shows; afterwards the door is gone. */
-html.gated #talk, html.gated .typeit, html.gated .ready, html.gated #aform { display: none !important; }
+html.gated #talk, html.gated #consent, html.gated .typeit, html.gated .ready, html.gated #aform { display: none !important; }
 html:not(.gated) #gate { display: none !important; }
 .gate .gaterow { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
 .gate .gaterow input { flex: 1 1 240px; max-width: 320px; height: 52px; box-sizing: border-box; margin: 0 !important; }
@@ -41,6 +41,12 @@ html:not(.gated) #gate { display: none !important; }
 .gate .g-mine { margin: 6px 0 0; font-size: .92em; }
 .againbox { border: 1px solid #B08D3E; border-radius: 10px; padding: 18px 20px; margin: 0 0 24px; background: var(--panel); }
 .againbox .aprep-h { text-align: center; }
+/* Dec 15: the three boxes every founder ticks before the interview or the form. */
+.consent .aprep-h { text-align: center; }
+.consent .cnda { text-align: center; margin: 0 0 14px; }
+.applypage .consent label.check { display: flex !important; align-items: flex-start; gap: 14px; font: 400 19px/1.5 var(--serif) !important; color: var(--fg) !important; text-transform: none !important; letter-spacing: 0 !important; margin: 12px 0; text-align: left; }
+.applypage .consent label.check input { width: 20px !important; height: 20px !important; flex: none; margin: 4px 0 0 !important; cursor: pointer; }
+.consent .cmsg { margin: 8px 0 0; }
 .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 html.embed .embedfoot { display: block; text-align: center; font-size: .85em; opacity: .7; margin: 24px 0 8px; }
 </style>
@@ -92,6 +98,22 @@ document.addEventListener("sh-pass", async () => {
 });
 </script>
 <script>document.addEventListener("sh-pass", (e) => { const fill = () => { const em = document.getElementById("a-founder_email"); if (em) { em.value = e.detail.email; em.readOnly = true; } }; document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", fill) : fill(); });</script>
+<section class="aprep consent" id="consent">
+<p class="aprep-h">Before you start</p>
+<p class="ahint cnda">Investors don't sign NDAs, so don't share anything truly confidential.</p>
+<label class="check"><input type="checkbox" id="c-share" required><span id="c-share-t">I understand how my pitch is shared: only accredited members whose check size fits my round see it, only the member who takes my call and Stag Hunt's admins see my email, and if a member shares my company with the group, my answers become part of that deal's record.</span></label>
+<label class="check"><input type="checkbox" id="c-std" required><span>My company builds rather than extracts, and operates honestly.</span></label>
+<label class="check"><input type="checkbox" id="c-data"><span>Include my company in Stag Hunt Data, which sells anonymous, group-wide counts to subscribers. Optional.</span></label>
+<p class="cmsg" id="c-msg" role="status"></p>
+</section>
+<script>
+/* Dec 15 (Jonathan): (a) and (b) are required before the interview starts or the form sends; (c) is optional. */
+window.shConsent = () => ({ consent_sharing: document.getElementById("c-share").checked, consent_standard: document.getElementById("c-std").checked, data_include: document.getElementById("c-data").checked });
+window.shConsentOk = () => { const c = window.shConsent(); if (c.consent_sharing && c.consent_standard) { document.getElementById("c-msg").textContent = ""; return true; }
+  const m = document.getElementById("c-msg"); m.textContent = "Tick the first two boxes under Before you start."; m.className = "cmsg err";
+  const box = document.getElementById(c.consent_sharing ? "c-std" : "c-share"); box.scrollIntoView({ block: "center", behavior: "smooth" }); box.focus({ preventScroll: true }); return false; };
+document.addEventListener("change", (e) => { if (e.target.closest && e.target.closest("#consent")) { const c = window.shConsent(); if (c.consent_sharing && c.consent_standard) document.getElementById("c-msg").textContent = ""; } });
+</script>
 <section class="aprep talk" id="talk" hidden>
 <p class="aprep-h">Or just talk</p>
 <p id="tintro">Pitch out loud to our AI interviewer in about 10 minutes. It fills in the form, and you check it before sending. No video needed.</p>
@@ -185,11 +207,12 @@ document.addEventListener("sh-pass", async () => {
   }
   go.onclick = async () => {
     if (conv) { go.disabled = true; return conv.endSession(); }
+    if (!window.shConsentOk()) return;
     go.disabled = true; now.hidden = false; st.textContent = "Connecting"; say("Allow the microphone when your browser asks.");
     try {
       const fs = new URLSearchParams(location.search).get("firm");   // Dec 11: the interviewer speaks for the firm
       const ag = new URLSearchParams(location.search).get("again");   // Dec 14: applying again, the interviewer asks what's changed
-      const r = await fetch("/api/interview" + (fs && /^[a-z0-9-]{1,40}$/.test(fs) ? "?firm=" + fs : ag && /^[0-9a-f-]{36}$/.test(ag) ? "?again=" + ag : ""), { method: "POST", headers: { "X-Founder-Pass": window.shPass || "" } });
+      const r = await fetch("/api/interview" + (fs && /^[a-z0-9-]{1,40}$/.test(fs) ? "?firm=" + fs : ag && /^[0-9a-f-]{36}$/.test(ag) ? "?again=" + ag : ""), { method: "POST", headers: { "Content-Type": "application/json", "X-Founder-Pass": window.shPass || "" }, body: JSON.stringify(window.shConsent()) });
       if (r.status === 401) { window.shNeedEmail(); throw new Error("Confirm your email first."); }
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.message || "The interviewer isn't available. The form below works the same.");
@@ -244,6 +267,8 @@ document.addEventListener("sh-pass", async () => {
     }
     document.querySelectorAll("[data-firm]").forEach((el) => (el.textContent = d.name));
     document.getElementById("firmbox").hidden = false; document.getElementById("firmconsent").hidden = false;
+    // Dec 15: on a firm's link the pitch goes to that firm only, so box (a) says so.
+    document.getElementById("c-share-t").textContent = "I understand my pitch goes only to " + d.name + ", and not to Stag Hunt members.";
     const tn = document.getElementById("tnote");
     if (tn) tn.innerHTML = "About ten minutes, out loud. It fills in your pitch, and you check it before sending. By starting, you agree to be recorded. Only " + d.name.replace(/[<>&"]/g, "") + " hears it and reads it. <a href=\"/privacy/\" target=\"_blank\" rel=\"noopener\">How we handle it</a>";
   }).catch(() => {});
@@ -266,7 +291,8 @@ document.getElementById("aform").addEventListener("submit", async (e) => {
     out.textContent = miss.id === "a-firm" ? "Tick the box to send it to " + (document.querySelector("[data-firm]").textContent || "the firm") + "." : miss.type === "checkbox" ? "Confirm the company meets our standard." : "Fill in: " + (lab ? lab.textContent : "every required box");
     out.className = "cmsg err"; miss.focus(); return;
   }
-  const body = Object.fromEntries(new FormData(f));
+  if (!window.shConsentOk()) { out.textContent = "Tick the first two boxes under Before you start."; out.className = "cmsg err"; return; }
+  const body = Object.assign(Object.fromEntries(new FormData(f)), window.shConsent());
   body.accredited_only = f.accredited_only.checked; body.meets_standard = f.meets_standard.checked;
   delete body.firm_consent; if (window.shFirm) { body.firm = window.shFirm; body.firm_consent = f.firm_consent.checked; }
   btn.disabled = true; out.textContent = "Sending…"; out.className = "cmsg";
