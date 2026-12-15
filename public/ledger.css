@@ -132,3 +132,21 @@ html:is([data-tod=night],[data-tod=dusk]) .watch .w-stars circle{opacity:.6}
 @keyframes w-ember{0%{opacity:0;transform:translate(0,0)}15%{opacity:.9}100%{opacity:0;transform:translate(6px,-46px)}}
 @keyframes w-wink{50%{opacity:.15}}
 @keyframes w-raise{40%{transform:translateY(-7px) rotate(-3deg)}100%{transform:translateY(0)}}
+
+/* the same thin line under the header on every page */
+html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) body.home > header{border-bottom:1px solid #D8CDB6!important}
+body.home > header{border-bottom:1px solid var(--line)}
+/* Apply: the email step, as a framed card with an underlined field and a serif button */
+.applypage .aprep.gate{position:relative;max-width:620px;margin-left:auto;margin-right:auto;padding:40px clamp(22px,5vw,48px) 30px!important;border:1px solid var(--line)!important;border-radius:14px!important;background:var(--panel)!important;box-shadow:0 18px 40px -30px rgba(22,35,63,.4)}
+.applypage .aprep.gate::before{content:"";position:absolute;inset:8px;border:1px solid var(--gold-line,#B8975A);opacity:.4;border-radius:9px;pointer-events:none}
+.applypage .gate .aprep-h{font:500 30px/1.15 var(--serif)!important;color:var(--fg)!important;text-align:center;margin-bottom:8px}
+.applypage .gate #g-intro{font-size:16px;color:var(--muted);max-width:30em;margin:0 auto}
+.applypage .gate .gaterow{align-items:flex-end;gap:18px;margin-top:22px}
+.applypage .gate .gaterow input{height:48px!important;border:0!important;border-bottom:1.5px solid var(--gold-line,#B8975A)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font:400 19px/1 var(--serif)!important;padding:0 4px!important;text-align:center}
+.applypage .gate .gaterow input:focus{border-bottom-color:var(--fg)!important;outline:0}
+.applypage .gate .gaterow .btn{height:48px!important;min-width:0!important;padding:0 6px!important;border:0!important;border-bottom:1.5px solid var(--gold,#9C7C3C)!important;border-radius:0!important;background:none!important;color:var(--fg)!important;font:italic 500 20px/1 var(--serif)!important}
+.applypage .gate .gaterow .btn::after{content:" \2192";color:var(--gold,#9C7C3C);display:inline-block;margin-left:6px;transition:transform .45s cubic-bezier(.3,1.7,.45,1)}
+.applypage .gate .gaterow .btn:hover::after{transform:translateX(6px)}
+.applypage .gate .g-mine{margin-top:22px!important;font:italic 400 16px/1.4 var(--serif)}
+.applypage .gate .g-mine a{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line-strong,#C4B48F)}
+.applypage .gate .g-mine a:hover{border-bottom-color:var(--gold,#9C7C3C)}
