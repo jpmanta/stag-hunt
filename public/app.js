@@ -1393,7 +1393,7 @@ async function viewStags(_, seq) {
     @media(max-width:640px){.gtable th:not(:first-child),.gtable td:not(:first-child){display:table-cell}.gtable{font-size:14px}.gtable th,.gtable td{padding:8px 6px}.gtable .avatar{display:none}}</style>
     <div class="slmast"><div class="slkick">Hunting Season ${g.season}</div><h1>The Swan List</h1>
       <div class="sldek">The members who found great companies first. Every deal is sealed with the date it was shared, so nobody can claim a call after the fact.</div>
-      <div class="slmeta">${ranked.length} ranked · ${unranked.length} on the way · ranked by the share of their deals that went well</div></div>
+      <div class="slmeta">${ranked.length} ranked · ${unranked.length} on the way · ranked by the share of their deals that went well</div><div style="margin-top:14px">${tourBtn("stags")}</div></div>
     <details class="slhow" id="slhow"><summary>How the game works: try a round</summary>
       <div id="tryit"></div></details>
     ${top ? `<div class="sltop"><div class="slno">No. 1</div>${avatar(top.name, top.id, "xl")}<div class="grow">
@@ -1441,6 +1441,7 @@ async function viewStags(_, seq) {
       <div>Members appear here only to you and people in your hunts; hunt names show to every member. It never changes which deals anyone sees. No prizes and no money.</div>
     </div>`;
   tryRound($("#tryit")); holoTilt($("#view"));
+  wireTour("stags", seq);
   live(() => router(), (ev) => ev.what === "members" || ev.what === "deal");
 }
 
@@ -1830,6 +1831,14 @@ const TOURS = {
     { at: "ph:Sign-in and email", t: "Sign-in and email", d: "Face ID, which emails you get, and signing out." },
     { at: "#firmpanel", t: "Firm link", d: "For a firm or family office: your own apply link, so founders' applications come straight to you." },
   ],
+  stags: [
+    { at: ".slmast h1", t: "The Swan List", d: "The members who found great companies first. Every deal is sealed with the date it was shared, so nobody can claim a call after the fact." },
+    { at: "#slhow", t: "Try a round", d: "Open this to play a quick round on a made-up deal and see how the game works." },
+    { at: ".sltop, .sllist", t: "The list", d: "Ranked by the share of someone's deals that went well, not by how many they share. Only you and people in your hunts see who is on it." },
+    { at: "ph:You", t: "You", d: "Where you stand: your sharing streak, your call rating and the plaques you can earn." },
+    { at: "ph:Head to head", t: "Head to head", d: "When you and another member call a deal differently and the outcome is known, it shows here." },
+    { at: ".repkey", t: "How it's scored", d: "What ranked, went well, plaques, streaks and ratings mean. Honors only: no prizes and no money." },
+  ],
   record: [
     { at: "#view .pagehead h1", t: "Hear a founder's pitch", d: "The founder talks and AI drafts the deal. You check it, make your call and share it." },
     { at: "#linkform", box: "ph:Send the founder a link", t: "Send a link", d: "Make a link with their name. They pitch from their phone whenever suits them, and you get an email when it's in." },
@@ -1907,7 +1916,8 @@ function startTour(name) {
     }
     let x = Math.max(M, Math.min(vw - cw - M, r.x));
     if (r.w > vw * 0.6 && vw > 720) x = Math.max(M, Math.min(vw - cw - M, r.x + r.w - cw)); // wide boxes: card at their right edge
-    return { r, c: { x, y } };
+    // Scrolled far from the box? The card stays on screen, so Next and Skip are always in reach.
+    return { r, c: { x, y: Math.max(sf.top, Math.min(sf.bottom - ch, y)) } };
   };
   // How far to scroll so the box and its card both fit, or the box's top when they can't. 0 moves if they already fit.
   const scrollFor = (s) => {
@@ -1947,15 +1957,18 @@ function startTour(name) {
       if (!F) return;
       const dist = Math.abs(toY - fromY) + (from ? Math.hypot(F.r.x - from.x, F.r.y + toY - fromY - from.y) / 2 : 0);
       const D = calm ? 0 : first ? (toY !== fromY ? 420 : 0) : Math.max(340, Math.min(640, 320 + dist * 0.3)), t0 = performance.now();
+      let set = fromY; const vw0 = innerWidth, vh0 = innerHeight;
+      const finish = () => { const L = layout(s) || F; put(L.r); putCard(L.c); card.classList.remove("out"); if (!first && !calm) land(); anim = 0; };
       const tick = (now) => {
         if (my !== anim || done) return;
+        // The person scrolled, or the screen turned, mid-glide: stop steering and settle where things are now
+        if (Math.abs(scrollY - set) > 2) return finish();
+        if (innerWidth !== vw0 || innerHeight !== vh0) { scrollTo({ top: scrollFor(s), behavior: "instant" }); return finish(); }
         const t = D ? Math.min(1, (now - t0) / D) : 1, k = ease(t), sy = fromY + (toY - fromY) * k;
-        if (toY !== fromY) scrollTo({ top: sy, behavior: "instant" });
+        if (toY !== fromY) { scrollTo({ top: sy, behavior: "instant" }); set = scrollY; }
         const to = { ...F.r, y: F.r.y + (toY - sy) };   // the end box, carried along with the page as it scrolls
-        put(from && t < 1 ? { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, w: from.w + (to.w - from.w) * k, h: from.h + (to.h - from.h) * k } : to);
-        if (t < 1) { frame = requestAnimationFrame(tick); return; }
-        putCard(F.c); card.classList.remove("out"); if (!first && !calm) land();
-        anim = 0;
+        if (t < 1) { put(from ? { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, w: from.w + (to.w - from.w) * k, h: from.h + (to.h - from.h) * k } : to); frame = requestAnimationFrame(tick); return; }
+        finish();
       };
       frame = requestAnimationFrame(tick);
     };
@@ -1963,18 +1976,20 @@ function startTour(name) {
     if (first || calm) go(); else setTimeout(go, 120);
   };
   // Scrolling or turning the phone: everything stays glued to the page, no easing
-  let raf = 0;
-  const follow = () => { if (anim || raf) return; raf = requestAnimationFrame(() => { raf = 0; if (anim || done) return; const L = layout(shown[i]); if (L) { put(L.r); putCard(L.c); } }); };
+  const follow = () => { if (anim || done) return; const L = layout(shown[i]); if (L) { put(L.r); putCard(L.c); } };
+  // Turning the phone or resizing the window can push the part off screen: bring it back once the size settles
+  let rsT;
+  const resized = () => { follow(); clearTimeout(rsT); rsT = setTimeout(() => { if (anim || done) return; const y = scrollFor(shown[i]); if (Math.abs(y - scrollY) > 2) { scrollTo({ top: y, behavior: "instant" }); follow(); } }, 180); };
   const end = () => {
     if (done) return; done = true; cancelAnimationFrame(frame);
     try { localStorage.setItem(tourKey(name), "1"); } catch {}
-    removeEventListener("resize", follow); removeEventListener("scroll", follow, true); removeEventListener("keydown", keys); removeEventListener("hashchange", end);
+    removeEventListener("resize", resized); removeEventListener("scroll", follow, true); removeEventListener("keydown", keys); removeEventListener("hashchange", end);
     o.classList.add("bye"); setTimeout(() => o.remove(), calm ? 0 : 200);
   };
   const step = (d) => { if (i + d >= shown.length) return end(); if (i + d < 0) return; i += d; show(); };
   const keys = (e) => { if (e.key === "Escape") end(); else if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1); };
   o.addEventListener("click", (e) => { const k = e.target.closest("[data-k]")?.dataset.k; if (k === "skip") end(); else if (k === "next") step(1); else if (k === "back") step(-1); });
-  addEventListener("resize", follow); addEventListener("scroll", follow, true); addEventListener("keydown", keys); addEventListener("hashchange", end);
+  addEventListener("resize", resized); addEventListener("scroll", follow, true); addEventListener("keydown", keys); addEventListener("hashchange", end);
   show();
 }
 
