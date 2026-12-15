@@ -22,7 +22,7 @@
     ["xh","isiXhosa","Xhosa"],["yi","ייִדיש","Yiddish"],["yo","Yorùbá","Yoruba"],["zh","中文","Chinese"],["zu","isiZulu","Zulu"]];
   const CODES = new Set(L.map((x) => x[0])), RTL = new Set(["ar", "he", "fa", "ur", "ps", "sd", "yi"]);
   const KEY = "sh-a11y", root = document.documentElement, page = location.pathname;
-  const PAGES = /^\/(|login|apply\/|contact\/|terms\/|privacy\/|pitch\/|pricing\/|learn\/|learn\/[a-z-]+\/|learn\/[a-z-]+\/[a-z-]+\/)$/;
+  const PAGES = /^\/(|login|apply\/|apply\/well\/|contact\/|terms\/|privacy\/|pitch\/|pricing\/|learn\/|learn\/[a-z-]+\/|learn\/[a-z-]+\/[a-z-]+\/)$/;
   const SKIP = "script,style,noscript,svg,code,pre,textarea,select,option,[translate=no],.notranslate";
   const ATTRS = ["placeholder", "title", "aria-label", "alt"];
   const NAMES = new Set(["Stag", "Hunt", "Stag Hunt", "The Stag Hunt"]);   // the name and the logo's two words stay as they are
