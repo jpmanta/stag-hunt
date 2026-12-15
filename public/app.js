@@ -783,7 +783,8 @@ async function viewApplication(id) {
       return m.length ? `<div class="mats">${m.map(([l, u]) => `<a class="mat" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span class="ml">${l}</span><span class="mu">${esc(bareUrl(u).slice(0, 48))}</span><span class="mx">↗</span></a>`).join("")}</div>` : ""; })()}
     <div class="stack-lg" style="max-width:760px">
       ${a.what_changed || (a.notes && a.notes.length) ? `<div class="panel"><div class="ph"><h3>Progress</h3><span class="small muted">In the founder's words</span></div><div class="pb qa">
-        ${a.what_changed ? qa("Since " + esc(a.prev_season ? "the " + moonName(a.prev_season) : "last time"), a.what_changed) : ""}${(a.notes || []).map((n) => qa(esc(new Date(n.created_at * 1000).toLocaleDateString(undefined, { month: "long", day: "numeric" })), n.body)).join("")}</div></div>` : ""}
+        ${a.what_changed ? qa("Since " + esc(a.prev_season ? "the " + moonName(a.prev_season) : "last time"), a.what_changed) : ""}${(a.notes || []).map((n) => { const d = esc(new Date(n.created_at * 1000).toLocaleDateString(undefined, { month: "long", day: "numeric" }));
+          return n.fields ? `<div><div class="q">${d} · Monthly update</div></div>` + [["better", "What got better"], ["numbers", "The numbers"], ["need", "What would help"]].map(([k, l]) => qa(l, n.fields[k])).join("") : qa(d, n.body); }).join("")}</div></div>` : ""}
       ${a.interview ? `<div class="panel"><div class="ph"><h3>The interview</h3><span class="small muted">${Math.max(1, Math.round((a.interview.duration_secs || 0) / 60))} min with the AI interviewer</span></div><div class="pb">
         <audio controls preload="none" src="/api/inbound/${a.id}/interview" style="width:100%"></audio>
         <details style="margin-top:12px"><summary class="small">Read the transcript</summary><div class="prose small" style="margin-top:10px;white-space:pre-wrap">${esc(a.interview.transcript || "")}</div></details>
