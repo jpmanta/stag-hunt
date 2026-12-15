@@ -2187,7 +2187,7 @@ async function viewAdmin(_, seq) {
   const [{ members }, pt, pay, fl, dl] = await Promise.all([api("/api/members"), api("/api/admin/price-test").catch(() => ({ prices: [] })), api("/api/admin/payments").catch(() => null), api("/api/admin/firms").catch(() => ({ firms: [] })), api("/api/admin/data-locks").catch(() => ({ locks: [] }))]);
   if (seq !== renderSeq) return;
   // Stag Hunt Data price test. Each /data visitor sees one price at random; reservations are free and take no money.
-  // One price for everyone, $250 on Pricing. A ?price= link counts no view, but a reservation made there still counts at its price.
+  // One price for everyone, $250 on Pricing, since Dec 10. The 50 and 100 rows are from the earlier test.
   const pct = (x) => (x == null ? "–" : (100 * x).toFixed(1) + "%"), usd = (x) => (x == null ? "–" : "$" + x.toFixed(2));
   const pricing = `<div class="panel"><div class="ph"><h3>Stag Hunt Data pricing</h3></div><div class="pb">
       ${pt.prices.length ? `<table style="width:100%;border-collapse:collapse"><thead><tr class="small muted"><th style="text-align:left">Price a month</th><th style="text-align:right">Visitors</th><th style="text-align:right">Reserved</th><th style="text-align:right">Rate</th><th style="text-align:right">$ per visitor</th></tr></thead><tbody>
@@ -2317,6 +2317,7 @@ async function viewProfile() {
   };
   const loadPk = async () => {
     const { passkeys } = await api("/api/passkeys");
+    if (!$("#pklist")) return;   // the page changed while it loaded
     $("#pklist").innerHTML = passkeys.length ? passkeys.map((k) => `<span class="pk">${esc(k.name || "Device")} <button class="link small faint" data-pkdel="${k.id}" title="Turn off for ${esc(k.name || "this device")}" aria-label="Turn off for ${esc(k.name || "this device")}">×</button></span>`).join("") : '<span class="faint">Off</span>';
     $$("[data-pkdel]").forEach((b) => (b.onclick = async () => { if (await ask(`Turn off ${b.title.replace("Turn off for ", "")} sign-in? You can still sign in by email.`)) { await api(`/api/passkeys/${b.dataset.pkdel}/delete`, {}); loadPk(); } }));
     // Offer it for this device unless this device already has one
@@ -2344,6 +2345,7 @@ async function viewProfile() {
 async function firmPanel() {
   const box = $("#firmpanel"); if (!box) return;
   const { firm, sample } = await api("/api/me/firm");
+  if (!box.isConnected) return;   // the page changed while it loaded
   box.innerHTML = `<div class="ph"><h3>Firm link</h3><span class="small muted">For investment firms · <a href="/pricing/">Plans</a></span></div><div class="pb stack">
     <div class="small muted">Founders apply through your own link. Those who tick the box to send it to you go straight into your CRM through a webhook, and to your inbox. Nothing else is sent: no member deals, and nothing the founder didn't type.</div>
     ${firm ? codeBox(`<b>Your firm link</b> · <span class="cstat ${firm.approved ? "on" : ""}">${firm.approved ? "Live" : "Waiting for approval"}</span>`, firm.link,

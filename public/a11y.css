@@ -94,6 +94,8 @@ html[data-a11y-click] main p,html[data-a11y-click] #view p,html[data-a11y-click]
 html[data-a11y-size] body{zoom:var(--a11y-size)}
 html[data-a11y-font=atkinson] body,html[data-a11y-font=atkinson] body :is(*,#a11y-win):not(svg):not(svg *){font-family:"Atkinson Hyperlegible",system-ui,sans-serif!important}
 html[data-a11y-font=dyslexic] body,html[data-a11y-font=dyslexic] body :is(*,#a11y-win):not(svg):not(svg *){font-family:"OpenDyslexic",system-ui,sans-serif!important}
+/* OpenDyslexic is wide. On phones the logo and the sign-in link keep the site font so the header fits, one-line headings may wrap, and a long word may break with a hyphen (Dec 15: pages scrolled sideways). */
+@media (max-width:600px){html[data-a11y-font=dyslexic] body > header :is(.brand,.brand *,.signin,.signin *,[data-signin],[data-signin] *):is(*,#a11y-win){font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif!important}html[data-a11y-font=dyslexic] :is(.note h2,dl.spec dt,dl.spec dd){white-space:normal!important}html[data-a11y-font=dyslexic] main{overflow-wrap:anywhere;hyphens:auto}}
 html[data-a11y-spacing] body :is(#a11y-win,p,li,a,span,b,strong,em,i,label,td,th,h1,h2,h3,h4,blockquote,figcaption,div,button,input,textarea){letter-spacing:.06em!important;word-spacing:.16em!important;line-height:1.8!important}
 html[data-a11y-italic] body :is(*,#a11y-win){font-style:normal!important}
 html[data-a11y-links] body a:not(.btn):not(#a11y-panel a){background:#FFF3A6!important;color:#14244A!important;text-decoration:underline!important;text-underline-offset:3px;border-radius:2px;box-shadow:0 0 0 2px #FFF3A6}

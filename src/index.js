@@ -1318,8 +1318,7 @@ async function reportProblem(request, env) {
 }
 
 // Stag Hunt Data price test
-// The Data section of /pricing/ (#data) counts views and reservations. The $50 / $100 test is paused: the page shows $50 unless its link has ?price=100.
-// The page shows $250, and dataInterest accepts 250 too. A ?price=50 or ?price=100 link still shows and records that older price.
+// The Data section of /pricing/ (#data) counts views. Everyone sees $250 (since Dec 10); 50 and 100 are still accepted so old rows read the same.
 // Moved from $25 / $50 to $50 / $100. The first test's rows stay in price_test; this one is price_test_2.
 // It stores only counts: which price was shown, and whether someone reserved a spot. No money moves.
 // A reservation's email goes to the admins by email and is never stored. Results: GET /api/admin/price-test.
@@ -3524,6 +3523,7 @@ function insertRow(env, table, row) {
 async function readJson(request) {
   let b;
   try { b = await request.json(); } catch { return {}; }
+  if (!b || typeof b !== "object") return {};   // a body of null, a number or a string reads as empty, not a crash
   checkText(b);
   return b;
 }
