@@ -1877,7 +1877,8 @@ async function offerCall(request, env, me, id) {
   const t = now(), c = { id: crypto.randomUUID(), token: randomToken() };
   await env.DB.prepare(`INSERT INTO founder_calls (id, application_id, member_id, token, slots, minutes, member_tz, status, created_at, updated_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, 'offered', ?, ?)`).bind(c.id, id, me.id, c.token, JSON.stringify(slots), minutes, validZone(b.tz), t, t).run();
-  const sent = await sendMail(env, a.founder_email, ...founderOfferMail(env, a, me, minutes, c.token));
+  // Dec 14 (Jonathan: "what if they want to reply", "Yes, build it"): a founder's reply reaches the member who offered.
+  const sent = await sendMail(env, a.founder_email, ...founderOfferMail(env, a, me, minutes, c.token), me.email ? { replyTo: me.email } : {});
   await notify(env, { type: "changed", what: "inbound", id });
   return json({ ok: true, emailed: sent });
 }
@@ -1965,12 +1966,12 @@ async function askAfterCalls(env) {
 function founderOfferMail(env, a, me, minutes, token) {
   const first = firstName({ name: a.founder_name }), member = String(me.name || "").trim() || "A Stag Hunt investor", link = callLink(token);
   return [`${member} from Stag Hunt would like to talk`,
-    `${first ? `${first}, ` : ""}${member}, an investor in Stag Hunt, read your application for ${a.company} and would like a ${minutes}-minute call.\n\nPick a time that works: ${link}\n\nOnce you pick, Google Calendar sends you both an invite with a Google Meet link. If none of the times work, you can say so on the same page.`,
+    `${first ? `${first}, ` : ""}${member}, an investor in Stag Hunt, read your application for ${a.company} and would like a ${minutes}-minute call.\n\nPick a time that works: ${link}\n\nOnce you pick, Google Calendar sends you both an invite with a Google Meet link. If none of the times work, you can say so on the same page. You can also reply to this email to reach ${member}.`,
     mailLayout(env.APP_NAME,
       mailKicker(`${first ? `${escHtml(first)}, ` : ""}an investor would like to talk`) + mailTitle(escHtml(a.company)) +
       mailPara(`${escHtml(member)}, an investor in Stag Hunt, read your application and would like a ${minutes}-minute call.`, 6) +
       mailBtn(link, "Pick a time") +
-      mailNote(`Once you pick, Google Calendar sends you both an invite with a Google Meet link. If none of the times work, you can say so on the same page.`),
+      mailNote(`Once you pick, Google Calendar sends you both an invite with a Google Meet link. If none of the times work, you can say so on the same page. You can also reply to this email to reach ${escHtml(member)}.`),
       "", false)];
 }
 function memberBookedMail(env, c, start, meet, tz) {
