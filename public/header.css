@@ -22,3 +22,6 @@ html:root body > header > .mnav[hidden]{display:none}
 html:root body > header > .mnav a{padding:12px 0;font:500 24px/1.2 var(--serif,"Cormorant Garamond",serif);color:var(--fg,#1B2233);text-decoration:none;border-top:1px solid var(--line,#DDD6C9)}
 html:root body > header > .mnav a.on{color:var(--brass,#9C7C3C)}
 @media (max-width:980px){html:root body > header > .in > .menu{display:flex}}
+/* Narrow phones: logo, sign-in link and menu button stay on one line, even when the link says Enter the hunt. */
+@media (max-width:480px){html:root body > header > .wrap,html:root body > header > .in{column-gap:12px!important}html:root body > header .brand{white-space:nowrap}html:root body > header [data-signin] .ar,html:root body > header [data-signin] .harr{display:none!important}html:root body > header > .in > .menu{margin-left:0}}
+@media (max-width:360px){html:root body > header > .wrap,html:root body > header > .in{column-gap:10px!important;padding:0 14px!important}html:root body > header .brand{font-size:20px!important;gap:9px!important}html:root body > header .brand svg{width:22px!important;height:22px!important}html:root body > header .signin,html:root body > header [data-signin]{font-size:16px!important}}
