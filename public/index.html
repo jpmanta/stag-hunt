@@ -444,6 +444,15 @@ header nav:not(.mnav) a:hover::after,header nav:not(.mnav) a:focus-visible::afte
 @keyframes nd-glow{20%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
 @keyframes nd-arrow{30%{transform:translateX(8px)}60%{transform:none}}
 @keyframes nd-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* the doorway buttons, more pronounced: a brass pill you can't miss, filling with ink on hover */
+.door .line-btn{min-height:56px;padding:0 30px!important;border:1.5px solid var(--brass)!important;border-radius:999px!important;font:italic 500 23px/1 var(--serif)!important;background:rgba(197,155,87,.10)!important;transition:background .3s,color .3s,transform .2s!important}
+.door .line-btn::after{display:none!important}
+.door .line-btn:hover,.door .line-btn:focus-visible{background:var(--ink)!important;color:var(--paper)!important;border-color:var(--ink)!important}
+.door.dark .line-btn{border-color:var(--ochre)!important;background:rgba(205,162,98,.14)!important}
+.door.dark .line-btn:hover,.door.dark .line-btn:focus-visible{background:var(--ochre)!important;color:#16233F!important}
+.door .line-btn .ar{font-style:normal}
+.hero .cta .btn{font-size:24px!important}
 </style>
 <link rel="stylesheet" href="/quiet-help.css?v=1">
 <link rel="stylesheet" href="/cta.css?v=2"><script src="/cta.js?v=2" defer></script>
