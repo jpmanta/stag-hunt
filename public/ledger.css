@@ -150,3 +150,9 @@ body.home > header{border-bottom:1px solid var(--line)}
 .applypage .gate .g-mine{margin-top:22px!important;font:italic 400 16px/1.4 var(--serif)}
 .applypage .gate .g-mine a{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line-strong,#C4B48F)}
 .applypage .gate .g-mine a:hover{border-bottom-color:var(--gold,#9C7C3C)}
+/* one header size on every page (matches the homepage) */
+body.home > header .in{height:64px;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box}
+body.home > header .brand{font-size:24px!important;gap:12px!important}
+body.home > header .brand svg{width:26px!important;height:26px!important}
+body.home > header nav.toc a{font-size:18px!important}
+body.home > header .btn.ghost.sm[data-signin]{font-size:19px!important;padding:10px 6px 11px!important}
