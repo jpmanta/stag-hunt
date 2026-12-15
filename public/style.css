@@ -1179,3 +1179,5 @@ svg .i-neck,svg .i-beak{transform-box:fill-box;transform-origin:70% 100%}
 .datastatus.paid{border-color:var(--gold-line)}
 .datasample .datawarn{font:400 16px/1.5 var(--serif);color:var(--muted);text-align:center;max-width:none!important;margin:0 0 18px!important}
 .datasample #dash{margin-top:4px}
+/* Dec 15: the Stag List's deer emoji sits in the same 17px slot as the line icons. */
+.navemoji{display:inline-flex;width:17px;height:17px;flex:none;align-items:center;justify-content:center;font-size:15px;line-height:1}
