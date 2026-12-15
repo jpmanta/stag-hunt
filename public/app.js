@@ -183,8 +183,9 @@ function connect(attempt = 0) {
 // ------------------------------------------------------------ shell
 const ICONS = {
   // Dec 13, 7:15 PM (Jonathan: "make the swan list not have a star but a Swan"). Neck and beak are named so they can move (style.css, icon motion).
-  // Dec 15 (Jonathan): the Swan List is now the Stag List, so its menu icon is a stag's head with antlers.
-  stag: '<path d="M9.4 12.2c0 3.6 1.2 6.6 2.6 8 1.4-1.4 2.6-4.4 2.6-8-1.6-.9-3.6-.9-5.2 0z"/><path d="M9.4 12.4C6.4 11.2 4.6 8.6 4.6 4.4M4.6 7.6 2.6 6.2M6.8 10.6 4.6 11"/><path d="M14.6 12.4c3-1.2 4.8-3.8 4.8-8M19.4 7.6l2-1.4M17.2 10.6l2.2.4"/>',
+  // Dec 15 (Jonathan): the Swan List is now the Stag List. Its icon is a standing stag, drawn in the same thin line as the others
+  // (he tried the deer emoji, then asked for it to "match the theme").
+  stag: '<path d="M8.4 12c2.6-.6 6.8-.6 9.4 0 1 .2 1.6 1 1.6 2v.8c-3.4.7-7.2.7-10.6 0"/><path d="M9.8 14.9 9.4 21M11.6 15.1V21M16.4 15.1V21M18.6 14.9l.4 6.1"/><path d="M8.4 12 7.2 8.4"/><path d="M7.2 8.4c-.9-.2-2.2.2-3.4 1.2.5.6 1.3.8 2.2.6l2-.5"/><path d="M7.2 8.4c-.4-1.8-.4-3.4.2-5M7.3 5.2 5.4 3.6M7.4 3.4 8.8 2.2M7.5 6.4l2-.9"/><path d="M19.4 12.6l1.3-1"/>',
   swan: '<path class="i-beak" d="M2.8 7.4 5.3 6"/><path class="i-neck" d="M5.3 6c.8-2 3.9-2.1 4.4.2.5 2.4-2.7 4-2.7 7 0 1 .3 1.8.8 2.4"/><path d="M3.6 14.8c1 3.4 4.3 5.4 8.4 5.4 5 0 8.4-3 9.2-8.6-2.9 1.9-6.3 2.5-9.9 1.7"/>',
   home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',
   deals: '<path d="M4 6h16M4 12h16M4 18h10"/>',
@@ -201,9 +202,7 @@ const ICONS = {
   more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>',
 };
-// Dec 15 (Jonathan: "put an emoji for the stag"): the Stag List's menu icon is the deer emoji, not a line drawing.
-const EMOJI_ICONS = { stag: "🦌" };
-const icon = (k) => EMOJI_ICONS[k] ? `<span class="navemoji" aria-hidden="true">${EMOJI_ICONS[k]}</span>` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[k]}</svg>`;
+const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[k]}</svg>`;
 
 // Dec 15 (Jonathan): the Swan List (renamed the Stag List later that night) is back for every member. The server already limits it: people's names only for
 // you and people who share a hunt with you, company names only for deals you could open, hunt names for everyone.
