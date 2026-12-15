@@ -44,6 +44,7 @@ html:not(.gated) #gate { display: none !important; }
 /* Dec 15: the three boxes every founder ticks before the interview or the form. */
 .consent .aprep-h { text-align: center; }
 .consent .cnda { text-align: center; margin: 0 0 14px; }
+.consent .cdata { margin: 12px 0 0 34px; }
 .applypage .consent label.check { display: flex !important; align-items: flex-start; gap: 14px; font: 400 19px/1.5 var(--serif) !important; color: var(--fg) !important; text-transform: none !important; letter-spacing: 0 !important; margin: 12px 0; text-align: left; }
 .applypage .consent label.check input { width: 20px !important; height: 20px !important; flex: none; margin: 4px 0 0 !important; cursor: pointer; }
 .consent .cmsg { margin: 8px 0 0; }
@@ -103,12 +104,13 @@ document.addEventListener("sh-pass", async () => {
 <p class="ahint cnda">Investors don't sign NDAs, so don't share anything truly confidential.</p>
 <label class="check"><input type="checkbox" id="c-share" required><span id="c-share-t">I understand how my pitch is shared: only members who say they're accredited and whose check size fits my round see it, only the member who takes my call and Stag Hunt's admins see my email, and if a member shares my company with the group, my answers become part of that deal's record.</span></label>
 <label class="check"><input type="checkbox" id="c-std" required><span>My company builds rather than extracts, and operates honestly.</span></label>
-<label class="check"><input type="checkbox" id="c-data"><span>Include my company in Stag Hunt Data, which sells anonymous, group-wide counts to subscribers. Optional.</span></label>
+<p class="ahint cdata">Every application is counted, anonymously and group-wide, in Stag Hunt Data, which sells those counts to subscribers. Your company is never named.</p>
 <p class="cmsg" id="c-msg" role="status"></p>
 </section>
 <script>
-/* Dec 15 (Jonathan): (a) and (b) are required before the interview starts or the form sends; (c) is optional. */
-window.shConsent = () => ({ consent_sharing: document.getElementById("c-share").checked, consent_standard: document.getElementById("c-std").checked, data_include: document.getElementById("c-data").checked });
+/* Dec 15 (Jonathan): (a) and (b) are required before the interview starts or the form sends. Since Dec 15, ~12:40 AM ET,
+   Stag Hunt Data is a condition of applying (a plain note, no box). */
+window.shConsent = () => ({ consent_sharing: document.getElementById("c-share").checked, consent_standard: document.getElementById("c-std").checked });
 window.shConsentOk = () => { const c = window.shConsent(); if (c.consent_sharing && c.consent_standard) { document.getElementById("c-msg").textContent = ""; return true; }
   const m = document.getElementById("c-msg"); m.textContent = "Tick the first two boxes under Before you start."; m.className = "cmsg err";
   const box = document.getElementById(c.consent_sharing ? "c-std" : "c-share"); box.scrollIntoView({ block: "center", behavior: "smooth" }); box.focus({ preventScroll: true }); return false; };
