@@ -41,6 +41,11 @@ html:not(.scrolled) body.home header{border-bottom-color:transparent!important}
   #a11y-toggle span{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .45s cubic-bezier(.22,.61,.36,1),opacity .3s}
   #a11y-toggle:hover,#a11y-toggle:focus-visible{gap:9px;padding:0 18px 0 14px;border-color:var(--gold-line,#b89a5e)}
   #a11y-toggle:hover span,#a11y-toggle:focus-visible span{max-width:140px;opacity:1}
+  /* Dec 14: Get help, just above it, behaves the same */
+  #rp-toggle{gap:0;padding:0 12px;border-color:var(--line);transition:box-shadow .3s,gap .4s,padding .4s}
+  #rp-toggle span{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .45s cubic-bezier(.22,.61,.36,1),opacity .3s}
+  #rp-toggle:hover,#rp-toggle:focus-visible{gap:9px;padding:0 18px 0 14px;border-color:var(--gold-line,#b89a5e)}
+  #rp-toggle:hover span,#rp-toggle:focus-visible span{max-width:140px;opacity:1}
 }
 
 /* Motion. All of it turns off with the device's reduce-motion setting or Reading help's calm mode. */

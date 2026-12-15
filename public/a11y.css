@@ -165,3 +165,53 @@ html[data-a11y-calm] *,html[data-a11y-calm] *::before,html[data-a11y-calm] *::af
 @media(prefers-reduced-motion:reduce){#i18n-pick{transition:none}}
 html[data-a11y-calm] #i18n-pick{transition:none}
 @media print{#i18n-globe,#i18n-pick,.i18n-bar{display:none}}
+
+/* Dec 14: Get help (report.js). The same button and panel as Reading help, one step above it. */
+#rp-toggle,#rp-panel{zoom:calc(1 / var(--z,1))}
+#rp-toggle{position:fixed;right:16px;bottom:70px;z-index:60;display:flex;align-items:center;gap:9px;height:44px;padding:0 18px 0 14px;border-radius:22px;
+  background:var(--panel);color:var(--forest);border:1px solid var(--gold-line,#b89a5e);font:500 17px/1 var(--serif);cursor:pointer;
+  box-shadow:0 0 0 4px var(--panel),0 8px 22px -12px rgba(20,36,74,.3);transition:box-shadow .3s}
+#rp-toggle svg{width:19px;height:19px;flex:none}
+#rp-toggle:hover{box-shadow:0 0 0 4px var(--panel),0 10px 26px -10px rgba(20,36,74,.4)}
+#rp-toggle:focus-visible{outline:2px solid var(--gold,#9a7b3f);outline-offset:3px}
+#rp-toggle[aria-expanded=true]{opacity:0;pointer-events:none}
+@media(max-width:900px){body:has(.tabbar) #rp-toggle{bottom:calc(138px + env(safe-area-inset-bottom,0px));padding:0;width:44px;justify-content:center}body:has(.tabbar) #rp-toggle span{display:none}}
+@media(max-width:860px){body:has(.callbar:not(.away)) #rp-toggle{bottom:calc(198px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:600px){#rp-toggle{padding:0;width:44px;justify-content:center}#rp-toggle span{display:none}}
+#rp-panel{position:fixed;right:16px;bottom:16px;z-index:70;width:min(360px,calc(100vw - 24px));max-height:min(82vh,640px);overflow:auto;overscroll-behavior:contain;margin:0;
+  background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:16px 18px 14px;
+  box-shadow:0 14px 44px -12px rgba(20,36,74,.28);font:400 15px/1.4 var(--serif)}
+#rp-panel[hidden],#rp-panel [hidden]{display:none!important}
+@media(max-width:600px){#rp-panel{right:12px;left:12px;bottom:12px;width:auto}}
+#rp-panel *,#rp-toggle *{text-transform:none!important;letter-spacing:normal!important;word-spacing:normal!important;font-variant:normal!important;box-sizing:border-box}
+#rp-panel label,#rp-panel span,#rp-panel p,#rp-panel button,#rp-panel h2,#rp-panel h3,#rp-panel textarea,#rp-panel input{font-family:var(--serif)!important;margin:0}
+#rp-panel .rp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#rp-panel h2{font:500 24px/1.1 var(--serif);color:var(--forest)}
+#rp-panel .rp-intro{margin:4px 0 0;color:var(--muted);font-size:14.5px;font-style:italic}
+#rp-panel .rp-x{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);font:300 20px/1 var(--sans)!important;cursor:pointer;padding:0}
+#rp-panel section{padding:12px 0 6px;border-top:1px solid var(--line)}
+#rp-panel section:first-of-type{margin-top:12px}
+#rp-panel h3{font:500 11.5px/1.2 var(--serif);letter-spacing:.16em!important;text-transform:uppercase!important;color:var(--gold,#86692B);margin:0 0 8px}
+#rp-panel .lbl{display:block;font-size:14.5px;color:var(--muted);margin:0 0 6px!important}
+#rp-panel .rp-email .lbl{margin-top:10px!important}
+#rp-panel .seg{display:flex;flex-wrap:wrap;gap:5px}
+#rp-panel .seg button{flex:1 1 auto;min-height:32px;padding:4px 12px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--fg);font:500 14px var(--serif);cursor:pointer;transition:background-color .2s,border-color .2s}
+#rp-panel .seg button:hover{border-color:var(--forest)}
+#rp-panel .seg button[aria-checked=true]{background:var(--forest);border-color:var(--forest);color:var(--panel)}
+#rp-panel textarea,#rp-panel input[type=email]{display:block;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);font:400 15px/1.45 var(--serif);resize:vertical;box-shadow:none;-webkit-appearance:none;appearance:none}
+#rp-panel textarea{min-height:110px}
+#rp-panel textarea::placeholder{color:var(--faint,#8C8E98);font-style:italic}
+#rp-panel textarea:focus,#rp-panel input[type=email]:focus{outline:0;border-color:var(--gold-line,#b89a5e);box-shadow:0 0 0 3px rgba(184,154,94,.25)}
+#rp-panel .rp-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+#rp-panel .hint{font-size:13px;line-height:1.35;color:var(--muted);font-style:italic;margin:8px 0 0}
+#rp-panel .rp-out{font-size:14px;color:var(--muted);margin:6px 0 0;min-height:0}
+#rp-panel .rp-out:empty{display:none}
+#rp-panel .rp-out.err{color:#9b3b2e}
+#rp-panel button.b{display:block;width:100%;min-height:40px;margin-top:12px;padding:6px 14px;border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--fg);font:500 16px var(--serif);cursor:pointer;transition:border-color .2s,background-color .2s}
+#rp-panel button.b:hover{border-color:var(--forest)}
+#rp-panel button.b.go{background:var(--forest);border-color:var(--forest);color:var(--panel)}
+#rp-panel button.b:disabled{opacity:.6;cursor:default}
+#rp-panel .rp-done{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+#rp-panel .rp-done p{font-size:16px;line-height:1.45}
+#rp-panel :focus-visible{outline:2px solid var(--gold-line,#b89a5e);outline-offset:2px}
+@media print{#rp-toggle,#rp-panel{display:none}}
