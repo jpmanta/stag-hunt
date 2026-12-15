@@ -540,6 +540,8 @@ html body .hero .cta .btn .ar{color:#5B4520!important}
 html body .hero .cta .btn:not(.sm):not(.danger):not(.gbtn){background-color:#2F4A37!important;color:#F7F2E7!important;box-shadow:0 8px 18px -12px rgba(34,64,44,.7)!important}
 html body .hero .cta .btn:not(.sm):not(.danger):not(.gbtn):hover{background-color:#263E2E!important}
 html body .hero .cta .btn .ar{color:#D9B36E!important}
+/* one page background everywhere: the same paper as the guides, no tinted bands */
+html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) .hero{background:none!important}
 </style>
 <link rel="stylesheet" href="/quiet-help.css?v=1">
 <link rel="stylesheet" href="/cta.css?v=2"><script src="/cta.js?v=2" defer></script>
@@ -635,7 +637,7 @@ html body .hero .cta .btn .ar{color:#D9B36E!important}
   </div>
 </div></section>
 
-<section class="band" aria-labelledby="cost-h" style="background:var(--paper-2)"><div class="wrap">
+<section class="band" aria-labelledby="cost-h"><div class="wrap">
   <p class="kicker">What it costs</p>
   <h2 id="cost-h">Joining is free. Two extras cost money.</h2>
   <div class="tally-sheet">
