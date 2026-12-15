@@ -428,13 +428,14 @@ async function viewDeals(_, seq) {
   }
   v.innerHTML = `
       <div class="pagehead"><div><h1>Deals</h1>${inHunt ? `<div class="small muted">${esc(huntTitle || "This hunt")} · <a href="#/deals">All hunts</a></div>` : ""}</div>
-        <div class="row">${dealsOpen() ? '<a class="btn ghost hide-sm" href="/api/export.csv">Export to spreadsheet</a>' : ""}${state.me.role === "observer" ? "" : '<a class="btn" href="#/deals/new">Share a deal</a>'}</div></div>
+        <div class="row">${tourBtn("deals")}${dealsOpen() ? '<a class="btn ghost hide-sm" href="/api/export.csv">Export to spreadsheet</a>' : ""}${state.me.role === "observer" ? "" : '<a class="btn" href="#/deals/new">Share a deal</a>'}</div></div>
       ${bits.top}
       ${dealGate()}
       <div id="dlist"></div>
       ${bits.bottom}`;
   draw();
   bits.after(seq);
+  wireTour("deals", seq);
   live(() => router(), (ev) => ev.type === "deal_posted" || ev.what === "deal");
 }
 
@@ -528,7 +529,7 @@ async function viewDealForm(id) {
     : `<input id="f-${name}" name="${name}" ${opts.req ? "required" : ""} maxlength="${opts.max || 120}" placeholder="${esc(opts.ph || "")}" value="${esc(d[name] || "")}">`}
     ${opts.hint ? `<div class="hint">${opts.hint}</div>` : ""}</div>`;
   v.innerHTML = `
-    <div class="pagehead"><div><h1>${id ? esc(d.company) : "Share a deal"}</h1>${id ? "" : '<div class="small muted">Share only a deal you\'ve invested in, or are investing in, with your own money. Your hunt sees what you already backed and decides whether to join you.</div>'}</div></div>
+    <div class="pagehead"><div><h1>${id ? esc(d.company) : "Share a deal"}</h1>${id ? "" : '<div class="small muted">Share only a deal you\'ve invested in, or are investing in, with your own money. Your hunt sees what you already backed and decides whether to join you.</div>'}</div>${id ? "" : tourBtn("share")}</div>
     ${!id && !rd && !app ? `<a class="rec-cta" href="#/record"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="tx"><b>Or let the founder pitch it out loud</b><span>Send them a link, or record the call in person. AI drafts the deal for you to check.</span></span><span class="go">Start →</span></a>` : ""}
     <form id="dealform" class="stack-lg" style="max-width:760px">
       ${app ? `<div class="notice"><p style="margin:0"><b>From ${esc(app.founder_name)}'s application.</b> Their answers are filled in. Check them against what you heard on the call, say how the call went under How did you find it, then make your own call. The deal will show that the founder applied.</p></div>` : ""}
@@ -679,6 +680,7 @@ async function viewDealForm(id) {
       else { const r = await api("/api/deals", { ...o, score: scoreFromForm(o), rec_id: rd ? rd.rec_id : undefined, app_id: app ? app.id : undefined }); sessionStorage.removeItem("recDraft"); location.hash = "#/deals/" + r.id; if (r.held) toast("Shared. Since your account is new, members aren't emailed and the invest link is left off until your 30 days are up."); }
     });
   });
+  if (!id) wireTour("share", renderSeq);
 }
 
 // ------------------------------------------------------------ inbound (founder applications)
@@ -764,10 +766,11 @@ async function viewInbound(_, seq) {
     return;
   }
   $("#view").innerHTML = `
-    <div class="pagehead"><div><h1>Founder applications</h1></div><button class="btn ghost" type="button" id="copyapply">Copy the apply link</button></div>
+    <div class="pagehead"><div><h1>Founder applications</h1></div><div class="row">${apps.length ? tourBtn("inbound") : ""}<button class="btn ghost" type="button" id="copyapply">Copy the apply link</button></div></div>
     <p class="muted" style="max-width:640px;margin-top:-6px">Founders who applied. If one fits, take the call, then share it as your deal.</p>
     ${inboundBody(apps)}`;
   wireInbound();
+  wireTour("inbound", seq);
   $("#copyapply").onclick = async () => { try { await navigator.clipboard.writeText("https://staghunts.com/apply/"); toast("Apply link copied"); } catch { toast("staghunts.com/apply"); } };
   live(() => router(), (ev) => ev.what === "inbound");
 }
@@ -1390,7 +1393,7 @@ async function viewStags(_, seq) {
     @media(max-width:640px){.gtable th:not(:first-child),.gtable td:not(:first-child){display:table-cell}.gtable{font-size:14px}.gtable th,.gtable td{padding:8px 6px}.gtable .avatar{display:none}}</style>
     <div class="slmast"><div class="slkick">Hunting Season ${g.season}</div><h1>The Swan List</h1>
       <div class="sldek">The members who found great companies first. Every deal is sealed with the date it was shared, so nobody can claim a call after the fact.</div>
-      <div class="slmeta">${ranked.length} ranked · ${unranked.length} on the way · ranked by the share of their deals that went well</div></div>
+      <div class="slmeta">${ranked.length} ranked · ${unranked.length} on the way · ranked by the share of their deals that went well</div><div style="margin-top:14px">${tourBtn("stags")}</div></div>
     <details class="slhow" id="slhow"><summary>How the game works: try a round</summary>
       <div id="tryit"></div></details>
     ${top ? `<div class="sltop"><div class="slno">No. 1</div>${avatar(top.name, top.id, "xl")}<div class="grow">
@@ -1438,6 +1441,7 @@ async function viewStags(_, seq) {
       <div>Members appear here only to you and people in your hunts; hunt names show to every member. It never changes which deals anyone sees. No prizes and no money.</div>
     </div>`;
   tryRound($("#tryit")); holoTilt($("#view"));
+  wireTour("stags", seq);
   live(() => router(), (ev) => ev.what === "members" || ev.what === "deal");
 }
 
@@ -1630,7 +1634,7 @@ async function viewHistory(_, seq) {
 
   $("#view").innerHTML = `
     <div class="pagehead"><div><h1>Your record</h1><div class="muted">${deals.length ? `Every deal you brought, called and backed since ${date(joined)}.` : "Everything you bring, call and back, in one place."} Only you see this.</div></div>
-      ${deals.length ? '<div class="row"><a class="btn ghost sm" href="/api/me/history.csv" download>Download for Excel</a><a class="btn ghost sm" href="/api/me/history" target="_blank" rel="noopener" title="The same data as JSON, for your own tools">JSON</a></div>' : ""}</div>
+      <div class="row">${tourBtn("history")}${deals.length ? '<a class="btn ghost sm" href="/api/me/history.csv" download>Download for Excel</a><a class="btn ghost sm" href="/api/me/history" target="_blank" rel="noopener" title="The same data as JSON, for your own tools">JSON</a>' : ""}</div></div>
     ${deals.length ? `<div class="pstats hstats">
       ${stat("Deals brought", brought.length)}
       ${stat("Calls made", called.length, called.length ? `${pct(called.filter((d) => d.my_yes).length, called.length)} yes` : "")}
@@ -1642,7 +1646,7 @@ async function viewHistory(_, seq) {
       ${ready.map(([t, , body]) => `<div class="panel"><div class="ph"><h3>${t}</h3></div><div class="pb">${body}</div></div>`).join("")}
       ${waitingPanel}
     </div>
-    ${deals.length ? `<div class="panel" style="margin-top:24px"><div class="ph"><h3>Every deal</h3><div class="cfilter">${tabs.map(([k, l, list], i) => `<a href="#" data-ht="${k}" class="${i ? "" : "on"}">${l} ${list.length}</a>`).join("")}</div></div>
+    ${deals.length ? `<div class="panel" style="margin-top:24px" id="everydeal"><div class="ph"><h3>Every deal</h3><div class="cfilter">${tabs.map(([k, l, list], i) => `<a href="#" data-ht="${k}" class="${i ? "" : "on"}">${l} ${list.length}</a>`).join("")}</div></div>
       <div class="pb" style="overflow-x:auto"><table class="mtable"><thead><tr><th>Date</th><th>Company</th><th>You</th><th>Members</th><th>Your check</th><th>Now</th></tr></thead><tbody id="hrows">${rows(deals)}</tbody></table></div></div>` : ""}
     ${deals.length ? `<div class="panel" style="margin-top:24px" id="sharetrack"></div>` : ""}
     <div class="panel" style="margin-top:24px" id="apikey"></div>`;
@@ -1653,6 +1657,7 @@ async function viewHistory(_, seq) {
   }));
   shareTrackPanel();
   apiKeyPanel();
+  wireTour("history", seq);
   live(() => router(), (ev) => ev.what === "deal");
 }
 
@@ -1726,7 +1731,7 @@ async function viewHunts(_, seq) {
   const people = (n) => `${n} member${n === 1 ? "" : "s"}`;
   let n = 0; const step = (t, d) => `<li><span class="mk num">${++n}</span><span class="grow"><b>${t}</b><span>${d}</span></span></li>`;
   $("#view").innerHTML = `
-    <div class="pagehead"><div><h1>Hunts</h1><div class="small muted">A hunt is a small group you choose. A deal you share goes only to the hunt you pick.</div></div><button type="button" class="btn ghost sm" id="tourbtn">Take the tour</button></div>
+    <div class="pagehead"><div><h1>Hunts</h1><div class="small muted">A hunt is a small group you choose. A deal you share goes only to the hunt you pick.</div></div>${tourBtn("hunts")}</div>
     <div class="two">
       <div class="stack-lg">
         ${invites.length ? `<div class="panel"><div class="ph"><h3>Invites</h3></div><div class="list">${invites.map((i) => `
@@ -1760,83 +1765,232 @@ async function viewHunts(_, seq) {
   const act = (sel, key, verb, done) => $$(sel).forEach((b) => (b.onclick = async () => { await api(`/api/hunts/${b.dataset[key]}/${verb}`, {}); toast(done); router(); }));
   act("[data-join]", "join", "join", "You're in");
   act("[data-decline]", "decline", "decline", "Invite declined");
-  $("#tourbtn").onclick = () => startTour(HUNT_TOUR, "sh_tour_hunts");
   // The tour waits while an invite is open, so the invite is the first thing a new account sees
-  let seen = true; try { seen = !!localStorage.getItem("sh_tour_hunts"); } catch {}
-  if (!seen && !hunts.length && !invites.length) setTimeout(() => { if (seq === renderSeq) startTour(HUNT_TOUR, "sh_tour_hunts"); }, 400);
+  wireTour("hunts", seq, !invites.length);
   live(router, (ev) => ev.what === "hunts");
 }
 
-// ------------------------------------------------------------ hunts tour (Dec 11)
-// Jonathan: a new account landing on Hunts gets a thorough walkthrough with a pointer that moves to each part.
-// Runs once on its own (localStorage sh_tour_hunts), can be skipped, and "Take the tour" replays it.
-const HUNT_TOUR = [
-  { at: "#view .pagehead > div", t: "Welcome to Hunts", d: "A hunt is a small group of investors you choose. Deals move only inside hunts, never to everyone. This takes about a minute." },
-  { at: "#yourhunts", t: "Your hunts", d: "The groups you started or joined. Click one to open it. A new account starts with none: nobody is put in a group for you, and you only see people who share a hunt with you." },
-  { at: "#huntform input[name=name]", box: "#startpanel", t: "Start a hunt", d: "Type a name, like The Tuesday table, and press Start the hunt. You lead it, and you can rename it later." },
-  { at: "#guidepanel", t: "Invite your people", d: "Open your hunt and invite people by email. Joining is each person's choice, and anyone can leave any time. These steps stay here for later." },
-  { at: "nav a[href='#/deals/new'], .tabbar a[href='#/deals/new']", t: "Share a deal", d: "Share only deals you've put your own money into, so your hunt sees what you already backed. You pick which hunt sees it. Nothing is picked for you. No hunt yet? Name one and add emails right on the form." },
-  { at: "#tourbtn", t: "That's the tour", d: "Take it again any time with this button." },
-];
+// ------------------------------------------------------------ page tours (Dec 11, rebuilt Dec 15)
+// Dec 11: Hunts got a guided tour. Dec 15 (Jonathan): every page gets one like it, "buttery smooth", with no moving
+// cursor, just a gold highlight. Each runs once on a page's first visit (localStorage sh_tour_<page>), can be skipped,
+// and "Take the tour" replays it. Steps whose part isn't on the page right now are left out.
+// "ph:Title" in a step means the panel whose heading reads Title.
+const TOURS = {
+  deals: [
+    { at: "#view .pagehead h1", t: "Deals", d: "Every deal shared in your hunts lands here. Only the members of a deal's hunt ever see it." },
+    { at: ".startcard", t: "Getting started", d: "A few steps before deals open for you. Each one ticks off as you finish it." },
+    { at: "#dlist .filters", t: "Find what needs you", d: "Needs my call shows the deals waiting on your yes or no. The others sort deals by where they stand." },
+    { at: "#dlist .dealcards, #dlist .tablewrap", t: "Each deal", d: "Open one to read it and make your call: would you invest, yes or no, with one line on why. You see the others' calls only after you make yours." },
+    { at: ".panel.scorecard", t: "How the group is doing", d: "Plain counts for your hunts: deals shared, who is sharing, and how many deals everyone has called." },
+    { at: "#view .pagehead a[href='#/deals/new']", t: "Share a deal", d: "Bring a deal you've put your own money into. You pick which hunt sees it." },
+  ],
+  share: [
+    { at: "#view .pagehead h1", t: "Share a deal", d: "Share only a deal you've invested in, or are investing in, with your own money. Your hunt sees what you backed and decides for itself." },
+    { at: ".rec-cta", t: "Or let the founder pitch", d: "Rather not type? Send the founder a link and AI drafts the deal from their pitch. You check every answer." },
+    { at: "ph:What's the company?", t: "The basics", d: "Type of deal changes the questions. Startup rounds ask about the founders. Other private deals skip them." },
+    { at: "ph:Where is it today?", t: "The facts", d: "Who pays, the numbers so far, how they get customers. Get numbers where you can. \"None yet\" is a fine answer." },
+    { at: "ph:What's the deal?", t: "The terms", d: "How much they're raising, the cap, and the smallest check they take. Members see the deal only if it fits their check size." },
+    { at: ".huntpick, .whosees", t: "Who sees it", d: "Only the hunt you pick sees the deal. No hunt yet? Name one and add emails, and each person gets an invite." },
+    { at: "#score", t: "Your call", d: "Your own yes or no, before anyone else's. It locks when you share." },
+    { at: "ph:Our standard", t: "Our standard", d: "Two boxes to tick: the company doesn't make money from gambling, adult content or deceiving people, and you're investing your own money." },
+  ],
+  inbound: [
+    { at: "#view .pagehead h1", t: "Founder applications", d: "Founders apply at staghunts.com/apply. The ones that fit your check size wait here." },
+    { at: "#copyapply", t: "Copy the apply link", d: "Send it to any founder worth hearing from." },
+    { at: "ph:Sent to you", t: "Sent to you", d: "Founders who applied through your firm link and chose to send it to you. Only you see these." },
+    { at: ".ib-search", t: "Search", d: "Search by company, what they do, a space or a university." },
+    { at: ".ib-filters", t: "Narrow it down", d: "Pick a stage, location, revenue and more. The toggles, like Technical founder or Has a deck, stack up." },
+    { at: ".ib-folders", t: "Folders by space", d: "Applications are grouped by space. Open one to read it. If it fits, take the call, then share it as your deal with their answers filled in." },
+  ],
+  history: [
+    { at: "#view .pagehead h1", t: "Your record", d: "Every deal you bring, call you make and check you log. Only you see it." },
+    { at: ".hstats", t: "Your numbers", d: "Deals brought, calls made, how many calls were right once outcomes are known, and what you invested." },
+    { at: ".hstart", t: "It builds itself", d: "Bring a deal or make a call and it starts filling in." },
+    { at: ".hpanels", t: "What it shows", d: "Each part opens once there's something real behind it: month by month, you and the group, and where your judgment is best." },
+    { at: "#everydeal", t: "Every deal", d: "Every deal you touched, with your part, the members' calls and how it's doing now. Filter by brought, called or backed." },
+    { at: "#sharetrack", t: "Sealed", d: "Every call is sealed into a chained record that nobody can change without it showing. Download it and check it yourself." },
+    { at: "#apikey", t: "Your own tools", d: "A personal key to pull your record into a spreadsheet or your own tools." },
+  ],
+  hunts: [
+    { at: "#view .pagehead h1", t: "Welcome to Hunts", d: "A hunt is a small group of investors you choose. Deals move only inside hunts, never to everyone." },
+    { at: "#yourhunts", t: "Your hunts", d: "The groups you started or joined. Click one to open it. A new account starts with none: nobody is put in a group for you, and you only see people who share a hunt with you." },
+    { at: "#huntform input[name=name]", box: "#startpanel", t: "Start a hunt", d: "Type a name, like The Tuesday table, and press Start the hunt. You lead it, and you can rename it later." },
+    { at: "#guidepanel", t: "Invite your people", d: "Open your hunt and invite people by email. Joining is each person's choice, and anyone can leave any time. These steps stay here for later." },
+    { at: "nav#nav a[href='#/deals/new'], .tabbar a[href='#/deals/new']", t: "Share a deal", d: "Share only deals you've put your own money into. You pick which hunt sees it. No hunt yet? Name one and add emails right on the form." },
+  ],
+  hunt: [
+    { at: "#view .pagehead h1", t: "Your hunt", d: "Everyone in this hunt, and the deals it shares. Only its members see them." },
+    { at: "#view .tablewrap", t: "Members and their records", d: "Each member's deals brought, calls made and how their calls turned out. Open a name to see their page." },
+    { at: "#invform", box: "ph:Invite someone", t: "Invite someone", d: "Add their email. Joining is their choice. Someone not on Stag Hunt yet gets an email to join." },
+    { at: ".hunt-acts", t: "Leave or rename", d: "Anyone can leave any time, and their record stays theirs. The lead can rename the hunt." },
+  ],
+  profile: [
+    { at: "#view .pagehead h1", t: "Your profile", d: "What people in your hunts see about you, and your settings." },
+    { at: "ph:How you invest", t: "How you invest", d: "Your check size decides which deals and applications you see. What you back tells your hunt what to bring you." },
+    { at: "ph:About you", t: "About you", d: "A photo, a few lines and the networks you bring. Only people who share a hunt with you see it." },
+    { at: "ph:Sign-in and email", t: "Sign-in and email", d: "Face ID, which emails you get, and signing out." },
+    { at: "#firmpanel", t: "Firm link", d: "For a firm or family office: your own apply link, so founders' applications come straight to you." },
+  ],
+  stags: [
+    { at: ".slmast h1", t: "The Swan List", d: "The members who found great companies first. Every deal is sealed with the date it was shared, so nobody can claim a call after the fact." },
+    { at: "#slhow", t: "Try a round", d: "Open this to play a quick round on a made-up deal and see how the game works." },
+    { at: ".sltop, .sllist", t: "The list", d: "Ranked by the share of someone's deals that went well, not by how many they share. Only you and people in your hunts see who is on it." },
+    { at: "ph:You", t: "You", d: "Where you stand: your sharing streak, your call rating and the plaques you can earn." },
+    { at: "ph:Head to head", t: "Head to head", d: "When you and another member call a deal differently and the outcome is known, it shows here." },
+    { at: ".repkey", t: "How it's scored", d: "What ranked, went well, plaques, streaks and ratings mean. Honors only: no prizes and no money." },
+  ],
+  record: [
+    { at: "#view .pagehead h1", t: "Hear a founder's pitch", d: "The founder talks and AI drafts the deal. You check it, make your call and share it." },
+    { at: "#linkform", box: "ph:Send the founder a link", t: "Send a link", d: "Make a link with their name. They pitch from their phone whenever suits them, and you get an email when it's in." },
+    { at: "#recform, ph:Sitting with the founder?", box: "ph:Sitting with the founder?", t: "Record in person", d: "Put your phone on the table. Tell the founder first: recording without consent is illegal in many states." },
+    { at: ".rec-terms", t: "How it works", d: "The audio is never saved, only you see the transcript, and AI can mishear, so check every answer." },
+  ],
+};
+const TOUR_END = { at: "#view .tourbtn", t: "That's the tour", d: "Take it again any time with this button. Every page has one." };
+const tourBtn = (name) => `<button type="button" class="btn ghost sm tourbtn" data-tour="${name}">Take the tour</button>`;
+const tourKey = (name) => "sh_tour_" + name;
+// Wires the page's "Take the tour" button and starts the tour on the first visit, once nothing else is open on top.
+function wireTour(name, seq, auto = true) {
+  $$("[data-tour]").forEach((b) => (b.onclick = () => startTour(b.dataset.tour)));
+  let seen = true; try { seen = !!localStorage.getItem(tourKey(name)); } catch {}
+  if (seen || !auto) return;
+  let tries = 0;
+  const wait = () => {
+    if (seq !== renderSeq || ++tries > 40) return;
+    if (document.querySelector(".tour, .sheetwrap, .terms-overlay, .rec-live, .app.menu")) return setTimeout(wait, 500);
+    startTour(name);
+  };
+  setTimeout(wait, 450);
+}
 
-function startTour(steps, key) {
-  if (document.querySelector(".tour")) return;
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function startTour(name) {
+  if (document.querySelector(".tour") || !TOURS[name]) return;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.hasAttribute("data-a11y-calm");
+  const find = (q) => {
+    for (let s of q.split(",")) {
+      s = s.trim();
+      const all = s.startsWith("ph:") ? $$(".panel").filter((p) => p.querySelector(":scope > .ph h3")?.textContent.trim() === s.slice(3)) : [...document.querySelectorAll(s)];
+      const e = all.find((x) => x.offsetParent || getComputedStyle(x).position === "fixed");
+      if (e && e.getBoundingClientRect().height > 0) return e;
+    }
+    return null;
+  };
+  const shown = [...TOURS[name], TOUR_END].filter((s) => find(s.at));
+  if (shown.length < 3) return;   // only the title and the button: nothing worth a tour on this page right now
   const o = document.createElement("div");
   o.className = "tour"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-labelledby", "tour-t");
   o.innerHTML = `<div class="tour-spot"></div>
-    <svg class="tour-ptr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5l15 9.2-6.6 1.4 3.9 7-2.9 1.6-3.9-7.1-4.9 4.4z"/></svg>
-    <div class="tour-card"><div class="tour-n small faint"></div><h3 id="tour-t"></h3><p></p>
+    <div class="tour-card out"><div class="tour-n small faint"></div><h3 id="tour-t"></h3><p></p>
       <div class="row between"><button type="button" class="link small" data-k="skip">Skip tour</button>
         <span class="row"><button type="button" class="btn ghost sm" data-k="back">Back</button><button type="button" class="btn sm" data-k="next">Next</button></span></div></div>`;
-  document.body.appendChild(o);
-  const spot = o.querySelector(".tour-spot"), ptr = o.querySelector(".tour-ptr"), card = o.querySelector(".tour-card");
-  const shown = steps.filter((s) => s.at.split(",").some((q) => { const e = document.querySelector(q.trim()); return e && e.offsetParent; }));
-  let i = 0, el = null;
-  const find = (q) => q.split(",").map((s) => document.querySelector(s.trim())).find((e) => e && e.offsetParent);
-  const place = () => {
-    if (!el) return;
-    const s = shown[i], box = (s.box && find(s.box)) || el, b = box.getBoundingClientRect(), pad = 8;
-    // A box taller than the room left beside the card is lit from its top down, with the card under it
-    const room = innerHeight - card.offsetHeight - 44;
-    const r = { left: b.left, right: b.right, width: b.width, top: b.top, bottom: Math.min(b.bottom, Math.max(b.top + 80, room)) };
-    r.height = r.bottom - r.top;
-    Object.assign(spot.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
-    const t = el.getBoundingClientRect();
-    const px = t.left + Math.min(t.width / 2, 60), py = t.top + Math.min(t.height / 2, 28);
-    ptr.style.transform = `translate(${px}px, ${py}px)`;
-    const cw = card.offsetWidth, ch = card.offsetHeight, vw = innerWidth, vh = innerHeight, gap = 16;
-    let top = r.bottom + pad + gap;
-    if (top + ch > vh - 12) top = r.top - pad - gap - ch;
-    if (top < 12) top = Math.min(vh - ch - 12, Math.max(12, r.top + 24));
-    let left = Math.max(12, Math.min(vw - cw - 12, r.left));
-    if (r.width > vw * 0.5 && top > r.top && top < r.bottom) left = Math.max(12, Math.min(vw - cw - 12, r.right - cw - 24));
-    Object.assign(card.style, { top: top + "px", left: left + "px" });
+  (document.getElementById("app") || document.body).appendChild(o);   // inside #app, so its buttons get the app's look
+  const spot = o.querySelector(".tour-spot"), card = o.querySelector(".tour-card");
+  const PAD = 8, GAP = 14, M = 12;
+  let i = 0, cur = null, anim = 0, frame = 0, done = false;
+
+  // The room the page shows between the phone's top bar and tab bar
+  const safe = () => {
+    const bar = (q) => { const e = document.querySelector(q); if (!e || !e.offsetParent && getComputedStyle(e).position !== "fixed") return null; const r = e.getBoundingClientRect(); return r.height ? r : null; };
+    const top = bar(".topbar"), tab = bar(".tabbar");
+    return { top: (top && top.bottom > 0 ? top.bottom : 0) + M, bottom: (tab && tab.top < innerHeight ? tab.top : innerHeight) - M };
   };
-  const show = () => {
-    const s = shown[i]; el = find(s.at);
+  const pinned = (e) => { for (; e && e !== document.body; e = e.parentElement) { const p = getComputedStyle(e).position; if (p === "fixed" || p === "sticky") return true; } return false; };
+  const boxEl = (s) => (s.box && find(s.box)) || find(s.at);
+  // Where the lit box and the card go, for the box where it is on screen now
+  const layout = (s) => {
+    const e = boxEl(s); if (!e) return null;
+    const b = e.getBoundingClientRect(), sf = safe(), vw = innerWidth, cw = card.offsetWidth, ch = card.offsetHeight;
+    let r = { x: b.left - PAD, y: b.top - PAD, w: b.width + PAD * 2, h: b.height + PAD * 2 };
+    // Small things in a side column (the menu): card beside them
+    if (b.width < 320 && b.right + GAP + cw + M <= vw && pinned(e) && b.left < vw / 3) {
+      return { r, c: { x: r.x + r.w + GAP, y: Math.max(sf.top, Math.min(sf.bottom - ch, r.y + r.h / 2 - ch / 2)) } };
+    }
+    // Card below the box, or above it. When neither fits, light only the part of the box that leaves room for the card.
+    let y;
+    if (r.y + r.h + GAP + ch <= sf.bottom) y = r.y + r.h + GAP;
+    else if (r.y - GAP - ch >= sf.top) y = r.y - GAP - ch;
+    else {
+      const top = Math.max(r.y, sf.top - PAD), bot = r.y + r.h, cut = sf.bottom - ch - GAP;
+      if (cut - top >= 56) { r = { ...r, y: top, h: cut - top }; y = cut + GAP; }
+      else { const nt = Math.max(top, sf.top + ch + GAP); r = { ...r, y: nt, h: Math.max(40, Math.min(bot, sf.bottom + PAD) - nt) }; y = sf.top; }
+    }
+    let x = Math.max(M, Math.min(vw - cw - M, r.x));
+    if (r.w > vw * 0.6 && vw > 720) x = Math.max(M, Math.min(vw - cw - M, r.x + r.w - cw)); // wide boxes: card at their right edge
+    // Scrolled far from the box? The card stays on screen, so Next and Skip are always in reach.
+    return { r, c: { x, y: Math.max(sf.top, Math.min(sf.bottom - ch, y)) } };
+  };
+  // How far to scroll so the box and its card both fit, or the box's top when they can't. 0 moves if they already fit.
+  const scrollFor = (s) => {
+    const e = boxEl(s); if (!e || pinned(e)) return scrollY;
+    const b = e.getBoundingClientRect(), sf = safe(), ch = card.offsetHeight, room = sf.bottom - sf.top;
+    const need = b.height + PAD * 2 + GAP + ch, max = document.documentElement.scrollHeight - innerHeight;
+    if (b.top - PAD >= sf.top && b.bottom + PAD <= sf.bottom && (b.bottom + PAD + GAP + ch <= sf.bottom || b.top - PAD - GAP - ch >= sf.top)) return scrollY;
+    const want = need <= room ? b.top - PAD - sf.top - (room - need) / 2 : b.top - PAD - sf.top;
+    return Math.round(Math.max(0, Math.min(max, scrollY + want)));
+  };
+  const put = (r) => { spot.style.transform = `translate(${r.x}px,${r.y}px)`; spot.style.width = r.w + "px"; spot.style.height = r.h + "px"; cur = r; };
+  const putCard = (c) => { card.style.transform = `translate(${Math.round(c.x)}px,${Math.round(c.y)}px)`; };
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const fill = (s) => {
     card.querySelector(".tour-n").textContent = `${i + 1} of ${shown.length}`;
     card.querySelector("h3").textContent = s.t; card.querySelector("p").textContent = s.d;
     card.querySelector("[data-k=back]").hidden = i === 0;
     card.querySelector("[data-k=next]").textContent = i === shown.length - 1 ? "Done" : "Next";
-    const tgt = s.box && find(s.box) || el;
-    tgt.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: tgt.offsetHeight > innerHeight * 0.45 ? "start" : "center" });
-    ptr.classList.remove("tap");
-    setTimeout(() => { place(); if (!calm) setTimeout(() => { ptr.classList.add("tap"); }, 650); }, calm ? 0 : 380);
-    card.querySelector("[data-k=next]").focus({ preventScroll: true });
   };
-  // Dec 14: on scroll or resize the box, pointer and card follow the page at once instead of easing behind it
-  // (the eased chase looked like a buggy cursor). Easing is kept only for moving between steps.
-  let stillT;
-  const follow = () => { o.classList.add("still"); place(); clearTimeout(stillT); stillT = setTimeout(() => o.classList.remove("still"), 120); };
-  const end = () => { try { localStorage.setItem(key, "1"); } catch {} removeEventListener("resize", follow); removeEventListener("scroll", follow, true); removeEventListener("keydown", keys); o.remove(); };
-  const go = (d) => { if (i + d >= shown.length) return end(); i = Math.max(0, i + d); show(); };
-  const keys = (e) => { if (e.key === "Escape") end(); else if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); };
-  o.addEventListener("click", (e) => { const k = e.target.closest("[data-k]")?.dataset.k; if (k === "skip") end(); else if (k === "next") go(1); else if (k === "back") go(-1); });
-  addEventListener("resize", follow); addEventListener("scroll", follow, true); addEventListener("keydown", keys);
-  if (!shown.length) return end();
-  ptr.style.transform = `translate(${innerWidth / 2}px, ${innerHeight / 2}px)`;
-  requestAnimationFrame(show);
+  const land = () => { spot.classList.remove("land"); void spot.offsetWidth; spot.classList.add("land"); };
+
+  // One step to the next: the card fades out, the page and the lit box glide together, the card fades back in beside it.
+  const show = () => {
+    const s = shown[i], first = !cur, my = ++anim;
+    card.classList.add("out");
+    const swap = () => { fill(s); card.querySelector("[data-k=next]").focus({ preventScroll: true }); };
+    const t1 = performance.now();
+    const go = () => {
+      if (my !== anim || done) return;
+      // The new words go in only once the card is fully faded out, even on a slow phone
+      if (!first && !calm && +getComputedStyle(card).opacity > 0.02 && performance.now() - t1 < 400) { frame = requestAnimationFrame(go); return; }
+      const fromY = scrollY, from = cur;
+      swap();
+      // Work out where everything ends up: jump there and back in one go (no paint between), then glide
+      let toY = scrollFor(s), F;
+      if (toY !== fromY) { scrollTo({ top: toY, behavior: "instant" }); toY = scrollY; F = layout(s); scrollTo({ top: fromY, behavior: "instant" }); } else F = layout(s);
+      if (!F) return;
+      const dist = Math.abs(toY - fromY) + (from ? Math.hypot(F.r.x - from.x, F.r.y + toY - fromY - from.y) / 2 : 0);
+      const D = calm ? 0 : first ? (toY !== fromY ? 420 : 0) : Math.max(340, Math.min(640, 320 + dist * 0.3)), t0 = performance.now();
+      let set = fromY; const vw0 = innerWidth, vh0 = innerHeight;
+      const finish = () => { const L = layout(s) || F; put(L.r); putCard(L.c); card.classList.remove("out"); if (!first && !calm) land(); anim = 0; };
+      const tick = (now) => {
+        if (my !== anim || done) return;
+        // The person scrolled, or the screen turned, mid-glide: stop steering and settle where things are now
+        if (Math.abs(scrollY - set) > 2) return finish();
+        if (innerWidth !== vw0 || innerHeight !== vh0) { scrollTo({ top: scrollFor(s), behavior: "instant" }); return finish(); }
+        const t = D ? Math.min(1, (now - t0) / D) : 1, k = ease(t), sy = fromY + (toY - fromY) * k;
+        if (toY !== fromY) { scrollTo({ top: sy, behavior: "instant" }); set = scrollY; }
+        const to = { ...F.r, y: F.r.y + (toY - sy) };   // the end box, carried along with the page as it scrolls
+        if (t < 1) { put(from ? { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, w: from.w + (to.w - from.w) * k, h: from.h + (to.h - from.h) * k } : to); frame = requestAnimationFrame(tick); return; }
+        finish();
+      };
+      frame = requestAnimationFrame(tick);
+    };
+    // Let the old words fade before the new ones go in (none to fade on the first step)
+    if (first || calm) go(); else setTimeout(go, 120);
+  };
+  // Scrolling or turning the phone: everything stays glued to the page, no easing
+  const follow = () => { if (anim || done) return; const L = layout(shown[i]); if (L) { put(L.r); putCard(L.c); } };
+  // Turning the phone or resizing the window can push the part off screen: bring it back once the size settles
+  let rsT;
+  const resized = () => { follow(); clearTimeout(rsT); rsT = setTimeout(() => { if (anim || done) return; const y = scrollFor(shown[i]); if (Math.abs(y - scrollY) > 2) { scrollTo({ top: y, behavior: "instant" }); follow(); } }, 180); };
+  const end = () => {
+    if (done) return; done = true; cancelAnimationFrame(frame);
+    try { localStorage.setItem(tourKey(name), "1"); } catch {}
+    removeEventListener("resize", resized); removeEventListener("scroll", follow, true); removeEventListener("keydown", keys); removeEventListener("hashchange", end);
+    o.classList.add("bye"); setTimeout(() => o.remove(), calm ? 0 : 200);
+  };
+  const step = (d) => { if (i + d >= shown.length) return end(); if (i + d < 0) return; i += d; show(); };
+  const keys = (e) => { if (e.key === "Escape") end(); else if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1); };
+  o.addEventListener("click", (e) => { const k = e.target.closest("[data-k]")?.dataset.k; if (k === "skip") end(); else if (k === "next") step(1); else if (k === "back") step(-1); });
+  addEventListener("resize", resized); addEventListener("scroll", follow, true); addEventListener("keydown", keys); addEventListener("hashchange", end);
+  show();
 }
 
 async function viewHunt(id, seq) {
@@ -1847,7 +2001,7 @@ async function viewHunt(id, seq) {
   const lead = hunt.role === "lead";
   $("#view").innerHTML = `
     <div class="pagehead"><div><h1>${esc(hunt.name)}</h1><div class="small muted"><a href="#/hunts">Hunts</a> · ${members.length} member${members.length === 1 ? "" : "s"} · <a href="#/deals?hunt=${hunt.id}">${hunt.deals} deal${hunt.deals === 1 ? "" : "s"}</a></div></div>
-      <div class="row hunt-acts">${lead ? '<button class="btn ghost sm" id="rename">Rename</button>' : ""}<button class="btn ghost sm" id="leave">Leave</button></div></div>
+      <div class="row">${tourBtn("hunt")}<span class="row hunt-acts">${lead ? '<button class="btn ghost sm" id="rename">Rename</button>' : ""}<button class="btn ghost sm" id="leave">Leave</button></span></div></div>
     ${recordTable(rows)}
     <div class="two" style="margin-top:22px">
       <div class="panel"><div class="ph"><h3>Invite someone</h3></div><div class="pb">
@@ -1872,6 +2026,7 @@ async function viewHunt(id, seq) {
     if (!(await ask(`Leave ${hunt.name}? Your record and the deals you brought stay yours.`))) return;
     await api(`/api/hunts/${id}/leave`, {}); toast("You left the hunt"); location.hash = "#/hunts"; };
   $$("tr.rowlink").forEach((tr) => tr.addEventListener("click", (e) => { if (!e.target.closest("a")) location.hash = tr.dataset.go; }));
+  wireTour("hunt", seq ?? renderSeq);
   live(router, (ev) => ev.what === "hunts" || ev.what === "members" || ev.type === "deal_posted");
 }
 
@@ -2032,7 +2187,7 @@ async function viewProfile() {
   const welcome = query().get("welcome"), me = state.me;
   const field = (name, label, val, attrs = "", hint = "") => `<div><label for="pf-${name}">${label}</label><input id="pf-${name}" name="${name}" value="${esc(val || "")}" ${attrs}>${hint ? `<div class="hint">${hint}</div>` : ""}</div>`;
   $("#view").innerHTML = `
-    <div class="pagehead"><div><h1>${welcome ? "Tell the group who you are" : "Your profile"}</h1></div>${welcome ? "" : `<a class="small" href="#/members/${esc(me.id)}">View my profile →</a>`}</div>
+    <div class="pagehead"><div><h1>${welcome ? "Tell the group who you are" : "Your profile"}</h1></div><div class="row">${welcome ? "" : `<a class="small" href="#/members/${esc(me.id)}">View my profile →</a>`}${tourBtn("profile")}</div></div>
     <form id="pform" class="stack-lg" style="max-width:720px">
       <div class="panel"><div class="ph"><h3>How you invest</h3></div><div class="pb pgrid">
         <div class="span2"><label for="pf-tier">Check size ($)</label><input id="pf-tier" name="tier" inputmode="decimal" maxlength="20" placeholder="Any amount, like 25,000" value="${money(me.tier)}">
@@ -2125,7 +2280,8 @@ async function viewProfile() {
   $("#delacct").onclick = async () => {
     if (!(await ask("Delete your Stag Hunt account now? Your profile, calls, investments, notes and sign-ins are deleted right away, and this can't be undone. Deals you brought stay for your hunt, shown as from a former member."))) return;
     await api("/api/me/delete", {}); toast("Your account is deleted."); setTimeout(() => location.replace("/"), 900);
-  };
+  };  wireTour("profile", renderSeq);
+
 }
 
 // ------------------------------------------------------------ firm link (Dec 10)
@@ -2508,7 +2664,7 @@ function viewRecord() {
   if (state.me.role === "observer") { v.innerHTML = '<div class="empty">Observers can read but not post.</div>'; return; }
   const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.AudioWorkletNode);
   v.innerHTML = `
-    <div class="pagehead"><div><h1>Hear a founder's pitch</h1></div></div>
+    <div class="pagehead"><div><h1>Hear a founder's pitch</h1></div>${tourBtn("record")}</div>
     <div class="stack-lg" style="max-width:640px">
       <p>The founder talks, and AI drafts the deal from what they said. You check it, make your call, and share it.</p>
 
@@ -2558,6 +2714,7 @@ function viewRecord() {
     });
   });
   showLinks();
+  wireTour("record", renderSeq);
 }
 
 async function showLinks(fresh) {
