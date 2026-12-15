@@ -32,7 +32,7 @@
       var m = SH.moon(new Date()), mp = SH.moonPath(m.phase, south, 20, 64, 60), day = Math.floor(m.age);
       band.querySelectorAll(".watch").forEach(function (w) { var lit = w.querySelector(".moon-lit"); lit.setAttribute("d", mp.d); lit.setAttribute("transform", mp.flip ? "translate(128,0) scale(-1,1)" : "");
         w.querySelectorAll(".wd").forEach(function (c) { c.classList.toggle("on", +c.dataset.d <= day); c.classList.toggle("now", +c.dataset.d === day); }); });
-      band.querySelector("[data-moon]").textContent = m.name + ", day " + (day + 1) + " of 30";
+      band.querySelector("[data-moon]").textContent = SH.moonLine ? SH.moonLine(m, new Date()) : m.name + ", day " + (day + 1) + " of 30";
     }
     moon(); setInterval(moon, 600000);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
