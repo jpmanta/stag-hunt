@@ -200,13 +200,16 @@ const ICONS = {
 };
 const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[k]}</svg>`;
 
+// Dec 15 (Jonathan): the Swan List is back for every member. The server already limits it: people's names only for
+// you and people who share a hunt with you, company names only for deals you could open, hunt names for everyone.
+const seesSwans = () => !(state.me.role === "observer" && !state.me.demo);
 const currentPath = () => location.hash.split("?")[0] || "#/";
 const onDeals = (cur) => cur === "#/" || cur === "" || cur === "#/deals" || /^#\/deals\/[0-9a-f-]{36}/.test(cur);
 function renderNav() {
   const cur = currentPath();
   const items = [
     ["#/deals", "deals", "Deals"], ["#/deals/new", "plus", "Share a deal"], ["#/inbound", "inbox", "Applications"],
-    "-", ["#/history", "chart", "Your record"], ...(state.me.role === "admin" ? [["#/stags", "swan", "Swan List"]] : []), ["#/hunts", "hunts", "Hunts"],
+    "-", ["#/history", "chart", "Your record"], ...(seesSwans() ? [["#/stags", "swan", "Swan List"]] : []), ["#/hunts", "hunts", "Hunts"],
   ];
   if (state.me.role === "admin") items.push(["#/admin", "admin", "Admin"]);
   $("#nav").innerHTML = items.map((it) => {
@@ -270,7 +273,7 @@ const routes = [
   [/^#\/admin$/, viewAdmin],
   [/^#\/profile$/, viewProfile],
   [/^#\/history$/, viewHistory],
-  [/^#\/stags$/, (m, seq) => (state.me.role === "admin" ? viewStags(m, seq) : (location.hash = "#/"))],
+  [/^#\/stags$/, (m, seq) => (seesSwans() ? viewStags(m, seq) : (location.hash = "#/"))],
   [/^#\/help$/, viewHelp],
 ];
 let renderSeq = 0;
