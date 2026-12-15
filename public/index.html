@@ -378,7 +378,7 @@ header .signin{justify-self:end;font-size:17px}
 /* the hero, calmer */
 h1{font-size:clamp(40px,4.6vw,66px);line-height:1.02;max-width:14ch}
 h1 span{display:inline}h1 span+span{display:block}
-.lede{font-size:19px;max-width:30em}
+.lede{font-size:19px;max-width:30em;text-wrap:balance}
 .pts{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px;max-width:34em}
 .pts li{position:relative;padding-left:30px;color:var(--ink-2);font-size:17px;line-height:1.45}
 .pts li::before{content:"";position:absolute;left:2px;top:.5em;width:14px;height:8px;border-left:2px solid var(--brass);border-bottom:2px solid var(--brass);transform:rotate(-45deg) translateY(-3px);border-radius:1px}
@@ -386,13 +386,12 @@ h1 span{display:inline}h1 span+span{display:block}
 @media (max-width:720px){h1{font-size:clamp(36px,10vw,46px)}.lede{font-size:17.5px}.pts li{font-size:16px}}
 
 /* the sample deal, on cave paper: rough fibre, darker at the edges, a torn outline */
-.deal{background:none!important;border:0!important;box-shadow:none!important;border-radius:0;filter:drop-shadow(0 18px 22px rgba(60,40,20,.22)) drop-shadow(0 1px 1px rgba(60,40,20,.25));isolation:isolate}
+.deal{background:none!important;border:0!important;box-shadow:none!important;border-radius:0;filter:drop-shadow(0 16px 26px rgba(22,35,63,.12)) drop-shadow(0 1px 1px rgba(22,35,63,.08));isolation:isolate}
 .deal::before{display:none}
-.deal::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .42  0 0 0 0 .32  0 0 0 0 .18  0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url%28%23f%29'/%3E%3C/svg%3E"),radial-gradient(130% 100% at 50% 40%,transparent 55%,rgba(122,84,40,.20) 88%,rgba(92,60,28,.34)),radial-gradient(60% 40% at 22% 18%,rgba(255,250,236,.7),transparent 70%),linear-gradient(170deg,#F3E6C8,#EAD8B2 60%,#E4CFA4);
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500' preserveAspectRatio='none'%3E%3Cpath d='M6.0 5.8 L14.1 6.3 L22.2 8.2 L30.2 5.8 L38.3 6.0 L46.4 6.5 L54.5 4.4 L62.6 6.1 L70.7 6.7 L78.8 7.5 L86.8 3.9 L94.9 5.0 L103.0 3.9 L111.1 7.6 L119.2 7.0 L127.2 3.6 L135.3 8.5 L143.4 8.4 L151.5 6.8 L159.6 6.6 L167.7 4.2 L175.8 3.5 L183.8 6.1 L191.9 3.7 L200.0 4.4 L208.1 4.7 L216.2 3.6 L224.2 5.8 L232.3 5.7 L240.4 7.8 L248.5 6.1 L256.6 6.7 L264.7 6.0 L272.8 6.8 L280.8 5.8 L288.9 4.8 L297.0 8.6 L305.1 8.6 L313.2 7.8 L321.2 7.1 L329.3 5.0 L337.4 4.6 L345.5 4.9 L353.6 3.8 L361.7 7.4 L369.8 5.5 L377.8 7.8 L385.9 5.4 L396.2 6.0 L395.7 14.7 L391.6 23.4 L392.6 32.1 L396.0 40.9 L393.9 49.6 L396.3 58.3 L393.5 67.0 L392.0 75.7 L394.6 84.4 L395.3 93.1 L392.9 101.9 L392.0 110.6 L393.2 119.3 L396.2 128.0 L395.2 136.7 L392.2 145.4 L392.8 154.1 L392.1 162.9 L391.9 171.6 L395.4 180.3 L392.5 189.0 L394.3 197.7 L393.7 206.4 L392.5 215.1 L395.1 223.9 L392.2 232.6 L394.7 241.3 L392.2 250.0 L393.6 258.7 L392.6 267.4 L392.9 276.1 L396.3 284.9 L395.5 293.6 L393.1 302.3 L395.8 311.0 L392.6 319.7 L393.5 328.4 L395.7 337.1 L394.7 345.9 L392.1 354.6 L396.3 363.3 L392.6 372.0 L392.8 380.7 L395.3 389.4 L393.2 398.1 L393.0 406.9 L392.0 415.6 L392.0 424.3 L394.4 433.0 L392.8 441.7 L394.5 450.4 L393.4 459.1 L393.8 467.9 L396.2 476.6 L393.9 485.3 L394.0 494.4 L385.9 496.1 L377.8 492.2 L369.8 492.1 L361.7 496.3 L353.6 495.8 L345.5 492.6 L337.4 492.3 L329.3 495.3 L321.2 496.5 L313.2 492.3 L305.1 496.5 L297.0 496.1 L288.9 494.6 L280.8 493.6 L272.8 491.8 L264.7 491.4 L256.6 496.6 L248.5 492.5 L240.4 495.1 L232.3 492.6 L224.2 495.8 L216.2 494.5 L208.1 492.8 L200.0 492.2 L191.9 495.2 L183.8 491.6 L175.8 492.5 L167.7 494.3 L159.6 496.0 L151.5 494.6 L143.4 492.8 L135.3 496.3 L127.2 492.3 L119.2 491.3 L111.1 492.7 L103.0 493.7 L94.9 491.5 L86.8 492.2 L78.8 493.3 L70.7 494.4 L62.6 491.9 L54.5 493.2 L46.4 496.2 L38.3 496.7 L30.2 494.9 L22.2 495.1 L14.1 494.5 L4.3 494.0 L3.8 485.3 L3.7 476.6 L8.0 467.9 L7.0 459.1 L8.2 450.4 L3.7 441.7 L6.7 433.0 L5.9 424.3 L7.1 415.6 L5.1 406.9 L8.4 398.1 L4.0 389.4 L6.2 380.7 L7.1 372.0 L7.9 363.3 L7.1 354.6 L7.0 345.9 L7.4 337.1 L8.0 328.4 L5.3 319.7 L6.9 311.0 L7.9 302.3 L7.8 293.6 L5.6 284.9 L7.4 276.1 L7.7 267.4 L6.3 258.7 L6.6 250.0 L5.4 241.3 L6.4 232.6 L6.5 223.9 L4.0 215.1 L6.7 206.4 L8.4 197.7 L7.8 189.0 L7.1 180.3 L5.5 171.6 L7.1 162.9 L6.4 154.1 L5.7 145.4 L7.6 136.7 L4.0 128.0 L7.2 119.3 L3.7 110.6 L6.5 101.9 L5.9 93.1 L4.7 84.4 L7.0 75.7 L6.0 67.0 L6.5 58.3 L8.0 49.6 L4.8 40.9 L3.7 32.1 L5.0 23.4 L6.9 14.7Z' fill='black'/%3E%3C/svg%3E") no-repeat center/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500' preserveAspectRatio='none'%3E%3Cpath d='M6.0 5.8 L14.1 6.3 L22.2 8.2 L30.2 5.8 L38.3 6.0 L46.4 6.5 L54.5 4.4 L62.6 6.1 L70.7 6.7 L78.8 7.5 L86.8 3.9 L94.9 5.0 L103.0 3.9 L111.1 7.6 L119.2 7.0 L127.2 3.6 L135.3 8.5 L143.4 8.4 L151.5 6.8 L159.6 6.6 L167.7 4.2 L175.8 3.5 L183.8 6.1 L191.9 3.7 L200.0 4.4 L208.1 4.7 L216.2 3.6 L224.2 5.8 L232.3 5.7 L240.4 7.8 L248.5 6.1 L256.6 6.7 L264.7 6.0 L272.8 6.8 L280.8 5.8 L288.9 4.8 L297.0 8.6 L305.1 8.6 L313.2 7.8 L321.2 7.1 L329.3 5.0 L337.4 4.6 L345.5 4.9 L353.6 3.8 L361.7 7.4 L369.8 5.5 L377.8 7.8 L385.9 5.4 L396.2 6.0 L395.7 14.7 L391.6 23.4 L392.6 32.1 L396.0 40.9 L393.9 49.6 L396.3 58.3 L393.5 67.0 L392.0 75.7 L394.6 84.4 L395.3 93.1 L392.9 101.9 L392.0 110.6 L393.2 119.3 L396.2 128.0 L395.2 136.7 L392.2 145.4 L392.8 154.1 L392.1 162.9 L391.9 171.6 L395.4 180.3 L392.5 189.0 L394.3 197.7 L393.7 206.4 L392.5 215.1 L395.1 223.9 L392.2 232.6 L394.7 241.3 L392.2 250.0 L393.6 258.7 L392.6 267.4 L392.9 276.1 L396.3 284.9 L395.5 293.6 L393.1 302.3 L395.8 311.0 L392.6 319.7 L393.5 328.4 L395.7 337.1 L394.7 345.9 L392.1 354.6 L396.3 363.3 L392.6 372.0 L392.8 380.7 L395.3 389.4 L393.2 398.1 L393.0 406.9 L392.0 415.6 L392.0 424.3 L394.4 433.0 L392.8 441.7 L394.5 450.4 L393.4 459.1 L393.8 467.9 L396.2 476.6 L393.9 485.3 L394.0 494.4 L385.9 496.1 L377.8 492.2 L369.8 492.1 L361.7 496.3 L353.6 495.8 L345.5 492.6 L337.4 492.3 L329.3 495.3 L321.2 496.5 L313.2 492.3 L305.1 496.5 L297.0 496.1 L288.9 494.6 L280.8 493.6 L272.8 491.8 L264.7 491.4 L256.6 496.6 L248.5 492.5 L240.4 495.1 L232.3 492.6 L224.2 495.8 L216.2 494.5 L208.1 492.8 L200.0 492.2 L191.9 495.2 L183.8 491.6 L175.8 492.5 L167.7 494.3 L159.6 496.0 L151.5 494.6 L143.4 492.8 L135.3 496.3 L127.2 492.3 L119.2 491.3 L111.1 492.7 L103.0 493.7 L94.9 491.5 L86.8 492.2 L78.8 493.3 L70.7 494.4 L62.6 491.9 L54.5 493.2 L46.4 496.2 L38.3 496.7 L30.2 494.9 L22.2 495.1 L14.1 494.5 L4.3 494.0 L3.8 485.3 L3.7 476.6 L8.0 467.9 L7.0 459.1 L8.2 450.4 L3.7 441.7 L6.7 433.0 L5.9 424.3 L7.1 415.6 L5.1 406.9 L8.4 398.1 L4.0 389.4 L6.2 380.7 L7.1 372.0 L7.9 363.3 L7.1 354.6 L7.0 345.9 L7.4 337.1 L8.0 328.4 L5.3 319.7 L6.9 311.0 L7.9 302.3 L7.8 293.6 L5.6 284.9 L7.4 276.1 L7.7 267.4 L6.3 258.7 L6.6 250.0 L5.4 241.3 L6.4 232.6 L6.5 223.9 L4.0 215.1 L6.7 206.4 L8.4 197.7 L7.8 189.0 L7.1 180.3 L5.5 171.6 L7.1 162.9 L6.4 154.1 L5.7 145.4 L7.6 136.7 L4.0 128.0 L7.2 119.3 L3.7 110.6 L6.5 101.9 L5.9 93.1 L4.7 84.4 L7.0 75.7 L6.0 67.0 L6.5 58.3 L8.0 49.6 L4.8 40.9 L3.7 32.1 L5.0 23.4 L6.9 14.7Z' fill='black'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+.deal::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:10px;border:1px solid rgba(156,124,60,.35);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .42  0 0 0 0 .32  0 0 0 0 .18  0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url%28%23f%29'/%3E%3C/svg%3E"),linear-gradient(165deg,#FBF6EB,#F4EBD9);background-size:300px 300px,auto;background-blend-mode:soft-light,normal}
 .deal .terms,.deal .call{border-color:rgba(122,95,43,.28)!important}
-.deal .yn button{background:rgba(255,250,236,.55)}
+.deal .yn button{background:rgba(255,255,255,.6)}
 </style>
 <link rel="stylesheet" href="/quiet-help.css?v=1">
 <link rel="stylesheet" href="/cta.css?v=2"><script src="/cta.js?v=2" defer></script>
@@ -412,13 +411,8 @@ h1 span{display:inline}h1 span+span{display:block}
   <div class="wrap">
     <div>
       <h1 id="h1"><span class="l1">Too many pitches.</span> <span>Not enough signal.</span></h1>
-      <p class="lede">A deal-flow network where investors see what others are investing in, and each decides on their own.</p>
-      <ul class="pts">
-        <li>Every deal is shared by a member putting their own money in.</li>
-        <li>You make your call before you see anyone else&rsquo;s.</li>
-        <li>Firms get their own link, and founder applications go straight into their CRM.</li>
-      </ul>
-      <div class="cta"><a class="btn" href="/login">Join free <span class="ar" aria-hidden="true">&rarr;</span></a><span class="fine">For investors who want a more objective way to decide. No fees, no carry.</span></div>
+      <p class="lede">See what other investors put their own money into. Decide on your own.</p>
+      <div class="cta"><a class="btn" href="/login">Join free <span class="ar" aria-hidden="true">&rarr;</span></a><span class="fine">No fees. No carry.</span></div>
       <div class="doors"><a href="/apply/"><b>Raising capital?</b> Apply free <span class="ar" aria-hidden="true">&rarr;</span></a><a href="#firms"><b>Investment firm?</b> Set it up free <span class="ar" aria-hidden="true">&rarr;</span></a></div>
     </div>
     <figure class="deal" id="deal" aria-label="Sample deal, made up">
@@ -428,9 +422,9 @@ h1 span{display:inline}h1 span+span{display:block}
       <dl class="terms"><div><dt>Raising</dt><dd>$1.5M</dd></div><div><dt>Valuation cap</dt><dd>$12M</dd></div><div><dt>Smallest check</dt><dd>$5,000</dd></div></dl>
       <div class="call"><p class="q">Would you invest?</p>
         <div class="yn"><button type="button" data-v="y" aria-pressed="false">Yes</button><button type="button" data-v="n" aria-pressed="false">No</button></div>
-        <p class="group" aria-live="polite"><span class="dots" aria-hidden="true"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="n"></i></span><span class="gt">5 members have called it. Make your call to see theirs.</span></p>
+        <p class="group" aria-live="polite"><span class="dots" aria-hidden="true"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="n"></i></span><span class="gt">5 members called it. Call it to see theirs.</span></p>
       </div>
-      <p class="foot">Shared by a member who is investing their own money in this round.</p>
+      <p class="foot">Shared by a member investing in this round.</p>
       <a class="next" href="/login" hidden>See real deals: join free <span class="ar" aria-hidden="true">&rarr;</span></a>
     </figure>
   </div>
@@ -443,12 +437,12 @@ h1 span{display:inline}h1 span+span{display:block}
   <div class="sky-wrap"><svg class="flecks" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true"></svg><div id="cave-slot"></div></div>
   <div class="wrap">
     <div class="caps">
-      <div class="cap" data-hl="alone" tabindex="0"><b>Alone</b><p>Any hunter can catch a hare. It is safe, and it is small.</p></div>
-      <div class="cap" data-hl="stag" tabindex="0"><b>Together</b><p>A stag feeds everyone, but only if each hunter holds their place.</p></div>
-      <div class="cap" data-hl="alone" tabindex="0"><b>Alone</b><p>Hunt alone and you only ever see your own hares.</p></div>
+      <div class="cap" data-hl="alone" tabindex="0"><b>Alone</b><p>Safe, but small.</p></div>
+      <div class="cap" data-hl="stag" tabindex="0"><b>Together</b><p>Feeds everyone, if each hunter holds their place.</p></div>
+      <div class="cap" data-hl="alone" tabindex="0"><b>Alone</b><p>You only ever see your own hares.</p></div>
     </div>
     <div class="why">
-      <div><p>The name comes from an old game about trust. Here, members share deals they back with their own money, and each decides alone. That is what makes the group&rsquo;s view worth something.</p>
+      <div><p>Named for an old game about trust. Each member decides alone, so the group&rsquo;s view means something.</p>
       <p class="links"><button type="button" class="vid" data-film><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l8 5-8 5z"/></svg></span>Watch the video <span class="dur">0:29</span></button><a href="/learn/the-group/">Why each member decides alone <span class="ar" aria-hidden="true">&rarr;</span></a></p></div>
       <div><div class="wslot"></div><small><span data-moon></span></small></div>
     </div>
@@ -462,9 +456,9 @@ h1 span{display:inline}h1 span+span{display:block}
     <li><span class="sr">Step 1. </span><span class="tally" aria-hidden="true"><i></i></span><svg class="glyph" viewBox="0 0 80 64" aria-hidden="true"><circle class="spray" cx="40" cy="34" r="27"/><path class="fill" d="M33 60c-2-7-5-12-10-18-3-4-4-8-1-9 3-1 6 2 9 6V15c0-4 6-4 6 0v15l1-20c0-4 6-4 6 0v20l2-17c0-4 6-4 6 0l-1 20 3-12c1-4 6-3 5 1l-2 20c-1 9-4 14-6 18z"/></svg><b>Join</b><span>Free. No invite.</span></li>
     <li><span class="sr">Step 2. </span><span class="tally" aria-hidden="true"><i></i><i></i></span><svg class="glyph" viewBox="0 0 80 64" aria-hidden="true"><circle class="ln" cx="14" cy="14" r="5"/><path class="ln" d="M14 19v22M14 41l-7 17M14 41l6 17M14 26l14 8"/><circle class="ln" cx="66" cy="14" r="5"/><path class="ln" d="M66 19v22M66 41l-6 17M66 41l7 17M66 26l-14 8"/><path class="fill" d="M40 26l9 8-9 8-9-8z"/></svg><b>Share</b><span>Bring deals you invest in.</span></li>
     <li><span class="sr">Step 3. </span><span class="tally" aria-hidden="true"><i></i><i></i><i></i></span><svg class="glyph" viewBox="0 0 80 64" aria-hidden="true"><circle class="ln" cx="36" cy="12" r="5"/><path class="ln" d="M36 17v24M36 41l-7 18M36 41l7 18M36 25l-11 9M36 25l14-8M52 4v56"/><path class="fill" d="M52 2l4 9h-8z"/></svg><b>Decide</b><span>Yes or no, on your own.</span></li>
-    <li><span class="sr">Step 4. </span><span class="tally" aria-hidden="true"><i></i><i></i><i></i><i></i></span><svg class="glyph" viewBox="0 0 80 64" aria-hidden="true"><path class="ln" d="M14 34c8-4 30-4 40-1 3 1 6-1 8-4M18 34c-3 6-2 14-4 24M26 37l-1 21M46 37l1 21M54 34c2 7 2 14 2 24M62 29c2-2 5-2 7 0l2 3M62 29c1-6 0-10-3-14M59 15l-6-6M59 15l1-9M62 22l7-7M69 15l2-8M69 15l6-3"/><path class="ln" d="M14 34c-3 0-5 2-6 5"/></svg><b>Invest</b><span>Directly with the company. Stag Hunt never holds or moves money.</span></li>
+    <li><span class="sr">Step 4. </span><span class="tally" aria-hidden="true"><i></i><i></i><i></i><i></i></span><svg class="glyph" viewBox="0 0 80 64" aria-hidden="true"><path class="ln" d="M14 34c8-4 30-4 40-1 3 1 6-1 8-4M18 34c-3 6-2 14-4 24M26 37l-1 21M46 37l1 21M54 34c2 7 2 14 2 24M62 29c2-2 5-2 7 0l2 3M62 29c1-6 0-10-3-14M59 15l-6-6M59 15l1-9M62 22l7-7M69 15l2-8M69 15l6-3"/><path class="ln" d="M14 34c-3 0-5 2-6 5"/></svg><b>Invest</b><span>Directly with the company.</span></li>
   </ol>
-  <div class="more"><a href="/learn/how-it-works/">How it works, step by step <span class="ar" aria-hidden="true">&rarr;</span></a><a href="/pricing/#data">Stag Hunt Data: see where investors put their own money <span class="ar" aria-hidden="true">&rarr;</span></a></div>
+  <div class="more"><a href="/learn/how-it-works/">How it works, step by step <span class="ar" aria-hidden="true">&rarr;</span></a><a href="/pricing/#data">Stag Hunt Data <span class="ar" aria-hidden="true">&rarr;</span></a></div>
 </div></section>
 
 <hr class="rule wrap" style="max-width:1180px">
@@ -474,9 +468,9 @@ h1 span{display:inline}h1 span+span{display:block}
     <p class="kicker">Raising capital</p>
     <h3>Pitch once to investors who fit.</h3>
     <ul>
-      <li><b>Any private round</b>A startup, private equity, real estate, credit or a fund.</li>
-      <li><b>Typed or out loud</b>Write your application, or talk it through with the AI interviewer.</li>
-      <li><b>Free to apply</b>At staghunts.com or at a firm&rsquo;s own link.</li>
+      <li><b>Any private round</b>Startup, private equity, real estate, credit or a fund.</li>
+      <li><b>Typed or out loud</b>Write it, or talk to the AI interviewer.</li>
+      <li><b>Free to apply</b>Here or at a firm&rsquo;s own link.</li>
     </ul>
     <a class="line-btn" href="/apply/">Apply free <span class="ar" aria-hidden="true">&rarr;</span></a>
   </div>
@@ -484,9 +478,9 @@ h1 span{display:inline}h1 span+span{display:block}
     <p class="kicker">For investment firms</p>
     <h3>Organize your deal flow.</h3>
     <ul>
-      <li><b>Your own link</b>staghunts.com/f/your-firm, with your firm&rsquo;s name on it.</li>
-      <li><b>Straight into your CRM</b>Through a Zapier or Make webhook, and to your inbox.</li>
-      <li><b>Deals people back</b>Members share deals they put their own money into.</li>
+      <li><b>Your own link</b>staghunts.com/f/your-firm</li>
+      <li><b>Straight into your CRM</b>Via Zapier or Make, and email.</li>
+      <li><b>Deals people back</b>Shared by members investing their own money.</li>
     </ul>
     <a class="line-btn" href="/pricing/#setup">Set it up free <span class="ar" aria-hidden="true">&rarr;</span></a>
   </div>
@@ -586,7 +580,7 @@ h1 span{display:inline}h1 span+span{display:block}
       var on = b.getAttribute("aria-pressed") !== "true";
       deal.querySelectorAll(".yn button").forEach(function (o) { o.setAttribute("aria-pressed", "false"); });
       var me = dots.querySelector(".me"); if (me) me.remove();
-      if (!on) { deal.querySelector(".next").hidden = true; deal.classList.remove("called"); gt.textContent = "5 members have called it. Make your call to see theirs."; return; }
+      if (!on) { deal.querySelector(".next").hidden = true; deal.classList.remove("called"); gt.textContent = "5 members called it. Call it to see theirs."; return; }
       b.setAttribute("aria-pressed", "true"); deal.classList.add("called");
       var d = document.createElement("i"); d.className = b.dataset.v + " me"; dots.appendChild(d);
       var y = 4 + (b.dataset.v === "y" ? 1 : 0), n = 1 + (b.dataset.v === "n" ? 1 : 0);
