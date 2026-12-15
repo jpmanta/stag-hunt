@@ -1150,12 +1150,31 @@ async function createHunt(request, env, me) {
   return json({ ok: true, id, invited });
 }
 
+// Dec 15 (Jonathan: invites were landing in junk). Invites look like a person writing, not a robot:
+// the From name is "<inviter> via Stag Hunt", sent from INVITE_FROM (falls back to MAIL_FROM if that fails),
+// replies go to INVITE_REPLY_TO (a real inbox; the inviter's own address is never shown, members see names,
+// not emails), a List-Unsubscribe header, no pitch, and a line for people who don't know the inviter.
+function inviteMailExtra(env, who) {
+  const extra = { fromName: `${String(who).slice(0, 60)} via ${env.APP_NAME}` };
+  if (env.INVITE_REPLY_TO) {
+    extra.replyTo = env.INVITE_REPLY_TO;
+    extra.headers = { "List-Unsubscribe": `<mailto:${env.INVITE_REPLY_TO}?subject=Unsubscribe%20from%20Stag%20Hunt%20invites>` };
+  }
+  return extra;
+}
+async function sendInvite(env, to, who, subject, text, html) {
+  const extra = inviteMailExtra(env, who);
+  if (env.INVITE_FROM && env.INVITE_FROM !== env.MAIL_FROM && await sendMail(env, to, subject, text, html, { ...extra, fromEmail: env.INVITE_FROM })) return true;
+  return sendMail(env, to, subject, text, html, extra);
+}
+
 async function sendHuntInvite(env, me, huntName, email) {
   const who = me.name || me.email, link = `${RP_ORIGIN}/app#/hunts`;
-  await sendMail(env, email, `${who} invited you to ${huntName}`,
-    `${who} invited you to join ${huntName}, a hunt on Stag Hunt. Joining is your choice.\n\n${link}`,
+  return sendInvite(env, email, who, `${who} invited you to ${huntName}`,
+    `${who} invited you to join ${huntName}, a hunt on Stag Hunt. Joining is your choice.\n\n${link}\n\nIf you don't know ${who}, ignore this email.`,
     mailLayout(env.APP_NAME, mailKicker("Hunt invite") + mailTitle(escHtml(huntName)) +
-      mailPara(`${escHtml(who)} invited you to join this hunt. Joining is your choice, and you can leave any time.`, 6) + mailBtn(link, "See the invite")));
+      mailPara(`${escHtml(who)} invited you to join this hunt. Joining is your choice, and you can leave any time.`, 6) + mailBtn(link, "See the invite") +
+      mailNote(`If you don't know ${escHtml(who)}, ignore this email.`)));
 }
 
 // To someone not on Stag Hunt yet: who invited them, to which hunt, and a link that makes their account.
@@ -1163,14 +1182,14 @@ async function sendHuntInvite(env, me, huntName, email) {
 function joinInviteMail(env, me, huntName, email) {
   const who = me.name || me.email, link = `${RP_ORIGIN}/login?invite=1&email=${encodeURIComponent(email)}`;
   return [`${who} invited you to ${huntName} on Stag Hunt`,
-    `${who} invited you to join ${huntName}, a hunt on Stag Hunt.\n\nStag Hunt lets investors share the ethical private deals they back, so everyone can see more good ones. No fees. No carry.\n\nMake your free account with this email address, no password needed. The invite will be waiting:\n${link}`,
+    `${who} invited you to join ${huntName}, a hunt on Stag Hunt.\n\nMake your free account with this email address, no password needed. The invite will be waiting:\n${link}\n\nIf you don't know ${who}, ignore this email.`,
     mailLayout(env.APP_NAME, mailKicker("You're invited") + mailTitle(escHtml(huntName)) +
       mailPara(`${escHtml(who)} invited you to join this hunt on Stag Hunt.`, 6) +
-      mailPara("Stag Hunt lets investors share the ethical private deals they back, so everyone can see more good ones. No fees. No carry.", 6) +
-      mailBtn(link, "Join Stag Hunt") +
-      mailNote("Sign up with this email address, no password needed. The invite will be waiting."), "", false)];
+      mailBtn(link, "See the invite") +
+      mailNote("Sign up with this email address, no password needed. The invite will be waiting.") +
+      mailNote(`If you don't know ${escHtml(who)}, ignore this email.`), "", false)];
 }
-const sendJoinInvite = (env, me, huntName, email) => sendMail(env, email, ...joinInviteMail(env, me, huntName, email));
+const sendJoinInvite = (env, me, huntName, email) => { const [subject, text, html] = joinInviteMail(env, me, huntName, email); return sendInvite(env, email, me.name || me.email, subject, text, html); };
 
 async function getHunt(env, me, id) {
   const role = await myRole(env, me, id);
@@ -3701,7 +3720,8 @@ function mailLayout(app, inner, footer = "", optOut = true) {
 const firstName = (u) => String(u.name || "").trim().split(/\s+/)[0] || "";
 
 async function sendMail(env, to, subject, text, html, extra = {}) {
-  try { await env.EMAIL.send({ to, from: { email: env.MAIL_FROM, name: env.APP_NAME }, subject, text, html, ...extra }); return true; }
+  const { fromEmail, fromName, ...rest } = extra;
+  try { await env.EMAIL.send({ to, from: { email: fromEmail || env.MAIL_FROM, name: fromName || env.APP_NAME }, subject, text, html, ...rest }); return true; }
   catch (e) { console.error("mail failed", to, e && e.message); return false; }
 }
 
