@@ -244,6 +244,13 @@ footer{padding-bottom:110px}
 .wall{--wallbg:var(--paper-2)}:root[data-tod=night] .wall{--wallbg:#1B263D}
 @media (max-width:720px){.lbar{bottom:10px;gap:2px;padding:4px}.lbar .watch{display:none}.tods button,.lbar .live,.lbar .sea{width:40px;height:40px}.tods .ind{width:40px;height:40px}.lbar .sea{width:auto;padding:0 10px;font-size:17px}.lbar.tuck{transform:translate(-50%,140%);opacity:0}body{padding-bottom:64px}}
 .signin .harr{color:var(--brass);display:inline-block;margin-left:2px}
+.deal .group .dots{flex:none}
+.brand,.signin{white-space:nowrap}
+@media (max-width:720px){.signin{font-size:17px}.wm{font-size:20px}body{padding-bottom:0!important}}
+:root[data-tod=night] .wall .cap p{color:#E8DFCF}
+/* on a phone the light bar lives in the menu, so the bottom of the screen stays clear */
+.lbar.inmenu{position:static!important;transform:none!important;opacity:1!important;margin:16px 0 4px;align-self:flex-start;box-shadow:none;max-width:none}
+.lbar.inmenu .watch{display:block}
 </style>
 </head>
 <body data-no-band>
@@ -454,5 +461,9 @@ footer{padding-bottom:110px}
 <script>(function(){const set=(on)=>document.querySelectorAll("[data-signin]").forEach(a=>{a.innerHTML=on?"Enter the hunt <span class=\"harr\">→</span>":"Sign in";a.href=on?"/app":"/login";});
 let k;try{k=localStorage.getItem("sh_in")}catch(e){} if(k==="1")set(true);
 fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStorage.setItem("sh_in","1"):localStorage.removeItem("sh_in")}catch(e){}}).catch(()=>{});})();</script>
+<script>/* phones: move the light bar into the menu */
+(function(){var lb=document.querySelector(".lbar"),mn=document.getElementById("mnav"),home=lb.parentNode,next=lb.nextSibling,mq=matchMedia("(max-width:720px)");
+function place(){if(mq.matches){if(lb.parentNode!==mn){mn.appendChild(lb);lb.classList.add("inmenu");}}else if(lb.parentNode===mn){home.insertBefore(lb,next);lb.classList.remove("inmenu");}if(window.SHdraw)SHdraw();}
+place();mq.addEventListener("change",place);document.querySelector(".menu").addEventListener("click",function(){setTimeout(function(){dispatchEvent(new Event("resize"));},0);});})();</script>
 </body>
 </html>
