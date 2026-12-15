@@ -1434,7 +1434,7 @@ async function viewStags(_, seq) {
     <div class="repkey small">
       <div><b>Ranked</b> once ${N} of the deals someone shared have a known outcome. Until then it shows their count, not a rank, so luck isn't mistaken for skill.</div>
       <div><b>Went well</b>: reached $1 billion or more, broke out, or is on track. Ranking is by this share, not by how many deals someone shares.</div>
-      <div><b>Plaques</b>: when a company you shared first reaches $1 billion, you earn a Stag; $10 billion, a White Swan; $100 billion, a Black Swan. Each is reported with a public source by a member who didn't share it, and is given once and kept for good.</div>
+      <div><b>Plaques</b>: when a company you shared first reaches a value at a priced round or a sale after you shared it, you earn a plaque: $10 million, a Hare; $50 million, a Fox; $100 million, a Boar; $1 billion, a Unicorn; $10 billion, a Black Swan; $100 billion, a White Stag. Each is reported with a public source by a member who didn't share it, and is given once and kept for good.</div>
       <div><b>Streak</b>: months in a row with at least one deal shared. It counts what you've done, never what you missed.</div>
       <div><b>Rating</b>: the chess-style rating of yes and no calls. Titles: Expert from 1400, Master from 1600, Grandmaster from 1800, once ranked.</div>
       <div><b>Hunt rating</b>: a chess-style rating for each hunt, moved once a season by its matches against other hunts. Everyone starts at 1200.</div>
