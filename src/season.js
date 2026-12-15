@@ -1,4 +1,4 @@
-// Dec 14 (Jonathan: "reapply, like with seasons", after Y Combinator's batches): founder applications belong to a
+// Founder applications belong to a
 // Hunting Season, the same quarters as the homepage dial: Winter Jan-Mar, Spring Apr-Jun, Summer Jul-Sep, Fall Oct-Dec,
 // in Eastern time. No deadlines: a founder may apply any day, once per company per season.
 const NAMES = ["Winter", "Spring", "Summer", "Fall"];

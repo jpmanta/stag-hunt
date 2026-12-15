@@ -1,5 +1,5 @@
 // Old addresses that moved. Each is answered with a real redirect, so an old link, a bookmark or a
-// search engine lands on the right page at once. They used to be small pages that forwarded the reader.
+// search engine lands on the right page at once.
 // Keys are written without the last slash.
 // No imports, so Node can test it.
 const MOVED = {
@@ -14,12 +14,12 @@ const MOVED = {
   "/learn/group-size": "/learn/why-groups-settle/",
   "/learn/summary": "/learn/why-groups-settle/",
   "/account": "/app#/profile",
-  "/careers": "/",   // Dec 7, 2026: careers page taken down
-  "/data": "/pricing/#data",             // Dec 9, 2026: Stag Hunt Data lives on Pricing
-  "/picks": "/pricing/#data",            // Dec 9, 2026: Stag Hunt Weekly retired (its pages are on branch keep-the-weekly-2026-12-09)
+  "/careers": "/",   // Careers page taken down
+  "/data": "/pricing/#data",             // Stag Hunt Data lives on Pricing
+  "/picks": "/pricing/#data",            // Stag Hunt Weekly retired
   "/picks/sample": "/pricing/#data",
   "/picks/students": "/pricing/#data",
-  "/track": "/app#/history",            // Dec 13, 2026: the public track record page is retired; Your record is in the app (sign-in needed)
+  "/track": "/app#/history",            // The public track record page is retired; Your record is in the app (sign-in needed)
 };
 
 // Where an old address went, or null if it never moved.

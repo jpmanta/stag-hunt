@@ -1,11 +1,11 @@
 // Stag Hunt members app: hash-routed single page app with a live WebSocket connection.
 "use strict";
 
-// ------------------------------------------------------------ utilities
+// Utilities
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-// Dec 14: founder seasons show their moon names (Fall 2026 is the Hunter's Moon 2026); same names as public/moons.js.
+// Founder seasons show their moon names (Fall 2026 is the Hunter's Moon 2026); same names as public/moons.js.
 const MOONS = { Winter: "Wolf Moon", Spring: "Flower Moon", Summer: "Buck Moon", Fall: "Hunter's Moon" };
 const moonName = (s) => { const [n, y] = String(s || "").split(" "); return MOONS[n] ? `${MOONS[n]} ${y}` : String(s || ""); };
 const linkify = (s) => esc(s).replace(/\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
@@ -30,7 +30,7 @@ async function loadPhotos() {
 const fmt1 = (v) => (v == null ? "–" : (Math.round(v * 10) / 10).toString());
 const STATUS = { reviewing: "Reviewing", founder_call: "Founder call", invested: "Invested", passed: "Passed", exited: "Exited", dead: "Dead" };
 const ROUNDS = ["SAFE", "Convertible note", "Priced round", "Private equity", "Real estate", "Private credit", "Other"];
-// Dec 10 (Jonathan: "any industry"): startup rounds get the founder questions; other private deals skip them.
+// Startup rounds get the founder questions; other private deals skip them.
 const STARTUP_ROUNDS = ["SAFE", "Convertible note", "Priced round"];
 // The ten questions behind every check. Each has what a low, middle and high score looks like,
 // so a 7 means the same thing to everyone.
@@ -58,12 +58,12 @@ const tierLabel = (t) => {             // $500, $7.5k, $25k, $12,345, $1.5M
 };
 const money = (n) => (n ? Number(n).toLocaleString("en-US") : "");   // 25000 -> "25,000" for inputs
 const INVOLVEMENT = { silent: "Silent money", advice: "Advice when asked", hands_on: "Hands-on" };
-// Data lists (Dec 3, data collection). The same keys and labels as src/index.js.
+// Data lists. The same keys and labels as src/index.js.
 const SECTORS = { ai: "AI and software", fintech: "Fintech", health: "Health and bio", climate: "Climate and energy", hardware: "Hardware and robotics",
   defense: "Defense and security", consumer: "Consumer", commerce: "Commerce and marketplaces", education: "Education", industrial: "Industrial and logistics",
   real_estate: "Real estate", media: "Media and gaming", other: "Other" };
 const STAGES = { idea: "Idea", pre_seed: "Pre-seed", seed: "Seed", series_a: "Series A", later: "Later" };
-// Dec 5: founder facts asked on deals, the same as on founder applications
+// Founder facts asked on deals, the same as on founder applications
 const REVENUE = { none: "No revenue yet", under_10k: "Under $10K a month", "10k_100k": "$10K to $100K a month", over_100k: "Over $100K a month" };
 const YES_NO = { yes: "Yes", no: "No" };
 const ynVal = (v) => v === 1 || v === "yes" ? "yes" : v === 0 || v === "no" ? "no" : "";
@@ -150,7 +150,7 @@ async function submitting(form, fn) {
   finally { if (btn) btn.disabled = false; }
 }
 
-// ------------------------------------------------------------ state + realtime
+// State + realtime
 const state = { me: null, online: new Set(), wsOk: false, refresh: null };
 
 function connect(attempt = 0) {
@@ -180,11 +180,10 @@ function connect(attempt = 0) {
   };
 }
 
-// ------------------------------------------------------------ shell
+// Shell
 const ICONS = {
-  // Dec 13, 7:15 PM (Jonathan: "make the swan list not have a star but a Swan"). Neck and beak are named so they can move (style.css, icon motion).
-  // Dec 15 (Jonathan): the Swan List is now the Stag List. Its icon is a standing stag, drawn in the same thin line as the others
-  // (he tried the deer emoji, then asked for it to "match the theme").
+  // The swan's neck and beak are named so they can move (style.css, icon motion).
+  // The Stag List's icon is a standing stag in the same thin line as the others.
   stag: '<path d="M8.4 12c2.6-.6 6.8-.6 9.4 0 1 .2 1.6 1 1.6 2v.8c-3.4.7-7.2.7-10.6 0"/><path d="M9.8 14.9 9.4 21M11.6 15.1V21M16.4 15.1V21M18.6 14.9l.4 6.1"/><path d="M8.4 12 7.2 8.4"/><path d="M7.2 8.4c-.9-.2-2.2.2-3.4 1.2.5.6 1.3.8 2.2.6l2-.5"/><path d="M7.2 8.4c-.4-1.8-.4-3.4.2-5M7.3 5.2 5.4 3.6M7.4 3.4 8.8 2.2M7.5 6.4l2-.9"/><path d="M19.4 12.6l1.3-1"/>',
   swan: '<path class="i-beak" d="M2.8 7.4 5.3 6"/><path class="i-neck" d="M5.3 6c.8-2 3.9-2.1 4.4.2.5 2.4-2.7 4-2.7 7 0 1 .3 1.8.8 2.4"/><path d="M3.6 14.8c1 3.4 4.3 5.4 8.4 5.4 5 0 8.4-3 9.2-8.6-2.9 1.9-6.3 2.5-9.9 1.7"/>',
   home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',
@@ -204,7 +203,7 @@ const ICONS = {
 };
 const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[k]}</svg>`;
 
-// Dec 15 (Jonathan): the Swan List (renamed the Stag List later that night) is back for every member. The server already limits it: people's names only for
+// The Stag List is open to every member. The server already limits it: people's names only for
 // you and people who share a hunt with you, company names only for deals you could open, hunt names for everyone.
 const seesSwans = () => !(state.me.role === "observer" && !state.me.demo);
 const currentPath = () => location.hash.split("?")[0] || "#/";
@@ -213,9 +212,9 @@ function renderNav() {
   const cur = currentPath();
   const items = [
     ["#/deals", "deals", "Deals"], ["#/deals/new", "plus", "Share a deal"], ["#/inbound", "inbox", "Applications"],
-    // Dec 15 (Jonathan: "reorder these"): what members use daily first, the two "Soon" items together at the end.
+    // What members use daily first, the two "Soon" items together at the end.
     "-", ["#/hunts", "hunts", "Hunts"], ["#/history", "chart", "Your record"], ...(seesSwans() ? [["#/stags", "stag", "Stag List", '<span class="navsoon">Soon</span>']] : []),
-    ["#/data", "trend", "Data", '<span class="navsoon">Soon</span>'],   // Dec 15: Stag Hunt Data, not open yet
+    ["#/data", "trend", "Data", '<span class="navsoon">Soon</span>'],   // Stag Hunt Data, not open yet
   ];
   if (state.me.role === "admin") items.push(["#/admin", "admin", "Admin"]);
   $("#nav").innerHTML = items.map((it) => {
@@ -247,7 +246,7 @@ function renderMe() {
     <div class="melinks"><a href="/terms/" target="_blank">Terms</a><a href="/privacy/" target="_blank">Privacy</a></div>`;
   $("#me").querySelectorAll("[data-view]").forEach((b) => (b.onclick = () => switchView(b.dataset.view)));
 }
-// Dec 15: an admin can see the app exactly as a member does, and switch back. Only real admins get the switch.
+// An admin can see the app exactly as a member does, and switch back. Only real admins get the switch.
 // The server enforces it (POST /api/me/view sets a cookie; in member view every admin check answers no).
 function viewSwitch() {
   if (!state.me.is_admin) return "";
@@ -261,9 +260,9 @@ async function switchView(as) {
   location.hash = "#/"; location.reload();
 }
 
-// ------------------------------------------------------------ router
+// Router
 const routes = [
-  [/^#?\/?$/, viewDeals],   // Dec 15: no Home page; Deals is the first page
+  [/^#?\/?$/, viewDeals],   // No Home page; Deals is the first page
   [/^#\/(chat|playbook)$/, () => { location.replace("#/"); }],
   [/^#\/deals$/, viewDeals],
   [/^#\/deals\/new$/, () => viewDealForm()],
@@ -272,7 +271,7 @@ const routes = [
   [/^#\/inbound\/([0-9a-f-]{36})$/, (m) => viewApplication(m[1])],
   [/^#\/deals\/([0-9a-f-]{36})\/edit$/, (m) => viewDealForm(m[1])],
   [/^#\/deals\/([0-9a-f-]{36})$/, (m) => viewDeal(m[1])],
-  [/^#\/members(\?.*)?$/, () => { location.replace("#/hunts"); }],   // Dec 15: the Members page is gone; each hunt's page has the record
+  [/^#\/members(\?.*)?$/, () => { location.replace("#/hunts"); }],   // Old Members links go to Hunts; each hunt's page has the record
   [/^#\/members\/([0-9a-z-]{8,40})$/, (m) => viewMember(m[1])],
   [/^#\/hunts$/, viewHunts],
   [/^#\/hunts\/([0-9a-f-]{36})$/, (m, seq) => viewHunt(m[1], seq)],
@@ -312,7 +311,7 @@ function live(fn, filter) { // re-render the current view when relevant data cha
   state.refresh = (ev) => { if (filter && !filter(ev)) return; clearTimeout(t); t = setTimeout(fn, 250 + Math.random() * 750); };
 }
 
-// ------------------------------------------------------------ add to home screen
+// Add to home screen
 // Opened from the home screen, Stag Hunt runs full screen like an app.
 let installPrompt = null;   // Chrome and Android hand over an install prompt to show when we choose
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e; });
@@ -340,9 +339,9 @@ function showInstall() {
   $("#installgo")?.addEventListener("click", async () => { installPrompt.prompt(); const r = await installPrompt.userChoice; installPrompt = null; if (r.outcome === "accepted") box.remove(); });
 }
 
-// ------------------------------------------------------------ home
+// Home
 
-// Dec 15 (Jonathan): no Home page. Deals is the first page, and what only Home had moved to the top of Deals:
+// Deals is the first page. Its top holds
 // getting started, the Face ID / install offer, and reminders (log an investment, how did it turn out). "Waiting for your call" is already Deals' "Needs my call" filter.
 function homeBits(o) {
   const observer = state.me.role === "observer";
@@ -363,7 +362,7 @@ function homeBits(o) {
   ].join("");
   return {
     top: observer ? '<div class="notice">You\'re an observer. You can read everything, members see you listed as an observer, and you can\'t post or make calls.</div>' : `${pkBanner}${nudges}${startCard ? `<div style="margin-bottom:18px">${startCard}</div>` : ""}`,
-    bottom: "",   // Dec 15 (Jonathan): the "How the group is doing" box is gone from Deals
+    bottom: "",
     async after(seq) {
       $("#pkset")?.addEventListener("click", async () => { try { await Passkey.setUp(); $("#pkbanner").remove(); toast(`Done. Next time, sign in with ${Passkey.name}.`); } catch (e) { toast(e.message); } });
       $("#pkhide")?.addEventListener("click", () => { Passkey.skip(); $("#pkbanner").remove(); showInstall(); });
@@ -376,7 +375,7 @@ function homeBits(o) {
   };
 }
 
-// ------------------------------------------------------------ deals list (the tracker)
+// Deals list (the tracker)
 async function viewDeals(_, seq) {
   const inHunt = query().get("hunt");
   const [all, o] = await Promise.all([api("/api/deals"), inHunt ? null : api("/api/overview").catch(() => null)]);
@@ -431,7 +430,7 @@ async function viewDeals(_, seq) {
   live(() => router(), (ev) => ev.type === "deal_posted" || ev.what === "deal");
 }
 
-// ------------------------------------------------------------ scorecard form
+// Scorecard form
 // Your call on a deal: would you invest, yes or no, and why, and have you met them already.
 // Whoever brings the deal knows the founders, so their form skips that question. The ten questions are optional.
 function scorecardHtml(poster = false) {
@@ -492,9 +491,9 @@ const scoreFromForm = (o) => {
   return { yes: o.yes === "yes", met: o.met === "yes", why: o.why, pass_reason: o.yes === "no" ? o.pass_reason || null : null, ...(ten ? Object.fromEntries(CATS.flatMap((c) => [[c.k, Number(o[c.k])], [c.k + "_why", o[c.k + "_why"]]])) : {}) };
 };
 
-// ------------------------------------------------------------ post / edit deal
+// Post / edit deal
 async function viewDealForm(id) {
-  // Sharing needs the investor statement first (Dec 3); the server holds the same rule.
+  // Sharing needs the investor statement first; the server holds the same rule.
   if (!id && state.me.accredited == null && state.me.role !== "admin") {
     $("#view").innerHTML = `<div class="pagehead"><div><h1>Share a deal</h1></div></div><div class="panel">${emptyState("Make your investor statement first", "It takes a minute. Then you can share deals.", '<button class="btn sm" type="button" data-statement>Start</button>')}</div>`;
     return;
@@ -513,7 +512,7 @@ async function viewDealForm(id) {
       materials: JSON.stringify([app.video_url && { label: "Founder video", url: app.video_url }, app.deck_url && { label: "Pitch deck", url: app.deck_url }].filter(Boolean)) };
   }
   const hunts = id ? [] : (await api("/api/hunts")).hunts;
-  // No hunt yet: name a hunt and add emails (Dec 14: there is no list of everyone to pick from). That saves a new
+  // No hunt yet: name a hunt and add emails. That saves a new
   // hunt you lead and invites them; the deal shows to each person once they join. Nobody sees it by default.
   const v = $("#view");
   const f = (name, label, opts = {}) => `<div><label for="f-${name}">${label}</label>${opts.area
@@ -675,9 +674,9 @@ async function viewDealForm(id) {
   if (!id) wireTour("share", renderSeq);
 }
 
-// ------------------------------------------------------------ inbound (founder applications)
+// Inbound (founder applications)
 
-// Dec 5 (Jonathan: "like Airbnb, a folder for each sector"): applications grouped by sector, with search.
+// Applications grouped by sector, with search.
 // Same sector list as SECTORS in src/index.js. Older applications have free-text sectors; keywords place them.
 const INBOUND_SECTORS = ["AI and software", "Fintech", "Health and bio", "Climate and energy", "Hardware and robotics",
   "Defense and security", "Consumer", "Commerce and marketplaces", "Education", "Industrial and logistics",
@@ -712,7 +711,7 @@ function inboundBody(apps) {
   if (!apps.length) return `<div class="panel">${emptyState("No applications waiting", "Founders apply at staghunts.com/apply. Send the link to anyone worth hearing from.")}</div>`;
   const by = {}; apps.filter((a) => !a.to_me).forEach((a) => (by[sectorFolder(a.sector)] ||= []).push(a));
   const folders = INBOUND_SECTORS.filter((k) => by[k]);
-  // Dec 11: founders who applied through your firm link and asked to send it to you, first.
+  // Founders who applied through your firm link and asked to send it to you, first.
   const toMe = apps.filter((a) => a.to_me);
   const sent = toMe.length ? `<div class="panel" style="margin-bottom:16px"><div class="ph"><h3>Sent to you</h3><span class="small muted">Through your firm link</span></div><div class="list">${toMe.map(inboundCard).join("")}</div></div>` : "";
   return `${sent}<div class="ib-search"><input id="ib-q" type="search" placeholder="Search companies, what they do, a space or a university" aria-label="Search applications" autocomplete="off"></div>
@@ -818,7 +817,7 @@ async function viewApplication(id) {
   live(() => router(), (ev) => ev.what === "inbound" && (!ev.id || ev.id === id));
 }
 
-// ------------------------------------------------------------ founder calls (Dec 6)
+// Founder calls
 // The member who took the call offers a few times; the founder picks one on a private link, and
 // Stag Hunt's Google calendar invites both with a Meet link. Times show in this browser's time zone.
 const callTime = (s) => new Date(s * 1000).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
@@ -843,7 +842,7 @@ function callBox(a, first, ready) {
   if (c.status === "held") return `<div class="callbox"><p class="small" style="margin:0">You had the call on ${esc(callTime(c.starts_at))}.</p></div>`;
   return form("");
 }
-// A simple picker (Dec 6): a row of days, then the times that day, then the times picked so far (up to 5).
+// A simple picker: a row of days, then the times that day, then the times picked so far (up to 5).
 const PICK_DAYS = 14, PICK_FROM = 8, PICK_TO = 20;   // 8am to 8pm, every 30 minutes
 function slotPicker() {
   const days = [...Array(PICK_DAYS)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); return d; });
@@ -900,8 +899,8 @@ function wireCallBox(a, id) {
   };
 }
 
-// ------------------------------------------------------------ deal page
-// What the sharer stated when they shared the deal, and every later change to a sealed fact (Nov 28).
+// Deal page
+// What the sharer stated when they shared the deal, and every later change to a sealed fact.
 function trustLine(t, first) {
   const said = t.sealed_at ? `Sealed ${date(t.sealed_at)}. ${first} said they invest their own money in this round${t.sharer_logged ? ", and has logged an investment" : ""}.` : "";
   const edits = (t.edits || []).map((e) => `<li>${esc(e.label)}: ${esc(e.before ?? "empty")} to ${esc(e.after ?? "empty")}, by ${esc(e.name)}, ${date(e.at)}</li>`).join("");
@@ -1102,8 +1101,8 @@ function investStrip(d) {
   return `<div class="investstrip"><div><b>Ready to invest?</b> <span class="muted">You invest straight with ${esc(d.company)}. Stag Hunt never holds or moves money.</span></div>
     <a class="btn" href="${esc(d.invest_url)}" target="_blank" rel="noopener noreferrer">Invest${host ? ` on ${esc(host)}` : ""} ↗</a></div>`;
 }
-// Dec 13 (Jonathan): milestone awards, like YouTube play buttons. Given once, kept for good. Honors only, never money.
-// Dec 15 (Jonathan): six plaques, each an animal from hunting history or legend, rarer as the company gets bigger.
+// Milestone awards, like YouTube play buttons. Given once, kept for good. Honors only, never money.
+// Six plaques, each an animal from hunting history or legend, rarer as the company gets bigger.
 const PLAQUE = { hare: ["Hare", "$10M", "hare"], fox: ["Fox", "$50M", "fox"], boar: ["Boar", "$100M", "boar"],
   unicorn: ["Unicorn", "$1B", "stag"], black_swan: ["Black Swan", "$10B", "black"], white_stag: ["White Stag", "$100B", "white"] };
 const PLAQUE_ORDER = ["white_stag", "black_swan", "unicorn", "boar", "fox", "hare"];   // best first
@@ -1196,8 +1195,8 @@ function lookBackPanel(d, scores, o = {}) {
 let pendingRefresh = false;
 document.addEventListener("focusout", () => { if (pendingRefresh && !$$("textarea", $("#view")).some((t) => t.value.trim())) { pendingRefresh = false; setTimeout(() => state.refresh && state.refresh({ what: "deal", id: (location.hash.match(/[0-9a-f-]{36}/) || [])[0] }), 300); } });
 
-// ------------------------------------------------------------ members
-// Dec 15 (Jonathan): no separate Members page. Each hunt's page shows its members with their record.
+// Members
+// Each hunt's page shows its members with their record.
 // members: rows from /api/members (same privacy rules: only people who share a hunt with you), plus .lead.
 function recordTable(members) {
   const rated = members.some((m) => "rating" in m);
@@ -1226,7 +1225,7 @@ function recordTable(members) {
       </div>`;
 }
 
-// ------------------------------------------------------------ try a round (Dec 8): a practice round with made-up deals.
+// Try a round: a practice round with made-up deals.
 // It saves nothing and calls no API. It follows the real rules: a call locks; when two members called a deal differently,
 // the one who was right takes points (equal ratings, K 32: 16 each); hunts play board by board.
 const TRY_COS = [["Tidewell", "Batteries that store solar power for apartment buildings"], ["Ledgerly", "Bookkeeping that runs itself for small shops"],
@@ -1272,9 +1271,9 @@ function tryRound(root) {
   draw();
 }
 
-// ------------------------------------------------------------ the Stag List (Dec 8; src/game.js)
+// The Stag List
 // Members only, and only you and people in your hunts. Ranks judgment with the number of deals beside it.
-// Dec 15 (Jonathan: tease the Stag List like Data). Until any outcome is known, a short made-up list shows what it will
+// Until any outcome is known, a short made-up list shows what it will
 // look like. Clearly marked Sample: invented members, no companies, no real results.
 function sampleStags() {
   const rows = [["Member A", 3, 4, ["unicorn", "fox"]], ["Member B", 2, 3, ["boar"]], ["Member C", 1, 2, ["hare"]]];
@@ -1297,7 +1296,7 @@ async function viewStags(_, seq) {
     x.streak && x.streak.current >= 1 && `<span class="pill prom" title="Months in a row with at least one deal shared">${x.streak.current}-month streak</span>`,
     x.streak && x.streak.current < 1 && x.streak.best >= 2 && `<span class="pill" title="Most months in a row with at least one deal shared">Best streak: ${x.streak.best} months</span>`].filter(Boolean).join(" ");
   const anyOutcome = g.list.some((x) => x.shared || x.n);
-  // Laid out like a magazine ranking (Dec 8). Same order and rules as before.
+  // Laid out like a magazine ranking.
   const ranked = g.list.filter((x) => x.ranked), unranked = g.list.filter((x) => !x.ranked);
   const top = ranked[0] || null;
   const best = (x) => { const f = (x.first || [])[0]; if (!f) return "";
@@ -1312,7 +1311,7 @@ async function viewStags(_, seq) {
     <div class="slright">${x.ranked ? `<div class="slpct">${pct(x.shared_good, x.shared)}</div><div class="small faint">${x.shared_good} of ${x.shared} went well</div>`
       : `<div class="small faint">${x.shared} of ${N} known outcomes</div>`}
       <div class="small faint">${x.stags ? `${x.stags} ${x.stags === 1 ? "plaque" : "plaques"}` : ""}${x.stags && x.rating != null ? " · " : ""}${x.rating != null ? `rating ${x.rating}${x.rating_ranked ? "" : " (new)"}` : ""}</div></div></div>`;
-  // Season awards and the hunt league (Dec 8, src/league.js). Honors only: no prizes, no money.
+  // Season awards and the hunt league. Honors only: no prizes, no money.
   const LG = g.league || { hunts: [], matches: [], awards: [] };
   const huntLabel = (h) => h ? `${h.mine ? "<b>" : ""}${esc(h.name)}${h.mine ? '</b> <span class="faint small">yours</span>' : ""}` : "";
   const dealLabel = (d) => `${d.company ? `<a href="#/deals/${esc(d.id)}">${esc(d.company)}</a>` : '<span class="muted">A deal in that hunt</span>'} <span class="pill${goodOutcome(d.outcome) ? " hit" : ""}">${OUTCOME[d.outcome] || esc(d.outcome)}</span>`;
@@ -1339,7 +1338,7 @@ async function viewStags(_, seq) {
             <div><div class="slaward-name">${esc(them.name)}</div>${them.deals.map((d) => `<div>${dealLabel(d)}</div>`).join("")}</div></div></details>`; }).join("")
           : '<div class="faint small">No matches yet. A hunt plays once it and another hunt both have outcomes in the same season.</div>'}</div></details>`; }).join("")
       : '<div class="faint" style="padding:10px 0">No hunt has a known outcome yet.</div>'}</div>`;
-  // Dec 13: before you hold any, the three plaques show softly as ones to earn.
+  // Before you hold any, the three plaques show softly as ones to earn.
   const firstCalls = `<div class="plqs">${me.first.length ? me.first.map((f) => plaque(f)).join("") : [...PLAQUE_ORDER].reverse().map((o) => plaque({ outcome: o, goal: true })).join("")}</div>`;
   const progress = (have, label) => have >= N ? "" : `<div class="small" style="margin-top:6px">${label}: <b>${have} of ${N}</b> known outcomes until you're ranked.</div>
     <div style="height:6px;border-radius:3px;background:var(--line,#e5e0d5);margin-top:4px;overflow:hidden"><div style="height:100%;width:${Math.round((have / N) * 100)}%;background:var(--gold,#c9a877)"></div></div>`;
@@ -1448,7 +1447,7 @@ async function viewStags(_, seq) {
   live(() => router(), (ev) => ev.what === "members" || ev.what === "deal");
 }
 
-// ------------------------------------------------------------ one member's profile
+// One member's profile
 async function viewMember(id) {
   const seq = renderSeq;
   const { member: m, deals, taste = { calls: 0, yes: 0, sectors: [], rounds: [] }, blocked } = await api("/api/members/" + id);
@@ -1497,7 +1496,7 @@ async function viewMember(id) {
   live(() => router(), (ev) => ev.what === "members");
 }
 
-// ------------------------------------------------------------ report and block
+// Report and block
 // Anyone can report something posted here; an admin looks within 24 hours. Blocking someone
 // hides what they post, for you only, and can be undone from their page.
 const reportBtn = (kind, id, deal, who, name) =>
@@ -1523,7 +1522,7 @@ document.addEventListener("click", async (e) => {
   } else toast("Thanks, it's reported.");
 });
 
-// ------------------------------------------------------------ your record
+// Your record
 async function viewHistory(_, seq) {
   const { joined, deals, group: g } = await api("/api/me/history");
   if (seq !== renderSeq) return;
@@ -1664,7 +1663,7 @@ async function viewHistory(_, seq) {
   live(() => router(), (ev) => ev.what === "deal");
 }
 
-// Your record stays inside Stag Hunt (Nov 28): no link anyone can open. You can still download it and check it.
+// Your record stays inside Stag Hunt: no link anyone can open. You can still download it and check it.
 function shareTrackPanel() {
   const box = $("#sharetrack"); if (!box) return;
   box.innerHTML = `<div class="ph"><h3>Your record is sealed</h3></div><div class="pb stack">
@@ -1673,7 +1672,7 @@ function shareTrackPanel() {
   </div>`;
 }
 
-// A labeled box for a link, key or line of code (Dec 11). A personal key shows as dots (the key's own box has Show);
+// A labeled box for a link, key or line of code. A personal key shows as dots (the key's own box has Show);
 // Copy always copies the real thing. YOUR_KEY is marked so it's clear what to swap in.
 const KEY_RE = /shk_[A-Za-z0-9_-]+/g;
 function codeBox(label, value, extra = "") {
@@ -1724,10 +1723,10 @@ async function apiKeyPanel(fresh) {
   if (del) del.onclick = async () => { if (!(await ask("Turn off your key? Anything using it stops updating."))) return; await api("/api/me/api-key/delete", {}); apiKeyPanel(); };
 }
 
-// ------------------------------------------------------------ hunts
+// Hunts
 // A hunt is a group that shares deals. One account can be in many.
 async function viewHunts(_, seq) {
-  // Dec 14 (Jonathan, after a user review): the Hunters list of everyone on Stag Hunt is gone. You see only the
+  // You see only the
   // people in your own hunts, and you add people by email. Nobody is put in a hunt by default.
   const { hunts, invites } = await api("/api/hunts");
   if (seq !== renderSeq) return;
@@ -1765,7 +1764,7 @@ async function viewHunts(_, seq) {
   const hf = $("#huntform");
   hf.addEventListener("submit", (e) => { e.preventDefault(); submitting(hf, async () => { const r = await api("/api/hunts", formData(hf)); location.hash = "#/hunts/" + r.id; }); });
   if ($("#gostart")) $("#gostart").onclick = () => { $("#startpanel").scrollIntoView({ behavior: "smooth", block: "center" }); hf.elements.name.focus({ preventScroll: true }); };
-  // Dec 15: an error here used to do nothing at all, so Join looked broken. Now it says what went wrong.
+  // Say what went wrong, so Join never looks broken.
   const act = (sel, key, verb, done) => $$(sel).forEach((b) => (b.onclick = async () => {
     b.disabled = true;
     try { await api(`/api/hunts/${b.dataset[key]}/${verb}`, {}); toast(done); router(); }
@@ -1778,11 +1777,10 @@ async function viewHunts(_, seq) {
   live(router, (ev) => ev.what === "hunts");
 }
 
-// ------------------------------------------------------------ Data (Dec 15)
-// Jonathan: a Data page in the side menu, open to people who bought Stag Hunt Data, with a preview for everyone else
-// "so it's like a tease". Data isn't open yet (see /pricing/#data), so nobody gets real Data here yet:
+// Data
+// A Data page in the side menu, open to people who bought Stag Hunt Data, with a preview for everyone else.
+// Everyone who uses Data pays. Data isn't open yet (see /pricing/#data), so nobody gets real Data here yet:
 // - paid their first month (data_locks, matched by sign-in email): an honest "not open yet" card with what they paid for;
-// Dec 15 (Jonathan): no free Data for members who make calls; everyone who uses Data pays.
 // - everyone else: the same simulated dashboard as /pricing/ (public/pricing/hunt.js), labeled simulated, and a way to buy.
 // Counts only. Never names, companies or dollar amounts. No promise here that the site doesn't already make.
 async function viewData(_, seq) {
@@ -1816,8 +1814,8 @@ async function viewData(_, seq) {
   wireTour("data", seq);
 }
 
-// ------------------------------------------------------------ page tours (Dec 11, rebuilt Dec 15)
-// Dec 11: Hunts got a guided tour. Dec 15 (Jonathan): every page gets one like it, "buttery smooth", with no moving
+// Page tours
+// Every page gets a guided tour with no moving
 // cursor, just a gold highlight. Each runs once on a page's first visit (localStorage sh_tour_<page>), can be skipped,
 // and "Take the tour" replays it. Steps whose part isn't on the page right now are left out.
 // "ph:Title" in a step means the panel whose heading reads Title.
@@ -1891,7 +1889,7 @@ const TOURS = {
     { at: ".rec-terms", t: "How it works", d: "The audio is never saved, only you see the transcript, and AI can mishear, so check every answer." },
   ],
 };
-// Dec 15: the Data page (viewData). Wording is Claude's, for Jonathan to OK.
+// The Data page (viewData).
 TOURS.data = [
   { at: "#view .pagehead h1", t: "Data", d: "Where investors are putting their own money, across all of Stag Hunt. Counts only: never names, companies or dollar amounts." },
   { at: ".datastatus", t: "Not open yet", d: "Data isn't open yet. This card shows what you've paid for, or how to keep today's price." },
@@ -1928,7 +1926,7 @@ function startTour(name) {
     }
     return null;
   };
-  // Dec 15 (Jonathan): the "Take it again with this button" step shows only on the first tour someone sees
+  // The "Take it again with this button" step shows only on the first tour someone sees
   let endSeen = false; try { endSeen = !!localStorage.getItem("sh_tour_end"); } catch {}
   const shown = TOURS[name].filter((s) => find(s.at));
   if (shown.length < 2) return;   // only the page title: nothing worth a tour on this page right now
@@ -2086,8 +2084,8 @@ async function viewHunt(id, seq) {
   live(router, (ev) => ev.what === "hunts" || ev.what === "members" || ev.type === "deal_posted");
 }
 
-// ------------------------------------------------------------ admin
-// Dec 8: Payments from Stripe (GET /api/admin/payments). Read only; refunds and cancelling stay in Stripe.
+// Admin
+// Payments from Stripe (GET /api/admin/payments). Read only; refunds and cancelling stay in Stripe.
 const PAY_CSS = `<style>
 .pay .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 @media (max-width:900px){.pay .tiles{grid-template-columns:repeat(2,1fr)}}
@@ -2188,8 +2186,8 @@ async function viewAdmin(_, seq) {
   if (state.me.role !== "admin") throw new Error("Admins only.");
   const [{ members }, pt, pay, fl, dl] = await Promise.all([api("/api/members"), api("/api/admin/price-test").catch(() => ({ prices: [] })), api("/api/admin/payments").catch(() => null), api("/api/admin/firms").catch(() => ({ firms: [] })), api("/api/admin/data-locks").catch(() => ({ locks: [] }))]);
   if (seq !== renderSeq) return;
-  // Dec 3: Stag Hunt Data price test. Each /data visitor sees one price at random; reservations are free and take no money.
-  // Dec 10: one price for everyone, $250 on Pricing. A ?price= link counts no view, but a reservation made there still counts at its price.
+  // Stag Hunt Data price test. Each /data visitor sees one price at random; reservations are free and take no money.
+  // One price for everyone, $250 on Pricing. A ?price= link counts no view, but a reservation made there still counts at its price.
   const pct = (x) => (x == null ? "–" : (100 * x).toFixed(1) + "%"), usd = (x) => (x == null ? "–" : "$" + x.toFixed(2));
   const pricing = `<div class="panel"><div class="ph"><h3>Stag Hunt Data pricing</h3></div><div class="pb">
       ${pt.prices.length ? `<table style="width:100%;border-collapse:collapse"><thead><tr class="small muted"><th style="text-align:left">Price a month</th><th style="text-align:right">Visitors</th><th style="text-align:right">Reserved</th><th style="text-align:right">Rate</th><th style="text-align:right">$ per visitor</th></tr></thead><tbody>
@@ -2238,7 +2236,7 @@ async function viewAdmin(_, seq) {
   live(async () => { await loadPhotos(); router(); }, (ev) => ev.what === "members");
 }
 
-// ------------------------------------------------------------ profile
+// Profile
 async function viewProfile() {
   const welcome = query().get("welcome"), me = state.me;
   const field = (name, label, val, attrs = "", hint = "") => `<div><label for="pf-${name}">${label}</label><input id="pf-${name}" name="${name}" value="${esc(val || "")}" ${attrs}>${hint ? `<div class="hint">${hint}</div>` : ""}</div>`;
@@ -2340,7 +2338,7 @@ async function viewProfile() {
 
 }
 
-// ------------------------------------------------------------ firm link (Dec 10)
+// Firm link
 // A fund or family office gets its own apply link. Founders who tick the box are sent to the firm's webhook
 // (any CRM, through Zapier or Make) and by email. It works once an admin has approved it.
 async function firmPanel() {
@@ -2379,7 +2377,7 @@ async function firmPanel() {
   $("#fl-del")?.addEventListener("click", async () => { if (!(await ask("Turn off your firm link? Founders who open it will just see the normal form."))) return; await api("/api/me/firm/delete", {}); firmPanel(); });
 }
 
-// ------------------------------------------------------------ text boxes: fit to their text, and voice dictation
+// Text boxes: fit to their text, and voice dictation
 // Every text box grows to show all its text (up to its max-height), so nothing is hidden or cut off
 function fitArea(t) {
   if (!t || t.tagName !== "TEXTAREA" || t.classList.contains("nofit") || !t.offsetParent) return;
@@ -2450,7 +2448,7 @@ document.addEventListener("toggle", fitAll, true);   // textareas inside <detail
   addEventListener("hashchange", () => { if (active) active.rec.stop(); });
 })();
 
-// ------------------------------------------------------------ phones: behave like an app, not a web page
+// Phones: behave like an app, not a web page
 (function phone() {
   const root = document.documentElement;
   const inApp = /StagHuntApp/.test(navigator.userAgent);
@@ -2479,7 +2477,7 @@ document.addEventListener("toggle", fitAll, true);   // textareas inside <detail
   });
 })();
 
-// ------------------------------------------------------------ custom dropdowns (native menus can't be styled)
+// Custom dropdowns (native menus can't be styled)
 (function customSelects() {
   function closeAll(except) { document.querySelectorAll(".cs.open").forEach((w) => w !== except && w._close && w._close()); }
   function build(sel) {
@@ -2525,9 +2523,9 @@ document.addEventListener("toggle", fitAll, true);   // textareas inside <detail
     .observe(document.getElementById("view"), { childList: true, subtree: true });
 })();
 
-// ------------------------------------------------------------ help (Nov 26)
+// Help
 // Short answers for investors who forget a step and don't want the video. "Show me" opens the page
-// and points at the thing to click. Every answer restates what the app does; no promises (Nov 24 rule).
+// and points at the thing to click. Every answer restates what the app does; no promises.
 const HELP = [
   { q: "What is the Stag List?", a: "A ranking of members by the deals they shared first. Every deal is sealed with the date it was shared. When a company you shared first reaches a value at a priced round or a sale after you shared it, you earn a plaque: $10 million, a Hare; $50 million, a Fox; $100 million, a Boar; $1 billion, a Unicorn; $10 billion, a Black Swan; $100 billion, a White Stag. Each is given once and kept for good. People are ranked by the share of their deals that went well, once 10 have a known outcome. It also shows this season's standings, hunt against hunt, and your head-to-head record. Only you and people in your hunts see it.", go: "#/stags", at: "#view h1", btn: "Show me the Swan List" },
   { q: "Why can't I see any deals?", a: "Deals show to members who have made an investor statement saying they're accredited. New accounts see deals 30 days after the statement. You only see deals whose smallest check is at or below your check size, and only deals shared in a hunt you're in.", go: "#/profile", at: "[data-statement]", btn: "Show me my statement" },
@@ -2555,7 +2553,7 @@ async function viewHelp() {
       <a class="panel" href="/learn/how-it-works/walkthrough-investors.mp4?v=dec15w" target="_blank" rel="noopener"><b>Prefer to watch?</b><span>A short walkthrough of the whole app.</span></a>
       <a class="panel" href="/contact/" data-gethelp><b>Still stuck?</b><span>Tap Get help to send us a note. It reaches us right away.</span></a>
     </div></div>`;
-  // Dec 15: on phones the floating Get help button is hidden in the app (it covered rows); this card opens it.
+  // On phones the floating Get help button is hidden in the app (it covered rows); this card opens it.
   $("[data-gethelp]")?.addEventListener("click", (e) => { const t = document.getElementById("rp-toggle"); if (t) { e.preventDefault(); e.stopPropagation(); t.click(); } });
   const q = $("#helpq"), items = $$(".helpq");
   q.addEventListener("input", () => {
@@ -2579,7 +2577,7 @@ function showMe(h) {
   setTimeout(look, 150);
 }
 
-// ------------------------------------------------------------ investor statement
+// Investor statement
 // Deals go only to people who say they're accredited and will keep deals confidential; accounts made
 // after sign-up opened wait 30 days. The exact wording comes from the server and is kept with each statement.
 // One short welcome: who you are, then the investor statement (which carries the house rules and terms),
@@ -2662,7 +2660,7 @@ function showStatement(canClose = false) {
   });
 }
 // One quiet empty state everywhere: a short serif line, one sentence, at most one next step.
-// Dec 13: the members' walkthrough, one copy for the Getting started card and the "You're in" screen (Jonathan: the first thing a new account sees).
+// The members' walkthrough, one copy for the Getting started card and the "You're in" screen.
 const WT = "/learn/how-it-works/walkthrough-investors", WT_V = "dec15w";
 const walkthroughVideo = (pre = "none", flush = false) => `<div class="wtvid"${flush ? ' style="padding:0;margin:4px 0 18px"' : ""}><video controls preload="${pre}" playsinline poster="${WT}.jpg?v=${WT_V}" src="${WT}.mp4?v=${WT_V}"><track kind="captions" srclang="en" label="English" src="${WT}.vtt?v=${WT_V}"></video><p class="small muted">A short walkthrough of how to use Stag Hunt.</p></div>`;
 const emptyState = (title, line = "", action = "") => `<div class="empty"><div class="et">${title}</div>${line ? `<p>${line}</p>` : ""}${action}</div>`;
@@ -2681,7 +2679,7 @@ function dealGate() {
 }
 document.addEventListener("click", async (e) => { if (e.target.closest("[data-statement]") && await showStatement(true)) router(); });
 
-// ------------------------------------------------------------ boot
+// Boot
 (async function boot() {
   const r = await fetch("/api/me", { credentials: "same-origin" });
   if (!r.ok) { location.replace("/login"); return; }
@@ -2708,7 +2706,7 @@ document.addEventListener("click", async (e) => { if (e.target.closest("[data-st
   router();
 })();
 
-// ------------------------------------------------------------ a founder's pitch, recorded
+// A founder's pitch, recorded
 // Two ways in: send the founder a link and they pitch on their own phone, or put
 // your phone on the table while you talk. Either way the audio is never saved
 // (public/recorder.js) and the deal drafts itself from what was said.

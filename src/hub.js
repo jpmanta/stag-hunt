@@ -1,7 +1,7 @@
 // Real-time hub: one Durable Object holds every member's WebSocket and fans out
 // presence and "something changed" events.
 //
-// Built to stay up under a crowd (Dec 5):
+// Built to stay up under a crowd:
 // - Pings are answered by Cloudflare without waking this object (auto-response), so idle
 //   open apps cost almost nothing and don't queue up behind real work.
 // - "Who's online" is sent at most once a second, and only when it changed. A newcomer

@@ -1,4 +1,4 @@
--- Dec 10, 2026 (Jonathan): firm links. One per member account: a fund or family office's own apply link
+-- Firm links. One per member account: a fund or family office's own apply link
 -- (staghunts.com/f/<slug>). The webhook address is kept encrypted (AES-GCM, key from AUTH_SECRET), like the
 -- calendar token, so the monthly backup never carries it. A link works only once an admin approves it.
 CREATE TABLE IF NOT EXISTS firm_links (

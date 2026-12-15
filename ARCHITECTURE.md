@@ -5,20 +5,20 @@ The short version of the design (draft 1.5, November 28, 2026). Read it before a
 ## The idea
 Many hunts on one network. A hunt is a group that shares deals (a Junto; a fund or angel group is a hunt too).
 Hunts choose what to share with each other. The root principle is agency: Stag Hunt informs choices and never makes them.
-Every feature must trace to a first principle in section 2 of the artifact. One that traces to none gets cut.
+Every feature must trace to a first principle in section 2 of the design doc. One that traces to none gets cut.
 
 ## Invariants (true in every hunt, at every size)
 - I1 A member sees others' calls on a deal only after making their own.
 - I2 A call is immutable once made.
 - I3 Every deal has one person who vouches for the founders and handles intros.
 - I4 Stag Hunt never holds, pools or moves money. Investors invest directly.
-- I5 (changed Dec 3, 2026, Jonathan) Joining, sharing deals and making calls are free. Stag Hunt may sell optional
+- I5 Joining, sharing deals and making calls are free. Stag Hunt may sell optional
   products, such as data. Paying never changes what deals anyone sees or how calls count.
 - I6 A deal is visible only to hunts it was shared with. Terms never leave them.
 - I7 Only the person can share their own record or checks.
 - I8 Stag Hunt suggests, never decides. Every choice can be declined, or undone where undoing breaks no lock.
 - I9 No deal is ever shown publicly or advertised. Only signed-in members see deals.
-  (Dec 7 to Dec 9, 2026) /picks and the Stag Hunt Weekly email showed public startups found in public sources, never
+  For a short time /picks and the Stag Hunt Weekly email showed public startups found in public sources, never
   deals members shared. Both are retired; the old address goes to Stag Hunt Data on Pricing.
 - I15 Anyone can make an account. Nobody approves, nominates or invites people onto the network; admins can only remove.
 - I16 A person sees deals only once cleared: a written statement that they're accredited and will keep deals confidential,
@@ -64,7 +64,7 @@ The app, the API and the emails must all use the same rule.
   every deal a member shared, losers and "too early" included, shown with n (I11) and never as a count of deals posted.
   Waits for real outcomes and the lawyer.
 - 6 Listing: public hunt pages. Existing groups and funds join.
-Timing in the artifact: design by end of 2026, build after the holidays.
+Timing in the plan: design by end of 2026, build after the holidays.
 
 ## Waiting on the lawyer (do not build past these)
 Accreditation self-statement, whether sharing a deal counts as advertising a round, public hunt records,
@@ -108,7 +108,7 @@ Also: whether showing members how another member's shared deals performed (Trust
   digest skip deals from people the reader blocked, the same as the app.
 - Retired tables, kept only as history and never read: cohorts, nominations, objections. join_requests is read only
   by the nightly job, to close old requests.
-  - Dec 13, 2026: a read-only count found no open join requests, so that nightly read can go in a later cleanup.
+  - There are no open join requests, so that nightly read can be removed.
 - The live site has no deals or calls yet, so the ledger is empty and no fingerprint has been sealed. The first
   one is sealed the night after the first call.
 - Trust, step one, live Nov 28 (migration 0033, src/trust.js with tests):
@@ -122,5 +122,5 @@ Also: whether showing members how another member's shared deals performed (Trust
     Requests are capped at 20 a day per member.
   - The public track-record link (/track, /api/track) answers not found, and new links can't be made (I20). Members can
     still download their own record (I13).
-  - Dec 13, 2026: /track now redirects to /app#/history (Your record, sign-in needed), and /api/track is gone (Jonathan approved).
+  - /track redirects to /app#/history (Your record, sign-in needed), and /api/track is removed.
   - Not built yet: Trust, step two. Known gap against the principle: the Invest button and pledges, waiting on the lawyer.

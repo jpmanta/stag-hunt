@@ -1,15 +1,15 @@
-// The Stag List and the game around it (Dec 8, 2026; Jonathan: "gamify this as much as possible").
-// Spec: Stag Hunt project doc claude/stag-list.md. Pure functions, so the tests can check them without a database.
+// The Stag List and the game around it.
+// Pure functions, so the tests can check them without a database.
 //
 // Rules that keep it honest:
 // - Everything comes from sealed deals, locked calls and confirmed outcomes (I2, I12, I17), so nobody can game it.
 // - It ranks judgment, never volume: hit rate with the number of deals beside it (I11).
 // - Nobody is ranked until they have RANK_AT known outcomes; below that it says so.
-// - No prizes, no money, nothing random. Members only, inside their hunts (I20). Jonathan is ranked like anyone.
+// - No prizes, no money, nothing random. Members only, inside their hunts (I20). Admins are ranked like anyone.
 import { rate, GOOD, NEW_UNDER, START } from "./rating.js";
 
 export const STAG = "unicorn";             // a company worth $1B or more, with a public source
-// Dec 13 (Jonathan): milestone awards, like YouTube play buttons. Dec 15 (Jonathan): six plaques, each an animal from
+// Milestone awards, like YouTube play buttons. Six plaques, each an animal from
 // hunting history or legend, rarer as the company gets bigger. The valuation is from a priced round or a sale, with a
 // public source, reached after the deal was shared. Honors only, never money.
 export const SWANS = { hare: "Hare", fox: "Fox", boar: "Boar", unicorn: "Unicorn", black_swan: "Black Swan", white_stag: "White Stag" };
@@ -24,7 +24,7 @@ export const EARLY = ["idea", "pre_seed"];  // "earliest" feat: shared at this s
 export const good = (o) => GOOD.includes(o);
 export const titleFor = (rating, n) => (n < RANK_AT || rating == null ? null : (TITLES.find(([at]) => rating >= at) || [])[1] || null);
 
-// The first day of the Hunting Season that `t` (unix seconds) falls in. One year is one season (claude/hunting-season.md).
+// The first day of the Hunting Season that `t` (unix seconds) falls in. One year is one season.
 export function seasonStart(t) {
   const y = Number(new Date(t * 1000).toLocaleString("en-US", { year: "numeric", timeZone: "America/New_York" }));
   return { year: y, start: Math.floor(Date.UTC(y, 0, 1, 5) / 1000) };   // midnight Jan 1, Eastern
@@ -94,7 +94,7 @@ export function stagOrder(a, b) {
   return ra ? hb - ha || b.stags - a.stags || b.shared - a.shared : b.stags - a.stags || b.shared - a.shared;
 }
 
-// Sharing streaks (Dec 8). Positive only: no broken streaks or losses are ever shown.
+// Sharing streaks. Positive only: no broken streaks or losses are ever shown.
 // monthOf: "YYYY-MM" in Eastern time for unix seconds `t`.
 export function monthOf(t) {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { year: "numeric", month: "2-digit", timeZone: "America/New_York" })

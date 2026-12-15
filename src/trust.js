@@ -1,4 +1,4 @@
-// Trust rules that keep a shared deal honest (Nov 28). Pure functions, so the tests can check them
+// Trust rules that keep a shared deal honest. Pure functions, so the tests can check them
 // without a database. Used by src/index.js.
 
 // The statement every sharer makes before a deal goes out. Changing these words means a new version.

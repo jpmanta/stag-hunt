@@ -1,4 +1,4 @@
-// Dec 14 (Jonathan: "you have to be a member to even use Y Combinator, right?"): a founder confirms their email with a
+// A founder confirms their email with a
 // 6-digit code before they can talk to the interviewer or send the form, like an account at the door. The page keeps a
 // signed pass (email and expiry, signed with AUTH_SECRET) and sends it in the X-Founder-Pass header; a header rather than
 // a cookie, so it also works when /apply sits inside a firm's own site.

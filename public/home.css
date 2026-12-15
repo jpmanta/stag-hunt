@@ -1,21 +1,21 @@
 /* home.css: the public pages (home, the chapters, The Group, Apply, Contact, Terms, Privacy, pitch, track).
    Loaded after style.css and a11y.css, before polish.css. The members' app and the sign-in page do not load it.
-   This file grew in dated passes, and later passes override earlier ones on purpose. Add new rules at the end. Do not reorder.
+   Later rules override earlier ones on purpose. Add new rules at the end. Do not reorder.
 
    CONTENTS, in file order. Search for the words in quotes to jump to a section.
      Warm tints the public pages share .. ":root" (just below; dark and high-contrast swaps follow it)
      Header, menu, page width ............ "header, menu and page width"
-     Reading pages: text, tables, charts . "article", "tables", "charts", "theorem / lemma / proof", "Readability pass"
+     Reading pages: text, tables, charts . "article", "tables", "charts", "theorem / lemma / proof", "Readability: one body size"
      Landing page ........................ "landing (single screen)", "Front page: two doors"
-     Chapters and the Read page .......... "chapters", "Chapter pages, Oct 21", "One heading system", "Chapter takeaways"
-     The Group ........................... "The group page, centered", "Every member: spec sheet", "Labeled rows", "How it's different", "Why"
+     Chapters and the Read page .......... "chapters", "Chapter pages: one headline", "One heading system", "Chapter takeaways"
+     The Group ........................... "The group page, centered", "Every member: spec sheet", "Labeled rows", "Why"
      Apply and Contact forms ............. "Founder applications (/apply)", "Forms (Apply, Contact)", "The spoken interview card"
      Terms, Privacy, fine print, footer .. "legal pages + fine print", "footer: a quiet note"
-     Header button, menu centering ....... "Header: Member sign in", "the menu isn't centered"
+     Header button, menu centering ....... "Header: Member sign in", "Above phone width the header"
      The Game's sliders and outcomes ..... "The Game: each of the four outcomes", "The Game: two sliders"
      Pitch and track pages ............... "The founder's pitch page (/pitch)", "shared track record"
      Margin quotes ....................... "Margin quotes (quotes.js)"
-     Phones .............................. "Phones, Oct 21", "Phone polish (Nov 2, 2026)", "Phones (Nov 9)", "Phones (Nov 15)" */
+     Phones .............................. "Phones: chapter pages", "Phone polish", "Phones: easy taps", "Phones: links" */
 
 /* warm tints the public pages share; Reading help's dark and high-contrast themes give their own instead */
 :root{--h-warm:#FDFAF2;--h-cream:#FAF6EC;--h-chip:#FBF6EA;--h-track:#efe9dc;--h-prog:#efe6d2;--h-pip:#e3d8bf;--h-edge:#d9c9a3;--h-hint:#9b9488}
@@ -79,13 +79,13 @@ blockquote cite{display:block;font-style:normal}
   .slider{grid-template-columns:1fr 54px}.slider label{grid-column:1/-1;margin:0}
 }
 
-/* ---------- landing (single screen) ---------- */
+/* Landing (single screen) */
 .landing{flex-direction:column}
 .land{max-width:1240px;width:100%;margin:0 auto;display:flex;flex-direction:column}
 .lgrid{display:grid;gap:clamp(28px,4vw,56px);align-items:center}
 
 
-/* ---------- folders ---------- */
+/* Folders */
 .folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 16px;margin-top:28px}
 .folder{position:relative;display:flex;flex-direction:column;gap:6px;border:1px solid var(--fg);background:var(--panel);padding:18px 16px 16px;margin-top:12px;text-decoration:none;color:var(--fg);transition:transform .15s ease,background .15s ease;min-height:150px}
 .folder::before{content:"";position:absolute;left:-1px;top:-13px;width:46%;height:13px;border:1px solid var(--fg);border-bottom:0;background:var(--panel);border-radius:3px 6px 0 0;transition:background .15s ease}
@@ -95,7 +95,7 @@ blockquote cite{display:block;font-style:normal}
 .folder .ft{font:500 22px/1.15 var(--serif)}
 .folder .fb{font:13.5px/1.5 var(--sans);color:var(--muted);margin-top:4px}
 
-/* ---------- folder pages ---------- */
+/* Folder pages */
 .learnpage main{padding-bottom:40px}
 .sec.solo{border-top:0;padding-top:18px}
 .learn-h1{font-size:clamp(40px,6vw,68px);font-weight:500;margin:14px 0 14px;letter-spacing:-.015em}
@@ -109,7 +109,7 @@ blockquote cite{display:block;font-style:normal}
 .pager a.nx{text-align:right}
 .group-solo h2{font-size:clamp(34px,5vw,52px)}
 
-/* ===================== oak & forest theme ===================== */
+/* Oak & forest theme */
 .home{background:var(--bg)}
 .home header{background:color-mix(in srgb,var(--bg) 90%,transparent)}
 .brand svg{color:var(--gold)}
@@ -145,7 +145,7 @@ blockquote{border-left-color:var(--oak)}
 .learnpage .tool.compact .row .btn{flex:none}
 @media(max-width:700px){.learnpage .tool.compact{grid-template-columns:1fr!important}.learnpage .tool.compact .row{flex-wrap:wrap}}
 
-/* ---------- cleaner theorem / lemma / proof boxes ---------- */
+/* Cleaner theorem / lemma / proof boxes */
 .box{border:0!important;border-left:3px solid var(--forest)!important;background:var(--panel);border-radius:0 12px 12px 0;padding:20px 26px 22px;margin:28px 0}
 .box .k{color:var(--forest);margin-bottom:12px;letter-spacing:.14em}
 .box p,.box li{font-size:19px;line-height:1.6}
@@ -159,7 +159,7 @@ blockquote{border-left-color:var(--oak)}
   .landing header .in{justify-content:space-between}
 }
 
-/* ===== Classic refinement (public pages) ===== */
+/* Classic refinement (public pages) */
 .home header{border-bottom-color:color-mix(in srgb,var(--line) 75%,transparent)}
 .home nav.toc a{font-size:10.5px!important;font-weight:500}
 .home nav.toc a.on{text-decoration:none!important;color:var(--forest);box-shadow:0 1px 0 var(--forest);padding-bottom:3px}
@@ -193,7 +193,6 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 .learnpage .chapter .sec:first-of-type{padding-top:8px!important}
 /* italics match the weight and ink of the words around them */
 .brand .wm em{font-weight:inherit;font-style:normal}
-/* ===== less tacky ===== */
 /* footer: a quiet note under a hairline with the checker mark, no cartoon trees */
 .forestfoot{margin-top:56px!important}
 .forestfoot .fbar{background:none!important;color:var(--muted)!important;font-size:12.5px!important;text-align:center;padding:34px 0 40px!important;
@@ -223,11 +222,10 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 .cmsg{font:15px var(--sans);margin-top:12px;min-height:1.4em}.cmsg.ok{color:var(--forest)}.cmsg.err{color:var(--err)}/* "What a cohort looks like" */
 
 .cohortlook .clede{max-width:620px}
-/* cohort section, simplified */
+/* Cohort section */
 .cohortlook{margin:44px 0 30px}
 .cohortlook h2{font:500 30px/1.15 var(--serif)!important;margin:0 0 6px!important}
 .cohortlook .clede{font:400 18px/1.5 var(--serif);color:var(--muted);margin:0 0 18px}
-/* cohort section, merged */
 .cl-h{font:500 21px/1.3 var(--serif)!important;margin:30px 0 6px!important}/* chapter pages: clearer hierarchy, calmer spacing */
 
 .learnpage .learn-h1{font-size:clamp(44px,6vw,72px)!important;margin:0 0 4px!important;text-wrap:balance}
@@ -240,7 +238,7 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 .legend i{display:inline-block;width:11px;height:11px;vertical-align:-1px;margin-right:6px}
 @media(max-width:640px){.learnpage .tbl{table-layout:fixed;width:100%!important}.learnpage .tbl th,.learnpage .tbl td{white-space:normal!important;overflow-wrap:anywhere}}
 
-/* Chapter pages, Oct 21: one headline, quiet dividers, square boxes */
+/* Chapter pages: one headline, quiet dividers, square boxes */
 .learnpage .article.chapter > .sec:first-child h2{font-size:clamp(22px,2.2vw,27px)!important;font-style:italic;font-weight:400;color:var(--muted);margin:0 0 26px!important}
 .learnpage .sec{background-image:none!important;border-top:1px solid var(--line)!important}
 .learnpage .article.chapter > .sec:first-child{border-top:0!important;padding-top:0!important}
@@ -249,7 +247,7 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 .learnpage main{padding-top:72px!important}
 .learnpage .learn-h1,.learnpage .article.chapter > .sec:first-child h2{text-align:center}
 
-/* Phones, Oct 21 */
+/* Phones: chapter pages */
 .learnpage main > .sec:first-child{border-top:0!important}
 @media(max-width:820px){
   .home header .in{flex-wrap:wrap;row-gap:0}
@@ -266,7 +264,7 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 }
 .learnpage .sec.solo{padding-top:8px!important}
 @media(max-width:820px){.learnpage main{padding-top:40px!important}}
-/* The group page, centered (Oct 22) */
+/* The group page, centered */
 
 .group-solo h2,.group-solo p,.group-solo .clede{margin-left:auto!important;margin-right:auto!important}
 .group-solo > .narrow > p{max-width:640px}
@@ -274,9 +272,9 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 .group-solo .row{justify-content:center;flex-wrap:wrap}
 .group-solo .stats{justify-content:center}
 .huntscene{max-width:600px;margin:30px auto 6px}.huntscene svg{display:block;width:100%;height:auto}
-/* Content labels in the serif italic, not small capitals (Oct 22) */
+/* Content labels in the serif italic, not small capitals */
 .home .box .k{font:italic 500 17px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;color:var(--oak)!important}
-.home .tbl th{font:italic 500 15px/1.3 var(--serif)!important;letter-spacing:0!important;text-transform:none!important}/* ===== Quieter, classier landing (Oct 22) ===== */
+.home .tbl th{font:italic 500 15px/1.3 var(--serif)!important;letter-spacing:0!important;text-transform:none!important}/* Quieter, classier landing */
 
 /* one voice: serif for reading, capitals only on the main button */
 .home nav.toc{gap:30px;font:400 17px/1 var(--serif)!important;letter-spacing:0!important;text-transform:none!important}
@@ -290,10 +288,7 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 @media(max-width:820px){.home nav.toc a{font-size:16px!important}}
 .landfine{font:italic 400 15px/1.5 var(--serif)!important}
 
-/* ===== Second pass: flat board, one-line caption (Oct 22) =====
-   Its board and caption rules are gone. The sections after it stay. */
-
-/* Group page: argument rows, left-aligned (Oct 23) */
+/* Group page: argument rows, left-aligned */
 .group-solo .clrows{max-width:760px;margin:44px auto 0;text-align:left;border-top:1px solid var(--fg)}
 .group-solo .clrow{grid-template-columns:160px minmax(0,1fr);gap:32px;border-bottom:1px solid var(--line)}
 .group-solo .clrow:last-child{border-bottom:0}
@@ -322,7 +317,7 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 .applypage .ascript li{font-size:16px}
 .applypage .ascript span{font:400 13px/1 var(--mono);color:var(--muted);margin-right:8px}
 
-/* ===== Centered, plain layout (Nov 2, 2026) ===== */
+/* Centered, plain layout */
 /* Chapters: every section centered */
 .learnpage .chapter .sec{text-align:center}
 .learnpage .chapter .sec h2{text-align:center}
@@ -354,7 +349,7 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 .cform .cmsg{text-align:center}
 .applypage .aprep{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 
-/* ===== Phone polish (Nov 2, 2026) ===== */
+/* Phone polish */
 @media (max-width:820px){
   /* Chapter links wrap onto two centered lines instead of running off the edge */
   .home nav.toc{flex-wrap:wrap!important;justify-content:center!important;overflow:visible!important;gap:6px 18px!important;padding:12px 0 4px!important;text-align:center}
@@ -382,13 +377,13 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
   .tool input[type=range]{height:28px}
 }
 @media (max-width:820px){html body.home header nav.toc a.on{box-shadow:none!important;padding-bottom:0!important}}
-/* Group lists: tighter lines, no one-word last lines (Nov 2) */
-/* Seat counts sit in the middle, equal space above and below (Nov 2) */
+/* Group lists: tighter lines, no one-word last lines */
+/* Seat counts sit in the middle, equal space above and below */
 .group-solo .clrows{margin-top:0!important}
-/* Seat counts: three numbers, one note (Nov 2) */
+/* Seat counts: three numbers, one note */
 .seatnote{text-align:center;font:italic 400 16px/1.5 var(--serif)!important;color:var(--muted)!important;margin:16px auto 40px!important}
 
-/* Every member: spec sheet (Nov 9) */
+/* Every member: spec sheet */
 .group-solo dl.spec{max-width:600px;margin:6px auto 0;padding:0;text-align:left}
 .group-solo dl.spec>div{display:grid;grid-template-columns:130px 1fr;gap:24px;align-items:baseline;padding:13px 0;border-top:1px solid var(--line)}
 .group-solo dl.spec>div:first-child{border-top:0}
@@ -396,7 +391,7 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 .group-solo dl.spec dd{margin:0;font:400 18px/1.45 var(--serif);color:var(--fg)}
 @media(max-width:600px){.group-solo dl.spec>div{grid-template-columns:1fr;gap:4px;text-align:center;padding:14px 0}.group-solo dl.spec dt{text-align:center}}
 
-/* ===== Readability pass (Nov 9): one body size, one body font, readable labels ===== */
+/* Readability: one body size, one body font, readable labels */
 body.learnpage main p:not(.crest):not(.small):not(.muted):not(.seatnote):not(.asub):not(.aprep-h):not(.founder):not(.ahint),
 body.learnpage main li,
 body.learnpage .group-solo .clede{
@@ -417,7 +412,7 @@ body.learnpage main .btn.sm{font:500 12px/1 var(--sans)!important;letter-spacing
 .group-solo dl.spec dd{text-wrap:pretty!important}
 @media(max-width:600px){.group-solo dl.spec dd{text-wrap:balance!important}}
 
-/* ===== Phones (Nov 9): easy taps, folding Group sections ===== */
+/* Phones: easy taps, folding Group sections */
 @media(max-width:600px){
   header nav.toc a{display:inline-flex!important;align-items:center;min-height:40px;padding:0 6px!important}
   footer a,.forestfoot a{display:inline-block;padding:10px 6px}
@@ -433,7 +428,7 @@ body.learnpage main .btn.sm{font:500 12px/1 var(--sans)!important;letter-spacing
   .group-solo .clrow.fold.open>:not(.cl-h){display:block}
   .group-solo .clrow.fold.open{padding-bottom:22px!important}
   .group-solo dl.spec dd{font-size:18px!important}
-}/* ===== Reading font (Nov 9): sturdier serif for body text; Cormorant stays for titles ===== */
+}/* Reading font: sturdier serif for body text; Cormorant stays for titles */
 
 body.learnpage main p:not(.crest):not(.small):not(.asub):not(.aprep-h):not(.founder),
 body.learnpage main li,
@@ -450,8 +445,8 @@ body.learnpage .seatnote,body.learnpage .ahint{color:var(--muted)!important}
 body.learnpage dl.spec dt,body.learnpage .crest span{color:var(--gold-ink)!important}
 blockquote,body.learnpage main blockquote p{font-family:var(--serif)}
 
-/* Emphasis (Nov 9): medium weight instead of heavy fake bold in the reading font */
-body.learnpage main :is(p,li,dd,td) :is(b,strong){color:var(--fg);font-synthesis:none}/* ===== Dyslexia-friendly reading (Nov 9) =====
+/* Emphasis: medium weight instead of heavy fake bold in the reading font */
+body.learnpage main :is(p,li,dd,td) :is(b,strong){color:var(--fg);font-synthesis:none}/* Dyslexia-friendly reading
    Lexend for body text, more space between letters, words and lines,
    long text left-aligned, no italics in reading text, labels in normal case. */
 
@@ -470,12 +465,12 @@ body.learnpage dl.spec dt{text-transform:none!important;letter-spacing:.01em!imp
 }
 
 body.learnpage main blockquote{text-align:left!important;max-width:620px;margin-left:auto!important;margin-right:auto!important}
-body.learnpage main blockquote cite{text-align:left!important;display:block}/* Reading font, take 2 (Nov 9): Literata, a book serif made for screens.
+body.learnpage main blockquote cite{text-align:left!important;display:block}/* Literata, a book serif made for screens.
    Keeps the classic look; the spacing, left alignment and no-italics rules above still do the dyslexia work. */
 
 body.learnpage dl.spec dt{font-family:var(--sans)!important;font-size:13.5px!important}
 
-/* Reading font, final (Nov 9): back to Cormorant Garamond, the site's original font.
+/* Reading font: Cormorant Garamond, the site's original font.
    Sizes go back up because Cormorant runs small; left alignment and line spacing stay. */
 :root{--read:"Cormorant Garamond",Georgia,"Times New Roman",serif}
 body.learnpage main :is(p,li,dd,td,blockquote),body.learnpage .seatnote,body.learnpage .ahint{letter-spacing:0!important;word-spacing:normal}
@@ -487,7 +482,7 @@ body.learnpage .seatnote,body.learnpage .ahint{font-size:17.5px!important}
 body.learnpage main blockquote,body.learnpage main blockquote p{font-size:20px!important;line-height:1.6!important}
 body.learnpage main :is(p,li,dd,td) :is(b,strong){font-weight:600!important}
 
-/* ===== One heading system (Nov 9) =====
+/* One heading system
    Page title: same size on every page. Section heading: same size on every page. */
 .learnpage .article.chapter > .sec:not(:first-child) h2,
 .learnpage .group-solo .cohortlook > h2,
@@ -495,9 +490,9 @@ body.learnpage main :is(p,li,dd,td) :is(b,strong){font-weight:600!important}
 .learnpage .group-solo .cl-tog,
 .learnpage main form h2{font-family:var(--serif)!important;font-size:clamp(26px,3.4vw,32px)!important;font-weight:500!important;font-style:normal!important;line-height:1.25!important;letter-spacing:-.005em}
 
-/* Home: direct path for investors (Nov 9) */
+/* Home: direct path for investors */
 
-/* Labeled rows, refined (Nov 9): serif labels that match the site, set close to their text */
+/* Labeled rows, refined: serif labels that match the site, set close to their text */
 .learnpage .group-solo dl.spec>div{gap:22px!important;align-items:baseline!important;padding:15px 0!important}
 .learnpage .group-solo dl.spec dt{font:600 17.5px/1.4 var(--serif)!important;letter-spacing:.01em!important;text-transform:none!important;color:var(--gold-ink)!important;text-align:right!important}
 @media(max-width:600px){
@@ -505,7 +500,7 @@ body.learnpage main :is(p,li,dd,td) :is(b,strong){font-weight:600!important}
   .learnpage .group-solo dl.spec dt{text-align:left!important;font-size:16.5px!important}
 }
 
-/* Apply: "Before you start" as labeled rows (Nov 9) */
+/* Apply: "Before you start" as labeled rows */
 .applypage .aprep{background:var(--panel)!important;border:1px solid var(--line)!important;border-left:1px solid var(--line)!important;border-radius:4px;padding:26px 30px 14px!important;margin:30px auto 10px!important;max-width:680px;text-align:left!important}
 .applypage .aprep .aprep-h{font:500 26px/1.25 var(--serif)!important;font-style:normal!important;color:var(--fg)!important;text-align:center;margin:0 0 4px!important}
 @media(max-width:600px){.applypage .aprep{padding:22px 18px 8px!important}}
@@ -513,7 +508,7 @@ body.learnpage main :is(p,li,dd,td) :is(b,strong){font-weight:600!important}
 .learnpage .group-solo dl.spec>div{grid-template-columns:170px 1fr!important}
 .learnpage dl.spec dt{white-space:nowrap}
 
-/* Labeled rows everywhere (Nov 9): same look as the Group page, one line per row */
+/* Labeled rows everywhere: same look as the Group page, one line per row */
 .learnpage .article dl.spec{max-width:640px;margin:18px auto 8px;padding:0;text-align:left}
 .learnpage .article dl.spec>div{display:grid;grid-template-columns:170px 1fr;gap:22px;align-items:baseline;padding:14px 0;border-top:1px solid var(--line)}
 .learnpage .article dl.spec>div:last-child{border-bottom:1px solid var(--line)}
@@ -523,11 +518,11 @@ body.learnpage .article dl.spec dt{margin:0;font:600 17.5px/1.4 var(--serif)!imp
 @media(max-width:600px){.learnpage .article dl.spec>div{grid-template-columns:1fr;gap:2px}body.learnpage .article dl.spec dt{text-align:left}}
 
 
-/* Contact: the intro and the form share one centered column under the title (Nov 15) */
+/* Contact: the intro and the form share one centered column under the title */
 body.learnpage main.contactpage>p:not(.crest){max-width:620px;margin-left:auto!important;margin-right:auto!important;text-align:center!important}
 .contactpage .cform{margin-left:auto;margin-right:auto}
 
-/* "Why": a small gold toggle under each rule that opens the first-principles reason behind it (Nov 15) */
+/* "Why": a small gold toggle under each rule that opens the first-principles reason behind it */
 details.why{margin:6px 0 0}
 details.why summary{display:inline-flex;align-items:center;gap:6px;list-style:none;cursor:pointer;font:600 12px/1 var(--serif);letter-spacing:.16em;text-transform:uppercase;color:var(--oak-dark);padding:4px 0;user-select:none}
 details.why summary::-webkit-details-marker{display:none}
@@ -537,23 +532,23 @@ details.why summary:hover{color:var(--oak-dark)}
 details.why summary:focus-visible{outline:1px solid var(--oak);outline-offset:3px}
 body.learnpage main details.why p{margin:6px 0 4px!important;padding-left:12px;border-left:1px solid var(--oak);font:400 15.5px/1.55 var(--serif)!important;color:var(--muted);text-align:left!important;max-width:560px}
 
-/* Phones (Nov 15): links and film controls tall enough to tap. The film controls are gone; the Why toggles it pads are on /learn/the-group/rules/. */
+/* Phones: links and the Why toggles on /learn/the-group/rules/ tall enough to tap. */
 @media(max-width:860px){
   .landfine a{display:inline-block;padding:10px 2px}
   .home nav.toc a{display:inline-block;padding:8px 4px}
   details.why summary{padding:10px 0}
 }
 
-/* The spoken interview card on /apply (Nov 15) */
+/* The spoken interview card on /apply */
 .applypage .talk p{margin:0}
 .applypage .talk p+p,.applypage .talk .talkrow{margin-top:12px}
 .applypage .talkrow{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
-/* Dec 14: the status is a quiet pill with a five-bar voice wave. While connecting or filling in, the bars breathe in turn;
+/* The status is a quiet pill with a five-bar voice wave. While connecting or filling in, the bars breathe in turn;
    during the call the page sets --v on each bar from the real sound, gold while listening, navy while the interviewer speaks. */
 .applypage .talknow{display:inline-flex;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;
   border:1px solid #B08D3E;border-radius:10px;background:var(--panel);font:500 19px/1.2 var(--serif);letter-spacing:0;text-transform:none;
   color:var(--gold-ink);transition:color .35s;animation:tin .45s cubic-bezier(.2,.8,.2,1) both}
-/* Dec 14 (Jonathan: "make the button better formatted and look the same"): the button and the status are twins,
+/* The button and the status are twins,
    same width, height, line, corners and type; only the wave and word turn navy while the interviewer speaks. */
 .applypage .talkrow:not(#_){display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:max-content;max-width:100%;margin-left:auto;margin-right:auto}
 .applypage .talkrow #talkgo:not(#_),.applypage .talkrow .talknow{margin:0!important;min-width:200px;height:56px;padding:0 24px!important;white-space:nowrap}
@@ -642,13 +637,10 @@ main.narrow{position:relative}
 .marg .belief{font:400 13.5px/1.55 var(--sans);color:var(--muted);padding-top:16px;border-top:1px solid var(--line)}
 
 
-/* Apply, "Or just talk" (Nov 24): room under the button, and the recording note centered under it like the button */
+/* Apply, "Or just talk": room under the button, and the recording note centered under it like the button */
 .applypage .talk .talkrow{margin-top:18px}
 body.learnpage main.applypage .talk .talkrow+.ahint{margin:22px auto 0!important;max-width:540px!important;text-align:center!important;text-wrap:balance}
 body.learnpage main.applypage .aprep.talk{padding-bottom:26px!important}
-
-/* Comparison table, trimmed (Nov 26): stays inside the reading column, four short columns, more air */
-/* Dec 13: the comparison table has left the site, so its styles went. */
 
 /* The Game: each of the four outcomes reads as the situation, then what each hunter eats. */
 body.learnpage dl.spec.outcomes>div{grid-template-columns:1fr!important;gap:4px!important;padding:14px 0!important;text-align:left!important}
@@ -662,10 +654,10 @@ body.learnpage main .tool.lab .slider output{grid-column:2;grid-row:1;text-align
 body.learnpage main .tool.lab .slider input{grid-column:1/-1;grid-row:2;width:100%;min-width:0;margin:0}
 body.learnpage main .tool.lab .row.between{margin-top:2px}
 
-/* Dec 5: the form's checkboxes match the framed button: gold check, serif label, aligned with the text above */
+/* The form's checkboxes match the framed button: gold check, serif label, aligned with the text above */
 .applypage .cform label.check{display:flex!important;align-items:flex-start;gap:14px;font:400 19px/1.5 var(--serif)!important;color:var(--fg)!important;padding-left:34px;margin:8px 0 18px}
 .applypage .cform label.check input{width:20px!important;height:20px!important;flex:none;margin:4px 0 0!important;accent-color:var(--oak);cursor:pointer}
-/* Dec 7 (Jonathan: the menu isn't centered). Above phone width the header is three columns with equal outer columns,
+/* Above phone width the header is three columns with equal outer columns,
    so the menu sits on the page's center whatever the logo and the sign-in link measure (space-between pushed it ~28px right). */
 @media(min-width:821px){
   .home header .in{display:grid;grid-template-columns:1fr auto 1fr;column-gap:24px}
@@ -674,10 +666,10 @@ body.learnpage main .tool.lab .row.between{margin-top:2px}
   .home header .in>:last-child:not(nav){justify-self:end}
 }
 
-/* Dec 8: six menu links (The Data added). Keep each link on one line between 821 and 900 wide. */
+/* Six menu links. Keep each link on one line between 821 and 900 wide. */
 @media (min-width:821px) and (max-width:900px){.home nav.toc{gap:16px!important}.home nav.toc a{white-space:nowrap}}
 
-/* Header sign-in button: "Back to the hunt" / "Enter the hunt" (Dec 8, 2026, v2)
+/* Header sign-in button: "Back to the hunt" / "Enter the hunt"
    Load: the gold line draws across. Idle: a light glint runs along the line every few seconds
    and the arrow takes a small step. Hover: gold rises behind the words like a highlight. */
 .home header .btn.ghost.sm[data-signin]{position:relative!important;display:inline-flex!important;align-items:center;gap:.35em;overflow:hidden;border-bottom:0!important;padding:6px 8px 7px!important;transition:color .3s ease!important;

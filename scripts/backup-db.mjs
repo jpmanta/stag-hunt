@@ -1,4 +1,4 @@
-// Dec 14, 2026 (audit batch 9): a full, checked backup of the live database in one command.
+// A full, checked backup of the live database in one command.
 //   node scripts/backup-db.mjs          (from the site folder; needs .cf-deploy.env)
 // 1. Exports staghunt-auth to backups/<date>-full.sql (backups/ is not in git: it holds members' data).
 // 2. Restores that file into a throwaway SQLite copy.

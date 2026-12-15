@@ -4,7 +4,7 @@
 //   VOICE_ID=... ELEVENLABS_API_KEY=... node scripts/interview-agent.mjs <agent_id> (update)
 // Then put the agent id in wrangler.jsonc as INTERVIEW_AGENT_ID.
 
-// Dec 13: "YC interview is 10 Mins so cap it to 10 min interveiws" (was 35 since Dec 11).
+// Ten minutes, like a YC interview.
 // The prompt closes by about 9 minutes; the 30 seconds after 10 only let a last answer and the closing line finish.
 const MAX_MINUTES = 10;
 const GRACE_SECONDS = 30;
@@ -97,9 +97,9 @@ EVERY OTHER RAISE (private equity, real estate, private credit, a fund, or somet
 
 Ending: first call show_done_button, which points them to the I'm done button. Then thank them in one short sentence and, in their language, say only this: if firm_name is "none", "We'd love to help you grow. Last step: add your email and anything still blank below, then press Send. Members whose check size fits your round can see it right away, and they may reach out." Otherwise: "When you press Send below, this goes straight to {{firm_name}}. They'll reach out if it fits what they invest in." On a firm link never mention the form, filling anything in, or an email. Never promise a call or an investment. That is your last turn: the interview is over. Add nothing after it, no recap and no summary. After that, if they speak, reply in a few words in their language ("You're welcome. Tap I'm done."), and never recap, ask anything or say the closing again.`;
 
-// Dec 10: short opener, the same line in every language the agent offers (language_presets below).
+// Short opener, the same line in every language the agent offers (language_presets below).
 const FIRST = {
-  // Dec 11: on a firm link the site fills firm_for (" for Acme Ventures") and opener ("What are you building?" for a startup-only firm).
+  // On a firm link the site fills firm_for (" for Acme Ventures") and opener ("What are you building?" for a startup-only firm).
   "en": "Hi, I'm Stag Hunt's AI interviewer{{firm_for}}, in Jonathan's voice. I'm really glad you're here. {{opener}}",
   "es": "Hola, soy el entrevistador de IA de Stag Hunt, con la voz de Jonathan. ¿Para qué estás levantando dinero?",
   "pt": "Olá, sou o entrevistador de IA do Stag Hunt, com a voz do Jonathan. Para que você está captando dinheiro?",
@@ -142,20 +142,20 @@ const agent = {
     agent: {
       first_message: FIRST.en,
       language: "en",
-      // Dec 11: filled per interview by the site for firm links (startInterview in src/index.js); these are the /apply defaults.
-      // Dec 14: prior carries the founder's last application when they apply again (priorSummary in src/index.js).
+      // Filled per interview by the site for firm links (startInterview in src/index.js); these are the /apply defaults.
+      // Prior carries the founder's last application when they apply again (priorSummary in src/index.js).
       dynamic_variables: { dynamic_variable_placeholders: { firm_name: "none", firm_focus: "any private raise", firm_for: "", opener: "What are you raising money for?", prior: "none" } },
       prompt: {
         prompt: PROMPT,
         llm: "claude-opus-5-5",
-        reasoning_effort: "low", // Dec 10, 1,000 simulations: fewest repeats and no thinking aloud; Opus refuses "none"
+        reasoning_effort: "low", // 1,000 simulations: fewest repeats and no thinking aloud; Opus refuses "none"
         max_tokens: 250,
         temperature: 0.3,
-        // show_done_button: a client tool (public/apply) made once in ElevenLabs, Dec 11. It only highlights I'm done.
+        // show_done_button: a client tool (public/apply) made once in ElevenLabs. It only highlights I'm done.
         tool_ids: [DONE_TOOL_ID],
         built_in_tools: {
-          // Dec 11: no end_call. About 1 call in 25 hung up mid-interview: the model sent end_call with a "placeholder"
-          // or "mistake" reason. Now the founder ends the call with I'm done; silence_end_call_timeout is the backstop.
+          // No end_call. About 1 call in 25 hung up mid-interview: the model sent end_call with a "placeholder"
+          // or "mistake" reason. The founder ends the call with I'm done; silence_end_call_timeout is the backstop.
           end_call: null,
           // Switches speech to the applicant's language. No speech before the switch: the model narrated its reasoning there.
           language_detection: { name: "language_detection", description: "", pre_tool_speech: "off", force_pre_tool_speech: false, params: { system_tool_type: "language_detection" } },
@@ -167,16 +167,15 @@ const agent = {
     tts: { voice_id: process.env.VOICE_ID, model_id: process.env.TTS_MODEL || "eleven_v4_turbo", stability: 0.38, similarity_boost: 0.85, speed: 1.0 },
     asr: { keywords: ["Stag Hunt","Jonathan Manta","SAFE","EBITDA","Y Combinator","pre-seed","Series A","cap rate","NOI","LTV","IRR","MOIC","carry","LP","GP"] },
     conversation: { max_duration_seconds: MAX_MINUTES * 60 + GRACE_SECONDS },
-    // Wait for the applicant to finish; the Dec 5 call cut itself off in 16 of 37 turns
-    // Dec 14 (Jonathan's test call: it stopped mid-question 6 times on noise heard as speech): ignore voices and
-    // sounds that aren't the speaker, and keep talking through "mm-hmm", "yeah", "okay".
+    // Wait for the applicant to finish; a test call cut itself off in 16 of 37 turns.
+    // Ignore voices and sounds that aren't the speaker, and keep talking through "mm-hmm", "yeah", "okay".
     turn: { turn_eagerness: "patient", turn_timeout: 10, speculative_turn: false, silence_end_call_timeout: 45,
       interruption_ignore_term_languages: ["en"], merge_with_default_ignore_terms: true },
     vad: { background_voice_detection: true },
   },
   platform_settings: {
     auth: { enable_auth: true }, // only staghunts.com can start a conversation
-    // Dec 11: the apply page replaces only the opening line, for a startups-only firm ("What's your name?").
+    // The apply page replaces only the opening line, for a startups-only firm ("What's your name?").
     overrides: { conversation_config_override: { agent: { first_message: true } } },
   },
 };

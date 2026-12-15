@@ -1,5 +1,4 @@
-// Dec 14, 2026 (Jonathan: "a place where a user can submit any troubles they go through on the site", "an immediate
-// thing they can do", "make it like my accessibility features"). A Get help button on every page, just above Reading
+// A Get help button on every page, just above Reading
 // help, with the same look, and a panel like Reading help's: something's broken, request a change, or I need help.
 // It sends the page's address, the browser and screen size, and the last few page errors, so we can see what they saw.
 // Signed-in members send from their account; anyone else may add an email for a reply. It goes to the admins by email

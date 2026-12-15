@@ -16,7 +16,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <link rel="stylesheet" href="/style.css?v=1798500006"><link rel="stylesheet" href="/a11y.css?v=1798500004"><script src="/a11y.js?v=1798500002"></script>
 <link rel="stylesheet" href="/home.css?v=1798500003"><link rel="stylesheet" href="/polish.css?v=11"><script src="/polish.js?v=3" defer></script>
 <style>
-/* Dec 14: My applications. Good news only: no counts of who opened it. */
+/* My applications. Good news only: no counts of who opened it. */
 html.gated #mine { display: none !important; }
 html:not(.gated) #gate { display: none !important; }
 .gate .gaterow { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
@@ -104,7 +104,7 @@ html:not(.gated) #gate { display: none !important; }
 </section>
 </main>
 <script>
-/* Dec 14 (Jonathan: "build all that stuff into the portal"): a founder's own applications, with good news only. */
+/* A founder's own applications, with good news only. */
 (function () {
   const list = document.getElementById("m-list"), esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const day = (s) => new Date(s * 1000).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
@@ -127,7 +127,7 @@ html:not(.gated) #gate { display: none !important; }
     return s.join("");
   };
   let next = "";
-  // Dec 14 (Jonathan: "Co-founders first"): the team. Invited co-founders join by confirming their email here.
+  // The team. Invited co-founders join by confirming their email here.
   const team = (a) => {
     const open = a.status !== "posted" && a.status !== "replaced";
     const rows = [`<li><span>${esc(a.founder_name)}</span><span class="sm">${a.lead ? "You · " : ""}sent it</span></li>`].concat(a.team.map((t) =>

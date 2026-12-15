@@ -1,4 +1,4 @@
--- Dec 7, 2026 (Jonathan): live deal flow picks and the hottest pre-seed and seed rounds on the site, plus a weekly email.
+-- Live deal flow picks and the hottest pre-seed and seed rounds on the site, plus a weekly email.
 -- These are public startups found in public sources by the deal flow agent, not deals members shared, so I9 and I6
 -- are untouched. An item goes live only after the data QA agent marks it verified; it writes the row itself.
 -- Anyone sees the company, one line and stage. The rest is for Stag Hunt Data subscribers (users.data_access) and admins.

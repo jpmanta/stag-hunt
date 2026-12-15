@@ -1,9 +1,9 @@
-/* Dec 15: the Data dashboard's styles, moved out of /pricing/ so the member app's Data page uses the same look. Loaded by /pricing/ and /app. */
-/* Dec 14: each of the three plans pays its first month today through Stripe Checkout to keep today's price (refundable until Data opens). */
+/* The Data dashboard's styles, shared so the member app's Data page uses the same look. Loaded by /pricing/ and /app. */
+/* Each of the three plans pays its first month today through Stripe Checkout to keep today's price (refundable until Data opens). */
 
 .datapage .dhead{max-width:640px;margin:0 auto;text-align:center}
 .datapage .dhead p{text-align:left}
-/* Dec 3: example dashboard (simulated data, see /pricing/hunt.js) */
+/* Example dashboard (simulated data, see /pricing/hunt.js) */
 .datapage .dashwrap{margin:72px auto 0;max-width:1000px}
 .datapage .dkick{font:600 12px/1.3 var(--sans)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--oak-dark);text-align:center!important;margin:0 0 6px!important}
 .datapage h2.dash-h{font:500 38px/1.15 var(--serif)!important;text-align:center;margin:0 0 10px!important;padding:0!important;border:0!important}
@@ -25,7 +25,7 @@ main.datapage .plan .pfor{text-align:left!important;margin:12px 0 0;color:var(--
 .datapage .pact input{width:100%;box-sizing:border-box;height:44px;margin:0}
 .datapage .pact .two{display:grid;grid-template-columns:1fr 84px;gap:8px}
 .datapage .plan .btn{display:flex;width:100%;height:48px;font-size:11px!important;letter-spacing:.1em!important;white-space:normal;padding:0 10px;margin:10px 0 0!important;box-sizing:border-box;text-align:center}
-/* Dec 5: Subscribe buttons match the sign-in page (Jonathan: no navy buttons): white, rounded, thin gold line, plain case. */
+/* Subscribe buttons match the sign-in page: white, rounded, thin gold line, plain case. */
 main.datapage .plan .btn,main.datapage .plan .btn:not(.ghost):not(.sm):not(.danger){border-radius:10px!important;outline:none!important;font:500 19px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;background:var(--panel)!important;color:var(--accent)!important;border:1px solid #B08D3E!important;box-shadow:0 1px 2px rgba(20,36,74,.06)!important;transition:transform .25s,box-shadow .25s;align-items:center;justify-content:center;height:52px}
 main.datapage .plan .btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,36,74,.10)!important}
 main.datapage .plan .btn:after,main.datapage .plan .btn:before{display:none!important}
@@ -34,9 +34,9 @@ main.datapage .plan .btn:after,main.datapage .plan .btn:before{display:none!impo
 @media(max-width:900px){.datapage h1.learn-h1{font-size:32px!important}}
 .datapage .dsmall{text-align:center!important;font-size:15px!important;color:var(--muted);margin:10px 0 0}
 @media(max-width:900px){.datapage .plans{grid-template-columns:1fr;max-width:440px}.datapage .plan .pfor{min-height:0}.datapage .plan .pcall{height:auto}}
-/* Dec 5 (Jonathan): a help call link under the two team plans. */
+/* A help call link under the two team plans. */
 .datapage .plan .pcall.phelp{height:auto!important;display:flex;justify-content:center;align-items:center;width:100%;margin-top:16px;text-align:center;font-size:16px!important}.datapage .plan .phelp a{display:inline-block;color:var(--muted);text-decoration:none!important;border:0!important;background:none!important;box-shadow:inset 0 -1px 0 var(--line-strong)!important;padding:0 0 3px;line-height:1.3}.datapage .plan .phelp span{display:inline-block;padding:0 0 3px;line-height:1.3}.datapage .plan .phelp a:hover{color:var(--accent);box-shadow:inset 0 -1px 0 #B08D3E!important}
-/* Dec 6: Stag Hunt Data, the playable example (hunt.js). Site colours only, so Reading help's themes apply. Divs, not p/h3, so the reading-page rules in home.css don't reach in. */
+/* Stag Hunt Data, the playable example (hunt.js). Site colours only, so Reading help's themes apply. Divs, not p/h3, so the reading-page rules in home.css don't reach in. */
 .hd{font:400 14px/1.5 var(--sans);color:var(--fg);display:grid;gap:16px;text-align:left}
 html[data-a11y-theme=contrast] .hd{--c0:#1A33C9;--c1:#9C4A00;--c2:#006246;--c3:#8E1B4C;--c4:#005E80;--cool:#1A3E8A}
 .hd *{box-sizing:border-box;min-width:0}
@@ -160,7 +160,7 @@ html[data-a11y-theme=contrast] .hd{--c0:#1A33C9;--c1:#9C4A00;--c2:#006246;--c3:#
 .hd-empty{padding:26px;text-align:center;color:var(--muted);background:var(--sunk);border-radius:6px;margin-top:12px}
 @media(max-width:600px){.hd-card{padding:16px}.hd-ctl{padding:10px 12px;gap:10px}.hd-jump{width:100%}.hd-row{grid-template-columns:7em 1fr 5.2em}.hd-fr{grid-template-columns:7.5em 1fr 3em}.hd-pf{gap:8px}}
 @media(prefers-reduced-motion:reduce){.hd *{transition:none!important}}
-/* Dec 7 (Jonathan): calmer sample. Navy and gold shades only; the rainbow palette above is kept but overridden here. Contrast theme unchanged. Dec 9 cleanup: the rainbow palette is gone. High contrast sets its own --c0 to --c4 and --cool above; its --s and --k shades come from the .hd rule below. */
+/* Calmer sample. Navy and gold shades only; high contrast sets its own --c0 to --c4 and --cool above; its --s and --k shades come from the .hd rule below. */
 .hd{--c0:#14244A;--c1:#3E5079;--c2:#7D89A6;--c3:#9a7b3f;--c4:#C8B07E;--cool:#2E3F66;
   --s0:#14244A;--s1:#45567D;--s2:#7D89A6;--s3:#B3BBCC;
   --k0:#14244A;--k1:#14244A;--k2:#14244A;--k3:#14244A;--k4:#14244A;--k5:#14244A}
@@ -179,7 +179,7 @@ html[data-a11y-theme=dark] .hd{--c0:#C3CDE4;--c1:#8E9DC0;--c2:#5E6C8E;--c3:#C494
 .datapage .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .hd-types{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 4px}
 .hd-types button{font:500 14px/1 var(--sans);padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--fg);cursor:pointer}
-/* Dec 11: the picked deal type is gold, like the hunt picker (it was a navy pill) */
+/* The picked deal type is gold, like the hunt picker */
 .hd-types button{transition:border-color .15s,background .15s}
 .hd-types button:hover{border-color:var(--gold-line)}
 .hd-types button[aria-pressed=true]{background:color-mix(in srgb,var(--gold) 12%,var(--panel));border-color:var(--gold);color:var(--fg);font-weight:600;box-shadow:inset 0 0 0 1px var(--gold)}
@@ -188,7 +188,7 @@ html[data-a11y-theme=dark] .hd{--c0:#C3CDE4;--c1:#8E9DC0;--c2:#5E6C8E;--c3:#C494
 .datapage .dwhy h3{font:600 12.5px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink);margin:0 0 8px}
 .datapage .dwhy p{font:400 16.5px/1.6 var(--serif);color:var(--fg);margin:0 0 18px;text-align:left}
 .datapage .dwhy p:last-child{margin-bottom:0}
-/* Dec 14: the site's serif for the jump links, plan text and dashboard headings; tiny chart labels stay in the sans for legibility */
+/* The site's serif for the jump links, plan text and dashboard headings; tiny chart labels stay in the sans for legibility */
 .pricepage .jump a{font:500 16.5px/1 var(--serif)}.hd-jump a{font:500 15.5px/1 var(--serif)}
 .datapage .plan .pfor{font-family:var(--serif)!important;font-size:17px!important}
 .dash .dp h3{font:600 17px/1.3 var(--serif)}.dash .dsub,.dash .dfoot{font-family:var(--serif)!important;font-size:14.5px!important}.hd-ss{font:400 16px/1.45 var(--serif)}.dash .kv{font-family:var(--serif)}

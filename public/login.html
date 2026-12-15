@@ -15,7 +15,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <link rel="stylesheet" href="/fonts/web.css?v=3">
 <link rel="stylesheet" href="/style.css?v=1798500006"><link rel="stylesheet" href="/a11y.css?v=1798500004"><script src="/a11y.js?v=1798500002"></script>
 <style>
-/* Dec 3: no navy buttons (Jonathan). Sign-in card matches the homepage cards: white, rounded, thin gold line, everything centered, plain-case buttons. */
+/* No navy buttons. Sign-in card matches the homepage cards: white, rounded, thin gold line, everything centered, plain-case buttons. */
 .pub .card.auth{border-radius:12px!important;border:1px solid #B08D3E;background:var(--panel);box-shadow:0 1px 2px rgba(20,36,74,.06),0 14px 34px rgba(20,36,74,.07);padding:40px 36px 34px;text-align:center}
 .pub .card.auth h2{font:400 clamp(28px,3vw,34px)/1.15 var(--serif);color:var(--accent)}
 .pub .card.auth p{font-family:var(--serif);font-size:19px;line-height:1.45;color:var(--muted)}
@@ -119,7 +119,7 @@ async function post(path, body) {
 async function sendCode() {
   $("msg1").textContent = ""; $("msg2").textContent = "";
   $("send").disabled = true; $("send").textContent = "Sending…";
-  // Dec 15 (a new member on a phone couldn't join): the check could still be loading when they tapped, which sent no token
+  // The check could still be loading when they tapped, which sent no token
   // and dead-ended them. Wait for it (up to 10s) unless it failed to load or is waiting for them to tick its box.
   for (let i = 0; i < 50 && !tsToken && !tsDead && !tsAsk; i++) await new Promise((ok) => setTimeout(ok, 200));
   if (tsAsk && !tsToken) {
@@ -185,13 +185,13 @@ if (!/StagHuntApp/.test(navigator.userAgent)) fetch("/api/auth/config").then(r =
 })();
 </script>
 <script>
-/* Dec 7: Cloudflare's bot check for new accounts. Usually invisible; a box shows only when Cloudflare is unsure. */
+/* Cloudflare's bot check for new accounts. Usually invisible; a box shows only when Cloudflare is unsure. */
 let tsToken = "", tsId = null, tsDead = false, tsAsk = false;
 const TS_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=tsReady";
 window.tsReady = function () { try { tsDead = false; tsId = turnstile.render("#ts", { sitekey: "0x4AAAAAAGlC-FgkR__Qdsn9", appearance: "interaction-only",
   callback: (t) => { tsToken = t; tsAsk = false; $("tsnote").hidden = true; $("ts").style.margin = ""; },
   "expired-callback": () => { tsToken = ""; },
-  // Dec 15: when Cloudflare wants a tick, the box shows right above the button (it used to sit under the legal lines, where the floating buttons covered it on phones)
+  // When Cloudflare wants a tick, the box shows right above the button (under the legal lines, the floating buttons covered it on phones)
   "before-interactive-callback": () => { tsAsk = true; $("ts").style.margin = "2px 0 10px"; },
   "error-callback": () => { tsDead = true; } }); } catch { tsDead = true; } };
 // If the check didn't load (a content blocker, a dropped connection), load it again rather than asking for a page refresh

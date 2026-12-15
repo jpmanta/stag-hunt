@@ -1,19 +1,17 @@
-# Holding up under a traffic spike (Dec 5, 2026)
+# Holding up under a traffic spike
 
 ## What would break first
 Stack: one Worker (scales on its own), one D1 database, one `Hub` Durable Object (`idFromName("stag-hunt")`) holding every open app's WebSocket.
 
 The Hub was the weak spot. Every join or leave sent the full "who's online" list to everyone, so N people arriving at once meant about N² messages. That happens on every deploy, because all sockets drop and reconnect together.
 
-## Changes (not deployed yet)
+## Changes
 - `src/hub.js`
   - Pings are answered by Cloudflare's auto-response without waking the object.
   - Presence goes out at most once a second (one alarm) and only when the list changed. A newcomer gets the list immediately.
 - `public/app.js`
   - Reconnects wait a random 0.5x to 1.5x of the backoff, so a deploy doesn't bring everyone back in the same second.
   - Live refreshes wait 250 ms plus up to 750 ms at random, so one "changed" event doesn't send every open app to D1 at once.
-
-Copies of the old files: `backups/before-scale-2026-12-05/`.
 
 ## Load test (local workerd via wrangler dev, `scripts/load-test-hub/`)
 | People connecting at once | Old: presence msgs / connect time / broadcast | New: presence msgs / connect time / broadcast |

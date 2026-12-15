@@ -1,6 +1,6 @@
-// Call rating (Nov 29): a chess-style (Elo) rating of each member's yes/no calls, built only from deals
+// Call rating: a chess-style (Elo) rating of each member's yes/no calls, built only from deals
 // with a confirmed outcome. Pure functions, so the tests can check them without a database.
-// The Members list shows it only while env.RATINGS = "on" (on since Dec 8, 2026). See lawyer question 12.
+// The Members list shows it only while env.RATINGS = "on". Pending legal review.
 //
 // How it moves: on each deal, every pair of members who called it differently plays one game.
 // The one whose call matched the outcome wins. Beating a higher-rated member earns more.
@@ -10,7 +10,7 @@
 export const START = 1200;
 export const K = 32;
 export const NEW_UNDER = 10; // marked "new" until this many calls with an outcome (framework I11: show n)
-export const GOOD = ["white_stag", "black_swan", "unicorn", "boar", "fox", "hare", "breakout", "on_track"];   // Dec 15: the six plaque tiers, best first
+export const GOOD = ["white_stag", "black_swan", "unicorn", "boar", "fox", "hare", "breakout", "on_track"];   // The six plaque tiers, best first
 export const GOOD_SQL = "(" + GOOD.map((o) => `'${o}'`).join(",") + ")";
 
 const expected = (a, b) => 1 / (1 + 10 ** ((b - a) / 400));

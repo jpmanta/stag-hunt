@@ -1,4 +1,4 @@
--- Report and block (Nov 20). Any member can report something posted on the site,
+-- Report and block. Any member can report something posted on the site,
 -- and block a member so their posts stop showing for them. Both are the person's own choice (I8).
 CREATE TABLE IF NOT EXISTS reports (
   id          TEXT PRIMARY KEY,

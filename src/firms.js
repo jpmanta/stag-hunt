@@ -1,4 +1,4 @@
-// Firm links (Dec 10, 2026, Jonathan). A venture fund or family office gets its own link, staghunts.com/f/<slug>.
+// Firm links. A venture fund or family office gets its own link, staghunts.com/f/<slug>.
 // Founders apply there exactly as at /apply. If the founder ticks the box to send it to the firm, the application
 // goes to the firm's webhook (any CRM, through Zapier, Make or their own code) and to the firm's inbox by email.
 // Nothing else is ever sent: no member deals, no member data, nothing the founder didn't type (I19, I6).
@@ -90,7 +90,7 @@ export async function postToWebhook(fetchFn, url, payload, timeoutMs = 10000) {
   } finally { clearTimeout(t); }
 }
 
-// Dec 11 (Jonathan: "my venture only does startups"): what a firm invests in. The firm ticks these on its link;
+// What a firm invests in. The firm ticks these on its link;
 // none ticked means any private raise. The /apply "kind" values, in the form's order.
 export const DEAL_KINDS = { startup: "startups", "Private equity": "private equity", "Real estate": "real estate", "Private credit": "private credit", Other: "funds and other raises" };
 const DEAL_ASK = { startup: "a startup", "Private equity": "a private equity deal", "Real estate": "a real estate deal", "Private credit": "private credit", Other: "a fund or something else" };
@@ -102,7 +102,7 @@ export function cleanDealTypes(v) {
 }
 // What the AI interviewer is told for one interview. Without a firm, the /apply defaults (same as the agent's placeholders).
 export function interviewVars(firm) {
-  // prior: a short summary of the founder's last application when they apply again (Dec 14), else "none".
+  // Prior: a short summary of the founder's last application when they apply again, else "none".
   if (!firm) return { firm_name: "none", firm_focus: "any private raise", firm_for: "", opener: "What are you raising money for?", prior: "none" };
   const kinds = firm.deal_types ? firm.deal_types.split(",").filter((k) => Object.hasOwn(DEAL_KINDS, k)) : [];
   const name = String(firm.name).replace(/[{}<>\n\r]/g, " ").trim().slice(0, 80);

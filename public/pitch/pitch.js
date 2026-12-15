@@ -3,7 +3,7 @@
 // (public/recorder.js); the member who sent the link gets an email when it's in.
 "use strict";
 (function () {
-  // Dec 11: our own "are you sure" sheet (style.css .sheet), in place of the browser's grey confirm box.
+  // Our own "are you sure" sheet (style.css .sheet), in place of the browser's grey confirm box.
   function askSheet(text, ok, cancel) {
     return new Promise((done) => {
       const w = document.createElement("div"); w.className = "sheetwrap"; w.style.zIndex = "1000";

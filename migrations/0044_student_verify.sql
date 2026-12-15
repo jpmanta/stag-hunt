@@ -1,4 +1,4 @@
--- Dec 7: students prove they own a school email (6-digit code) before the $12/year Weekly checkout.
+-- Students prove they own a school email (6-digit code) before the $12/year Weekly checkout.
 -- token goes to Stripe as client_reference_id, so the webhook turns the Weekly on for the verified address.
 CREATE TABLE IF NOT EXISTS student_verify (
   email TEXT PRIMARY KEY,
