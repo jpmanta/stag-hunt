@@ -3143,7 +3143,7 @@ const REC_LIMIT = 60000; // about 15k tokens
 // Whisper, because Claude doesn't take audio. Claude answers by filling one tool's fields, so the shape is always JSON.
 // Logs only the status code, never the prompt, the transcript or the answer.
 const CLAUDE_DRAFT = "claude-sonnet-5-5";   // drafts from calls and interviews
-const CLAUDE_QUICK = "claude-haiku-5-5";    // translation and the small founder-facts pass
+const CLAUDE_QUICK = "claude-haiku-5-5";    // translation and the what's-changed note on reapply
 async function claudeJson(env, { model, system, user, schema, maxTokens }) {
   if (!env.ANTHROPIC_API_KEY) throw new HttpError(503, "no_ai", "Drafting isn't set up yet. You can fill this in by hand.");
   const r = await fetch("https://api.anthropic.com/v1/messages", {
@@ -3382,10 +3382,10 @@ ${Object.entries(APPLY_FIELDS).map(([k, [, d]]) => `- ${k}: ${d}`).join("\n")}`;
 // Dec 5: the answers members filter on. A second, small pass over the interview fills them, each as one of
 // the form's fixed values, so the dropdowns on /apply come back filled in. Anything not clearly said stays empty.
 const FILTER_FIELDS = {
-  sector_pick: [40, "The company's space, exactly one of: " + Object.values(SECTORS).join("; ") + "."],
+  sector_pick: [40, "The company's space: the one closest to what the product is, exactly one of: " + Object.values(SECTORS).join("; ") + ". Robots, devices and other physical products are Hardware and robotics, whatever industry they serve."],
   stage: [20, "Exactly one of: idea, pre_seed, seed, series_a, later."],
-  region: [20, "Where the company is based, exactly one of: " + Object.keys(REGIONS).join(", ") + "."],
-  revenue: [20, "Monthly revenue today, exactly one of: none, under_10k, 10k_100k, over_100k."],
+  region: [20, "Where the company is based, exactly one of: " + Object.keys(REGIONS).join(", ") + ". Only if the founder names the city, state or country the company is in. Where its customers or market are does not count."],
+  revenue: [20, "Monthly revenue today, exactly one of: none, under_10k, 10k_100k, over_100k. Use the monthly revenue figure the founder states; never work it out from customers times price."],
   technical: [5, "yes if a founder is technical (writes the code or builds the product), no if not."],
   repeat_founder: [5, "yes if the founder has started a company before, no if not."],
   years_in_field: [3, "How many years the founder has worked in this field, as a whole number."],
@@ -3397,7 +3397,9 @@ Fields:
 ${Object.entries(FILTER_FIELDS).map(([k, [, d]]) => `- ${k}: ${d}`).join("\n")}`;
 async function filterAnswers(env, transcript) {
   try {
-    const f = await extractFields(env, transcript, FILTER_FIELDS, FILTER_SYSTEM, CLAUDE_QUICK);
+    // Dec 14: on Sonnet, not Haiku. Haiku guessed a region from the market, banded $39K a month as over $100K and put
+    // weeding robots under Climate (one French test interview). Members filter on these answers.
+    const f = await extractFields(env, transcript, FILTER_FIELDS, FILTER_SYSTEM, CLAUDE_DRAFT);
     const out = {};
     if (Object.values(SECTORS).includes(f.sector_pick)) out.sector = f.sector_pick;
     if (Object.hasOwn(STAGES, f.stage)) out.stage = f.stage;
