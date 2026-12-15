@@ -205,6 +205,7 @@ async function route(request, env, ctx, url) {
   if (m === "GET" && p === "/api/founder/apps") return founderApps(request, env);
   if (m === "GET" && (mt = p.match(/^\/api\/founder\/apps\/([0-9a-f-]{36})\/full$/))) return founderAppFull(request, env, mt[1]);
   if (m === "POST" && (mt = p.match(/^\/api\/founder\/apps\/([0-9a-f-]{36})\/note$/))) return founderNote(request, env, mt[1]);
+  if (m === "POST" && (mt = p.match(/^\/api\/founder\/apps\/([0-9a-f-]{36})\/update$/))) return founderUpdate(request, env, mt[1], ctx);
   if (m === "POST" && (mt = p.match(/^\/api\/founder\/apps\/([0-9a-f-]{36})$/))) return founderEditApp(request, env, mt[1]);
   if (m === "POST" && (mt = p.match(/^\/api\/founder\/apps\/([0-9a-f-]{36})\/withdraw$/))) return founderWithdraw(request, env, mt[1]);
   if (m === "POST" && (mt = p.match(/^\/api\/founder\/apps\/([0-9a-f-]{36})\/cofounders$/))) return addCofounder(request, env, mt[1]);
@@ -1400,12 +1401,14 @@ async function founderApps(request, env) {
   const { results } = await env.DB.prepare(`SELECT a.id, a.company, a.founder_name, a.founder_email = ? AS lead,
       (SELECT json_group_array(json_object('name', f.name, 'email', f.email, 'joined', f.joined_at IS NOT NULL)) FROM app_founders f WHERE f.application_id = a.id) AS team, a.one_liner, a.website, a.deck_url, a.video_url, a.raise_amount, a.valuation_cap,
       a.min_check, a.deadline, a.status, a.created_at, a.firm_user_id IS NOT NULL AS firm, a.season, a.prev_id, a.what_changed,
-      (SELECT json_group_array(json_object('body', u.body, 'created_at', u.created_at)) FROM (SELECT body, created_at FROM app_updates WHERE application_id = a.id ORDER BY created_at) u) AS notes,
+      (SELECT json_group_array(json_object('body', u.body, 'created_at', u.created_at, 'fields', json(u.fields))) FROM (SELECT body, created_at, fields FROM app_updates WHERE application_id = a.id ORDER BY created_at) u) AS notes,
+      (SELECT max(created_at) FROM app_updates WHERE application_id = a.id AND fields IS NOT NULL) AS last_update,
       (SELECT json_object('status', c.status, 'starts_at', c.starts_at, 'meet_url', c.meet_url, 'token', c.token)
          FROM founder_calls c WHERE c.application_id = a.id AND c.status IN ('offered','booked','other_times') ORDER BY c.created_at DESC LIMIT 1) AS call
     FROM applications a WHERE (a.founder_email = ? OR a.id IN (SELECT application_id FROM app_founders WHERE email = ?)) ORDER BY a.created_at DESC LIMIT 50`).bind(email, email, email).all();
   const season = seasonOf(now()), apps = results.map((a) => ({ ...a, season: a.season || seasonOf(a.created_at), firm: !!a.firm,
     call: a.call ? JSON.parse(a.call) : null, notes: JSON.parse(a.notes || "[]"), lead: !!a.lead,
+    update_ok: !a.last_update || a.last_update <= now() - UPDATE_EVERY,
     team: JSON.parse(a.team || "[]").map((t) => ({ ...t, joined: !!t.joined, you: t.email === email })) }));
   // A company can apply again once the season has turned; only its newest application offers it.
   const seen = new Set();
@@ -1498,6 +1501,32 @@ async function removeCofounder(request, env, id) {
   await env.DB.prepare("DELETE FROM app_founders WHERE application_id = ? AND email = ?").bind(id, who).run();
   await notify(env, { type: "changed", what: "inbound", id });
   return json({ ok: true });
+}
+
+// Dec 14 (Jonathan: "Yes, build it"; after YC's monthly investor updates): once a month a founder can send a short
+// update in three parts. Members who can see the application see it there; the members who took the call, offered
+// times or got it through their firm link also get it by email, with the founder as the reply address.
+const UPDATE_EVERY = 25 * 86400;
+async function founderUpdate(request, env, id, ctx) {
+  const { a, res, email } = await ownApp(request, env, id); if (res) return res;
+  const b = await readJson(request), fields = { better: clean(b.better, 500), numbers: clean(b.numbers, 300), need: clean(b.need, 300) };
+  if (!fields.better) bad("Add what got better this month.");
+  const last = await env.DB.prepare("SELECT max(created_at) AS t FROM app_updates WHERE application_id = ? AND fields IS NOT NULL").bind(id).first();
+  if (last?.t && last.t > now() - UPDATE_EVERY) bad(`You sent an update on ${new Date(last.t * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "America/New_York" }) }. You can send the next one a month after that.`, "too_soon");
+  const body = [fields.better, fields.numbers, fields.need].filter(Boolean).join(" · ").slice(0, 600);
+  await env.DB.prepare("INSERT INTO app_updates (id, application_id, body, created_at, fields) VALUES (?, ?, ?, ?, ?)").bind(crypto.randomUUID(), id, body, now(), JSON.stringify(fields)).run();
+  await notify(env, { type: "changed", what: "inbound", id });
+  const { results } = await env.DB.prepare(`SELECT DISTINCT u.email, u.name FROM users u WHERE u.status = 'active' AND u.notify_deals = 1 AND u.demo = 0 AND u.id IN
+      (SELECT claimed_by FROM applications WHERE id = ?1 UNION SELECT member_id FROM founder_calls WHERE application_id = ?1 UNION SELECT firm_user_id FROM applications WHERE id = ?1)`).bind(id).all();
+  const from = (email === a.founder_email ? a.founder_name : (await env.DB.prepare("SELECT name FROM app_founders WHERE application_id = ? AND email = ?").bind(id, email).first())?.name) || a.founder_name;
+  const part = (l, v) => (v ? mailKicker(escHtml(l)) + mailPara(escHtml(v)) : "");
+  ctx.waitUntil(Promise.all(results.map((m) => sendMail(env, m.email, `${a.company}: monthly update from ${from}`,
+    `${from} sent an update on ${a.company}.\n\nWhat got better: ${fields.better}${fields.numbers ? `\n\nThe numbers: ${fields.numbers}` : ""}${fields.need ? `\n\nWhat would help: ${fields.need}` : ""}\n\nReply to this email to reach ${from}.\n\n${appLink(id)}`,
+    mailLayout(env.APP_NAME, mailTitle(escHtml(a.company)) + mailNote(`Monthly update from ${escHtml(from)}`) +
+      part("What got better", fields.better) + part("The numbers", fields.numbers) + part("What would help", fields.need) +
+      mailBtn(appLink(id), "Open the application") + mailNote(`Reply to this email to reach ${escHtml(from)}.`, 0)),
+    { replyTo: email }).catch(() => {}))));
+  return json({ ok: true, sent: results.length });
 }
 
 async function founderWithdraw(request, env, id) {
@@ -1655,7 +1684,8 @@ async function getApplication(env, me, id) {
   a.season ||= seasonOf(a.created_at);
   const before = a.prev_id ? await env.DB.prepare("SELECT season, created_at FROM applications WHERE id = ?").bind(a.prev_id).first() : null;
   if (before) a.prev_season = before.season || seasonOf(before.created_at);
-  a.notes = (await env.DB.prepare("SELECT body, created_at FROM app_updates WHERE application_id = ? ORDER BY created_at").bind(id).all()).results;
+  a.notes = (await env.DB.prepare("SELECT body, created_at, fields FROM app_updates WHERE application_id = ? ORDER BY created_at").bind(id).all()).results
+    .map((n) => ({ ...n, fields: n.fields ? JSON.parse(n.fields) : null }));
   a.cofounders = (await env.DB.prepare("SELECT name FROM app_founders WHERE application_id = ? AND joined_at IS NOT NULL ORDER BY added_at").bind(id).all()).results.map((r) => r.name);
   a.to_me = sentToMe(me, a);
   if (!mine && !a.to_me && me.role !== "admin") delete a.founder_email;   // one member reaches out, not twelve

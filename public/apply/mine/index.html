@@ -63,7 +63,14 @@ html:not(.gated) #gate { display: none !important; }
 .mteam li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin: 0 0 4px; }
 .mteam li .sm { color: var(--faint); font-size: .9em; }
 .mteam li .quiet { margin-left: auto; font-size: .9em; }
-.madd { display: none; margin-top: 16px; }
+.madd, .mupd { display: none; margin-top: 16px; }
+.mapp.updating .mupd { display: block; }
+.mapp.updating .mmain { display: none; }
+.mupd label { display: block; margin: 12px 0 6px; }
+.mupd label:first-of-type { margin-top: 0; }
+.mupd textarea { width: 100%; box-sizing: border-box; }
+.mnotes .mu { margin: 0 0 10px; }
+.mnotes .mu b { font-weight: 600; }
 .mapp.adding .madd { display: block; }
 .mapp.adding .mmain { display: none; }
 .madd label { display: block; margin: 12px 0 6px; }
@@ -125,13 +132,20 @@ html:not(.gated) #gate { display: none !important; }
       (open && (a.lead || t.you) ? `<button class="quiet" type="button" data-act="drop" data-email="${esc(t.email)}">${t.you ? "Leave" : "Remove"}</button>` : "") + `</li>`));
     return `<div class="mteam"><span class="mlab">Team</span><ul>${rows.join("")}</ul></div>`;
   };
-  const notes = (a) => a.notes.length ? `<div class="mnotes"><span class="mlab">Your notes</span>${a.notes.map((n) => `<p><span class="sm">${day(n.created_at)}</span> ${esc(n.body)}</p>`).join("")}</div>` : "";
+  const UPD = [["better", "What got better"], ["numbers", "The numbers"], ["need", "What would help"]];
+  const note = (n) => n.fields ? `<div class="mu"><p><span class="sm">${day(n.created_at)}</span> <b>Monthly update</b></p>${UPD.filter(([k]) => n.fields[k]).map(([k, l]) => `<p><span class="sm">${l}:</span> ${esc(n.fields[k])}</p>`).join("")}</div>` : `<p><span class="sm">${day(n.created_at)}</span> ${esc(n.body)}</p>`;
+  const notes = (a) => a.notes.length ? `<div class="mnotes"><span class="mlab">Updates and notes</span>${a.notes.map(note).join("")}</div>` : "";
   const card = (a) => `<article class="mapp" data-id="${esc(a.id)}"><div class="mseason">${shMoon(a.season) || esc(a.season)}</div><h2>${esc(a.company)}</h2><p class="one">${esc(a.one_liner)}</p>` +
     (a.what_changed ? `<p class="mchanged"><span class="mlab">What's changed</span>${esc(a.what_changed)}</p>` : "") +
     `<ol class="mtrack">${a.status === "replaced" ? `<li class="done"><b>Sent</b><span class="sm">${day(a.created_at)}. You applied again in a later season.</span></li>` : steps(a)}</ol>` + team(a) + notes(a) +
     (a.again ? `<p class="magain"><a class="btn" href="/apply/?again=${esc(a.id)}">Apply for the ${esc(shMoonName(next))}</a><span class="sm">Your answers are filled in. Just add what's changed.</span></p>` : "") +
     (a.status === "replaced" ? "" :
-    a.status === "posted" ? "" : `<div class="macts mmain"><button class="btn" type="button" data-act="edit">Update</button><button class="quiet" type="button" data-act="note">Add a note</button><button class="quiet" type="button" data-act="add">Add a co-founder</button>${a.lead ? `<button class="quiet" type="button" data-act="withdraw">Withdraw</button>` : ""}</div>
+    a.status === "posted" ? "" : `<div class="macts mmain"><button class="btn" type="button" data-act="edit">Update</button>${a.update_ok ? `<button class="quiet" type="button" data-act="upd">Send monthly update</button>` : ""}<button class="quiet" type="button" data-act="note">Add a note</button><button class="quiet" type="button" data-act="add">Add a co-founder</button>${a.lead ? `<button class="quiet" type="button" data-act="withdraw">Withdraw</button>` : ""}</div>
+    <form class="mupd" novalidate><label for="m-ub-${esc(a.id)}">What got better this month</label><textarea id="m-ub-${esc(a.id)}" name="better" rows="3" maxlength="500" placeholder="Signed two hospitals. Shipped the mobile app."></textarea>
+    <label for="m-un-${esc(a.id)}">The numbers (optional)</label><textarea id="m-un-${esc(a.id)}" name="numbers" rows="2" maxlength="300" placeholder="Revenue, users, growth, runway"></textarea>
+    <label for="m-uh-${esc(a.id)}">What would help (optional)</label><textarea id="m-uh-${esc(a.id)}" name="need" rows="2" maxlength="300" placeholder="Intros to hospital buyers in Texas"></textarea>
+    <p class="ahint">Members who can read your application see it there. Members who took your call also get it by email, and may reply. One update a month.</p>
+    <div class="macts"><button class="btn" type="submit">Send update</button><button class="quiet" type="button" data-act="cancel">Cancel</button></div><p class="ahint" role="status"></p></form>
     <form class="madd" novalidate><label for="m-cn-${esc(a.id)}">Co-founder's name</label><input id="m-cn-${esc(a.id)}" name="name" maxlength="80" autocomplete="off">
     <label for="m-ce-${esc(a.id)}">Their email</label><input id="m-ce-${esc(a.id)}" name="email" type="email" maxlength="254" autocomplete="off" placeholder="name@company.com">
     <p class="ahint">We'll email them once. They join by confirming their email here, and members see their name only after that.</p>
@@ -149,7 +163,8 @@ html:not(.gated) #gate { display: none !important; }
   list.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-act]"); if (!b) return; const art = b.closest(".mapp"), id = art.dataset.id;
     if (b.dataset.act === "edit") { art.classList.add("editing"); art.querySelector(".medit textarea, .medit input").focus(); }
-    if (b.dataset.act === "cancel") art.classList.remove("editing", "noting", "adding");
+    if (b.dataset.act === "cancel") art.classList.remove("editing", "noting", "adding", "updating");
+    if (b.dataset.act === "upd") { art.classList.add("updating"); art.querySelector(".mupd textarea").focus(); }
     if (b.dataset.act === "add") { art.classList.add("adding"); art.querySelector(".madd input").focus(); }
     if (b.dataset.act === "drop") { b.disabled = true; try { await api(`/api/founder/apps/${id}/cofounders/remove`, { email: b.dataset.email }); await load(); } catch (x) { b.disabled = false; b.textContent = x.message; } }
     if (b.dataset.act === "note") { art.classList.add("noting"); art.querySelector(".mnote textarea").focus(); }
@@ -163,7 +178,7 @@ html:not(.gated) #gate { display: none !important; }
   list.addEventListener("submit", async (e) => {
     e.preventDefault(); const f = e.target, msg = f.querySelector(".ahint"), btn = f.querySelector("[type=submit]"), id = f.closest(".mapp").dataset.id;
     const body = Object.fromEntries(new FormData(f)); btn.disabled = true; msg.textContent = "Saving…";
-    try { await api(f.classList.contains("mnote") ? `/api/founder/apps/${id}/note` : f.classList.contains("madd") ? `/api/founder/apps/${id}/cofounders` : `/api/founder/apps/${id}`, body); await load(); } catch (x) { msg.textContent = x.message; msg.className = "ahint err"; } finally { btn.disabled = false; }
+    try { await api(f.classList.contains("mnote") ? `/api/founder/apps/${id}/note` : f.classList.contains("madd") ? `/api/founder/apps/${id}/cofounders` : f.classList.contains("mupd") ? `/api/founder/apps/${id}/update` : `/api/founder/apps/${id}`, body); await load(); } catch (x) { msg.textContent = x.message; msg.className = "ahint err"; } finally { btn.disabled = false; }
   });
   document.getElementById("m-out").addEventListener("click", () => window.shNeedEmail());
   document.addEventListener("sh-pass", load);
