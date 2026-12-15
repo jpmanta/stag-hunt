@@ -118,7 +118,7 @@ document.addEventListener("change", (e) => { if (e.target.closest && e.target.cl
 <p class="aprep-h">Or just talk</p>
 <p id="tintro">Pitch out loud to our AI interviewer in about 10 minutes. It fills in the form, and you check it before sending. No video needed.</p>
 <div class="talkrow"><button class="btn" id="talkgo" type="button">Start your interview</button><span class="talknow" hidden><span class="twave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="tstate">Connecting</span></span></div>
-<p class="ahint" id="tnote">Uses your microphone. By starting, you agree to be recorded. If you send your application, members whose check size fits can read it. Only the member who takes your call can listen to it. <a href="/privacy/">How we handle it</a></p>
+<p class="ahint" id="tnote">Uses your microphone. By starting, you agree to be recorded. If you send your application, members whose check size fits can read it. Only the member who takes your call and Stag Hunt's admins can listen to it. <a href="/privacy/">How we handle it</a></p>
 </section>
 <p class="typeit"><button type="button" class="link" id="typeit">Prefer to type? Use the form</button></p>
 <section class="aprep" id="firmbox" hidden><p class="aprep-h">Applying through <span data-firm></span></p><p>Your application goes only to <span data-firm></span>. To reach all members, <a href="/apply/" target="_blank" rel="noopener">apply here</a>.</p></section>
@@ -270,7 +270,7 @@ document.addEventListener("change", (e) => { if (e.target.closest && e.target.cl
     // Dec 15: on a firm's link the pitch goes to that firm only, so box (a) says so.
     document.getElementById("c-share-t").textContent = "I understand my pitch goes only to " + d.name + ", and not to Stag Hunt members.";
     const tn = document.getElementById("tnote");
-    if (tn) tn.innerHTML = "About ten minutes, out loud. It fills in your pitch, and you check it before sending. By starting, you agree to be recorded. Only " + d.name.replace(/[<>&"]/g, "") + " hears it and reads it. <a href=\"/privacy/\" target=\"_blank\" rel=\"noopener\">How we handle it</a>";
+    if (tn) tn.innerHTML = "About ten minutes, out loud. It fills in your pitch, and you check it before sending. By starting, you agree to be recorded. Only " + d.name.replace(/[<>&"]/g, "") + " and Stag Hunt's admins hear it and read it. <a href=\"/privacy/\" target=\"_blank\" rel=\"noopener\">How we handle it</a>";
   }).catch(() => {});
 })();
 // Dec 11: inside a firm's site, keep the frame as tall as the page.
