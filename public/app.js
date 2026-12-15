@@ -183,6 +183,8 @@ function connect(attempt = 0) {
 // ------------------------------------------------------------ shell
 const ICONS = {
   // Dec 13, 7:15 PM (Jonathan: "make the swan list not have a star but a Swan"). Neck and beak are named so they can move (style.css, icon motion).
+  // Dec 15 (Jonathan): the Swan List is now the Stag List, so its menu icon is a stag's head with antlers.
+  stag: '<path d="M9.4 12.2c0 3.6 1.2 6.6 2.6 8 1.4-1.4 2.6-4.4 2.6-8-1.6-.9-3.6-.9-5.2 0z"/><path d="M9.4 12.4C6.4 11.2 4.6 8.6 4.6 4.4M4.6 7.6 2.6 6.2M6.8 10.6 4.6 11"/><path d="M14.6 12.4c3-1.2 4.8-3.8 4.8-8M19.4 7.6l2-1.4M17.2 10.6l2.2.4"/>',
   swan: '<path class="i-beak" d="M2.8 7.4 5.3 6"/><path class="i-neck" d="M5.3 6c.8-2 3.9-2.1 4.4.2.5 2.4-2.7 4-2.7 7 0 1 .3 1.8.8 2.4"/><path d="M3.6 14.8c1 3.4 4.3 5.4 8.4 5.4 5 0 8.4-3 9.2-8.6-2.9 1.9-6.3 2.5-9.9 1.7"/>',
   home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',
   deals: '<path d="M4 6h16M4 12h16M4 18h10"/>',
@@ -201,7 +203,7 @@ const ICONS = {
 };
 const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[k]}</svg>`;
 
-// Dec 15 (Jonathan): the Swan List is back for every member. The server already limits it: people's names only for
+// Dec 15 (Jonathan): the Swan List (renamed the Stag List later that night) is back for every member. The server already limits it: people's names only for
 // you and people who share a hunt with you, company names only for deals you could open, hunt names for everyone.
 const seesSwans = () => !(state.me.role === "observer" && !state.me.demo);
 const currentPath = () => location.hash.split("?")[0] || "#/";
@@ -210,7 +212,7 @@ function renderNav() {
   const cur = currentPath();
   const items = [
     ["#/deals", "deals", "Deals"], ["#/deals/new", "plus", "Share a deal"], ["#/inbound", "inbox", "Applications"],
-    "-", ["#/history", "chart", "Your record"], ...(seesSwans() ? [["#/stags", "swan", "Swan List"]] : []), ["#/hunts", "hunts", "Hunts"],
+    "-", ["#/history", "chart", "Your record"], ...(seesSwans() ? [["#/stags", "stag", "Stag List"]] : []), ["#/hunts", "hunts", "Hunts"],
     ["#/data", "trend", "Data", '<span class="navsoon">Soon</span>'],   // Dec 15: Stag Hunt Data, not open yet
   ];
   if (state.me.role === "admin") items.push(["#/admin", "admin", "Admin"]);
@@ -1270,6 +1272,17 @@ function tryRound(root) {
 
 // ------------------------------------------------------------ the Stag List (Dec 8; src/game.js)
 // Members only, and only you and people in your hunts. Ranks judgment with the number of deals beside it.
+// Dec 15 (Jonathan: tease the Stag List like Data). Until any outcome is known, a short made-up list shows what it will
+// look like. Clearly marked Sample: invented members, no companies, no real results.
+function sampleStags() {
+  const rows = [["Member A", 3, 4, ["unicorn", "fox"]], ["Member B", 2, 3, ["boar"]], ["Member C", 1, 2, ["hare"]]];
+  return `<div class="panel slsample"><div class="ph"><h3>What the Stag List will look like</h3><span class="pill">Sample</span></div><div class="pb">
+    <p class="small muted" style="margin:0 0 10px">Made up, to show how it works. These members and results aren't real.</p>
+    <div class="sllist">${rows.map(([name, good, n, ps], i) => `<div class="slrow"><div class="slrank">${i + 1}</div>${avatar(name, "sample-" + i)}<div class="grow">
+      <span class="slname">${name}</span><div style="margin-top:6px">${ps.map((o) => plaque({ outcome: o }, true)).join(" ")}</div></div>
+      <div class="slright"><div class="slpct">${Math.round((good / n) * 100)}%</div><div class="small faint">${good} of ${n} went well</div></div></div>`).join("")}</div>
+  </div></div>`;
+}
 async function viewStags(_, seq) {
   const g = await api("/api/game");
   if (seq !== renderSeq) return;
@@ -1379,7 +1392,7 @@ async function viewStags(_, seq) {
     @media(max-width:640px){.lgmatches{padding-left:0}.lgboards{grid-template-columns:1fr;padding-left:0}}
     @media(max-width:640px){.sltop{flex-direction:column;text-align:center}.sltop .slstats{justify-content:center}.slrank{width:30px;font-size:26px}.slrow .avatar{display:none}.slright{min-width:0;max-width:38%}.slname.big{font-size:28px}}
     @media(max-width:640px){.gtable th:not(:first-child),.gtable td:not(:first-child){display:table-cell}.gtable{font-size:14px}.gtable th,.gtable td{padding:8px 6px}.gtable .avatar{display:none}}</style>
-    <div class="slmast"><div class="slkick">Hunting Season ${g.season}</div><h1>The Swan List</h1>
+    <div class="slmast"><div class="slkick">Hunting Season ${g.season}</div><h1>The Stag List</h1>
       <div class="sldek">The members who found great companies first. Every deal is sealed with the date it was shared, so nobody can claim a call after the fact.</div>
       <div class="slmeta">${ranked.length} ranked · ${unranked.length} on the way · ranked by the share of their deals that went well</div><div style="margin-top:14px">${tourBtn("stags")}</div></div>
     <details class="slhow" id="slhow"><summary>How the game works: try a round</summary>
@@ -1389,7 +1402,7 @@ async function viewStags(_, seq) {
       <div class="slline">${best(top) ? `First to call ${best(top)}` : ""}</div>
       <div class="slstats"><span><b>${pct(top.shared_good, top.shared)}</b> went well</span><span><b>${top.shared}</b> shared</span><span><b>${top.stags || 0}</b> ${top.stags === 1 ? "plaque" : "plaques"}</span>${top.rating != null ? `<span>rating <b>${top.rating}</b></span>` : ""}</div>
       ${feats(top) ? `<div style="margin-top:10px">${feats(top)}</div>` : ""}</div></div>` : ""}
-    ${anyOutcome ? "" : `<div class="notice" style="margin-bottom:16px">No outcomes are known yet. The list fills in as companies raise again, sell or shut down, which can take years.</div>`}
+    ${anyOutcome ? "" : `<div class="notice" style="margin-bottom:16px">No outcomes are known yet. The list fills in as companies raise again, sell or shut down, which can take years.</div>${sampleStags()}`}
     <div class="sllist">${ranked.slice(top ? 1 : 0).map((x, i) => entry(x, i + (top ? 2 : 1))).join("")}</div>
     ${unranked.length ? `<div class="slsub">Not enough results yet</div><div class="sllist quiet">${unranked.map((x) => entry(x, null)).join("")}</div>` : ""}
     ${awardsHtml}
@@ -1406,7 +1419,7 @@ async function viewStags(_, seq) {
       ${(() => { const k = me.streak || { current: 0, best: 0, this_month: false };
         return `<div style="margin-top:10px">${k.current ? `Sharing streak: <b>${k.current} ${k.current === 1 ? "month" : "months"}</b>.${k.this_month ? " This month counts." : ` Share a deal this month to make it ${k.current + 1}.`}`
           : `Share a deal this month to start a sharing streak.${k.best >= 2 ? ` Your best so far: ${k.best} months.` : ""}`} <a href="#/deals/new">Share a deal</a></div>`; })()}
-      ${progress(me.shared, "The Swan List")}${progress(me.n, "Your call rating")}
+      ${progress(me.shared, "The Stag List")}${progress(me.n, "Your call rating")}
       <div style="margin-top:14px"><b>${me.first.length ? "Your plaques" : "Plaques to earn"}</b></div>${firstCalls}
     </div></div>
     <div class="panel" style="margin-bottom:16px"><div class="ph"><h3>Hunting Season ${g.season}</h3></div><div class="pb">
@@ -1857,7 +1870,7 @@ const TOURS = {
     { at: "#firmpanel", t: "Firm link", d: "For a firm or family office: your own apply link, so founders' applications come straight to you." },
   ],
   stags: [
-    { at: ".slmast h1", t: "The Swan List", d: "The members who found great companies first. Every deal is sealed with the date it was shared, so nobody can claim a call after the fact." },
+    { at: ".slmast h1", t: "The Stag List", d: "The members who found great companies first. Every deal is sealed with the date it was shared, so nobody can claim a call after the fact." },
     { at: "#slhow", t: "Try a round", d: "Open this to play a quick round on a made-up deal and see how the game works." },
     { at: ".sltop, .sllist", t: "The list", d: "Ranked by the share of someone's deals that went well, not by how many they share. Only you and people in your hunts see who is on it." },
     { at: "ph:You", t: "You", d: "Where you stand: your sharing streak, your call rating and the plaques you can earn." },
@@ -2509,7 +2522,7 @@ document.addEventListener("toggle", fitAll, true);   // textareas inside <detail
 // Short answers for investors who forget a step and don't want the video. "Show me" opens the page
 // and points at the thing to click. Every answer restates what the app does; no promises (Nov 24 rule).
 const HELP = [
-  { q: "What is the Swan List?", a: "A ranking of members by the deals they shared first. Every deal is sealed with the date it was shared. When a company you shared first reaches a value at a priced round or a sale after you shared it, you earn a plaque: $10 million, a Hare; $50 million, a Fox; $100 million, a Boar; $1 billion, a Unicorn; $10 billion, a Black Swan; $100 billion, a White Stag. Each is given once and kept for good. People are ranked by the share of their deals that went well, once 10 have a known outcome. It also shows this season's standings, hunt against hunt, and your head-to-head record. Only you and people in your hunts see it.", go: "#/stags", at: "#view h1", btn: "Show me the Swan List" },
+  { q: "What is the Stag List?", a: "A ranking of members by the deals they shared first. Every deal is sealed with the date it was shared. When a company you shared first reaches a value at a priced round or a sale after you shared it, you earn a plaque: $10 million, a Hare; $50 million, a Fox; $100 million, a Boar; $1 billion, a Unicorn; $10 billion, a Black Swan; $100 billion, a White Stag. Each is given once and kept for good. People are ranked by the share of their deals that went well, once 10 have a known outcome. It also shows this season's standings, hunt against hunt, and your head-to-head record. Only you and people in your hunts see it.", go: "#/stags", at: "#view h1", btn: "Show me the Swan List" },
   { q: "Why can't I see any deals?", a: "Deals show to members who have made an investor statement saying they're accredited. New accounts see deals 30 days after the statement. You only see deals whose smallest check is at or below your check size, and only deals shared in a hunt you're in.", go: "#/profile", at: "[data-statement]", btn: "Show me my statement" },
   { q: "How do I make a call on a deal?", a: "Open a deal from Deals. Under Would you invest?, pick Yes or No, say whether you've met the founders, and write one line on why. Then submit.", go: "#/deals", at: "tr[data-id], .list a, .empty .btn", btn: "Show me the deals" },
   { q: "Can I change my call?", a: "No. A call locks once you submit it, so everyone's first read stays their own. You see the others' calls only after you make yours." },
