@@ -1778,6 +1778,7 @@ async function viewHunts(_, seq) {
 // Jonathan: a Data page in the side menu, open to people who bought Stag Hunt Data, with a preview for everyone else
 // "so it's like a tease". Data isn't open yet (see /pricing/#data), so nobody gets real Data here yet:
 // - paid their first month (data_locks, matched by sign-in email): an honest "not open yet" card with what they paid for;
+// Dec 15 (Jonathan): no free Data for members who make calls; everyone who uses Data pays.
 // - everyone else: the same simulated dashboard as /pricing/ (public/pricing/hunt.js), labeled simulated, and a way to buy.
 // Counts only. Never names, companies or dollar amounts. No promise here that the site doesn't already make.
 async function viewData(_, seq) {
@@ -1790,7 +1791,6 @@ async function viewData(_, seq) {
       </div></div>`
     : `<div class="panel datastatus"><div class="ph"><h3>Not open yet</h3><span class="pill prom">Preview</span></div><div class="pb">
         <p>Pay your first month today to keep today's price: $250 a month for an individual investor. Monthly billing starts when Data opens. Until then you can get a full refund any time.</p>
-        <p><b>Free for members who make calls.</b> Make at least one call in a season and you get Individual investor Data that season.</p>
         <div class="row" style="margin-top:14px"><a class="btn" href="/pricing/#data">See the plans and keep today's price</a><a class="btn ghost" href="/terms/#data" target="_blank">Billing terms</a></div>
       </div></div>`;
   const sample = `<div class="panel datasample"><div class="ph"><h3>What Data will look like</h3><span class="pill">Simulated</span></div><div class="pb">
