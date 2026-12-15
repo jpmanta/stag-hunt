@@ -1765,7 +1765,12 @@ async function viewHunts(_, seq) {
   const hf = $("#huntform");
   hf.addEventListener("submit", (e) => { e.preventDefault(); submitting(hf, async () => { const r = await api("/api/hunts", formData(hf)); location.hash = "#/hunts/" + r.id; }); });
   if ($("#gostart")) $("#gostart").onclick = () => { $("#startpanel").scrollIntoView({ behavior: "smooth", block: "center" }); hf.elements.name.focus({ preventScroll: true }); };
-  const act = (sel, key, verb, done) => $$(sel).forEach((b) => (b.onclick = async () => { await api(`/api/hunts/${b.dataset[key]}/${verb}`, {}); toast(done); router(); }));
+  // Dec 15: an error here used to do nothing at all, so Join looked broken. Now it says what went wrong.
+  const act = (sel, key, verb, done) => $$(sel).forEach((b) => (b.onclick = async () => {
+    b.disabled = true;
+    try { await api(`/api/hunts/${b.dataset[key]}/${verb}`, {}); toast(done); router(); }
+    catch (e) { b.disabled = false; toast(e.message || "Something went wrong. Try again."); }
+  }));
   act("[data-join]", "join", "join", "You're in");
   act("[data-decline]", "decline", "decline", "Invite declined");
   // The tour waits while an invite is open, so the invite is the first thing a new account sees
