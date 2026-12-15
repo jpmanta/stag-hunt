@@ -263,6 +263,11 @@ async function route(request, env, ctx, url) {
 
   if (me.role === "observer" && m === "POST" && !/^\/api\/(me(\/(photo|notifications|terms|statement|basics))?|passkey\/register\/(options|verify)|passkeys\/[^/]+\/delete|auth\/logout|me\/(delete|test-email|api-key(\/delete)?)|report|members\/[0-9a-z-]{8,40}\/(block|unblock))$/.test(p))
     throw new HttpError(403, "observer", "Observers can read but not post.");
+  if (m === "POST" && p === "/api/me/view") {
+    if (!me.is_admin) throw new HttpError(403, "forbidden", "Admins only.");
+    const as = (await readJson(request)).as === "member" ? "member" : "admin";
+    return json({ ok: true, view: as }, 200, { "Set-Cookie": viewCookie(as) });
+  }
   if (m === "GET" && p === "/api/ws") return connectWs(request, env, me);
   if (m === "POST" && p === "/api/me") return updateMe(request, env, me);
   if (m === "POST" && p === "/api/me/terms") { await env.DB.prepare("UPDATE users SET terms_accepted_at = ? WHERE id = ?").bind(now(), me.id).run(); return json({ ok: true }); }
@@ -542,7 +547,7 @@ async function logout(request, env) {
 // append only by design and stay, tied to no name or email: the investor statement (I16) and the ledger (I12).
 async function deleteAccount(env, me) {
   const id = me.id;
-  if (me.role === "admin" && !(await env.DB.prepare("SELECT 1 FROM users WHERE role = 'admin' AND status = 'active' AND id != ?").bind(id).first()))
+  if ((me.role === "admin" || me.is_admin) && !(await env.DB.prepare("SELECT 1 FROM users WHERE role = 'admin' AND status = 'active' AND id != ?").bind(id).first()))
     bad("You're the only admin, so this account can't be deleted.");
   const hunts = (await env.DB.prepare("SELECT hunt FROM memberships WHERE person = ?").bind(id).all()).results.map((r) => r.hunt);
   const q = (sql, ...a) => env.DB.prepare(sql).bind(...a);
@@ -672,11 +677,26 @@ async function ensureReviewAccount(env, email) {
 async function currentUser(request, env) {
   const token = getCookie(request, COOKIE);
   if (!token) return null;
-  return env.DB.prepare(
+  const u = await env.DB.prepare(
     `SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = ? AND s.expires_at > ? AND u.status = 'active'`
   ).bind(await sha256(token), now()).first();
+  return u ? asViewed(request, u) : null;
 }
+
+// Dec 15 (Jonathan): an admin can switch to member view and back. In member view the whole server treats them
+// as a member (role = 'member'), so they see only what a member would. The switch is a cookie that can only take
+// a role away, never give one: it is ignored on any account whose stored role isn't admin. is_admin keeps the
+// real role for the switch itself and for the one guard that must not drop (the last admin can't delete themselves).
+const VIEW_COOKIE = "sh_view";
+function asViewed(request, u) {
+  if (u.role !== "admin") return u;
+  u.is_admin = true;
+  return getCookie(request, VIEW_COOKIE) === "member" ? { ...u, role: "member", view: "member" } : u;
+}
+const viewCookie = (as) => as === "member"
+  ? `${VIEW_COOKIE}=member; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_TTL}`
+  : `${VIEW_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
 
 // A new signed-in session: the row to insert alongside the sign-in, and the cookie that carries it.
 const sessionCookie = (token, maxAge) => `${COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
@@ -696,7 +716,8 @@ function publicUser(u) {
     tier: u.tier ?? null, thesis: u.thesis || "", involvement: u.involvement || "",
     investor_type: u.investor_type || "", years_investing: u.years_investing ?? null,
     linkedin: u.linkedin || "", twitter: u.twitter || "", website: u.website || "", photo_at: u.photo_at ?? null, cohort: u.cohort ?? null,
-    accredited: u.accredited ?? null, statement_at: u.statement_at ?? null, deals_open_at: dealsOpenAt(u), demo: !!u.demo };
+    accredited: u.accredited ?? null, statement_at: u.statement_at ?? null, deals_open_at: dealsOpenAt(u), demo: !!u.demo,
+    ...(u.is_admin ? { is_admin: true, view: u.view || "admin" } : {}) };
 }
 
 async function updateMe(request, env, me) {

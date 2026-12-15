@@ -97,6 +97,13 @@ input.code{font:600 28px/1.2 var(--mono);letter-spacing:.3em;text-align:center}
 .nav .sep{height:1px;background:var(--line);margin:10px 6px}
 .side .me{margin-top:auto;padding:10px;border-top:1px solid var(--line);font-size:13px}
 .side .me a{color:var(--fg);text-decoration:none;display:block;font-weight:600}
+.viewsw{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 2px;font:11px var(--mono);color:var(--faint)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--sunk)}
+.seg button{border:0;background:none;font:600 12px/1 var(--sans,inherit);color:var(--muted);padding:6px 11px;border-radius:999px;cursor:pointer}
+.seg button.on{background:var(--panel);color:var(--fg);box-shadow:0 0 0 1px var(--gold-line)}
+.seg button:focus-visible{outline:2px solid var(--gold-line);outline-offset:1px}
+.viewbar{background:var(--accent);color:var(--accent-fg);font-size:13px;text-align:center;padding:7px 12px}
+.viewbar .link{color:var(--accent-fg);margin-left:8px}
 .conn{display:inline-flex;align-items:center;gap:6px;font:11px var(--mono);color:var(--faint);margin-top:4px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--faint);display:inline-block;flex:none}
 .dot.on{background:var(--hit)}
