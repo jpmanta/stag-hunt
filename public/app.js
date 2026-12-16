@@ -354,7 +354,7 @@ function homeBits(o) {
     step(!!me.tier, "Your check size", me.tier ? "Done. You'll see deals that fit it." : "So you only see deals you could invest in.", '<a class="btn sm ghost" href="#/profile">Set it</a>'),
     step(dealsOpen(), "Deals open", dealsOpen() ? "You're in." : me.accredited === "none" ? "Deals are for accredited investors. You can still bring deals and start hunts." : `On ${dealsOpenOn()}. The 30-day wait keeps founders' rounds private.`),
   ] : [];
-  const startCard = starting ? `<div class="panel startcard"><div class="ph"><h3>Getting started</h3><span class="small muted"><a href="#/help" class="helplink">Need help?</a> · ${steps.filter((x) => x.startsWith('<li class="done"')).length} of ${steps.length} done</span></div>${walkthroughVideo()}<ol class="steps">${steps.join("")}</ol></div>` : "";
+  const startCard = starting ? `<div class="panel startcard"><div class="ph"><h3>Getting started</h3><span class="small muted"><a href="#/help" class="helplink">Need help?</a> · ${steps.filter((x) => x.startsWith('<li class="done"')).length} of ${steps.length} done</span></div><ol class="steps">${steps.join("")}</ol></div>` : "";
   const nudges = [
     ...(n.locked_open || []).map((d) => `<div class="notice nudge"><b>You're locked in on ${esc(d.company)}.</b> <a href="#/deals/${d.id}#hunt">Log your investment</a> when it's done.</div>`),
     ...(n.look_back || []).map((d) => `<div class="notice nudge">It's been six months since <b>${esc(d.company)}</b>. <a href="#/deals/${d.id}#lookback">How did it turn out?</a></div>`),
@@ -1109,11 +1109,11 @@ const PLAQUE_ORDER = ["white_stag", "black_swan", "unicorn", "boar", "fox", "har
 // A holographic plaque. The sheen follows the pointer (holoTilt). Small ones sit beside a name on the list.
 function plaque(f, small) {
   const [name, amount, kind] = PLAQUE[f.outcome] || PLAQUE.unicorn;
-  if (small) return `<span class="plq-s ${kind}" title="${name}: a company they shared first reached ${amount}">${name}</span>`;
-  if (f.goal) return `<div class="plq ${kind} goal"><div class="plq-face"><div class="plq-kick">Stag Hunt</div><div class="plq-amt">${amount}</div><div class="plq-name">${name}</div>
-    <div class="plq-date">Share a company first.<br>When it reaches ${amount}, this is yours.</div></div><div class="plq-holo" aria-hidden="true"></div></div>`;
+  if (small) return `<span class="plq-s ${kind}" title="${name}: a company they shared first reached a ${amount} valuation">${name}</span>`;
+  if (f.goal) return `<div class="plq ${kind} goal"><div class="plq-face"><div class="plq-kick">Stag Hunt</div><div class="plq-amt">${amount}</div><div class="plq-unit">valuation</div><div class="plq-name">${name}</div>
+    <div class="plq-date">Share a company first.<br>When it's valued at ${amount}, this is yours.</div></div><div class="plq-holo" aria-hidden="true"></div></div>`;
   const co = f.company ? (f.id ? `<a href="#/deals/${esc(f.id)}">${esc(f.company)}</a>` : esc(f.company)) : "A company in another hunt";
-  return `<div class="plq ${kind}"><div class="plq-face"><div class="plq-kick">Stag Hunt</div><div class="plq-amt">${amount}</div><div class="plq-name">${name}</div>
+  return `<div class="plq ${kind}"><div class="plq-face"><div class="plq-kick">Stag Hunt</div><div class="plq-amt">${amount}</div><div class="plq-unit">valuation</div><div class="plq-name">${name}</div>
     <div class="plq-co">${co}</div><div class="plq-date">Shared ${date(f.at)}${f.earned ? `<br>Earned ${date(f.earned)}` : ""}</div></div><div class="plq-holo" aria-hidden="true"></div></div>`;
 }
 function holoTilt(root) {
@@ -1374,6 +1374,7 @@ async function viewStags(_, seq) {
     .plq-face{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px 12px;gap:2px}
     .plq-kick{font:600 9px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;opacity:.7}
     .plq-amt{font:500 36px/1.05 var(--serif);margin-top:8px}
+    .plq-unit{font:italic 400 14px/1 var(--serif);opacity:.75;margin-bottom:6px}
     .plq-name{font:600 11px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;margin-bottom:10px}
     .plq-co{font:500 15px/1.25 var(--serif)}.plq-co a{color:inherit}
     .plq-date{font-size:11px;opacity:.7;margin-top:4px;line-height:1.4}
@@ -1435,7 +1436,7 @@ async function viewStags(_, seq) {
     <div class="repkey small">
       <div><b>Ranked</b> once ${N} of the deals someone shared have a known outcome. Until then it shows their count, not a rank, so luck isn't mistaken for skill.</div>
       <div><b>Went well</b>: reached $1 billion or more, broke out, or is on track. Ranking is by this share, not by how many deals someone shares.</div>
-      <div><b>Plaques</b>: when a company you shared first reaches a value at a priced round or a sale after you shared it, you earn a plaque: $10 million, a Hare; $50 million, a Fox; $100 million, a Boar; $1 billion, a Unicorn; $10 billion, a Black Swan; $100 billion, a White Stag. Each is reported with a public source by a member who didn't share it, and is given once and kept for good.</div>
+      <div><b>Plaques</b>: when a company you shared first reaches a valuation at a priced round or a sale after you shared it, you earn a plaque. It goes by valuation, not revenue: $10 million, a Hare; $50 million, a Fox; $100 million, a Boar; $1 billion, a Unicorn; $10 billion, a Black Swan; $100 billion, a White Stag. Each is reported with a public source by a member who didn't share it, and is given once and kept for good.</div>
       <div><b>Streak</b>: months in a row with at least one deal shared. It counts what you've done, never what you missed.</div>
       <div><b>Rating</b>: the chess-style rating of yes and no calls. Titles: Expert from 1400, Master from 1600, Grandmaster from 1800, once ranked.</div>
       <div><b>Hunt rating</b>: a chess-style rating for each hunt, moved once a season by its matches against other hunts. Everyone starts at 1200.</div>
@@ -2529,7 +2530,7 @@ document.addEventListener("toggle", fitAll, true);   // textareas inside <detail
 // Short answers for investors who forget a step and don't want the video. "Show me" opens the page
 // and points at the thing to click. Every answer restates what the app does; no promises.
 const HELP = [
-  { q: "What is the Stag List?", a: "A ranking of members by the deals they shared first. Every deal is sealed with the date it was shared. When a company you shared first reaches a value at a priced round or a sale after you shared it, you earn a plaque: $10 million, a Hare; $50 million, a Fox; $100 million, a Boar; $1 billion, a Unicorn; $10 billion, a Black Swan; $100 billion, a White Stag. Each is given once and kept for good. People are ranked by the share of their deals that went well, once 10 have a known outcome. It also shows this season's standings, hunt against hunt, and your head-to-head record. Only you and people in your hunts see it.", go: "#/stags", at: "#view h1", btn: "Show me the Stag List" },
+  { q: "What is the Stag List?", a: "A ranking of members by the deals they shared first. Every deal is sealed with the date it was shared. When a company you shared first reaches a valuation at a priced round or a sale after you shared it, you earn a plaque. It goes by valuation, not revenue: $10 million, a Hare; $50 million, a Fox; $100 million, a Boar; $1 billion, a Unicorn; $10 billion, a Black Swan; $100 billion, a White Stag. Each is given once and kept for good. People are ranked by the share of their deals that went well, once 10 have a known outcome. It also shows this season's standings, hunt against hunt, and your head-to-head record. Only you and people in your hunts see it.", go: "#/stags", at: "#view h1", btn: "Show me the Stag List" },
   { q: "Why can't I see any deals?", a: "Deals show to members who have made an investor statement saying they're accredited. New accounts see deals 30 days after the statement. You only see deals whose smallest check is at or below your check size, and only deals shared in a hunt you're in.", go: "#/profile", at: "[data-statement]", btn: "Show me my statement" },
   { q: "How do I make a call on a deal?", a: "Open a deal from Deals. Under Would you invest?, pick Yes or No, say whether you've met the founders, and write one line on why. Then submit.", go: "#/deals", at: "tr[data-id], .list a, .empty .btn", btn: "Show me the deals" },
   { q: "Can I change my call?", a: "No. A call locks once you submit it, so everyone's first read stays their own. You see the others' calls only after you make yours." },
@@ -2582,25 +2583,27 @@ function showMe(h) {
 // Investor statement
 // Deals go only to people who say they're accredited and will keep deals confidential; accounts made
 // after sign-up opened wait 30 days. The exact wording comes from the server and is kept with each statement.
-// One short welcome: who you are, then the investor statement (which carries the house rules and terms),
-// then a clear word on what happens next. People who only need the statement see just that step.
+// One short welcome: who you are, then the investor statement in two screens (which line fits you, then
+// the promises, which carry the house rules and terms), then a clear word on what happens next.
+// People who only need the statement see just those two screens.
 function showStatement(canClose = false) {
   return new Promise(async (resolve) => {
     const st = await api("/api/statement");
     const me = state.me, isNew = me.accredited == null && !me.terms_accepted_at;
-    const titles = { income: "Income", net_worth: "Net worth", license: "License", entity: "Through an entity", none: "Not accredited" };
-    const steps = isNew ? 2 : 1;
+    const titles = { income: "Income over $200K a year", net_worth: "Net worth over $1M", license: "Series 7, 65 or 82 license",
+      entity: "Investing through an entity", none: "Not accredited" };
+    const steps = isNew ? 3 : 2;
     const linked = (t) => esc(t).replace("house rules", '<a href="/terms/#rules" target="_blank">house rules</a>')
       .replace("Terms of Service", '<a href="/terms/" target="_blank">Terms of Service</a>').replace("Privacy Policy", '<a href="/privacy/" target="_blank">Privacy Policy</a>');
-    const progress = (n) => steps > 1 ? `<div class="ststeps" aria-label="Step ${n} of ${steps}">${[1, 2].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</div>` : "";
+    const progress = (n) => `<div class="ststeps" aria-label="Step ${n} of ${steps}">${Array.from({ length: steps }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</div>`;
     const o = document.createElement("div");
     o.className = "terms-overlay stwrap";
     o.innerHTML = `<div class="terms-card stcard" role="dialog" aria-modal="true" aria-labelledby="st-h">
-      ${isNew ? `<form id="st-you" class="ststep">
+      ${isNew ? `<form id="st-you" class="ststep" novalidate>
         ${progress(1)}
         <div class="tag">Welcome to Stag Hunt</div>
         <h2 id="st-h">Who are you?</h2>
-        <p class="stlead">Two short steps and you're in. Members see your name next to the deals you bring and the calls you make.</p>
+        <p class="stlead">Three quick screens and you're in. Members see your name next to the deals you bring and the calls you make.</p>
         <label for="st-name">Your name</label><input id="st-name" name="name" required maxlength="80" autocomplete="name" value="${esc(me.name && !me.email.startsWith(me.name + "@") ? me.name : "")}">
         <label for="st-tier">Largest check you'd write <span class="faint">(optional)</span></label><input id="st-tier" name="tier" inputmode="decimal" maxlength="20" placeholder="Any amount, like 25,000" value="${me.tier ? esc(String(me.tier)) : ""}">
         <div class="hint">You'll see deals that take a check this size or smaller. Leave it empty to see every check size.</div>
@@ -2608,24 +2611,30 @@ function showStatement(canClose = false) {
         <button class="link small stclose st-out" type="button">Sign out</button>
         <div class="msg err"></div>
       </form>` : ""}
-      <form id="st-form" class="ststep" ${isNew ? "hidden" : ""}>
-        ${progress(2)}
+      <form id="st-basis" class="ststep" novalidate ${isNew ? "hidden" : ""}>
+        ${progress(isNew ? 2 : 1)}
         <div class="tag">Investor statement</div>
-        <h2 ${isNew ? "" : 'id="st-h"'}>One step before deals</h2>
-        <p class="stlead">Founders share their rounds here in confidence, and the law lets them share only with accredited investors.</p>
-        <div class="stq">Which is true for you?</div>
-        <div class="stopts" role="radiogroup">${Object.entries(st.bases).map(([k, t]) => `<label class="stopt"><input type="radio" name="basis" value="${k}" ${me.accredited === k ? "checked" : ""} required><span class="stmark"></span><span class="sttxt"><b>${esc(titles[k] || k)}</b><span>${esc(t)}</span></span></label>`).join("")}</div>
+        <h2 ${isNew ? "" : 'id="st-h"'}>Which is true for you?</h2>
+        <p class="stlead">The law lets founders share their rounds only with accredited investors.</p>
+        <div class="stopts" role="radiogroup" aria-label="Which is true for you?">${Object.entries(st.bases).map(([k, t]) => `<label class="stopt"><input type="radio" name="basis" value="${k}" ${me.accredited === k ? "checked" : ""}><span class="stmark"></span><span class="sttxt"><b>${esc(titles[k] || k)}</b><span>${esc(t)}</span></span></label>`).join("")}</div>
         <p class="stnone" hidden>You can still bring deals, start hunts and build your record. You won't see other members' deals until you're accredited.</p>
-        <div class="stq">And you agree</div>
-        <div class="stopts stpromises">${st.promises.map((t, i) => `<label class="stopt"><input type="checkbox" data-i="${i}" required><span class="stmark sq"></span><span class="sttxt"><span>${linked(t)}</span></span></label>`).join("")}</div>
-        <button class="btn block" type="submit">${isNew ? "Join Stag Hunt" : "Save my statement"}</button>
+        <button class="btn block" type="submit">Continue</button>
         ${isNew ? '<button class="link small stclose" type="button" id="st-back">Back</button>' : canClose ? '<button class="link small stclose" type="button" id="st-close">Not now</button>' : '<button class="link small stclose" type="button" data-x="st-out">Sign out</button>'}
-        <div class="msg err"></div>
+        <div class="msg err" role="alert"></div>
+      </form>
+      <form id="st-form" class="ststep" novalidate hidden>
+        ${progress(steps)}
+        <div class="tag">Investor statement</div>
+        <h2>Last, you agree</h2>
+        <div class="stopts stpromises">${st.promises.map((t, i) => `<label class="stopt"><input type="checkbox" data-i="${i}"><span class="stmark sq"></span><span class="sttxt"><span>${linked(t)}</span></span></label>`).join("")}</div>
+        <button class="btn block" type="submit">${isNew ? "Join Stag Hunt" : "Save my statement"}</button>
+        <button class="link small stclose" type="button" id="st-back2">Back</button>
+        <div class="msg err" role="alert"></div>
       </form>
       <div id="st-done" class="ststep" hidden></div>
     </div>`;
     document.body.appendChild(o);
-    const card = o.querySelector(".stcard"), you = o.querySelector("#st-you"), f = o.querySelector("#st-form"), done = o.querySelector("#st-done");
+    const card = o.querySelector(".stcard"), you = o.querySelector("#st-you"), pick = o.querySelector("#st-basis"), f = o.querySelector("#st-form"), done = o.querySelector("#st-done");
     const show = (el) => { for (const s of card.querySelectorAll(".ststep")) s.hidden = s !== el; o.scrollTop = 0; el.querySelector("input,button")?.focus({ preventScroll: true }); };
     const busy = async (form, work) => {
       const go = form.querySelector("button[type=submit]"), msg = form.querySelector(".msg");
@@ -2633,28 +2642,42 @@ function showStatement(canClose = false) {
       try { await work(); } catch (err) { msg.textContent = err.message; } finally { go.disabled = false; }
     };
     if (you) {
-      you.onsubmit = (e) => { e.preventDefault(); busy(you, async () => { state.me = (await api("/api/me/basics", { name: you.name.value, tier: you.tier.value })).user; renderMe(); show(f); }); };
+      you.onsubmit = (e) => {
+        e.preventDefault();
+        busy(you, async () => {
+          if (!you.name.value.trim()) throw new Error("Add your name to go on.");
+          state.me = (await api("/api/me/basics", { name: you.name.value, tier: you.tier.value })).user; renderMe(); show(pick);
+        });
+      };
       o.querySelector("#st-back").onclick = () => show(you);
       setTimeout(() => you.name.focus(), 50);
     }
     if (canClose && !isNew) o.querySelector("#st-close").onclick = () => { o.remove(); resolve(false); };
     // Anyone can leave before finishing, including Apple's reviewer
     for (const b of o.querySelectorAll('.st-out, [data-x="st-out"]')) b.onclick = async () => { await api("/api/auth/logout", {}); location.replace("/login"); };
-    f.addEventListener("change", () => (o.querySelector(".stnone").hidden = f.basis.value !== "none"));
+    pick.addEventListener("change", () => (o.querySelector(".stnone").hidden = pick.basis.value !== "none"));
+    pick.onsubmit = (e) => {
+      e.preventDefault();
+      busy(pick, async () => { if (!pick.basis.value) throw new Error("Pick the line that fits you."); show(f); });
+    };
+    o.querySelector("#st-back2").onclick = () => show(pick);
     f.onsubmit = (e) => {
       e.preventDefault();
       busy(f, async () => {
-        state.me = (await api("/api/me/statement", { basis: f.basis.value, agree: [...f.querySelectorAll("[data-i]")].map((c) => c.checked) })).user;
+        const agree = [...f.querySelectorAll("[data-i]")].map((c) => c.checked);
+        if (!agree.every(Boolean)) throw new Error("Tick every box to go on.");
+        state.me = (await api("/api/me/statement", { basis: pick.basis.value, agree })).user;
         if (!isNew) { o.remove(); resolve(true); return; }
         const when = state.me.deals_open_at && new Date(state.me.deals_open_at * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric" });
         done.innerHTML = `<div class="tag">You're in</div>
           <h2>Welcome, ${esc(state.me.name.split(" ")[0])}.</h2>
-          ${walkthroughVideo("metadata", true)}
+          ${walkthroughVideo()}
           <p class="stlead">${dealsOpen() ? "Deals are open to you now." : state.me.accredited === "none"
             ? "You can bring deals, start a hunt and build your record. Deals from other members are for accredited investors."
             : `Deals open for you on <b>${when}</b>. The 30-day wait keeps founders' rounds private and lawful.`}</p>
           <ul class="stnext"><li><b>Bring a deal</b> when you meet a founder worth backing.</li><li><b>Start a hunt</b> with the people you already trade deals with.</li>${dealsOpen() ? "<li><b>Make your calls</b>, yes or no with a line on why. Your record is yours.</li>" : "<li><b>Fill in your profile</b>, so members know who they're hunting with.</li>"}</ul>
           <button class="btn block" type="button" id="st-enter">Enter Stag Hunt</button>`;
+        card.classList.add("wide");
         show(done);
         done.querySelector("#st-enter").onclick = () => { o.remove(); resolve(true); };
       });
@@ -2662,9 +2685,9 @@ function showStatement(canClose = false) {
   });
 }
 // One quiet empty state everywhere: a short serif line, one sentence, at most one next step.
-// The members' walkthrough, one copy for the Getting started card and the "You're in" screen.
+// The members' walkthrough, shown once on the "You're in" screen. Help links to it after that.
 const WT = "/learn/how-it-works/walkthrough-investors", WT_V = "dec15l";
-const walkthroughVideo = (pre = "none", flush = false) => `<div class="wtvid"${flush ? ' style="padding:0;margin:4px 0 18px"' : ""}><video controls preload="${pre}" playsinline poster="${WT}.jpg?v=${WT_V}" src="${WT}.mp4?v=${WT_V}"><track kind="captions" srclang="en" label="English" src="${WT}.vtt?v=${WT_V}"></video><p class="small muted">A short walkthrough of how to use Stag Hunt.</p></div>`;
+const walkthroughVideo = () => `<div class="wtvid"><video controls preload="metadata" playsinline poster="${WT}.jpg?v=${WT_V}" src="${WT}.mp4?v=${WT_V}"><track kind="captions" srclang="en" label="English" src="${WT}.vtt?v=${WT_V}"></video><p class="small muted">A short walkthrough of how to use Stag Hunt.</p></div>`;
 const emptyState = (title, line = "", action = "") => `<div class="empty"><div class="et">${title}</div>${line ? `<p>${line}</p>` : ""}${action}</div>`;
 const dealsOpenOn = () => state.me.deals_open_at ? new Date(state.me.deals_open_at * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric" }) : "";
 const noDealsYet = (observer) => dealsOpen() ? emptyState("No deals yet", "When a member meets a founder worth backing, it shows up here.", observer ? "" : '<a class="btn sm" href="#/deals/new">Share the first one</a>')
