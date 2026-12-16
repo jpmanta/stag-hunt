@@ -2741,7 +2741,8 @@ const pitchMessage = (url) => `Could you pitch me out loud? Open this on your ph
 function viewRecord() {
   const v = $("#view");
   if (state.me.role === "observer") { v.innerHTML = '<div class="empty">Observers can read but not post.</div>'; return; }
-  const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.AudioWorkletNode);
+  const native = window.webkit?.messageHandlers?.recorder;   // the iPhone app's recorder, which keeps going with the screen locked
+  const canRecord = !!(native || (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.AudioWorkletNode));
   v.innerHTML = `
     <div class="pagehead"><div><h1>Hear a founder's pitch</h1></div>${tourBtn("record")}</div>
     <div class="stack-lg" style="max-width:640px">
@@ -2760,18 +2761,19 @@ function viewRecord() {
       <div class="panel"><div class="ph"><h3>Sitting with the founder?</h3></div><div class="pb">
         <p class="small" style="margin:0 0 14px">Put your phone on the table and talk.</p>
         ${canRecord ? `<form id="recform" class="stack">
-          <label class="check"><input type="checkbox" name="consent" required>The founder knows I'm recording and agreed.</label>
+          ${native ? "" : `<label class="check"><input type="checkbox" name="consent" required>The founder knows I'm recording and agreed.</label>`}
           <div class="row"><button class="btn" type="submit">Start recording</button><a class="btn ghost" href="#/deals/new">Fill it in by hand</a></div>
           <div class="msg err"></div>
         </form>` : `<div class="notice">This browser can't record. Open staghunts.com in Safari or Chrome on your phone, or <a href="#/deals/new">fill the deal in by hand</a>.</div>`}
       </div></div>
 
       <div class="panel"><div class="ph"><h3>How it works</h3></div><div class="pb rec-terms">
-        <p><b>The founder agrees first.</b> A founder with a link agrees on their own screen before anything records. In person, tell them you're recording, and why: recording someone without consent is illegal in many states, including Massachusetts.</p>
+        <p><b>The founder agrees first.</b> A founder with a link agrees on their own screen before anything records. In person, ${native ? "hand them your phone: they agree on it before anything records" : "tell them you're recording, and why"}. Recording someone without consent is illegal in many states, including Massachusetts.</p>
         <p><b>The audio is never saved.</b> Each minute is turned into text as it goes, then the sound is thrown away.</p>
         <p><b>Only you can see the transcript.</b> It's deleted when you share the deal, or after 7 days. Links expire after 7 days too.</p>
         <p><b>AI drafts the answers, and it can be wrong.</b> It can mishear names and numbers, so check every answer before you share the deal. It never makes a call on the deal; your call stays yours.</p>
-        <p><b>Keep the page open and the phone unlocked.</b> Locking the phone or switching apps pauses the recording.</p>
+        ${native ? "<p><b>You can lock your phone.</b> It keeps recording. A phone call pauses it, and it starts again when the call ends.</p>"
+          : "<p><b>Keep the page open and the phone unlocked.</b> Locking the phone or switching apps pauses the recording.</p>"}
       </div></div>
     </div>`;
 
@@ -2779,6 +2781,7 @@ function viewRecord() {
   if (rec) rec.addEventListener("submit", (e) => {
     e.preventDefault();
     submitting(rec, async () => {
+      if (native) return native.postMessage({ questions: REC_QUESTIONS, name: state.me.name || "" });
       if (!rec.consent.checked) throw new Error("Confirm the founder knows you're recording and agreed.");
       await startRecorder();
     });
