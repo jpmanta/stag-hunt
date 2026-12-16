@@ -330,6 +330,7 @@ async function route(request, env, ctx, url) {
   }
   if (m === "POST" && (mt = p.match(/^\/api\/deals\/([0-9a-f-]{36})\/score$/))) return scoreDeal(request, env, me, mt[1]);
   if (m === "POST" && (mt = p.match(/^\/api\/deals\/([0-9a-f-]{36})\/invest$/))) return investDeal(request, env, me, mt[1]);
+  if (m === "POST" && (mt = p.match(/^\/api\/deals\/([0-9a-f-]{36})\/after-yes$/))) return afterYes(request, env, me, mt[1]);
   if (m === "POST" && (mt = p.match(/^\/api\/deals\/([0-9a-f-]{36})\/intro$/))) return requestIntro(request, env, me, mt[1]);
   if (m === "POST" && (mt = p.match(/^\/api\/deals\/([0-9a-f-]{36})\/intro\/([0-9a-zA-Z-]{8,40})\/answer$/))) return answerIntro(request, env, me, mt[1], mt[2]);
   if (m === "POST" && (mt = p.match(/^\/api\/deals\/([0-9a-f-]{36})\/invest\/delete$/))) return deleteInvestment(env, me, mt[1]);
@@ -359,6 +360,7 @@ async function route(request, env, ctx, url) {
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/members\/([0-9a-f-]{32,36})$/))) return editMember(request, env, me, mt[1]);
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/deals\/([0-9a-f-]{36})\/delete$/))) return deleteDeal(env, mt[1]);
     if (m === "GET" && p === "/api/admin/growth") return growth(env);
+    if (m === "GET" && p === "/api/admin/after-yes") return afterYesStats(env);
     if (m === "GET" && p === "/api/admin/calendar/connect") return calendarStart(env);
     if (m === "GET" && p === "/api/admin/price-test") return priceTestResults(env);
     if (m === "GET" && p === "/api/admin/data-locks") return adminDataLocks(env);
@@ -2576,13 +2578,14 @@ async function loadDeal(env, id) {
 
 async function getDeal(env, me, id) {
   const deal = await loadDeal(env, id);
-  const [scores, investments, updates, intros, seal, edits] = await Promise.all([
+  const [scores, investments, updates, intros, seal, edits, after] = await Promise.all([
     env.DB.prepare(`SELECT s.*, COALESCE(u.name,u.email) AS name FROM scores s JOIN users u ON u.id = s.member_id WHERE s.deal_id = ? ORDER BY s.updated_at`).bind(id).all(),
     env.DB.prepare(`SELECT i.*, COALESCE(u.name,u.email) AS name FROM investments i JOIN users u ON u.id = i.member_id WHERE i.deal_id = ? ORDER BY i.updated_at`).bind(id).all(),
     env.DB.prepare(`SELECT d.*, COALESCE(u.name,u.email) AS name FROM deal_updates d JOIN users u ON u.id = d.member_id WHERE d.deal_id = ? ORDER BY d.created_at DESC`).bind(id).all(),
     env.DB.prepare(`SELECT i.member_id, i.created_at, i.note, i.status, i.answered_at, COALESCE(u.name,u.email) AS name FROM intros i JOIN users u ON u.id = i.member_id WHERE i.deal_id = ? ORDER BY i.created_at`).bind(id).all(),
     env.DB.prepare("SELECT hash, at FROM deal_seals WHERE deal_id = ?").bind(id).first(),
     env.DB.prepare(`SELECT e.field, e.before, e.after, e.at, COALESCE(u.name, 'A member') AS name FROM deal_edits e LEFT JOIN users u ON u.id = e.by WHERE e.deal_id = ? ORDER BY e.at, e.id`).bind(id).all(),
+    env.DB.prepare("SELECT met, updated_at FROM after_yes WHERE deal_id = ? AND member_id = ?").bind(id, me.id).first(),
   ]);
   // Whoever brought the deal (and admins) see who asked to meet the team; everyone else sees the count and their own request.
   const canSeeIntros = deal.poster_id === me.id || me.role === "admin";
@@ -2601,7 +2604,7 @@ async function getDeal(env, me, id) {
   // Members you blocked: their calls, investments and updates don't show for you. Counts stay true.
   const blocked = await blockedIds(env, me);
   const keep = (rows) => rows.filter((x) => !blocked.has(x.member_id));
-  return json({ deal: { ...shown, poster_blocked: blocked.has(deal.poster_id) }, scores: shown.scores_hidden ? [] : keep(scores.results), investments: keep(investments.results), updates: keep(updates.results), intros: introInfo, trust, pledges, outcome: outcomeInfo, can_edit: deal.poster_id === me.id || me.role === "admin" });
+  return json({ deal: { ...shown, poster_blocked: blocked.has(deal.poster_id) }, scores: shown.scores_hidden ? [] : keep(scores.results), investments: keep(investments.results), updates: keep(updates.results), intros: introInfo, trust, pledges, outcome: outcomeInfo, after_yes: after || null, can_edit: deal.poster_id === me.id || me.role === "admin" });
 }
 
 async function updateDeal(request, env, me, id) {
@@ -2656,6 +2659,7 @@ async function deleteDeal(env, id) {
     env.DB.prepare("DELETE FROM scores WHERE deal_id = ?").bind(id),
     env.DB.prepare("DELETE FROM intros WHERE deal_id = ?").bind(id),
     env.DB.prepare("DELETE FROM investments WHERE deal_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM after_yes WHERE deal_id = ?").bind(id),
     env.DB.prepare("DELETE FROM pledges WHERE deal_id = ?").bind(id),
     env.DB.prepare("DELETE FROM deal_updates WHERE deal_id = ?").bind(id),
     env.DB.prepare("DELETE FROM messages WHERE room = ?").bind("deal:" + id),
@@ -2765,6 +2769,44 @@ async function investDeal(request, env, me, id) {
   ).bind(id, me.id, amount, on, realized, paper, clean(b.note, 500), now()).run();
   await notify(env, { type: "changed", what: "deal", id });
   return json({ ok: true });
+}
+
+// After a yes: did the member go on to meet the founders? Their call stays locked; this sits beside it.
+async function afterYes(request, env, me, id) {
+  const call = await env.DB.prepare("SELECT yes FROM scores WHERE deal_id = ? AND member_id = ?").bind(id, me.id).first();
+  if (!call || !call.yes) bad("This is only for deals you said yes to.");
+  const met = (await readJson(request)).met;
+  if (typeof met !== "boolean") bad("Say whether you met the founders.");
+  await env.DB.prepare(
+    `INSERT INTO after_yes (deal_id, member_id, met, updated_at) VALUES (?, ?, ?, ?)
+     ON CONFLICT(deal_id, member_id) DO UPDATE SET met = excluded.met, updated_at = excluded.updated_at`
+  ).bind(id, me.id, met ? 1 : 0, now()).run();
+  return json({ ok: true });
+}
+
+// Of every yes on someone else's deal: how many were made without meeting the founders,
+// how many of those went on to meet them, and how many ended in an investment.
+async function afterYesStats(env) {
+  const { results } = await env.DB.prepare(
+    `SELECT s.met AS met_before, a.met AS met_after, i.member_id IS NOT NULL AS invested
+     FROM scores s JOIN deals d ON d.id = s.deal_id JOIN users u ON u.id = s.member_id
+     LEFT JOIN after_yes a ON a.deal_id = s.deal_id AND a.member_id = s.member_id
+     LEFT JOIN investments i ON i.deal_id = s.deal_id AND i.member_id = s.member_id
+     WHERE s.yes = 1 AND d.poster_id != s.member_id AND u.demo IS NOT 1 AND u.role != 'observer'`).all();
+  const row = () => ({ yes: 0, met_later: 0, not_yet: 0, invested: 0, invested_never_met: 0 });
+  const unmet = row(), met = row();
+  for (const r of results) {
+    const g = r.met_before === 1 ? met : r.met_before === 0 ? unmet : null;
+    if (!g) continue;
+    g.yes++;
+    if (r.invested) g.invested++;
+    if (g === unmet) {
+      if (r.met_after === 1) g.met_later++;
+      else if (r.met_after === 0) g.not_yet++;
+      if (r.invested && r.met_after !== 1) g.invested_never_met++;
+    }
+  }
+  return json({ unmet, met, unknown: results.filter((r) => r.met_before == null).length });
 }
 
 async function deleteInvestment(env, me, id) {
