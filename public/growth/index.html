@@ -70,6 +70,21 @@ button:focus-visible{outline:2px solid var(--gold-line);outline-offset:2px}
     <h2>Who to email</h2>
     <p class="note">People whose first deal or call was 7 to 14 days ago. Press Done once you've written to them.</p>
     <div id="people">${people}</div>`;
+  // After a yes: from the application alone to meeting the founders to investing.
+  try {
+    const a = await (await fetch("/api/admin/after-yes", { credentials: "same-origin" })).json();
+    const pct = (n, of) => of ? ` <span style="color:var(--muted)">(${Math.round((n / of) * 100)}%)</span>` : "";
+    const u = a.unmet, m = a.met;
+    out.insertAdjacentHTML("beforeend", `<h2>After a yes</h2>
+      <p class="note">Every yes on someone else's deal, split by whether the member had met the founders when they said it.</p>
+      <div class="wrap"><table>
+        <thead><tr><th></th><th>Yes calls</th><th>Met founders later</th><th>Not yet</th><th>Invested</th><th>Invested, never met</th></tr></thead>
+        <tbody>
+          <tr><td>From the application alone</td><td>${u.yes}</td><td>${u.met_later}${pct(u.met_later, u.yes)}</td><td>${u.not_yet}</td><td>${u.invested}${pct(u.invested, u.yes)}</td><td>${u.invested_never_met}</td></tr>
+          <tr><td>Had already met them</td><td>${m.yes}</td><td>–</td><td>–</td><td>${m.invested}${pct(m.invested, m.yes)}</td><td>–</td></tr>
+        </tbody></table></div>
+      <p class="note" style="margin-top:8px">Members answer "Have you met them since?" on the deal after a yes. Blank answers count in neither column.${a.unknown ? ` ${a.unknown} older yes calls predate the meeting question and are left out.` : ""}</p>`);
+  } catch (e) { out.insertAdjacentHTML("beforeend", '<p class="err">After-yes numbers could not load.</p>'); }
   // Visits, counted by the site itself (no cookies, no IP addresses).
   try {
     const v = await (await fetch("/api/admin/visits", { credentials: "same-origin" })).json();

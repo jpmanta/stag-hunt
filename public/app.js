@@ -936,6 +936,17 @@ function meetPanel(intros, brought, first) {
   return `<div class="panel">${head}<div class="pb">${body}</div></div>`;
 }
 
+// After a yes: did they go on to meet the founders, and did they invest? Kept beside the call, which stays locked.
+function afterYesBlock(call, after, inv) {
+  const invested = inv ? "You logged an investment." : "Invested? Log it under <b>Who invested</b>.";
+  if (call.met) return `<div class="small muted" style="margin-top:12px">${invested}</div>`;
+  const pick = (met, label) => `<button class="btn ${after && after.met === (met ? 1 : 0) ? "" : "ghost "}sm" type="button" data-afteryes="${met ? 1 : 0}">${label}</button>`;
+  return `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+    <div class="small">You said yes before meeting the founders. Have you met them since?</div>
+    <div class="row" style="gap:8px;margin-top:8px">${pick(true, "Yes, we met")}${pick(false, "Not yet")}</div>
+    <div class="small muted" style="margin-top:8px">${invested}</div></div>`;
+}
+
 async function viewDeal(id, seq) {
   const r = await api("/api/deals/" + id);
   if (seq !== undefined && seq !== renderSeq) return;
@@ -983,7 +994,7 @@ async function viewDeal(id, seq) {
 
       <div class="stack-lg">
         ${mine ? `<div class="panel" id="score"><div class="ph"><h3>Your call</h3>${callPill(mine)}</div><div class="pb who">
-          <div class="small muted">Locked when you submitted it, so it stays your own read.</div>${scoreReasons(mine)}</div></div>`
+          <div class="small muted">Locked when you submitted it, so it stays your own read.</div>${scoreReasons(mine)}${mine.yes ? afterYesBlock(mine, r.after_yes, myInv) : ""}</div></div>`
         : state.me.role === "observer" ? ""
         : brought ? `<div class="panel" id="score"><div class="ph"><h3>Your deal</h3></div><div class="pb"><div class="small muted">You brought it, so you don't make a call. Everyone else's calls stay independent of yours.</div></div></div>`
         : !["reviewing", "founder_call"].includes(d.status) ? `<div class="panel" id="score"><div class="ph"><h3>Calls are closed</h3></div><div class="pb"><div class="small muted">This deal has left review. Calls close then, so every call on the record was made before anyone knew how it turned out.</div></div></div>`
@@ -1024,6 +1035,11 @@ async function viewDeal(id, seq) {
     </div>
     ${!mine && state.me.role !== "observer" ? `<div class="callbar" id="callbar" aria-hidden="true"><span>Would you invest?</span><button type="button" data-pick="yes">Yes</button><button type="button" data-pick="no">No</button></div>` : ""}`;
 
+  $$("[data-afteryes]").forEach((b) => (b.onclick = async () => {
+    b.disabled = true;
+    try { await api(`/api/deals/${d.id}/after-yes`, { met: b.dataset.afteryes === "1" }); toast("Saved"); await viewDeal(d.id); }
+    catch (err) { b.disabled = false; toast(err.message); }
+  }));
   $("#askintro")?.addEventListener("click", async (e) => {
     e.target.disabled = true;
     try { await api(`/api/deals/${d.id}/intro`, { note: $("#intronote")?.value || "" }); toast(`Sent to ${firstName(d.poster_name)}.`); await viewDeal(d.id); }
