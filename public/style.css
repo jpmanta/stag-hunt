@@ -288,20 +288,24 @@ input[type=range]{border:0!important;box-shadow:none!important;background:none}
 .terms-card .check{margin-top:18px;font-size:15px;color:var(--fg)}
 .stwrap{display:block;padding:6vh 16px}
 .stcard{margin:0 auto;max-width:540px}
+.stcard.wide{max-width:min(1180px,calc((100vh - 240px) * 16 / 9 + 60px));min-width:min(540px,100%)}
+.stcard.wide .wtvid{padding:0;margin:6px 0 18px}.stcard.wide .wtvid video{max-width:none}
+.stcard.wide #st-done>:not(.wtvid,.tag,h2){max-width:640px;margin-left:auto;margin-right:auto}
+.stcard.wide #st-done>.stlead{text-align:center}
+.stcard.wide #st-enter{display:flex}
 .stlead{color:var(--muted);margin:0}
-.stq{font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:24px 0 10px}
-.stopts{display:grid;gap:8px}
-.stopt{position:relative;display:flex;margin:0;gap:12px;align-items:flex-start;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;transition:border-color .15s,background-color .15s}
+.stopts{display:grid;gap:10px;margin-top:22px}
+.stopt{position:relative;display:flex;margin:0;gap:14px;align-items:flex-start;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;transition:border-color .15s,background-color .15s}
 .stopt:hover{border-color:var(--faint)}
 .stopt input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
 .stopt:has(input:focus-visible){box-shadow:0 0 0 3px rgba(184,154,94,.22)}
-.stmark{flex:none;width:18px;height:18px;margin-top:1px;border:1.5px solid var(--faint);border-radius:50%;display:grid;place-items:center;transition:border-color .15s,background-color .15s}
+.stmark{flex:none;width:20px;height:20px;margin-top:2px;border:1.5px solid var(--faint);border-radius:50%;display:grid;place-items:center;transition:border-color .15s,background-color .15s}
 .stopt:has(input:checked) .stmark::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--forest)}
 .stmark.sq{border-radius:4px}
 .stopt:has(input:checked) .stmark.sq::after{width:9px;height:5px;border-radius:0;background:none;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-1px) rotate(-45deg)}
 .sttxt{min-width:0}
-.sttxt b{display:block;font:600 15px/1.3 var(--sans);color:var(--fg)}
-.sttxt span{display:block;font:14px/1.5 var(--sans);color:var(--muted)}
+.sttxt b{display:block;font:600 17px/1.3 var(--sans);color:var(--fg)}
+.sttxt span{display:block;font:15.5px/1.5 var(--sans);color:var(--muted)}
 .sttxt b+span{margin-top:3px}
 .stpromises .sttxt span{color:var(--fg)}
 .stcard .btn.block{margin-top:24px}
