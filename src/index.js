@@ -195,6 +195,7 @@ async function route(request, env, ctx, url) {
   if (m === "POST" && p === "/api/auth/logout") return logout(request, env);
   if (m === "POST" && p === "/api/contact") return contactUs(request, env);
   if (m === "POST" && p === "/api/report") return reportProblem(request, env);
+  if (m === "GET" && p === "/api/data-progress") return dataProgress(env);
   if (m === "POST" && p === "/api/data-interest") return dataInterest(request, env);
   if (m === "POST" && p === "/api/data-checkout") return dataCheckout(request, env, url);
   if (m === "POST" && p === "/api/stripe/webhook") return stripeWebhook(request, env);
@@ -457,9 +458,8 @@ async function requestCode(request, env) {
   const linkHash = await sha256(`${env.AUTH_SECRET}:link:${email}:${linkToken}`);
   const link = `https://staghunts.com/api/auth/link?e=${encodeURIComponent(email)}&t=${linkToken}`;
   try {
-    await env.EMAIL.send({
+    await sendLoginMail(env, {
       to: email,
-      from: { email: env.MAIL_FROM, name: env.APP_NAME },
       subject: `Sign in to ${env.APP_NAME}`,
       text: `Sign in to ${env.APP_NAME}:\n${link}\n\nOr type this code: ${code}\n\nThe link and code work once, for 10 minutes. Didn't ask for this? You can ignore this email.`,
       html: codeEmailHtml(env.APP_NAME, code, link),
@@ -824,6 +824,15 @@ async function overview(env, me) {
     nudges: { locked_open: lockedOpen.results, look_back: lookBack.results, to_confirm: toConfirm.results } });
 }
 
+
+// Data opens once members have shared this many real deals. Demo-account deals don't count.
+const DATA_OPENS_AT = 100;
+async function dataProgress(env) {
+  const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM deals d JOIN users u ON u.id = d.poster_id WHERE COALESCE(u.demo,0) = 0").first();
+  return new Response(JSON.stringify({ deals: r?.n || 0, goal: DATA_OPENS_AT }), {
+    headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300" },
+  });
+}
 
 // Where the group stands, in plain numbers. Demo-account deals and the demo account are left out. Day 1 = the day the first deal is posted.
 async function groupScorecard(env) {
@@ -3792,6 +3801,23 @@ function mailLayout(app, inner, footer = "", optOut = true) {
 }
 
 const firstName = (u) => String(u.name || "").trim().split(/\s+/)[0] || "";
+
+// Sign-in emails go through Resend when RESEND_API_KEY is set: a sender with a long track record lands in
+// the inbox more often than a young domain on its own. Cloudflare's sender stays as the fallback.
+async function sendLoginMail(env, { to, subject, text, html }) {
+  if (env.RESEND_API_KEY) {
+    try {
+      const r = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: `${env.APP_NAME} <${env.MAIL_FROM}>`, to: [to], subject, text, html }),
+      });
+      if (r.ok) return;
+      console.error("resend failed", r.status, await r.text());
+    } catch (e) { console.error("resend failed", e && e.message); }
+  }
+  await env.EMAIL.send({ to, from: { email: env.MAIL_FROM, name: env.APP_NAME }, subject, text, html });
+}
 
 async function sendMail(env, to, subject, text, html, extra = {}) {
   const { fromEmail, fromName, ...rest } = extra;

@@ -1183,3 +1183,9 @@ svg .i-neck,svg .i-beak{transform-box:fill-box;transform-origin:70% 100%}
 .datasample #dash{margin-top:4px}
 /* The Stag List's deer emoji sits in the same 17px slot as the line icons. */
 .navemoji{display:inline-flex;width:17px;height:17px;flex:none;align-items:center;justify-content:center;font-size:15px;line-height:1}
+
+.dprog{margin:4px 0 16px}
+.dprog-bar{height:8px;border-radius:4px;background:var(--sunk);overflow:hidden;border:1px solid var(--line)}
+.dprog-bar i{display:block;height:100%;min-width:2px;background:var(--gold,#9C7C3C)}
+.dprog p{margin:8px 0 0;font-size:16px;color:var(--muted)}
+.dprog p b{color:var(--fg);font-weight:600}

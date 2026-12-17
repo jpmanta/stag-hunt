@@ -6,6 +6,9 @@
   const ua = navigator.userAgent;
   // What people call it on their device
   const name = /iPhone|iPad/.test(ua) ? "Face ID" : /Macintosh/.test(ua) ? "Touch ID" : /Android/.test(ua) ? "your fingerprint" : /Windows/.test(ua) ? "Windows Hello" : "a passkey";
+  // Most people press the sensor like a button, which doesn't read the finger
+  const hint = name === "Touch ID" || name === "your fingerprint" ? "Rest your finger on the sensor. Touch it, don't press it."
+    : name === "Face ID" ? "Hold your device in front of your face." : "";
   const FLAG = "sh-passkey-here";   // this device has one set up
   const here = () => { try { return localStorage.getItem(FLAG) === "1"; } catch { return false; } };
   const mark = () => { try { localStorage.setItem(FLAG, "1"); } catch {} };
@@ -56,5 +59,5 @@
 
   // Whether this device has Face ID, Touch ID or similar built in
   const available = () => (supported ? W.platformAuthenticatorIsAvailable().catch(() => false) : Promise.resolve(false));
-  window.Passkey = { supported, name, here, skipped, skip, signIn, setUp, available, autofill: () => (supported ? W.browserSupportsWebAuthnAutofill() : Promise.resolve(false)) };
+  window.Passkey = { supported, name, hint, here, skipped, skip, signIn, setUp, available, autofill: () => (supported ? W.browserSupportsWebAuthnAutofill() : Promise.resolve(false)) };
 })();

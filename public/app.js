@@ -1795,20 +1795,28 @@ async function viewHunts(_, seq) {
 }
 
 // Data
+function dataProgressHtml(deals, goal) {
+  const n = Math.min(deals, goal), pct = Math.round((n / goal) * 100);
+  return `<div class="dprog"><div class="dprog-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${n}" aria-label="Real deals shared"><i style="width:${pct}%"></i></div>
+    <p><b>${n} of ${goal}</b> real deals shared. Data opens at ${goal}.</p></div>`;
+}
 // A Data page in the side menu, open to people who bought Stag Hunt Data, with a preview for everyone else.
 // Everyone who uses Data pays. Data isn't open yet (see /pricing/#data), so nobody gets real Data here yet:
 // - paid their first month (data_locks, matched by sign-in email): an honest "not open yet" card with what they paid for;
 // - everyone else: the same simulated dashboard as /pricing/ (public/pricing/hunt.js), labeled simulated, and a way to buy.
 // Counts only. Never names, companies or dollar amounts. No promise here that the site doesn't already make.
 async function viewData(_, seq) {
-  const { lock } = await api("/api/data/me");
+  const [{ lock }, prog] = await Promise.all([api("/api/data/me"), fetch("/api/data-progress").then((r) => r.json()).catch(() => null)]);
   if (seq !== renderSeq) return;
+  const progress = prog ? dataProgressHtml(prog.deals, prog.goal) : "";
   const status = lock
     ? `<div class="panel datastatus paid"><div class="ph"><h3>You're in</h3><span class="pill prom">Opens soon</span></div><div class="pb">
         <p>You paid your first month of <b>${esc(lock.tier_name)}</b>${lock.paid_at ? ` on ${date(lock.paid_at)}` : ""}. You keep ${esc(lock.price || "")} a month as long as you stay subscribed.${lock.test ? ' <span class="faint small">(test payment)</span>' : ""}</p>
+        ${progress}
         <p>Data isn't open yet, so there's nothing real to show you today. When it opens, it will be on this page. Monthly billing starts when Data opens. Until then you can get a full refund any time: email <a href="mailto:jonathan@staghunts.com">jonathan@staghunts.com</a>.</p>
       </div></div>`
     : `<div class="panel datastatus"><div class="ph"><h3>Not open yet</h3><span class="pill prom">Preview</span></div><div class="pb">
+        ${progress}
         <p>Pay your first month today to keep today's price: $250 a month for an individual investor. Monthly billing starts when Data opens. Until then you can get a full refund any time.</p>
         <div class="row" style="margin-top:14px"><a class="btn" href="/pricing/#data">See the plans and keep today's price</a><a class="btn ghost" href="/terms/#data" target="_blank">Billing terms</a></div>
       </div></div>`;

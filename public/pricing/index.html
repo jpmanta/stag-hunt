@@ -13,9 +13,9 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="Pricing · Stag Hunt"><meta property="og:description" content="Everything Stag Hunt costs, on one page."><meta property="og:url" content="https://staghunts.com/pricing/"><meta property="og:image" content="https://staghunts.com/og.png?v=6"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Everything Stag Hunt costs, on one page.">
 <link rel="stylesheet" href="/fonts/web.css?v=4">
-<link rel="stylesheet" href="/style.css?v=1798500008"><link rel="stylesheet" href="/a11y.css?v=1798500008"><script src="/a11y.js?v=1798500003"></script>
+<link rel="stylesheet" href="/style.css?v=1798500009"><link rel="stylesheet" href="/a11y.css?v=1798500008"><script src="/a11y.js?v=1798500003"></script>
 <link rel="stylesheet" href="/home.css?v=1798500003"><link rel="stylesheet" href="/polish.css?v=11"><script src="/polish.js?v=4" defer></script>
-<link rel="stylesheet" href="/ledger.css?v=4"><script src="/cave.js?v=3"></script><script src="/ledger.js?v=2"></script>
+<link rel="stylesheet" href="/ledger.css?v=5"><script src="/cave.js?v=3"></script><script src="/ledger.js?v=2"></script>
 <link rel="stylesheet" href="/quiet-help.css?v=2">
 <link rel="stylesheet" href="/cta.css?v=2"><script src="/cta.js?v=2" defer></script>
 <link rel="stylesheet" href="/header.css?v=5">
@@ -30,6 +30,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <style>
 /* One pricing page with everything on it. Plan cards reuse the Data page's styles. */
 main.datapage{max-width:1040px}
+.pricepage .dprog{max-width:420px;margin:14px auto 4px;text-align:center}
 .datapage .dhead{max-width:680px;margin:0 auto;text-align:center}
 .datapage h1.learn-h1{font-size:44px!important;line-height:1.15!important}
 @media(max-width:900px){.datapage h1.learn-h1{font-size:32px!important}}
@@ -128,7 +129,8 @@ main.datapage .mcards .mcard .mwhy.mfine{font-size:14.5px!important;color:var(--
 <section class="psec" id="data" aria-labelledby="data-h">
   <p class="dkick">Stag Hunt Data</p>
   <h2 class="ph" id="data-h">See where investors are putting their own money.</h2>
-  <p class="pnote">Not open yet. Pay today to keep today&rsquo;s price.</p>
+  <p class="pnote">Data opens at 100 real deals. Pay today to keep today&rsquo;s price.</p>
+  <div class="dprog" id="dprog" hidden><div class="dprog-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Real deals shared"><i></i></div><p><b></b> real deals shared so far.</p></div>
   <p class="pnote dpaid" role="status" aria-live="polite" hidden></p>
   <div class="plans">
   <section class="plan">
@@ -159,6 +161,13 @@ main.datapage .mcards .mcard .mwhy.mfine{font-size:14.5px!important;color:var(--
   <p>Pay your first month by January 31, 2027 and you keep today&rsquo;s price as long as you stay subscribed. Monthly billing starts when Data opens, and you can get a full refund any time before then. Already reserved a spot for free? You keep that price, with nothing to pay now.</p>
 </div>
 <p class="dsmall"><a href="/terms/#data">Billing terms</a></p>
+<script>
+fetch("/api/data-progress").then(function(r){return r.json();}).then(function(d){
+  var box=document.getElementById("dprog"),n=Math.min(d.deals,d.goal),bar=box.querySelector(".dprog-bar");
+  bar.querySelector("i").style.width=Math.round(n/d.goal*100)+"%";bar.setAttribute("aria-valuemax",d.goal);bar.setAttribute("aria-valuenow",n);
+  box.querySelector("b").textContent=n+" of "+d.goal;box.hidden=false;
+}).catch(function(){});
+</script>
 <section class="dashwrap" aria-labelledby="dash-h">
   <p class="dkick">What members would see</p>
   <h2 id="dash-h" class="dash-h">The whole market, in numbers</h2>
