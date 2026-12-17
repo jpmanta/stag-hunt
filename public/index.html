@@ -278,12 +278,21 @@ footer{padding-bottom:110px}
 .vid:hover .pl,.vid:focus-visible .pl{background:var(--ink);transform:scale(1.06)}.vid:hover .pl svg,.vid:focus-visible .pl svg{fill:var(--paper)}
 .vid .dur{font:500 13px var(--sans);font-style:normal;color:var(--brass-ink);border:1px solid var(--line);border-radius:99px;padding:2px 8px;margin-left:2px}
 .hero .watch{margin-top:24px}
-/* the film, in place */
-dialog.film{padding:52px 0 0;border:0;background:transparent;max-width:min(960px,94vw);width:100%;overflow:visible}
-dialog.film::backdrop{background:rgba(22,35,63,.82);backdrop-filter:blur(3px)}
-.film .fbox{position:relative;background:var(--ink);border:1px solid var(--brass);border-radius:10px;padding:10px}
+/* the film: a floating player that stays with you while you scroll */
+dialog.film{position:fixed;inset:auto 24px 84px auto;margin:0;padding:0;border:0;background:transparent;width:min(600px,calc(100vw - 48px));max-width:none;max-height:none;overflow:visible;z-index:60;color:var(--paper)}
+dialog.film[open]{animation:filmIn .45s cubic-bezier(.2,.9,.3,1)}
+dialog.film.small{width:min(340px,calc(100vw - 48px))}
+@keyframes filmIn{from{opacity:0;transform:translateY(24px) scale(.97)}}
+.film .fbox{position:relative;background:var(--ink);border:1px solid var(--brass);border-radius:12px;padding:6px 8px 8px;box-shadow:0 24px 60px -18px rgba(22,35,63,.7)}
+.film .fbar{display:flex;align-items:center;gap:6px;padding:2px 2px 8px 6px}
+.film .ft{flex:1;min-width:0;font:italic 500 16px/1.2 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .film video{display:block;width:100%;height:auto;border-radius:6px;background:#000}
-.film .x{position:absolute;top:-52px;right:0;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--brass);background:var(--paper);color:var(--ink);font:400 26px/1 var(--serif);cursor:pointer}
+.film .fbar button{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;border:1.5px solid var(--brass);background:var(--paper);color:var(--ink);cursor:pointer;padding:0}
+.film .fbar button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.film .fbar button:hover,.film .fbar button:focus-visible{background:var(--brass);color:var(--paper)}
+.film .sz .lg{display:none}.film.small .sz .lg{display:block}.film.small .sz .sm{display:none}
+@media (max-width:640px){dialog.film{inset:12px 12px auto 12px;width:auto}dialog.film.small{inset:12px 12px auto auto;width:min(260px,62vw)}.film .ft{font-size:15px}}
+@media (prefers-reduced-motion:reduce){dialog.film[open]{animation:none}}
 
 
 /* how it works: four marks on the wall, counted in tallies */
@@ -692,8 +701,8 @@ html[data-a11y-theme=dark] .note{background:rgba(255,255,255,.04)}
   </div>
 </div></section>
 </main>
-<dialog class="film" id="film-how" aria-label="How Stag Hunt works, for investors and founders, a 74-second film"><div class="fbox"><button type="button" class="x" data-close aria-label="Close">&times;</button><video controls playsinline preload="none" poster="/video/how-it-works.jpg?v=dec17"><source src="/video/how-it-works.mp4?v=dec17" type="video/mp4"><track kind="captions" src="/video/how-it-works.vtt?v=dec17" srclang="en" label="English" default></video></div></dialog>
-<dialog class="film" id="film" aria-label="Why Stag Hunt, a 29-second film"><div class="fbox"><button type="button" class="x" data-close aria-label="Close">&times;</button><video controls playsinline preload="none" poster="/video/why.jpg?v=dec15l"><source src="/video/why.mp4?v=dec15l" type="video/mp4"><track kind="captions" src="/video/why.vtt?v=dec15l" srclang="en" label="English" default></video></div></dialog>
+<dialog class="film" id="film-how" aria-label="How Stag Hunt works, for investors and founders, a 74-second film"><div class="fbox"><div class="fbar"><span class="ft">How it works</span><button type="button" class="sz" data-size aria-label="Make the video smaller" title="Smaller / bigger"><svg class="sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 10l6-6M14 10h5M14 10V5M10 14l-6 6M10 14H5M10 14v5"/></svg><svg class="lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4l-6 6M20 4h-5M20 4v5M4 20l6-6M4 20h5M4 20v-5"/></svg></button><button type="button" class="x" data-close aria-label="Close the video" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><video controls playsinline preload="none" poster="/video/how-it-works.jpg?v=dec17"><source src="/video/how-it-works.mp4?v=dec17" type="video/mp4"><track kind="captions" src="/video/how-it-works.vtt?v=dec17" srclang="en" label="English" default></video></div></dialog>
+<dialog class="film" id="film" aria-label="Why Stag Hunt, a 29-second film"><div class="fbox"><div class="fbar"><span class="ft">Why Stag Hunt</span><button type="button" class="sz" data-size aria-label="Make the video smaller" title="Smaller / bigger"><svg class="sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 10l6-6M14 10h5M14 10V5M10 14l-6 6M10 14H5M10 14v5"/></svg><svg class="lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4l-6 6M20 4h-5M20 4v5M4 20l6-6M4 20h5M4 20v-5"/></svg></button><button type="button" class="x" data-close aria-label="Close the video" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><video controls playsinline preload="none" poster="/video/why.jpg?v=dec15l"><source src="/video/why.mp4?v=dec15l" type="video/mp4"><track kind="captions" src="/video/why.vtt?v=dec15l" srclang="en" label="English" default></video></div></dialog>
 
 <footer><div class="wrap">
   <div class="ftop">
@@ -806,10 +815,16 @@ fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStora
 (function(){var a=document.getElementById("voice"),f=document.querySelector(".face");if(!a)return;
 document.querySelectorAll("[data-voice]").forEach(function(b){b.addEventListener("click",function(){if(a.paused){a.play();}else{a.pause();}});});
 a.addEventListener("play",function(){f.classList.add("on");});["pause","ended"].forEach(function(e){a.addEventListener(e,function(){f.classList.remove("on");});});})();</script>
-<script>/* the short films, played in place */
-(function(){document.querySelectorAll("dialog.film").forEach(function(d){if(!d.showModal)return;var v=d.querySelector("video");
-d.addEventListener("click",function(e){if(e.target===d||e.target.closest("[data-close]"))d.close();});
-d.addEventListener("close",function(){v.pause();});});
-document.querySelectorAll("[data-film]").forEach(function(b){b.addEventListener("click",function(){var d=document.getElementById(b.dataset.film||"film");if(!d||!d.showModal)return;d.showModal();d.querySelector("video").play().catch(function(){});});});})();</script>
+<script>/* the short films: a floating player, so the page still scrolls while you watch */
+(function(){var films=document.querySelectorAll("dialog.film");
+function shut(d){if(d.open){d.querySelector("video").pause();d.close();}}
+films.forEach(function(d){if(!d.show)return;var v=d.querySelector("video"),sz=d.querySelector("[data-size]");
+d.addEventListener("click",function(e){if(e.target.closest("[data-close]"))shut(d);
+if(e.target.closest("[data-size]")){var s=d.classList.toggle("small");sz.setAttribute("aria-label",s?"Make the video bigger":"Make the video smaller");}});
+d.addEventListener("keydown",function(e){if(e.key==="Escape")shut(d);});
+d.addEventListener("close",function(){v.pause();});
+v.addEventListener("ended",function(){d.classList.remove("small");});});
+document.querySelectorAll("[data-film]").forEach(function(b){b.addEventListener("click",function(){var d=document.getElementById(b.dataset.film||"film");if(!d||!d.show)return;
+films.forEach(function(o){if(o!==d)shut(o);});if(!d.open)d.show();var v=d.querySelector("video");v.focus({preventScroll:true});v.play().catch(function(){});});});})();</script>
 </body>
 </html>
