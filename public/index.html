@@ -96,7 +96,7 @@ h1 span{display:block}h1 span+span{font-style:italic;color:var(--forest)}
 .why .watch{width:220px;height:auto}
 .why small{display:block;text-align:center;font-size:13px;margin-top:6px}
 /* how it works: four steps along a hunter's trail */
-section.band{padding:clamp(64px,9vw,120px) 0}
+section.band{padding:clamp(32px,4vw,56px) 0}
 .kicker{font:italic 500 20px/1.2 var(--serif);color:var(--brass-ink)}
 .band h2{font-size:clamp(34px,4.2vw,56px);margin-top:8px;max-width:20ch}
 .trail{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:56px;list-style:none;padding:0}
@@ -563,6 +563,11 @@ html body .hero .cta .btn:not(.sm):not(.danger):not(.gbtn){background-color:#2F4
 html body .hero .cta .btn:not(.sm):not(.danger):not(.gbtn):hover{background-color:#263E2E!important}
 html body .hero .cta .btn .ar{color:#D9B36E!important}
 /* pricing follow-on links: centered under the no-fees line, bolder */
+.more a.data-card{display:inline-flex!important;align-items:center;gap:28px;padding:22px 28px!important;border:1.5px solid var(--brass)!important;border-radius:14px;background:var(--paper);box-shadow:0 14px 30px -22px rgba(22,35,63,.55);transition:transform .3s,box-shadow .3s}
+.more a.data-card:hover,.more a.data-card:focus-visible{transform:translateY(-2px);box-shadow:0 20px 36px -22px rgba(22,35,63,.6);border-color:var(--brass)!important}
+.more a.data-card .t{display:flex;flex-direction:column;font:italic 500 27px/1.15 var(--serif)}
+.more a.data-card small{font:500 15px/1.4 var(--sans);font-style:normal;color:var(--ink-2);margin-top:4px}
+.more a.data-card .ar{font-size:24px;font-style:normal}
 .more.more-c{justify-content:center;margin-top:22px}
 .more.more-c a{font-weight:600!important;font-size:22px!important;border-bottom-width:2px}
 /* his signature under the note */
@@ -647,7 +652,7 @@ html[data-a11y-theme=dark] .note{background:rgba(255,255,255,.04)}
     <li><span class="sr">Step 3. </span><span class="tally" aria-hidden="true"><i></i><i></i><i></i></span><svg class="glyph" viewBox="0 0 80 64" aria-hidden="true"><circle class="ln" cx="36" cy="12" r="5"/><path class="ln" d="M36 17v24M36 41l-7 18M36 41l7 18M36 25l-11 9M36 25l14-8M52 4v56"/><path class="fill" d="M52 2l4 9h-8z"/></svg><b>Decide</b><span>Yes or no, on your own.</span></li>
     <li><span class="sr">Step 4. </span><span class="tally" aria-hidden="true"><i></i><i></i><i></i><i></i></span><svg class="glyph" viewBox="0 0 80 64" aria-hidden="true"><path class="ln" d="M14 34c8-4 30-4 40-1 3 1 6-1 8-4M18 34c-3 6-2 14-4 24M26 37l-1 21M46 37l1 21M54 34c2 7 2 14 2 24M62 29c2-2 5-2 7 0l2 3M62 29c1-6 0-10-3-14M59 15l-6-6M59 15l1-9M62 22l7-7M69 15l2-8M69 15l6-3"/><path class="ln" d="M14 34c-3 0-5 2-6 5"/></svg><b>Invest</b><span>Directly with the company.</span></li>
   </ol>
-  <div class="more"><a href="/pricing/#data">Stag Hunt Data <span class="ar" aria-hidden="true">&rarr;</span></a></div>
+  <div class="more"><a class="data-card" href="/pricing/#data"><span class="t">Stag Hunt Data<small>See where investors are putting their own money.</small></span><span class="ar" aria-hidden="true">&rarr;</span></a></div>
 </div></section>
 
 <hr class="rule wrap" style="max-width:1180px">
