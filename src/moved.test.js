@@ -31,10 +31,15 @@ test("the old Data and Weekly pages go to Stag Hunt Data on Pricing", () => {
 
 test("pages that never moved are left alone", () => {
   for (const p of ["/", "/learn/", "/learn/the-game/", "/learn/the-proof/", "/learn/why-groups-settle/", "/learn/the-group/",
-    "/learn/how-it-works/", "/app", "/login", "/apply/", "/api/me", "/accounts", "/learn/story/extra", "/learn/Story/", "/constructor", ""])
+    "/app", "/login", "/apply/", "/api/me", "/accounts", "/learn/story/extra", "/learn/Story/", "/constructor", ""])
     assert.equal(movedTo(p), null, p);
 });
 
 test("every new address is a page of this site", () => {
   for (const p of ["/learn/story", "/learn/tipping-point", "/learn/summary", "/account"]) assert.match(movedTo(p), /^\/[a-z]/);
+});
+
+test("the old How it works page opens the homepage video, and its videos stay put", () => {
+  for (const p of ["/learn/how-it-works", "/learn/how-it-works/", "/learn/how-it-works/index.html"]) assert.equal(movedTo(p), "/#watch", p);
+  assert.equal(movedTo("/learn/how-it-works/walkthrough-investors.mp4"), null);
 });

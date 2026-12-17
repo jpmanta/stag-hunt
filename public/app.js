@@ -2707,7 +2707,7 @@ const walkthroughVideo = () => `<div class="wtvid"><video controls preload="meta
 const emptyState = (title, line = "", action = "") => `<div class="empty"><div class="et">${title}</div>${line ? `<p>${line}</p>` : ""}${action}</div>`;
 const dealsOpenOn = () => state.me.deals_open_at ? new Date(state.me.deals_open_at * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric" }) : "";
 const noDealsYet = (observer) => dealsOpen() ? emptyState("No deals yet", "When a member meets a founder worth backing, it shows up here.", observer ? "" : '<a class="btn sm" href="#/deals/new">Share the first one</a>')
-  : emptyState("Deals will show here", state.me.accredited === "none" ? "Deals are for accredited investors. You can still bring deals and start hunts." : `They open for you on ${dealsOpenOn()}. Until then, bring a deal or start a hunt. <a href="/learn/how-it-works/#i-decide" target="_blank" rel="noopener">While you wait, try a sample call</a> on a made-up deal.`);
+  : emptyState("Deals will show here", state.me.accredited === "none" ? "Deals are for accredited investors. You can still bring deals and start hunts." : `They open for you on ${dealsOpenOn()}. Until then, bring a deal or start a hunt. <a href="/#deal" target="_blank" rel="noopener">While you wait, try a sample call</a> on a made-up deal.`);
 const dealsOpen = () => state.me.deals_open_at !== null && state.me.deals_open_at * 1000 <= Date.now();
 function dealGate() {
   if (dealsOpen()) return "";
@@ -2715,7 +2715,7 @@ function dealGate() {
   const when = me.deals_open_at && new Date(me.deals_open_at * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric" });
   const msg = me.accredited == null ? `<b>Fill in your investor statement to see deals.</b> It takes a minute. <button class="link" type="button" data-statement>Start</button>`
     : me.accredited === "none" ? `<b>Deals are only for accredited investors.</b> You can still bring deals, start hunts and build your profile. If that changes, ${again}.`
-    : `<b>Deals open for you on ${when}.</b> You can bring deals and start hunts now, or <a href="/learn/how-it-works/#i-decide" target="_blank" rel="noopener">try a sample call</a>.`;
+    : `<b>Deals open for you on ${when}.</b> You can bring deals and start hunts now, or <a href="/#deal" target="_blank" rel="noopener">try a sample call</a>.`;
   return `<div class="notice nudge">${msg}</div>`;
 }
 document.addEventListener("click", async (e) => { if (e.target.closest("[data-statement]") && await showStatement(true)) router(); });
