@@ -123,3 +123,13 @@ export function priorSummary(a) {
 }
 
 export const againOpener = (a) => `Welcome back. Last time you told us about ${speakable(a.company)}. What's changed since then?`;
+
+// The free plan: 25 applications a month through a firm's link, counted from the 1st (UTC). Growth firms get a
+// higher number set by an admin (firm_links.monthly_limit, 0060); 0 means no limit.
+export const FREE_MONTHLY = 25;
+export const firmLimit = (firm) => (firm && Number.isInteger(firm.monthly_limit) && firm.monthly_limit >= 0 ? firm.monthly_limit : FREE_MONTHLY);
+export function monthStart(t) { const d = new Date(t * 1000); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) / 1000; }
+export function nextMonthStart(t) { const d = new Date(t * 1000); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) / 1000; }
+// "January 1", for "opens again on ...".
+export const reopensOn = (t) => new Date(nextMonthStart(t) * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
+export const isFull = (firm, used) => firmLimit(firm) > 0 && used >= firmLimit(firm);

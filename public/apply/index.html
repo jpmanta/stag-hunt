@@ -260,6 +260,12 @@ document.addEventListener("change", (e) => { if (e.target.closest && e.target.cl
   if (!slug || !/^[a-z0-9-]{1,40}$/.test(slug)) return;
   fetch("/api/firm-link/" + slug).then((r) => (r.ok ? r.json() : null)).then((d) => {
     if (!d) return;
+    // The firm's plan has taken all its applications this month: say so, and the form applies to all members.
+    if (d.full) {
+      const fb = document.getElementById("firmbox"), t = d.name.replace(/[<>&"]/g, "");
+      fb.innerHTML = '<p class="aprep-h">' + t + "&rsquo;s link is full this month</p><p>It opens again on " + String(d.reopens || "the 1st").replace(/[<>&"]/g, "") + ". You can still apply below. It goes to all Stag Hunt members, not to " + t + ".</p>";
+      fb.hidden = false; return;
+    }
     window.shFirm = d.slug;
     // A firm that invests in one kind of raise: that kind is set and the question is gone.
     const kind = document.getElementById("a-kind"), kinds = d.deal_types || [];
