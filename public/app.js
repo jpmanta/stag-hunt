@@ -2576,7 +2576,7 @@ async function viewHelp() {
     ${groups.map(([t, ids]) => `<section class="helpgroup"><div class="helplabel">${t}</div><div class="panel helplist">${ids.map(row).join("")}</div></section>`).join("")}
     <p class="small muted helpnone" hidden>Nothing matches. Try another word, or <a href="/contact/">contact support</a>.</p>
     <div class="helpmore">
-      <a class="panel" href="/learn/how-it-works/walkthrough-investors.mp4?v=dec15l" target="_blank" rel="noopener"><b>Prefer to watch?</b><span>A short walkthrough of the whole app.</span></a>
+      <a class="panel" href="/learn/how-it-works/walkthrough-investors.mp4?v=dec17v" target="_blank" rel="noopener"><b>Prefer to watch?</b><span>A short walkthrough of the whole app.</span></a>
       <a class="panel" href="/contact/" data-gethelp><b>Still stuck?</b><span>Tap Get help to send us a note. It reaches us right away.</span></a>
     </div></div>`;
   // On phones the floating Get help button is hidden in the app (it covered rows); this card opens it.
@@ -2709,7 +2709,7 @@ function showStatement(canClose = false) {
 }
 // One quiet empty state everywhere: a short serif line, one sentence, at most one next step.
 // The members' walkthrough, shown once on the "You're in" screen. Help links to it after that.
-const WT = "/learn/how-it-works/walkthrough-investors", WT_V = "dec15l";
+const WT = "/learn/how-it-works/walkthrough-investors", WT_V = "dec17v";
 const walkthroughVideo = () => `<div class="wtvid"><video controls preload="metadata" playsinline poster="${WT}.jpg?v=${WT_V}" src="${WT}.mp4?v=${WT_V}"><track kind="captions" srclang="en" label="English" src="${WT}.vtt?v=${WT_V}"></video><p class="small muted">A short walkthrough of how to use Stag Hunt.</p></div>`;
 const emptyState = (title, line = "", action = "") => `<div class="empty"><div class="et">${title}</div>${line ? `<p>${line}</p>` : ""}${action}</div>`;
 const dealsOpenOn = () => state.me.deals_open_at ? new Date(state.me.deals_open_at * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric" }) : "";
