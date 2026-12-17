@@ -1657,9 +1657,9 @@ async function applyFounder(request, env, ctx) {
   if (!(await allow(env, `apply:${ip}`, 3, 3600))) return json({ error: "rate_limited", message: "Too many applications from here. Try again in an hour." }, 429);
   const a = {
     founder_name: clean(b.founder_name, 80), founder_email: normalizeEmail(b.founder_email), founder_link: cleanUrl(b.founder_link),
-    why_you: clean(b.why_you, 600),
+    why_you: clean(b.why_you, 1200),
     company: clean(b.company, 120), website: cleanUrl(b.website), sector: clean(b.sector, 80), one_liner: clean(b.one_liner, 400),
-    end_state: clean(b.end_state, 300), flywheel: clean(b.flywheel, 300), next_goal: clean(b.next_goal, 300), blocker: clean(b.blocker, 300),
+    end_state: clean(b.end_state, 300), flywheel: clean(b.flywheel, 600), next_goal: clean(b.next_goal, 300), blocker: clean(b.blocker, 300),
     customers: clean(b.customers, 400), traction: clean(b.traction, 400), acquisition: clean(b.acquisition, 400), competition: clean(b.competition, 400),
     round_type: ROUND_TYPES.includes(b.round_type) ? b.round_type : null,
     raise_amount: clean(b.raise_amount, 80), valuation_cap: clean(b.valuation_cap, 80), min_check: clean(b.min_check, 80), deadline: clean(b.deadline, 40),
@@ -1672,7 +1672,7 @@ async function applyFounder(request, env, ctx) {
     school: clean(b.school, 120),
     // The cathedral, then the bricks (migration 0048). Optional; startup rounds only.
     specific_knowledge: clean(b.specific_knowledge, 600), team: clean(b.team, 400), vision: clean(b.vision, 400), milestones: clean(b.milestones, 400),
-    biggest_risk: clean(b.biggest_risk, 300), burn: clean(b.burn, 80), raised_so_far: clean(b.raised_so_far, 300), round_buys: clean(b.round_buys, 300),
+    biggest_risk: clean(b.biggest_risk, 300), burn: clean(b.burn, 80), raised_so_far: clean(b.raised_so_far, 300), round_buys: clean(b.round_buys, 700),
     price_reason: clean(b.price_reason, 400), committed: clean(b.committed, 300),
   };
   if (!STARTUP_ROUNDS.includes(b.round_type)) for (const k of STARTUP_DEPTH) a[k] = null;
@@ -1683,7 +1683,7 @@ async function applyFounder(request, env, ctx) {
   if (!a.why_you) bad(startupRaise ? "Say why you're the one to build this." : "Say why you're the right person for this.");
   if (!a.company || !a.one_liner) bad("Add the name and what it is.");
   if (startupRaise && (!a.customers || !a.traction || !a.acquisition || !a.competition)) bad("Answer the four questions under Where it is today. \"None yet\" is a fine answer.");
-  if (startupRaise && (!a.end_state || !a.flywheel)) bad("Answer the questions under Where it's going.");
+  if (startupRaise && !a.flywheel) bad("Say what gets harder to copy as you grow.");
   if (!a.next_goal || !a.blocker) bad("Answer what your next goal is and what's blocking it.");
   if (!a.why_now) bad("Add one line on why now.");
   if (!a.region) bad("Say where it's based.");
@@ -1722,7 +1722,7 @@ async function applyFounder(request, env, ctx) {
   const used = firm ? await firmUsed(env, firm.user_id) : 0;
   if (firm && isFull(firm, used)) bad(`${firm.name} has had all the applications its plan takes this month. Its link opens again on ${reopensOn(now())}. To reach all Stag Hunt members instead, apply at staghunts.com/apply.`, "firm_full");
   if (firm) { a.firm_user_id = firm.user_id; a.firm_consent_at = now(); }
-  // end_state and flywheel are NOT NULL in the table (0015) but optional for non-startup rounds.
+  // end_state and flywheel are NOT NULL in the table (0015). The form no longer asks end_state; flywheel is optional for non-startup rounds.
   a.end_state ??= ""; a.flywheel ??= "";
   const appId = crypto.randomUUID();
   await insertRow(env, "applications", { id: appId, ...a, created_at: now() }).run();
