@@ -19,6 +19,7 @@ const MOVED = {
   "/picks": "/pricing/#data",            // Stag Hunt Weekly retired
   "/picks/sample": "/pricing/#data",
   "/picks/students": "/pricing/#data",
+  "/learn/how-it-works": "/#watch",   // Replaced by the homepage video
   "/track": "/app#/history",            // The public track record page is retired; Your record is in the app (sign-in needed)
 };
 
