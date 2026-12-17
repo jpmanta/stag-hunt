@@ -3642,8 +3642,8 @@ const M_CARD = "#FFFDF8";
 function checkerMark(size = 16) {
   const c = size / 2;
   // The site's gold mark (ivory square, gold edge, two gold squares)
-  const sq = (fill) => `<td width="${c}" height="${c}" style="width:${c}px;height:${c}px;padding:0;font-size:0;line-height:0;background:${fill ? M_GOLD : M_PAPER}">&nbsp;</td>`;
-  return `<table role="presentation" cellpadding="0" cellspacing="0" style="border:1px solid ${M_GOLD};border-collapse:separate;background:${M_PAPER};padding:1.5px"><tr>${sq(1)}${sq(0)}</tr><tr>${sq(0)}${sq(1)}</tr></table>`;
+  const sq = (fill) => `<td width="${c}" height="${c}" bgcolor="${fill ? M_GOLD : M_PAPER}" style="width:${c}px;height:${c}px;padding:0;font-size:0;line-height:0;background-color:${fill ? M_GOLD : M_PAPER}">&nbsp;</td>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="border:1px solid ${M_GOLD};border-collapse:separate;background-color:${M_PAPER};padding:1.5px"><tr>${sq(1)}${sq(0)}</tr><tr>${sq(0)}${sq(1)}</tr></table>`;
 }
 
 function emailShell(app, inner, preheader = "") {
@@ -3651,9 +3651,9 @@ function emailShell(app, inner, preheader = "") {
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light">
 <link href="https://staghunts.com/fonts/web.css?v=1" rel="stylesheet">
 <style>:root{color-scheme:light only}a{color:${M_NAVY}}</style></head>
-<body style="margin:0;padding:0;background:${M_PAPER};font-family:Georgia,'Times New Roman',serif;color:${M_INK}">
+<body style="margin:0;padding:0;background-color:${M_PAPER};font-family:Georgia,'Times New Roman',serif;color:${M_INK}">
 ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${M_PAPER}">${escHtml(preheader)}</div>` : ""}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${M_PAPER}"><tr><td align="center" style="padding:44px 14px 36px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${M_PAPER}" style="background-color:${M_PAPER}"><tr><td align="center" style="padding:44px 14px 36px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:500px">
 <tr><td align="center" style="padding-bottom:22px">
   <table role="presentation" cellpadding="0" cellspacing="0"><tr>
@@ -3661,8 +3661,8 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;c
     <td style="vertical-align:middle;font:600 16px/1 ${M_SERIF};letter-spacing:.24em;text-transform:uppercase;color:${M_INK}">${escHtml(app)}</td>
   </tr></table>
 </td></tr>
-<tr><td style="background:${M_INK};height:4px;font-size:0;line-height:0">&nbsp;</td></tr>
-<tr><td style="background:${M_CARD};border:1px solid ${M_GOLD};border-top:0;padding:5px">
+<tr><td bgcolor="${M_INK}" style="background-color:${M_INK};height:4px;font-size:0;line-height:0">&nbsp;</td></tr>
+<tr><td bgcolor="${M_CARD}" style="background-color:${M_CARD};border:1px solid ${M_GOLD};border-top:0;padding:5px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
 <td align="center" style="border:1px solid ${M_RULE};padding:40px 30px 36px;text-align:center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
@@ -3675,14 +3675,14 @@ ${inner}</table></td></tr></table></td></tr>
 const mailKicker = (t) => `<tr><td align="center" style="padding:0 0 10px;font:italic 18px/1.4 ${M_SERIF};color:${M_MUTED}">${t}</td></tr>`;
 // The title carries a short brass rule under it, like the headings on the site
 const mailTitle = (t) => `<tr><td align="center" style="padding:0 0 16px;font:500 34px/1.12 ${M_SERIF};color:${M_INK}">${t}</td></tr>
-<tr><td align="center" style="padding:0 0 24px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="64" height="2" style="width:64px;height:2px;background:${M_GOLD};font-size:0;line-height:0">&nbsp;</td></tr></table></td></tr>`;
+<tr><td align="center" style="padding:0 0 24px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="64" height="2" bgcolor="${M_GOLD}" style="width:64px;height:2px;background-color:${M_GOLD};font-size:0;line-height:0">&nbsp;</td></tr></table></td></tr>`;
 const mailPara = (t, pad = 14) => `<tr><td align="center" style="padding:0 0 ${pad}px;font:17px/1.6 ${M_SERIF_TEXT};color:#33382F">${t}</td></tr>`;
 const mailNote = (t, pad = 14) => `<tr><td align="center" style="padding:0 0 ${pad}px;font:italic 15px/1.6 ${M_SERIF_TEXT};color:${M_MUTED}">${t}</td></tr>`;
 // A code as one ledger strip of six cells split by brass hairlines
-const mailCode = (t) => `<tr><td align="center" style="padding:8px 0 24px"><table role="presentation" cellpadding="0" cellspacing="0" style="border:1px solid ${M_GOLD};border-collapse:collapse;background:${M_TINT}"><tr>${String(t).split("").map((d, i) =>
+const mailCode = (t) => `<tr><td align="center" style="padding:8px 0 24px"><table role="presentation" cellpadding="0" cellspacing="0" bgcolor="${M_TINT}" style="border:1px solid ${M_GOLD};border-collapse:collapse;background-color:${M_TINT}"><tr>${String(t).split("").map((d, i) =>
   `<td align="center" valign="middle" width="46" height="60" style="width:46px;height:60px;${i ? `border-left:1px solid ${M_RULE};` : ""}font:600 28px/60px ${M_SANS};color:${M_NAVY};font-variant-numeric:lining-nums tabular-nums">${d}</td>`).join("")}</tr></table></td></tr>`;
 // The site's form buttons: italic serif in a fine brass frame on field paper, with a brass arrow
-const openBtn = (href, label) => `<a href="${href}" style="display:inline-block;background:${M_TINT};color:${M_NAVY};text-decoration:none;font:italic 500 21px/1 ${M_SERIF};border:1px solid ${M_GOLD};padding:15px 34px">${escHtml(label)}&nbsp;&nbsp;<span style="color:${M_GOLD};font-style:normal">&rarr;</span></a>`;
+const openBtn = (href, label) => `<a href="${href}" style="display:inline-block;background-color:${M_TINT};color:${M_NAVY};text-decoration:none;font:italic 500 21px/1 ${M_SERIF};border:1px solid ${M_GOLD};padding:15px 34px">${escHtml(label)}&nbsp;&nbsp;<span style="color:${M_GOLD};font-style:normal">&rarr;</span></a>`;
 const mailBtn = (href, label) => `<tr><td align="center" style="padding:4px 0 4px">${openBtn(href, label)}</td></tr>`;
 const mailOr = () => `<tr><td align="center" style="padding:26px 0 14px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td width="48" style="width:48px;border-top:1px solid ${M_RULE};font-size:0;line-height:0">&nbsp;</td>
