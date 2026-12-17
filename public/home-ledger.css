@@ -53,7 +53,7 @@ p{margin:0}
 /* a hand-drawn rule */
 .rule{height:8px;border:0;margin:0;background:no-repeat center/100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 8' preserveAspectRatio='none'%3E%3Cpath d='M1 4.6C60 3.2 120 5.4 190 4.1S330 2.9 400 4.6 520 5.6 599 3.6' fill='none' stroke='%239C7C3C' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
 .dots{display:inline-flex;gap:6px;vertical-align:middle}
-.dots i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ink);opacity:.8}
+.dots i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--forest);opacity:.8}
 @media (prefers-reduced-motion:reduce){:root{--t:0s}*{transition:none!important;animation:none!important}}
 /* the shared site variables, so Reading help, Get help and the language picker match this page */
 :root{--bg:var(--paper);--panel:#FFFDF8;--sunk:var(--paper-2);--fg:var(--ink);--muted:var(--ink-2);--faint:#62677A;--line-strong:#C4B48F;
