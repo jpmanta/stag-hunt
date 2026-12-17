@@ -73,3 +73,19 @@ test("applying again: the interviewer gets a plain summary and a welcome back", 
   assert.equal(againOpener(a), "Welcome back. Last time you told us about Acme x. What's changed since then?");
   assert.ok(priorSummary({ company: "A", traction: "x".repeat(5000) }).length <= 1400);
 });
+
+import { firmLimit, monthStart, nextMonthStart, reopensOn, isFull, FREE_MONTHLY } from "./firms.js";
+test("the free plan takes 25 applications a month and starts over on the 1st", () => {
+  assert.equal(FREE_MONTHLY, 25);
+  assert.equal(firmLimit({}), 25);
+  assert.equal(firmLimit({ monthly_limit: null }), 25);
+  assert.equal(firmLimit({ monthly_limit: 100 }), 100);
+  assert.equal(firmLimit({ monthly_limit: 0 }), 0);
+  assert.equal(isFull({}, 24), false);
+  assert.equal(isFull({}, 25), true);
+  assert.equal(isFull({ monthly_limit: 0 }, 9999), false);
+  const t = Date.UTC(2026, 11, 17, 18) / 1000;
+  assert.equal(monthStart(t), Date.UTC(2026, 11, 1) / 1000);
+  assert.equal(nextMonthStart(t), Date.UTC(2027, 0, 1) / 1000);
+  assert.equal(reopensOn(t), "January 1");
+});

@@ -14,7 +14,7 @@ import { league } from "./league.js";
 import { paymentStats } from "./payments.js";
 import { DATA_TIERS, createDataCheckout, dataLockEvent, tierPrice } from "./data-lock.js";
 import { withRunway } from "./runway.js";
-import { checkSlug, slugify, checkWebhook, firmPayload, postToWebhook, SAMPLE_APP, cleanDealTypes, interviewVars, priorSummary, againOpener } from "./firms.js";
+import { checkSlug, slugify, checkWebhook, firmPayload, postToWebhook, SAMPLE_APP, cleanDealTypes, interviewVars, priorSummary, againOpener, firmLimit, monthStart, reopensOn, isFull } from "./firms.js";
 import { CALL_MINUTES, GCAL_SCOPE, CALENDAR_NAME, checkSlots, checkPick, openSlots, when, validZone, eventBody, meetLink, encryptToken, decryptToken } from "./founder-calls.js";
 
 const RP_ID = "staghunts.com";
@@ -367,6 +367,14 @@ async function route(request, env, ctx, url) {
     if (m === "GET" && p === "/api/admin/payments") return paymentStats(env, json);
     if (m === "GET" && p === "/api/admin/visits") return visitStats(env);
     if (m === "GET" && p === "/api/admin/firms") return adminFirms(env);
+    // A Growth firm's monthly number (0 = no limit); null goes back to the free plan's 25.
+    if (m === "POST" && (mt = p.match(/^\/api\/admin\/firms\/([0-9a-z-]{8,40})\/limit$/))) {
+      const v = (await readJson(request)).limit;
+      const lim = v === null || v === "" ? null : Number(v);
+      if (lim !== null && !(Number.isInteger(lim) && lim >= 0 && lim <= 100000)) bad("Give a whole number, 0 for no limit, or leave it empty for the free plan.");
+      await env.DB.prepare("UPDATE firm_links SET monthly_limit = ? WHERE user_id = ?").bind(lim, mt[1]).run();
+      return json({ ok: true });
+    }
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/firms\/([0-9a-z-]{8,40})\/(approve|revoke)$/))) {
       await env.DB.prepare("UPDATE firm_links SET approved_at = ? WHERE user_id = ?").bind(mt[2] === "approve" ? now() : null, mt[1]).run();
       return json({ ok: true });
@@ -1710,6 +1718,9 @@ async function applyFounder(request, env, ctx) {
   if (firm && firm.deal_types === "startup" && !STARTUP_ROUNDS.includes(a.round_type))   // a startups-only firm (0050)
     bad(`${firm.name} backs startups only. Pick SAFE, convertible note or priced round.`);
   if (firm && b.firm_consent !== true) bad(`Tick the box to send it to ${firm.name}. To reach all Stag Hunt members instead, apply at staghunts.com/apply.`);
+  // The free plan takes 25 a month through the link (src/firms.js); past that the founder can still apply to all members.
+  const used = firm ? await firmUsed(env, firm.user_id) : 0;
+  if (firm && isFull(firm, used)) bad(`${firm.name} has had all the applications its plan takes this month. Its link opens again on ${reopensOn(now())}. To reach all Stag Hunt members instead, apply at staghunts.com/apply.`, "firm_full");
   if (firm) { a.firm_user_id = firm.user_id; a.firm_consent_at = now(); }
   // end_state and flywheel are NOT NULL in the table (0015) but optional for non-startup rounds.
   a.end_state ??= ""; a.flywheel ??= "";
@@ -1723,6 +1734,8 @@ async function applyFounder(request, env, ctx) {
     ...(prev.founder_email !== a.founder_email ? [env.DB.prepare("INSERT OR IGNORE INTO app_founders (application_id, email, name, added_by, added_at, joined_at) VALUES (?, ?, ?, ?, ?, ?)").bind(appId, prev.founder_email, prev.founder_name, a.founder_email, now(), now())] : []),
   ]);
   if (a.firm_user_id) ctx.waitUntil(sendToFirm(env, firm, { id: appId, ...a }).catch((e) => console.error("firm send", e)));
+  // This one used the firm's last free application this month: tell the firm once, so a full link is never a surprise.
+  if (a.firm_user_id && firmLimit(firm) > 0 && used + 1 === firmLimit(firm)) ctx.waitUntil(firmFullMail(env, firm).catch((e) => console.error("firm full mail", e)));
   if (a.firm_user_id) {
     await sendMail(env, a.founder_email, `We got your application: ${a.company}`,
       `Hi ${a.founder_name.split(" ")[0]},\n\nWe got your application for ${a.company} and sent it to ${firm.name}, as you asked. Only ${firm.name} receives it. If they want to talk, they may email you to set up a call.\n\nStag Hunt`,
@@ -1810,17 +1823,34 @@ async function claimApplication(env, me, id, action) {
 // See src/firms.js. One link per member account; it works once an admin approves it.
 
 async function publicFirmLink(env, slug) {
-  const f = await env.DB.prepare("SELECT name, deal_types FROM firm_links WHERE slug = ? AND approved_at IS NOT NULL").bind(slug).first();
+  const f = await env.DB.prepare("SELECT * FROM firm_links WHERE slug = ? AND approved_at IS NOT NULL").bind(slug).first();
   if (!f) throw new HttpError(404, "not_found", "That firm link isn't active.");
-  return json({ name: f.name, slug, deal_types: f.deal_types ? f.deal_types.split(",") : [] });
+  const full = isFull(f, await firmUsed(env, f.user_id));
+  return json({ name: f.name, slug, deal_types: f.deal_types ? f.deal_types.split(",") : [], ...(full ? { full: true, reopens: reopensOn(now()) } : {}) });
+}
+// Applications a firm's link took this month (UTC), for the free plan's 25.
+async function firmUsed(env, firmUserId) {
+  return (await env.DB.prepare("SELECT COUNT(*) AS n FROM applications WHERE firm_user_id = ? AND created_at >= ?").bind(firmUserId, monthStart(now())).first()).n;
+}
+async function firmFullMail(env, firm) {
+  const owner = await env.DB.prepare("SELECT email, name FROM users WHERE id = ?").bind(firm.user_id).first();
+  if (!owner?.email) return;
+  const n = firmLimit(firm), on = reopensOn(now());
+  const text = `Your Stag Hunt firm link for ${firm.name} has taken ${n} applications this month, all your plan includes. Founders who open it now are asked to apply to all Stag Hunt members instead. It opens again on ${on}.\n\nTo take more, move to Growth: ${RP_ORIGIN}/pricing/#setup\n\nStag Hunt`;
+  await sendMail(env, owner.email, `${firm.name}: ${n} applications this month`, text,
+    emailShell(env.APP_NAME, mailTitle(`${n} applications this month`) +
+      mailPara(`Your firm link for <b>${escHtml(firm.name)}</b> has taken ${n} applications this month, all your plan includes. Founders who open it now are asked to apply to all Stag Hunt members instead. It opens again on ${escHtml(on)}.`) +
+      mailBtn(`${RP_ORIGIN}/pricing/#setup`, "See Growth")));
 }
 const firmView = (f) => f && { slug: f.slug, name: f.name, link: `${RP_ORIGIN}/f/${f.slug}`, webhook_host: f.webhook_host, approved: !!f.approved_at,
-  deal_types: f.deal_types ? f.deal_types.split(",") : [], last_sent_at: f.last_sent_at, last_status: f.last_status };
+  deal_types: f.deal_types ? f.deal_types.split(",") : [], last_sent_at: f.last_sent_at, last_status: f.last_status, limit: firmLimit(f) };
 async function getMyFirm(env, me) {
   const row = await env.DB.prepare("SELECT * FROM firm_links WHERE user_id = ?").bind(me.id).first();
   // An example of exactly what the webhook sends, so a firm can build its receiver before a real founder applies.
   const sample = { ...firmPayload({ ...SAMPLE_APP, firm_consent_at: now() }, row || { name: "Acme Ventures", slug: "acme-ventures" }, now()), test: true };
-  return json({ firm: firmView(row), sample });
+  const firm = firmView(row);
+  if (firm) { firm.used = await firmUsed(env, me.id); firm.reopens = reopensOn(now()); }
+  return json({ firm, sample });
 }
 async function saveMyFirm(request, env, me) {
   const b = await readJson(request);
@@ -1883,8 +1913,9 @@ async function sendToFirm(env, firm, app) {
 }
 async function adminFirms(env) {
   const { results } = await env.DB.prepare(`SELECT f.user_id, f.slug, f.name, f.webhook_host, f.approved_at, f.created_at, f.last_sent_at, f.last_status, u.name AS owner_name, u.email AS owner_email,
-    (SELECT COUNT(*) FROM applications a WHERE a.firm_user_id = f.user_id) AS sent FROM firm_links f LEFT JOIN users u ON u.id = f.user_id ORDER BY f.approved_at IS NOT NULL, f.created_at DESC`).all();
-  return json({ firms: results });
+    f.monthly_limit, (SELECT COUNT(*) FROM applications a WHERE a.firm_user_id = f.user_id) AS sent,
+    (SELECT COUNT(*) FROM applications a WHERE a.firm_user_id = f.user_id AND a.created_at >= ?) AS month FROM firm_links f LEFT JOIN users u ON u.id = f.user_id ORDER BY f.approved_at IS NOT NULL, f.created_at DESC`).bind(monthStart(now())).all();
+  return json({ firms: results.map((f) => ({ ...f, limit: firmLimit(f) })) });
 }
 
 // Founder calls
@@ -3429,8 +3460,10 @@ async function startInterview(request, env, ctx) {
   // On a firm's link the interviewer speaks for that firm and skips the raise-type question when the firm
   // invests in one kind only. The page passes these on; only an approved firm's own name and kinds are used.
   const slug = new URL(request.url).searchParams.get("firm");
-  const firm = slug && /^[a-z0-9-]{1,40}$/.test(slug)
-    ? await env.DB.prepare("SELECT name, deal_types FROM firm_links WHERE slug = ? AND approved_at IS NOT NULL").bind(slug).first() : null;
+  const firmRow = slug && /^[a-z0-9-]{1,40}$/.test(slug)
+    ? await env.DB.prepare("SELECT * FROM firm_links WHERE slug = ? AND approved_at IS NOT NULL").bind(slug).first() : null;
+  // A full link (its plan's applications used this month) interviews for all members, as its page says.
+  const firm = firmRow && !isFull(firmRow, await firmUsed(env, firmRow.user_id)) ? firmRow : null;
   const vars = interviewVars(firm);
   // Applying again, the interviewer gets a short
   // summary of the founder's last application, opens with "welcome back" and asks only what has changed.

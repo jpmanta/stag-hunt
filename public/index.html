@@ -585,6 +585,26 @@ html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) .hero{backgroun
 .note .sig{margin-top:22px!important;width:210px!important}
 @media (max-width:720px){.note{padding:30px 24px 28px}.note::before{inset:6px}}
 html[data-a11y-theme=dark] .note{background:rgba(255,255,255,.04)}
+
+/* Dec 17 layout: headline and film on the left; the card, Join and how to play on the right */
+.hero .wrap{align-items:start!important}
+.hero .watch{margin-top:clamp(24px,4vh,40px)}
+.hero .watch .poster{max-width:none}
+.hero .rcol{display:flex;flex-direction:column;gap:18px;min-width:0}
+.hero .join .lede{white-space:normal!important;font-size:18px!important;margin:0 0 12px!important;max-width:none;text-align:center}
+.hero .join .cta{margin-top:0!important;display:grid;grid-template-columns:1fr;gap:10px;justify-items:center}
+html body .hero .join .cta .btn.big:not(.sm):not(.danger):not(.gbtn){margin:0!important;display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:68px;padding:18px 28px;border-radius:14px!important;font:italic 500 27px/1 var(--serif)!important;letter-spacing:.01em;background-color:#2F4A37!important;color:#F7F2E7!important;box-shadow:0 14px 28px -16px rgba(34,64,44,.8),inset 0 1px 0 rgba(255,255,255,.12)!important;transition:background-color .3s ease,transform .25s ease,box-shadow .3s ease!important}
+html body .hero .join .cta .btn.big:not(.sm):not(.danger):not(.gbtn):hover,html body .hero .join .cta .btn.big:focus-visible{background-color:#263E2E!important;transform:translateY(-2px);box-shadow:0 18px 32px -16px rgba(34,64,44,.85)!important}
+.hero .join .btn.big .ar{transition:transform .25s ease}
+.hero .join .btn.big:hover .ar{transform:translateX(5px)}
+.hero .join .fine{font-size:15px;letter-spacing:.02em}
+.hero .join .kick{margin:18px 0 8px;font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--brass-ink,#7A5F2B)}
+.hero .play{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;counter-reset:pl}
+.hero .play li{counter-increment:pl;border-top:2px solid var(--brass);padding-top:10px}
+.hero .play b{display:block;font:500 19px/1.2 var(--serif);color:var(--ink)}
+.hero .play b::before{content:counter(pl) ". ";color:var(--brass-ink,#7A5F2B)}
+.hero .play span{display:block;margin-top:4px;font-size:13.5px;line-height:1.35;color:var(--ink-2)}
+@media (max-width:520px){.hero .play{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}}
 </style>
 <link rel="stylesheet" href="/quiet-help.css?v=2">
 <link rel="stylesheet" href="/cta.css?v=2"><script src="/cta.js?v=2" defer></script>
@@ -605,11 +625,10 @@ html[data-a11y-theme=dark] .note{background:rgba(255,255,255,.04)}
   <div class="wrap">
     <div>
       <h1 id="h1"><span class="l1">Too many pitches.</span> <span>Not enough signal.</span></h1>
-      <p class="lede">See what other investors put their own money into.</p>
-      <div class="cta"><a class="btn" href="/login">Join free <span class="ar" aria-hidden="true">&rarr;</span></a><span class="fine">No fees. No carry.</span></div>
       <p class="watch" id="watch"><button type="button" class="vid poster" data-film="film-how" aria-label="Watch how it works, 1 minute 14 seconds"><span class="shot"><img src="/video/how-it-works-poster.jpg?v=1" alt="" width="960" height="470"></span><span class="cap"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l8 5-8 5z"/></svg></span><span class="t">Watch how it works<small>For investors and founders</small></span><span class="dur">1:14</span></span></button></p>
     </div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg>
+    <div class="rcol">
     <figure class="deal" id="deal" aria-label="Sample deals, made up" aria-roledescription="carousel">
       <div class="top"><span class="stamp">Sample &middot; made up</span><span>Fire &middot; SAFE</span></div>
       <div class="who"><span class="logo" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34c-6 0-10-4-10-9 0-6 5-8 6-14 3 3 4 6 4 9 1-3 3-5 3-8 4 4 7 8 7 13 0 5-4 9-10 9z"/><path d="M20 34c-2 0-4-2-4-4 0-3 3-4 4-7 2 2 4 4 4 7 0 2-2 4-4 4z" class="leaf"/></svg></span><h2>Ember &amp; Flint</h2></div>
@@ -621,6 +640,18 @@ html[data-a11y-theme=dark] .note{background:rgba(255,255,255,.04)}
       </div>
       <div class="foot"><span class="sb">Shared by a member investing in this round.</span><a class="next" href="/login" hidden>See real deals: join free <span class="ar" aria-hidden="true">&rarr;</span></a><button type="button" class="nd">Next deal <span class="ar" aria-hidden="true">&rarr;</span></button></div>
     </figure>
+    <div class="join">
+      <p class="lede">See what other investors put their own money into.</p>
+      <div class="cta"><a class="btn big" href="/login"><span class="bt">Join free</span><span class="ar" aria-hidden="true">&rarr;</span></a><span class="fine">No fees. No carry.</span></div>
+      <p class="kick">How to play</p>
+      <ol class="play">
+        <li><b>Join</b><span>Free. No invite.</span></li>
+        <li><b>Share</b><span>Bring deals you invest in.</span></li>
+        <li><b>Decide</b><span>Yes or no, on your own.</span></li>
+        <li><b>Invest</b><span>Directly with the company.</span></li>
+      </ol>
+    </div>
+    </div>
   </div>
 </section>
 

@@ -2222,7 +2222,8 @@ async function viewAdmin(_, seq) {
     ${paymentsPanel(pay)}
     ${pricing}
     <div class="panel"><div class="ph"><h3>Firm links</h3></div><div class="pb stack">
-      ${fl.firms.length ? fl.firms.map((f) => `<div class="setrow"><span><b>${esc(f.name)}</b> <span class="small faint">staghunts.com/f/${esc(f.slug)} · ${esc(f.owner_name || "")} ${esc(f.owner_email || "")} · ${f.sent} sent${f.webhook_host ? " · webhook " + esc(f.webhook_host) : ""}</span></span>
+      ${fl.firms.length ? fl.firms.map((f) => `<div class="setrow"><span><b>${esc(f.name)}</b> <span class="small faint">staghunts.com/f/${esc(f.slug)} · ${esc(f.owner_name || "")} ${esc(f.owner_email || "")} · ${f.sent} sent · ${f.month} of ${f.limit || "no limit"} this month${f.webhook_host ? " · webhook " + esc(f.webhook_host) : ""}</span></span>
+        <button class="link small" type="button" data-firmlimit="${esc(f.user_id)}" data-cur="${f.monthly_limit ?? ""}">Monthly limit</button>
         <button class="link small" type="button" data-firm="${esc(f.user_id)}" data-act="${f.approved_at ? "revoke" : "approve"}">${f.approved_at ? "Turn off" : "Approve"}</button></div>`).join("")
         : '<div class="small muted">No firm links yet.</div>'}
       <div class="small faint">Approve only after checking the person really works at that firm.</div>
@@ -2246,6 +2247,11 @@ async function viewAdmin(_, seq) {
       <div class="empty" id="mnone" hidden>No one matches that search.</div>
     </div>`;
   wirePayments();
+  $$("[data-firmlimit]").forEach((b) => (b.onclick = async () => {
+    const v = prompt("Applications a month for this firm. Empty = free plan (25), 0 = no limit.", b.dataset.cur);
+    if (v === null) return;
+    try { await api(`/api/admin/firms/${b.dataset.firmlimit}/limit`, { limit: v.trim() === "" ? null : Number(v) }); toast("Limit saved"); router(); } catch (e) { toast(e.message); }
+  }));
   $$("[data-firm]").forEach((b) => (b.onclick = async () => { await api(`/api/admin/firms/${b.dataset.firm}/${b.dataset.act}`, {}); toast(b.dataset.act === "approve" ? "Approved" : "Turned off"); router(); }));
   $("#msearch").oninput = (e) => { const q = e.target.value.trim().toLowerCase(); let n = 0;
     $$(".mrow").forEach((r) => { const hit = !q || r.dataset.q.includes(q); r.hidden = !hit; n += hit; }); $("#mnone").hidden = n > 0; };
@@ -2366,7 +2372,8 @@ async function firmPanel() {
   box.innerHTML = `<div class="ph"><h3>Firm link</h3><span class="small muted">For investment firms · <a href="/pricing/">Plans</a></span></div><div class="pb stack">
     <div class="small muted">Founders apply through your own link. Those who tick the box to send it to you go straight into your CRM through a webhook, and to your inbox. Nothing else is sent: no member deals, and nothing the founder didn't type.</div>
     ${firm ? codeBox(`<b>Your firm link</b> · <span class="cstat ${firm.approved ? "on" : ""}">${firm.approved ? "Live" : "Waiting for approval"}</span>`, firm.link,
-      `<div class="small muted">${firm.approved ? "" : "We check you work at the firm, so nobody can pose as one. Usually within a day."}${firm.last_sent_at ? ` Last sent ${ago(firm.last_sent_at)}.` : ""}</div>`) : ""}
+      `<div class="small muted">${firm.approved ? "" : "We check you work at the firm, so nobody can pose as one. Usually within a day."}${firm.last_sent_at ? ` Last sent ${ago(firm.last_sent_at)}.` : ""}</div>
+      ${firm.limit > 0 ? `<div class="small${firm.used >= firm.limit ? "" : " muted"}"><b>${firm.used} of ${firm.limit}</b> applications this month${firm.limit === 25 ? " on the free plan" : ""}. ${firm.used >= firm.limit ? `Full until ${esc(firm.reopens)}: founders are asked to apply to all members instead. <a href="/pricing/#setup">Move to Growth</a> for more.` : "The count starts over on the 1st."}</div>` : ""}`) : ""}
     ${firm && firm.webhook_host ? `<div class="cbox"><div class="cbox-h"><span class="cbox-l"><b>Webhook</b> · saved and hidden${firm.last_status ? ` · last result: ${esc(firm.last_status)}` : ""}</span></div><code>https://${esc(firm.webhook_host)}/<span class="ck">${"•".repeat(10)}</span></code></div>` : ""}
     <form id="firmform" class="pgrid">
       <div><label for="fl-name">Firm name</label><input id="fl-name" name="name" maxlength="80" required value="${esc(firm ? firm.name : "")}" placeholder="Acme Ventures"></div>
