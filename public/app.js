@@ -1142,7 +1142,7 @@ function holoTilt(root) {
     el.addEventListener("pointerleave", () => ["--mx", "--my", "--rx", "--ry"].forEach((k) => el.style.removeProperty(k)));
   });
 }
-const OUTCOME = { white_stag: "White Stag ($100B+)", black_swan: "Black Swan ($10B+)", unicorn: "Unicorn ($1B+)", boar: "Boar ($100M+)", fox: "Fox ($50M+)", hare: "Hare ($10M+)", breakout: "Breakout", on_track: "On track", struggling: "Struggling", dead: "Shut down" };
+const OUTCOME = { white_stag: "White Stag ($100B+ valuation)", black_swan: "Black Swan ($10B+ valuation)", unicorn: "Unicorn ($1B+ valuation)", boar: "Boar ($100M+ valuation)", fox: "Fox ($50M+ valuation)", hare: "Hare ($10M+ valuation)", breakout: "Breakout", on_track: "On track", struggling: "Struggling", dead: "Shut down" };
 const goodOutcome = (o) => Object.hasOwn(PLAQUE, o) || o === "breakout" || o === "on_track";
 
 function huntPanel(d, pl, myInv) {
