@@ -24,8 +24,8 @@
   /* The palette, in one place. Regal: ivory paper, deep navy ink, gold accents.
      Reading help's dark and high-contrast themes swap these in a11y.css; the public pages add their warm tints at the top of home.css. */
   --bg:#F9F7F2;--panel:#FFFFFF;--sunk:#F3EFE7;--fg:#1B2233;--muted:#57596A;--faint:#6B6E79;--line:#DDD6C9;
-  --accent:#14244A;--accent-soft:#F3EDE1;--accent-fg:#FAF9F6;
-  --forest:#14244A;--oak:#B39556;--oak-dark:#7D6838;
+  --accent:#2E4A3A;--accent-soft:#F3EDE1;--accent-fg:#FAF9F6;
+  --forest:#2E4A3A;--oak:#B39556;--oak-dark:#7D6838;
   --sq:#D9D2C1;--gilt:#B39556;
   --gold:#9a7b3f;--gold-line:#b89a5e;--gold-ink:#7f6430;   /* gold-ink: gold dark enough for small labels on ivory */
   --err:#9a3324;
@@ -893,7 +893,7 @@ ol:not([class])>li{padding-left:.35em}
 .ib-tog[aria-pressed=true]{background:var(--panel);color:var(--accent);border-color:#B08D3E;box-shadow:0 0 0 1px #B08D3E inset}
 /* Same look for the other navy-filled controls: chosen filters, the app's round Share button, the yes button,
    the game's pick buttons and the accessibility panel. */
-html body .filters button.on,html body .callbar button[data-pick="yes"],html body #a11y-panel button.b.go,html body #a11y-panel .seg button[aria-pressed=true]{background:#fff!important;color:#14244A!important;border-color:#B08D3E!important;box-shadow:0 0 0 1px #B08D3E inset!important}
+html body .filters button.on,html body .callbar button[data-pick="yes"],html body #a11y-panel button.b.go,html body #a11y-panel .seg button[aria-pressed=true]{background:#fff!important;color:var(--moss,#2E4A3A)!important;border-color:#B08D3E!important;box-shadow:0 0 0 1px #B08D3E inset!important}
 .tabbar .share .ic{background:var(--panel)!important;color:var(--accent)!important;border:1px solid #B08D3E;box-shadow:0 8px 18px -8px rgba(20,36,74,.25)!important}
 
 /* Share a deal / edit deal is one continuous sheet instead of

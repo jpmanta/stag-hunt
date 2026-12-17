@@ -1385,7 +1385,7 @@ async function viewStags(_, seq) {
     .plq.fox{background:linear-gradient(150deg,#f8dcc0,#d98848 55%,#9a4618);color:#3a1806}
     .plq.boar{background:linear-gradient(150deg,#f1f2f4,#aeb3bb 55%,#6e747e);color:#1b2230}
     .plq.stag{background:linear-gradient(150deg,#f3e6c4,#c9a877 55%,#8a6a2e);color:#3a2a0e}
-    .plq.white{background:linear-gradient(150deg,#ffffff,#f3efe4 55%,#d9cfb5);color:#14244A;border:1.5px solid var(--gold-line)}
+    .plq.white{background:linear-gradient(150deg,#ffffff,#f3efe4 55%,#d9cfb5);color:#3a2a0e;border:1.5px solid var(--gold-line)}
     .plq.black{background:linear-gradient(150deg,#2a2d35,#0b0c10 60%,#000);color:#f4f4f6}
     .plq-face{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px 12px;gap:2px}
     .plq-kick{font:600 9px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;opacity:.7}
@@ -1401,7 +1401,7 @@ async function viewStags(_, seq) {
     .plq.black .plq-holo{opacity:.22}.plq.goal{opacity:.6;box-shadow:none}.plq.goal:hover{opacity:.85}
     .plq-s{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:5px 9px;border-radius:999px;vertical-align:middle;
       background:linear-gradient(110deg,var(--a),var(--b) 45%,var(--sh,#fff8) 50%,var(--b) 55%,var(--a));background-size:250% 100%;animation:plqs 6s linear infinite}
-    .plq-s.hare{--a:#ecd2bf;--b:#c98f68;color:#3b1f0e}.plq-s.fox{--a:#f3cfa9;--b:#d98848;color:#3a1806}.plq-s.boar{--a:#e6e8eb;--b:#aeb3bb;color:#1b2230}.plq-s.stag{--a:#e9d6a6;--b:#c9a877;color:#3a2a0e}.plq-s.white{--a:#ffffff;--b:#f1ebdc;color:#14244A;box-shadow:inset 0 0 0 1px var(--gold-line)}.plq-s.black{--a:#2a2d35;--b:#0b0c10;--sh:#5a5f6b;color:#f4f4f6}
+    .plq-s.hare{--a:#ecd2bf;--b:#c98f68;color:#3b1f0e}.plq-s.fox{--a:#f3cfa9;--b:#d98848;color:#3a1806}.plq-s.boar{--a:#e6e8eb;--b:#aeb3bb;color:#1b2230}.plq-s.stag{--a:#e9d6a6;--b:#c9a877;color:#3a2a0e}.plq-s.white{--a:#ffffff;--b:#f1ebdc;color:#3a2a0e;box-shadow:inset 0 0 0 1px var(--gold-line)}.plq-s.black{--a:#2a2d35;--b:#0b0c10;--sh:#5a5f6b;color:#f4f4f6}
     @keyframes plqs{to{background-position:-250% 0}}
     @media(prefers-reduced-motion:reduce){.plq{transition:none;transform:none}.plq-s{animation:none}}
     .lgrow>summary{list-style:none;cursor:pointer}.lgrow>summary::-webkit-details-marker{display:none}.lgrow[open]>summary{border-bottom-color:transparent}
@@ -1830,7 +1830,7 @@ async function viewData(_, seq) {
   const mount = () => {
     if (window.shDashStop || !document.getElementById("dash")) return;
     if (!document.querySelector('link[href^="/pricing/dash.css"]')) {
-      const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/pricing/dash.css?v=1"; document.head.appendChild(l);
+      const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/pricing/dash.css?v=2"; document.head.appendChild(l);
     }
     const sc = document.createElement("script"); sc.src = "/pricing/hunt.js?v=8"; sc.onload = () => sc.remove(); document.body.appendChild(sc);
   };
@@ -2256,7 +2256,7 @@ async function viewAdmin(_, seq) {
     </div>`;
   wirePayments();
   $$("[data-firmlimit]").forEach((b) => (b.onclick = async () => {
-    const v = prompt("Applications a month for this firm. Empty = free plan (25), 0 = no limit.", b.dataset.cur);
+    const v = await askText("Applications a month for this firm. Empty = free plan (25), 0 = no limit.", b.dataset.cur || "");
     if (v === null) return;
     try { await api(`/api/admin/firms/${b.dataset.firmlimit}/limit`, { limit: v.trim() === "" ? null : Number(v) }); toast("Limit saved"); router(); } catch (e) { toast(e.message); }
   }));
