@@ -520,8 +520,8 @@ function linkPage(url) {
   const e = String(url.searchParams.get("e") || "").slice(0, 254), t = String(url.searchParams.get("t") || "").slice(0, 100);
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><title>Signing in · Stag Hunt</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F7F2E7;color:#16233F;font:16px/1.5 Georgia,serif;text-align:center}
-button{margin-top:18px;padding:8px 2px;border:0;border-bottom:1.5px solid #9C7C3C;background:none;color:#16233F;font:italic 500 21px/1.1 Georgia,serif;cursor:pointer}</style></head>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F7F2E7;color:#2E4A3A;font:16px/1.5 Georgia,serif;text-align:center}
+button{margin-top:18px;padding:8px 2px;border:0;border-bottom:1.5px solid #9C7C3C;background:none;color:#2E4A3A;font:italic 500 21px/1.1 Georgia,serif;cursor:pointer}</style></head>
 <body><form method="post" action="/api/auth/link"><input type="hidden" name="e" value="${escHtml(e)}"><input type="hidden" name="t" value="${escHtml(t)}">
 <p>Signing you in to Stag Hunt…</p><noscript><button type="submit">Sign in</button></noscript></form>
 <script>document.forms[0].submit()</script></body></html>`;
@@ -1296,7 +1296,7 @@ async function contactUs(request, env) {
   await emailAdmins(env, `Stag Hunt contact: ${topic} from ${name}`,
     `From: ${name} <${email}>\nTopic: ${topic}\n\n${msg}\n\nReply to them at ${email}.`,
     mailKicker(`New message · ${escHtml(topic)}`) + mailTitle(escHtml(name)) + mailNote(escHtml(email)) +
-    `<tr><td align="center" style="padding:0 0 16px;font:16px/1.65 Georgia,serif;color:#2E3445;white-space:pre-wrap">${escHtml(msg)}</td></tr>` +
+    `<tr><td align="center" style="padding:0 0 16px;font:16px/1.65 Georgia,serif;color:#33382F;white-space:pre-wrap">${escHtml(msg)}</td></tr>` +
     mailBtn(`mailto:${encodeURIComponent(email)}`, "Reply"));
   return json({ ok: true });
 }
@@ -1330,7 +1330,7 @@ async function reportProblem(request, env) {
   await emailAdmins(env, `Stag Hunt ${kind.toLowerCase()}: ${path}`,
     `${msg}\n\n${facts}${email ? `\n\nReply to them at ${email}.` : "\n\nNo reply address given."}`,
     mailKicker(escHtml(kind)) + mailTitle(escHtml(who)) + mailNote(escHtml(page)) +
-    `<tr><td align="center" style="padding:0 0 16px;font:16px/1.65 Georgia,serif;color:#2E3445;white-space:pre-wrap">${escHtml(msg)}</td></tr>` +
+    `<tr><td align="center" style="padding:0 0 16px;font:16px/1.65 Georgia,serif;color:#33382F;white-space:pre-wrap">${escHtml(msg)}</td></tr>` +
     `<tr><td style="padding:0 0 16px;font:13px/1.5 Menlo,monospace;color:#6B6F7B;white-space:pre-wrap">${escHtml(facts)}</td></tr>` +
     (email ? mailBtn(`mailto:${encodeURIComponent(email)}`, "Reply") : ""));
   return json({ ok: true });
@@ -1373,8 +1373,8 @@ async function newsletterUnsubscribe(env, url, method) {
   if (/^[A-Za-z0-9_-]{43}$/.test(t)) await env.DB.prepare("UPDATE newsletter SET unsubscribed_at = COALESCE(unsubscribed_at, ?) WHERE token = ?").bind(now(), t).run();
   if (method === "POST") return json({ ok: true });              // one-click unsubscribe from the mail app
   return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsubscribed · Stag Hunt</title>
-<body style="font:17px/1.6 Georgia,serif;color:#16233F;background:#F7F2E7;max-width:520px;margin:80px auto;padding:0 20px;text-align:center">
-<h1 style="font-weight:500">You're unsubscribed</h1><p>You won't get the Stag Hunt weekly email again.</p><p><a href="/" style="color:#16233F">Back to Stag Hunt</a></p></body>`,
+<body style="font:17px/1.6 Georgia,serif;color:#2E4A3A;background:#F7F2E7;max-width:520px;margin:80px auto;padding:0 20px;text-align:center">
+<h1 style="font-weight:500">You're unsubscribed</h1><p>You won't get the Stag Hunt weekly email again.</p><p><a href="/" style="color:#2E4A3A">Back to Stag Hunt</a></p></body>`,
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 
@@ -1774,7 +1774,7 @@ async function applyFounder(request, env, ctx) {
     mailKicker("Founder application") + mailTitle(escHtml(a.company)) + mailNote(escHtml(a.founder_name + (a.sector ? " · " + a.sector : ""))) +
     mailBtn(appLink(appId), "Open the application") +
     (said?.transcript ? `<tr><td style="padding-top:26px"></td></tr>` + mailKicker(`Interview transcript${mins}`) +
-      `<tr><td align="left" style="padding:0 0 14px;font:15px/1.6 Georgia,serif;color:#2E3445;text-align:left;white-space:pre-wrap">${escHtml(said.transcript)}</td></tr>` : "")).catch(() => {});
+      `<tr><td align="left" style="padding:0 0 14px;font:15px/1.6 Georgia,serif;color:#33382F;text-align:left;white-space:pre-wrap">${escHtml(said.transcript)}</td></tr>` : "")).catch(() => {});
   return json({ ok: true });
 }
 
@@ -3054,7 +3054,7 @@ async function report(request, env, me) {
   await emailAdmins(env, `Stag Hunt: ${by} reported ${REPORT_KINDS[kind]}`,
     `${by} <${me.email}> reported ${REPORT_KINDS[kind]} by ${about?.name} <${about?.email}>.\n\nWhat it says:\n${text}\n\nWhy:\n${reason || "(no reason given)"}\n\n${link}\n\nPlease look within 24 hours: remove it if it breaks the house rules, and remove the member if needed.`,
     mailKicker("Report") + mailTitle(`${escHtml(by)} reported ${REPORT_KINDS[kind]}`) + mailNote(`Posted by ${escHtml(about?.name || "")} · ${escHtml(about?.email || "")}`) +
-    `<tr><td align="center" style="padding:0 0 16px;font:16px/1.65 Georgia,serif;color:#2E3445;white-space:pre-wrap">${escHtml(text)}</td></tr>` +
+    `<tr><td align="center" style="padding:0 0 16px;font:16px/1.65 Georgia,serif;color:#33382F;white-space:pre-wrap">${escHtml(text)}</td></tr>` +
     `<tr><td align="center" style="padding:0 0 16px;font:15px/1.6 Georgia,serif;color:#5A6072;white-space:pre-wrap">Why: ${escHtml(reason || "No reason given")}</td></tr>` +
     `<tr><td align="center" style="padding:0 0 16px;font:15px/1.6 Georgia,serif;color:#5A6072">Please look within 24 hours.</td></tr>` +
     mailBtn(link, "Open it"));
@@ -3630,14 +3630,14 @@ function json(data, status = 200, headers = {}) {
 }
 const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-// Emails: one centered card that matches the site (navy, gold hairlines, serif type)
-// The site's own palette (public/ledger.css): ivory paper, ink navy, brass lines.
-const M_INK = "#16233F", M_NAVY = "#16233F", M_MUTED = "#46506A", M_RULE = "#DACFB8", M_GOLD = "#9C7C3C";
+// Emails: one centered card that matches the site (forest, gold hairlines, serif type)
+// The site's own palette (public/ledger.css): ivory paper, forest ink, brass lines.
+const M_INK = "#2E4A3A", M_NAVY = "#2E4A3A", M_MUTED = "#5E6158", M_RULE = "#DACFB8", M_GOLD = "#9C7C3C";
 const M_PAPER = "#F1EEE6", M_TINT = "#FFFCF5", M_GOLD_LINE = "#B8975A", M_GOLD_INK = "#7A5F2B", M_FAINT = "#8A8778";
 const M_SERIF = "'Cormorant Garamond',Georgia,'Times New Roman',serif";
 const M_SANS = "Inter,-apple-system,'Helvetica Neue',Arial,sans-serif";
 const M_SERIF_TEXT = "'SH Text','Cormorant Garamond',Georgia,serif";
-const M_CARD = "#FFFDF8", M_MOSS = "#2E4A3A";
+const M_CARD = "#FFFDF8";
 
 function checkerMark(size = 16) {
   const c = size / 2;
@@ -3676,7 +3676,7 @@ const mailKicker = (t) => `<tr><td align="center" style="padding:0 0 10px;font:i
 // The title carries a short brass rule under it, like the headings on the site
 const mailTitle = (t) => `<tr><td align="center" style="padding:0 0 16px;font:500 34px/1.12 ${M_SERIF};color:${M_INK}">${t}</td></tr>
 <tr><td align="center" style="padding:0 0 24px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="64" height="2" style="width:64px;height:2px;background:${M_GOLD};font-size:0;line-height:0">&nbsp;</td></tr></table></td></tr>`;
-const mailPara = (t, pad = 14) => `<tr><td align="center" style="padding:0 0 ${pad}px;font:17px/1.6 ${M_SERIF_TEXT};color:#2E3445">${t}</td></tr>`;
+const mailPara = (t, pad = 14) => `<tr><td align="center" style="padding:0 0 ${pad}px;font:17px/1.6 ${M_SERIF_TEXT};color:#33382F">${t}</td></tr>`;
 const mailNote = (t, pad = 14) => `<tr><td align="center" style="padding:0 0 ${pad}px;font:italic 15px/1.6 ${M_SERIF_TEXT};color:${M_MUTED}">${t}</td></tr>`;
 // A code as one ledger strip of six cells split by brass hairlines
 const mailCode = (t) => `<tr><td align="center" style="padding:8px 0 24px"><table role="presentation" cellpadding="0" cellspacing="0" style="border:1px solid ${M_GOLD};border-collapse:collapse;background:${M_TINT}"><tr>${String(t).split("").map((d, i) =>
@@ -3691,7 +3691,7 @@ const mailOr = () => `<tr><td align="center" style="padding:26px 0 14px"><table 
 
 function codeEmailHtml(app, code, link) {
   return emailShell(app,
-    mailTitle(`Sign in to <em style="color:${M_MOSS}">${escHtml(app)}</em>`) +
+    mailTitle(`Sign in to <em style="color:${M_GOLD_INK}">${escHtml(app)}</em>`) +
     mailBtn(link, "Sign in") +
     mailOr() +
     mailCode(code) +
