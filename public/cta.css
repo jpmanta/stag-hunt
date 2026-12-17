@@ -29,3 +29,4 @@
  :is(.btn,.line-btn,.next,.signin,.doors a,[data-signin]) :is(.ar,.harr){transition:none!important}
  :is(.btn,.line-btn,.next,.signin,[data-signin]).press::before{animation:none}
  :is(.btn,.line-btn,.next,.signin,[data-signin]):active{transform:none}}
+:is(.btn,.line-btn,.next,.signin,[data-signin]):not(.sm):not(.danger):not(.gbtn):is(:hover,:focus-visible){text-decoration:none}

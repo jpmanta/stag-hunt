@@ -161,7 +161,7 @@ html[data-a11y-theme=contrast] .hd{--c0:#1A33C9;--c1:#9C4A00;--c2:#006246;--c3:#
 @media(max-width:600px){.hd-card{padding:16px}.hd-ctl{padding:10px 12px;gap:10px}.hd-jump{width:100%}.hd-row{grid-template-columns:7em 1fr 5.2em}.hd-fr{grid-template-columns:7.5em 1fr 3em}.hd-pf{gap:8px}}
 @media(prefers-reduced-motion:reduce){.hd *{transition:none!important}}
 /* Calmer sample. Navy and gold shades only; high contrast sets its own --c0 to --c4 and --cool above; its --s and --k shades come from the .hd rule below. */
-.hd{--c0:#14244A;--c1:#3E5079;--c2:#7D89A6;--c3:#9a7b3f;--c4:#C8B07E;--cool:#2E3F66;
+.hd{--c0:#2E4A3A;--c1:#4F6B5A;--c2:#8AA090;--c3:#9a7b3f;--c4:#C8B07E;--cool:#3F5A48;
   --s0:#14244A;--s1:#45567D;--s2:#7D89A6;--s3:#B3BBCC;
   --k0:#14244A;--k1:#14244A;--k2:#14244A;--k3:#14244A;--k4:#14244A;--k5:#14244A}
 html[data-a11y-theme=dark] .hd{--c0:#C3CDE4;--c1:#8E9DC0;--c2:#5E6C8E;--c3:#C4943A;--c4:#E0CB98;--cool:#8E9DC0;
