@@ -10,7 +10,7 @@ const css = (name) => getComputedStyle(document.documentElement).getPropertyValu
   ["S", "H", "L", "p"].forEach((k) => { const i = document.getElementById("sl-" + k); if (i) st[k] = +i.defaultValue; });
   const defaults = { ...st };
   // Carry the reader's numbers between folders (per-tab convenience only)
-  // Chapter I tells its story with the starting numbers, so it always opens on them.
+  // The Game tells its story with the starting numbers, so it always opens on them.
   if (!document.querySelector("[data-fresh]")) try { const saved = JSON.parse(sessionStorage.getItem("stag-lab") || "null"); if (saved) Object.assign(st, saved); } catch {}
   ["S", "H", "L"].forEach((k) => { st[k] = Math.round(st[k]); });
   const save = () => { try { sessionStorage.setItem("stag-lab", JSON.stringify(st)); } catch {} };
