@@ -26,3 +26,6 @@ html:root body > header > .mnav a.on{color:var(--brass,#9C7C3C)}
 @media (max-width:480px){html:root body > header > .wrap,html:root body > header > .in{column-gap:12px!important}html:root body > header .brand{white-space:nowrap}html:root body > header [data-signin] .ar,html:root body > header [data-signin] .harr{display:none!important}html:root body > header > .in > .menu{margin-left:0}}
 @media (max-width:360px){html:root body > header > .wrap,html:root body > header > .in{column-gap:10px!important;padding:0 14px!important}html:root body > header .brand{font-size:20px!important;gap:9px!important}html:root body > header .brand svg{width:22px!important;height:22px!important}html:root body > header .signin,html:root body > header [data-signin]{font-size:16px!important}}
 html:root body > header > div > nav a{text-decoration:none!important}
+html:root:root body > header > div > nav a{font:500 20px/22px var(--serif,"Cormorant Garamond",serif)!important;letter-spacing:.01em!important;transition:color .2s ease,border-color .2s ease}
+html:root:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) body > header > div > nav a{color:#2F2617!important}
+html:root:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) body > header > div > nav a:hover{color:var(--brass-ink,#7A5F2B)!important;border-bottom-color:var(--brass,#9C7C3C)!important}
