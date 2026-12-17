@@ -3637,66 +3637,62 @@ const M_PAPER = "#F1EEE6", M_TINT = "#FFFCF5", M_GOLD_LINE = "#B8975A", M_GOLD_I
 const M_SERIF = "'Cormorant Garamond',Georgia,'Times New Roman',serif";
 const M_SANS = "Inter,-apple-system,'Helvetica Neue',Arial,sans-serif";
 const M_SERIF_TEXT = "'SH Text','Cormorant Garamond',Georgia,serif";
-const M_CARD = "#FFFDF8";
+const M_CARD = "#FFFDF8", M_STRIP = "#F6F3EC", M_TEXT = "#33382F";
 
-function checkerMark(size = 16) {
-  const c = size / 2;
-  // The site's gold mark (ivory square, gold edge, two gold squares)
-  const sq = (fill) => `<td width="${c}" height="${c}" style="width:${c}px;height:${c}px;padding:0;font-size:0;line-height:0;background:${fill ? M_GOLD : M_PAPER}">&nbsp;</td>`;
-  return `<table role="presentation" cellpadding="0" cellspacing="0" style="border:1px solid ${M_GOLD};border-collapse:separate;background:${M_PAPER};padding:1.5px"><tr>${sq(1)}${sq(0)}</tr><tr>${sq(0)}${sq(1)}</tr></table>`;
+// The site's mark, as the app icon image: tables of coloured cells lose their fills in some mail clients.
+function checkerMark(size = 44) {
+  return `<img src="https://staghunts.com/icon-192.png" width="${size}" height="${size}" alt="" style="display:block;width:${size}px;height:${size}px;border:0;border-radius:${Math.round(size / 5)}px">`;
 }
 
-function emailShell(app, inner, preheader = "") {
+// Laid out like the homepage card: paper page, rounded ivory card with a brass edge, a kicker between
+// hairlines, a large serif title, and a paper strip along the bottom for the small print.
+function emailShell(app, inner, preheader = "", footnote = "") {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light">
 <link href="https://staghunts.com/fonts/web.css?v=1" rel="stylesheet">
-<style>:root{color-scheme:light only}a{color:${M_NAVY}}</style></head>
-<body style="margin:0;padding:0;background:${M_PAPER};font-family:Georgia,'Times New Roman',serif;color:${M_INK}">
+<style>:root{color-scheme:light only}a{color:${M_INK}}</style></head>
+<body bgcolor="${M_PAPER}" style="margin:0;padding:0;background-color:${M_PAPER};font-family:Georgia,'Times New Roman',serif;color:${M_INK}">
 ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${M_PAPER}">${escHtml(preheader)}</div>` : ""}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${M_PAPER}"><tr><td align="center" style="padding:44px 14px 36px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:500px">
-<tr><td align="center" style="padding-bottom:22px">
-  <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-    <td style="padding-right:12px;vertical-align:middle">${checkerMark(20)}</td>
-    <td style="vertical-align:middle;font:600 16px/1 ${M_SERIF};letter-spacing:.24em;text-transform:uppercase;color:${M_INK}">${escHtml(app)}</td>
-  </tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${M_PAPER}" style="background-color:${M_PAPER}"><tr><td align="center" style="padding:40px 14px 32px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${M_CARD}" style="max-width:480px;background-color:${M_CARD};border:1px solid ${M_GOLD};border-radius:16px;border-collapse:separate">
+<tr><td align="center" style="padding:36px 30px 8px">
+  <table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center">${checkerMark()}</td></tr></table>
 </td></tr>
-<tr><td style="background:${M_INK};height:4px;font-size:0;line-height:0">&nbsp;</td></tr>
-<tr><td style="background:${M_CARD};border:1px solid ${M_GOLD};border-top:0;padding:5px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-<td align="center" style="border:1px solid ${M_RULE};padding:40px 30px 36px;text-align:center">
+<tr><td align="center" style="padding:22px 30px 34px;text-align:center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-${inner}</table></td></tr></table></td></tr>
-<tr><td align="center" style="padding-top:22px;font:italic 14px/1.6 ${M_SERIF};color:${M_MUTED}"><a href="https://staghunts.com" style="color:${M_GOLD_INK};text-decoration:none">staghunts.com</a></td></tr>
-</table></td></tr></table></body></html>`;
+${inner}</table></td></tr>
+${footnote ? `<tr><td align="center" bgcolor="${M_STRIP}" style="background-color:${M_STRIP};border-top:1px solid ${M_RULE};border-radius:0 0 16px 16px;padding:18px 30px;font:italic 15px/1.55 ${M_SERIF_TEXT};color:${M_MUTED};text-align:center">${footnote}</td></tr>` : ""}
+</table>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding-top:20px;font:italic 15px/1.5 ${M_SERIF};color:${M_MUTED}"><a href="https://staghunts.com" style="color:${M_GOLD_INK};text-decoration:none">staghunts.com</a></td></tr></table>
+</td></tr></table></body></html>`;
 }
 
 // Building blocks. Every line is centered.
-const mailKicker = (t) => `<tr><td align="center" style="padding:0 0 10px;font:italic 18px/1.4 ${M_SERIF};color:${M_MUTED}">${t}</td></tr>`;
-// The title carries a short brass rule under it, like the headings on the site
-const mailTitle = (t) => `<tr><td align="center" style="padding:0 0 16px;font:500 34px/1.12 ${M_SERIF};color:${M_INK}">${t}</td></tr>
-<tr><td align="center" style="padding:0 0 24px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="64" height="2" style="width:64px;height:2px;background:${M_GOLD};font-size:0;line-height:0">&nbsp;</td></tr></table></td></tr>`;
-const mailPara = (t, pad = 14) => `<tr><td align="center" style="padding:0 0 ${pad}px;font:17px/1.6 ${M_SERIF_TEXT};color:#33382F">${t}</td></tr>`;
-const mailNote = (t, pad = 14) => `<tr><td align="center" style="padding:0 0 ${pad}px;font:italic 15px/1.6 ${M_SERIF_TEXT};color:${M_MUTED}">${t}</td></tr>`;
-// A code as one ledger strip of six cells split by brass hairlines
-const mailCode = (t) => `<tr><td align="center" style="padding:8px 0 24px"><table role="presentation" cellpadding="0" cellspacing="0" style="border:1px solid ${M_GOLD};border-collapse:collapse;background:${M_TINT}"><tr>${String(t).split("").map((d, i) =>
-  `<td align="center" valign="middle" width="46" height="60" style="width:46px;height:60px;${i ? `border-left:1px solid ${M_RULE};` : ""}font:600 28px/60px ${M_SANS};color:${M_NAVY};font-variant-numeric:lining-nums tabular-nums">${d}</td>`).join("")}</tr></table></td></tr>`;
-// The site's form buttons: italic serif in a fine brass frame on field paper, with a brass arrow
-const openBtn = (href, label) => `<a href="${href}" style="display:inline-block;background:${M_TINT};color:${M_NAVY};text-decoration:none;font:italic 500 21px/1 ${M_SERIF};border:1px solid ${M_GOLD};padding:15px 34px">${escHtml(label)}&nbsp;&nbsp;<span style="color:${M_GOLD};font-style:normal">&rarr;</span></a>`;
-const mailBtn = (href, label) => `<tr><td align="center" style="padding:4px 0 4px">${openBtn(href, label)}</td></tr>`;
-const mailOr = () => `<tr><td align="center" style="padding:26px 0 14px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
-<td width="48" style="width:48px;border-top:1px solid ${M_RULE};font-size:0;line-height:0">&nbsp;</td>
-<td style="padding:0 12px;font:italic 15px/1 ${M_SERIF};color:${M_MUTED};white-space:nowrap">or type this code</td>
-<td width="48" style="width:48px;border-top:1px solid ${M_RULE};font-size:0;line-height:0">&nbsp;</td></tr></table></td></tr>`;
+// Small capitals between two brass hairlines, like "For investors" on the homepage
+const mailKicker = (t) => `<tr><td align="center" style="padding:0 0 12px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td width="36" style="width:36px;border-top:1px solid ${M_GOLD_LINE};font-size:0;line-height:0">&nbsp;</td>
+<td style="padding:0 12px;font:600 12px/1 ${M_SANS};letter-spacing:.22em;text-transform:uppercase;color:${M_GOLD_INK};white-space:nowrap">${t}</td>
+<td width="36" style="width:36px;border-top:1px solid ${M_GOLD_LINE};font-size:0;line-height:0">&nbsp;</td></tr></table></td></tr>`;
+const mailTitle = (t) => `<tr><td align="center" style="padding:0 0 22px;font:500 38px/1.1 ${M_SERIF};color:${M_INK}">${t}</td></tr>`;
+const mailPara = (t, pad = 14) => `<tr><td align="center" style="padding:0 0 ${pad}px;font:18px/1.55 ${M_SERIF_TEXT};color:${M_TEXT}">${t}</td></tr>`;
+const mailNote = (t, pad = 14) => `<tr><td align="center" style="padding:0 0 ${pad}px;font:italic 16px/1.55 ${M_SERIF_TEXT};color:${M_MUTED}">${t}</td></tr>`;
+// A code as six rounded tiles with a brass edge, as on the site's code boxes
+const mailCode = (t) => `<tr><td align="center" style="padding:4px 0 6px"><table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:separate"><tr>${String(t).split("").map((d) =>
+  `<td align="center" valign="middle" width="44" height="58" bgcolor="${M_TINT}" style="width:44px;height:58px;border:1px solid ${M_GOLD_LINE};border-radius:10px;background-color:${M_TINT};font:600 27px/58px ${M_SANS};color:${M_INK};font-variant-numeric:lining-nums tabular-nums">${d}</td>`).join(`<td width="7" style="width:7px;font-size:0;line-height:0">&nbsp;</td>`)}</tr></table></td></tr>`;
+// The site's buttons: italic serif with a brass underline and a brass arrow
+const openBtn = (href, label) => `<a href="${href}" style="display:inline-block;color:${M_INK};text-decoration:none;font:italic 500 25px/1.1 ${M_SERIF};border-bottom:1.5px solid ${M_GOLD};padding:6px 4px 7px">${escHtml(label)}&nbsp;<span style="color:${M_GOLD};font-style:normal">&rarr;</span></a>`;
+const mailBtn = (href, label) => `<tr><td align="center" style="padding:2px 0 6px">${openBtn(href, label)}</td></tr>`;
+const mailOr = (t = "or type this code") => `<tr><td align="center" style="padding:24px 0 12px;font:italic 16px/1 ${M_SERIF};color:${M_MUTED}">${t}</td></tr>`;
 
 function codeEmailHtml(app, code, link) {
   return emailShell(app,
-    mailTitle(`Sign in to <em style="color:${M_GOLD_INK}">${escHtml(app)}</em>`) +
-    mailBtn(link, "Sign in") +
+    mailKicker("Sign in") +
+    mailTitle(escHtml(app)) +
+    mailBtn(link, "Enter the hunt") +
     mailOr() +
-    mailCode(code) +
-    mailNote("The link and code work once, for 10 minutes. Didn't ask for this? You can ignore this email.", 0),
-    `Your code is ${code}. It works once, for 10 minutes.`);
+    mailCode(code),
+    `Your code is ${code}. It works once, for 10 minutes.`,
+    "The link and code work once, for 10 minutes. Didn't ask for this? You can ignore this email.");
 }
 function backupHtml(app, date) {
   const month = new Date(date + "T12:00:00Z").toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
