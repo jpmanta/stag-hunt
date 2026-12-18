@@ -1380,7 +1380,7 @@ async function viewStags(_, seq) {
     .slaward-y{font:500 20px var(--serif);margin-bottom:6px}.slaward{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}
     .sltrophy{color:var(--gold);font-size:20px;line-height:1.2;width:20px;text-align:center}.slaward-name{font:600 11px/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink)}
     .plqs{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;perspective:800px}
-    .plq{position:relative;width:142px;aspect-ratio:4/5;border-radius:14px;overflow:hidden;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out;box-shadow:0 10px 24px -12px rgba(20,36,74,.45)}
+    .plq{position:relative;width:142px;aspect-ratio:4/5;border-radius:14px;overflow:hidden;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out;box-shadow:0 10px 24px -12px rgba(46,74,58,.45)}
     .plq.hare{background:linear-gradient(150deg,#f4e1d2,#c98f68 55%,#8a5232);color:#3b1f0e}
     .plq.fox{background:linear-gradient(150deg,#f8dcc0,#d98848 55%,#9a4618);color:#3a1806}
     .plq.boar{background:linear-gradient(150deg,#f1f2f4,#aeb3bb 55%,#6e747e);color:#1b2230}
@@ -1830,7 +1830,7 @@ async function viewData(_, seq) {
   const mount = () => {
     if (window.shDashStop || !document.getElementById("dash")) return;
     if (!document.querySelector('link[href^="/pricing/dash.css"]')) {
-      const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/pricing/dash.css?v=2"; document.head.appendChild(l);
+      const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/pricing/dash.css?v=3"; document.head.appendChild(l);
     }
     const sc = document.createElement("script"); sc.src = "/pricing/hunt.js?v=8"; sc.onload = () => sc.remove(); document.body.appendChild(sc);
   };

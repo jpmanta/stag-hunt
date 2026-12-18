@@ -23,7 +23,7 @@
 :root{
   /* The palette, in one place. Regal: ivory paper, deep navy ink, gold accents.
      Reading help's dark and high-contrast themes swap these in a11y.css; the public pages add their warm tints at the top of home.css. */
-  --bg:#F9F7F2;--panel:#FFFFFF;--sunk:#F3EFE7;--fg:#1B2233;--muted:#57596A;--faint:#6B6E79;--line:#DDD6C9;
+  --bg:#F9F7F2;--panel:#FFFFFF;--sunk:#F3EFE7;--fg:#1C2E24;--muted:#57596A;--faint:#6B6E79;--line:#DDD6C9;
   --accent:#2E4A3A;--accent-soft:#F3EDE1;--accent-fg:#FAF9F6;
   --forest:#2E4A3A;--oak:#B39556;--oak-dark:#7D6838;
   --sq:#D9D2C1;--gilt:#B39556;
@@ -292,7 +292,7 @@ input[type=range]{border:0!important;box-shadow:none!important;background:none}
 /* home stats: one clean strip */
 
 /* membership terms */
-.terms-overlay{position:fixed;inset:0;z-index:100;background:rgba(20,36,74,.38);backdrop-filter:blur(3px);display:grid;place-items:center;padding:20px;overflow:auto}
+.terms-overlay{position:fixed;inset:0;z-index:100;background:rgba(46,74,58,.38);backdrop-filter:blur(3px);display:grid;place-items:center;padding:20px;overflow:auto}
 .terms-card{background:var(--panel);border-radius:14px;max-width:560px;width:100%;padding:30px 30px 26px;box-shadow:0 30px 60px -20px rgba(30,25,10,.45)}
 .terms-card h2{font-size:32px;margin:10px 0 8px}
 .terms-card .check{margin-top:18px;font-size:15px;color:var(--fg)}
@@ -344,7 +344,7 @@ input[type=range]{border:0!important;box-shadow:none!important;background:none}
   .topbar{padding-top:calc(12px + env(safe-area-inset-top));justify-content:center}
   .mainwrap{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   .side{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(80px + env(safe-area-inset-bottom))}
-  .app.menu .mainwrap::before{content:"";position:fixed;inset:0;z-index:28;background:rgba(20,36,74,.32)}
+  .app.menu .mainwrap::before{content:"";position:fixed;inset:0;z-index:28;background:rgba(46,74,58,.32)}
   .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:35;
     background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);
     padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
@@ -352,7 +352,7 @@ input[type=range]{border:0!important;box-shadow:none!important;background:none}
     font:500 10.5px/1 var(--sans);color:var(--muted);text-decoration:none;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .tabbar svg{width:23px;height:23px}
   .tabbar .on{color:var(--forest)}
-  .tabbar .share .ic{width:48px;height:48px;margin-top:-22px;border-radius:50%;background:var(--forest);color:var(--panel);display:grid;place-items:center;box-shadow:0 8px 18px -8px rgba(20,36,74,.7);border:3px solid var(--bg)}
+  .tabbar .share .ic{width:48px;height:48px;margin-top:-22px;border-radius:50%;background:var(--forest);color:var(--panel);display:grid;place-items:center;box-shadow:0 8px 18px -8px rgba(46,74,58,.7);border:3px solid var(--bg)}
   .tabbar .share .ic svg{width:22px;height:22px}
   .toast{left:16px;right:16px;max-width:none;bottom:calc(84px + env(safe-area-inset-bottom))}
   /* stop iOS zooming into fields */
@@ -687,7 +687,7 @@ ol:not([class])>li{padding-left:.35em}
 .callbar{display:none}
 @media(max-width:860px){
   .callbar{display:flex;align-items:center;gap:8px;position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:34;
-    padding:8px 8px 8px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px -12px rgba(20,36,74,.35);
+    padding:8px 8px 8px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px -12px rgba(46,74,58,.35);
     transition:transform .25s ease,opacity .25s ease}
   .callbar span{flex:1;font:500 16px/1.2 var(--serif)}
   .callbar button{min-width:64px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font:600 14px/1 var(--sans);color:var(--fg);cursor:pointer}
@@ -715,8 +715,8 @@ ol:not([class])>li{padding-left:.35em}
 
 /* The phone app behaves like an app */
 /* Our own "are you sure" sheet (replaces the built-in pop-ups, which don't show inside the iPhone app) */
-.sheetwrap{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(20,36,74,.32);animation:sheetfade .15s ease}
-.sheet{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 20px 18px;box-shadow:0 24px 60px -20px rgba(20,36,74,.45)}
+.sheetwrap{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(46,74,58,.32);animation:sheetfade .15s ease}
+.sheet{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 20px 18px;box-shadow:0 24px 60px -20px rgba(46,74,58,.45)}
 .sheet p{color:var(--fg);font:400 17px/1.5 var(--sans);margin:0}
 .sheet-in{width:100%;margin-top:14px}
 .sheet-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
@@ -732,7 +732,7 @@ ol:not([class])>li{padding-left:.35em}
   .side{inset:auto 0 0 0;width:auto;height:auto;max-height:82vh;overflow-y:auto;transform:translateY(105%);transition:transform .22s ease;
     border-right:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;z-index:33;
     padding:10px 14px calc(84px + env(safe-area-inset-bottom))}
-  .app.menu .side{transform:none;box-shadow:0 -18px 50px -20px rgba(20,36,74,.4)}
+  .app.menu .side{transform:none;box-shadow:0 -18px 50px -20px rgba(46,74,58,.4)}
   .side::after{display:none}
   .side::before{content:"";width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 8px;flex:none}
   .side .brand,.nav .sep,.nav a[href="#/deals"],.nav a[href="#/deals/new"],.nav a[href="#/inbound"],.nav a[href="#/hunts"]{display:none}
@@ -895,8 +895,8 @@ ol:not([class])>li{padding-left:.35em}
    page and in the member app, is white with navy serif text, a thin gold border,
    rounded corners and a soft lift on hover. Outline (ghost) and danger buttons keep their own look.
    :not(#_) raises specificity above the older page rules in home.css. */
-.btn:not(.ghost):not(.danger):not(.gbtn):not(#_){border-radius:10px!important;outline:none!important;font:500 19px/1.2 var(--serif)!important;letter-spacing:0!important;word-spacing:normal!important;text-transform:none!important;background:var(--panel)!important;color:var(--accent)!important;border:1px solid #B08D3E!important;box-shadow:0 1px 2px rgba(20,36,74,.06)!important;padding:14px 28px;transition:transform .25s,box-shadow .25s}
-.btn:not(.ghost):not(.danger):not(.gbtn):not(#_):hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,36,74,.10)!important}
+.btn:not(.ghost):not(.danger):not(.gbtn):not(#_){border-radius:10px!important;outline:none!important;font:500 19px/1.2 var(--serif)!important;letter-spacing:0!important;word-spacing:normal!important;text-transform:none!important;background:var(--panel)!important;color:var(--accent)!important;border:1px solid #B08D3E!important;box-shadow:0 1px 2px rgba(46,74,58,.06)!important;padding:14px 28px;transition:transform .25s,box-shadow .25s}
+.btn:not(.ghost):not(.danger):not(.gbtn):not(#_):hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(46,74,58,.10)!important}
 .btn:not(.ghost):not(.danger):not(.gbtn):not(#_):disabled{opacity:.55;transform:none}
 .btn.sm:not(.ghost):not(.danger):not(.gbtn):not(#_){font-size:16px!important;padding:9px 18px;border-radius:8px!important}
 .btn:not(.ghost):not(.danger):not(.gbtn):not(#_)::after,.btn:not(.ghost):not(.danger):not(.gbtn):not(#_)::before{display:none!important}
@@ -904,13 +904,13 @@ ol:not([class])>li{padding-left:.35em}
 /* Same look for the other navy-filled controls: chosen filters, the app's round Share button, the yes button,
    the game's pick buttons and the accessibility panel. */
 html body .filters button.on,html body .callbar button[data-pick="yes"],html body #a11y-panel button.b.go,html body #a11y-panel .seg button[aria-pressed=true]{background:#fff!important;color:var(--moss,#2E4A3A)!important;border-color:#B08D3E!important;box-shadow:0 0 0 1px #B08D3E inset!important}
-.tabbar .share .ic{background:var(--panel)!important;color:var(--accent)!important;border:1px solid #B08D3E;box-shadow:0 8px 18px -8px rgba(20,36,74,.25)!important}
+.tabbar .share .ic{background:var(--panel)!important;color:var(--accent)!important;border:1px solid #B08D3E;box-shadow:0 8px 18px -8px rgba(46,74,58,.25)!important}
 
 /* Share a deal / edit deal is one continuous sheet instead of
    separate boxes. One white page with a thin gold inner frame; each part opens with a centered serif title between
    two gold hairlines; parts are divided by a gold hairline that fades at both ends. Scoped to #dealform. Colours come
    from the palette variables so Reading help themes still work. */
-#dealform{position:relative;max-width:780px!important;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 48px 44px;box-shadow:0 1px 2px rgba(20,36,74,.04),0 24px 48px -32px rgba(20,36,74,.22)}
+#dealform{position:relative;max-width:780px!important;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 48px 44px;box-shadow:0 1px 2px rgba(46,74,58,.04),0 24px 48px -32px rgba(46,74,58,.22)}
 #dealform::before{content:"";position:absolute;inset:7px;border:1px solid color-mix(in srgb,var(--gold-line) 55%,transparent);border-radius:9px;pointer-events:none}
 #dealform.stack-lg>*+*{margin-top:0}
 #dealform>.notice{margin:26px 0 0}
@@ -965,7 +965,7 @@ html body .filters button.on,html body .callbar button[data-pick="yes"],html bod
 .callbox ul{padding-left:18px}
 /* The call box uses the gold-line look of the homepage and the founder page: plain-case serif buttons, white with a gold border. */
 #view .callbox .btn:not(#_){border-radius:10px!important;border:1px solid #B08D3E!important;background:var(--panel)!important;color:var(--accent)!important;font:500 17px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;padding:10px 18px!important;box-shadow:none!important;transition:transform .15s,box-shadow .15s}
-#view .callbox .btn:not(#_):hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(20,36,74,.10)!important}
+#view .callbox .btn:not(#_):hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(46,74,58,.10)!important}
 .callbox .link{background:none;border:0;border-bottom:1px solid #B08D3E;padding:1px 0;font:400 15px/1.3 var(--serif);color:var(--muted);text-decoration:none;cursor:pointer}
 .callbox .link:hover{color:var(--accent)}
 #view .callbox .slot:not(#_){border-radius:10px!important;border-color:#B08D3E!important;font-family:var(--serif)!important;font-size:16px!important}
@@ -986,7 +986,7 @@ body.learnpage main .cform :is(input:not([type=checkbox]),select,textarea):not(#
 body.learnpage main .cform select:not(#_){appearance:none;-webkit-appearance:none;padding-right:40px!important;cursor:pointer;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23B08D3E' stroke-width='1.6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 16px center!important}
 body.learnpage main:is(.applypage,.contactpage) .btn:not(.sm):not(#_){border-radius:10px!important;border:1px solid #B08D3E!important;background:var(--panel)!important;color:var(--accent)!important;font:500 19px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;padding:15px 26px!important;box-shadow:none!important;transition:transform .15s,box-shadow .15s}
-body.learnpage main:is(.applypage,.contactpage) .btn:not(.sm):not(#_):hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,36,74,.10)!important}
+body.learnpage main:is(.applypage,.contactpage) .btn:not(.sm):not(#_):hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(46,74,58,.10)!important}
 /* The time picker in the call box: days, then times, then the picked times. Gold-line look. */
 .picker{margin:6px 0 4px}
 .pk-days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
@@ -1018,7 +1018,7 @@ body.learnpage main:is(.applypage,.contactpage) .btn:not(.sm):not(#_):hover{tran
 /* Every button in the members' app in the gold-line look (no navy, no all-capitals): white, rounded, a thin gold line, serif, plain case. Danger buttons keep their red. */
 #app .btn:not(.danger):not(.rec-stop):not(#_):not(#__){border-radius:10px!important;border:1px solid #B08D3E!important;background:var(--panel)!important;color:var(--accent)!important;font:500 17px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;padding:11px 20px!important;box-shadow:none!important;transition:transform .15s,box-shadow .15s,background .15s}
 #app .btn.sm:not(.danger):not(.rec-stop):not(#_):not(#__){font-size:16px!important;padding:8px 16px!important}
-#app .btn:not(.danger):not(.rec-stop):not(#_):not(#__):hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(20,36,74,.10)!important;background:color-mix(in srgb,#B08D3E 6%,var(--panel))!important}
+#app .btn:not(.danger):not(.rec-stop):not(#_):not(#__):hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(46,74,58,.10)!important;background:color-mix(in srgb,#B08D3E 6%,var(--panel))!important}
 #app .btn:not(.danger):not(.rec-stop):not(#_):not(#__):disabled{opacity:.5;transform:none}
 #app .btn.danger:not(#_):not(#__){border-radius:10px!important;font:500 16px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important}
 /* Typeset lines (no lone word at the end of a paragraph, balanced headings),
@@ -1040,7 +1040,7 @@ h1,h2,h3{text-wrap:balance}
 /* The math behind it: one card per equation */
 .mcards{display:grid!important;gap:20px;margin:32px auto 8px!important;max-width:720px!important;text-align:center!important}
 .mcard{background:var(--panel)!important;border:1px solid var(--line);border-radius:12px;padding:30px clamp(20px,4vw,44px) 28px!important}
-.mcards .mcard .mk{font:600 12.5px/1 var(--sans)!important;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)!important;margin:0 0 16px!important}
+.mcards .mcard .mk{font:600 12.5px/1 var(--sans)!important;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink)!important;margin:0 0 16px!important}
 .mcards .mcard .mbig{font:400 clamp(44px,7vw,64px)/1 var(--serif)!important;color:var(--accent)!important;margin:0!important;display:flex!important;justify-content:center;align-items:baseline;gap:18px;font-variant-numeric:lining-nums}
 .mcard .mbig b{font-weight:500}.mcard .mbig .g{color:var(--gold)}
 .mcards .mcard .mto{font:400 22px/1 var(--serif)!important;color:var(--faint)!important}
@@ -1074,8 +1074,8 @@ input[type=range]:not(#_){-webkit-appearance:none;appearance:none;width:100%;hei
 input[type=range]:not(#_)::-webkit-slider-runnable-track{height:4px;border-radius:99px;background:linear-gradient(90deg,var(--gold) var(--p,50%),var(--sq) var(--p,50%))}
 input[type=range]:not(#_)::-moz-range-track{height:4px;border-radius:99px;background:var(--sq)}
 input[type=range]:not(#_)::-moz-range-progress{height:4px;border-radius:99px;background:var(--gold)}
-input[type=range]:not(#_)::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--panel);border:2px solid var(--gold);box-shadow:0 2px 6px rgba(20,36,74,.18);transition:transform .15s,box-shadow .15s}
-input[type=range]:not(#_)::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--panel);border:2px solid var(--gold);box-shadow:0 2px 6px rgba(20,36,74,.18)}
+input[type=range]:not(#_)::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--panel);border:2px solid var(--gold);box-shadow:0 2px 6px rgba(46,74,58,.18);transition:transform .15s,box-shadow .15s}
+input[type=range]:not(#_)::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--panel);border:2px solid var(--gold);box-shadow:0 2px 6px rgba(46,74,58,.18)}
 input[type=range]:not(#_):hover::-webkit-slider-thumb{transform:scale(1.08)}
 input[type=range]:not(#_):focus{outline:none}
 input[type=range]:not(#_):focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(184,154,94,.28)}
@@ -1107,7 +1107,7 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:1;wid
 #view details.slhow>summary{display:flex}
 
 /* Panels: rounder, with a faint lift, like the deal sheet */
-#view .panel:not(#_){border-radius:12px;box-shadow:0 1px 2px rgba(20,36,74,.035),0 10px 28px -22px rgba(20,36,74,.18)}
+#view .panel:not(#_){border-radius:12px;box-shadow:0 1px 2px rgba(46,74,58,.035),0 10px 28px -22px rgba(46,74,58,.18)}
 
 /* Labels on deals and members: quiet rounded tags in plain case, a gold hairline, not grey capitals */
 .pill:not(#_){font:500 12px/1 var(--sans);letter-spacing:.01em;text-transform:none;padding:5px 10px;border:1px solid color-mix(in srgb,var(--gold-line) 42%,transparent);
@@ -1133,14 +1133,14 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:1;wid
 .notice:not(#_){background:color-mix(in srgb,var(--gold-line) 8%,var(--panel));border:1px solid color-mix(in srgb,var(--gold-line) 38%,transparent);border-radius:12px;padding:15px 18px;color:var(--fg)}
 
 /* Little messages that pop up in the corner: ivory with a gold line, not a navy box */
-.toast:not(#_){background:var(--panel);color:var(--accent);border:1px solid var(--gold-line);border-radius:12px;padding:14px 18px;font:500 14.5px/1.45 var(--sans);box-shadow:0 18px 40px -14px rgba(20,36,74,.30),0 2px 6px rgba(20,36,74,.06)}
+.toast:not(#_){background:var(--panel);color:var(--accent);border:1px solid var(--gold-line);border-radius:12px;padding:14px 18px;font:500 14.5px/1.45 var(--sans);box-shadow:0 18px 40px -14px rgba(46,74,58,.30),0 2px 6px rgba(46,74,58,.06)}
 /* "Are you sure?" sheets: the question in the serif */
 .sheet p:not(#_){font:400 20px/1.4 var(--serif);color:var(--accent);text-align:center;text-wrap:balance}
 .sheet:not(#_){border-color:color-mix(in srgb,var(--gold-line) 55%,transparent)}
 /* Pricing's data table: no grey band behind its column names either */
 .hd-tab th:not(#_){background:transparent}
 /* The deal's key terms: one rounded card, small gold labels, the numbers in the serif */
-.facts:not(#_){border-radius:12px;box-shadow:0 1px 2px rgba(20,36,74,.035),0 10px 28px -22px rgba(20,36,74,.18)}
+.facts:not(#_){border-radius:12px;box-shadow:0 1px 2px rgba(46,74,58,.035),0 10px 28px -22px rgba(46,74,58,.18)}
 .facts div:not(#_){padding:14px 18px 15px}
 .facts dt:not(#_){font:600 10.5px/1.3 var(--sans);letter-spacing:.1em;color:var(--gold-ink)}
 .facts dd:not(#_){margin-top:6px;font:500 20px/1.2 var(--serif);color:var(--accent);font-variant-numeric:lining-nums}
@@ -1151,7 +1151,7 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:1;wid
 /* The sheet's two buttons sit outside the app's frame, so they take the gold-line look here: Cancel quiet, the answer framed in gold */
 .sheet .btn:not(#_):not(#__){border-radius:10px!important;border:1px solid #B08D3E!important;background:var(--panel)!important;color:var(--accent)!important;font:500 18px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;padding:12px 18px!important;box-shadow:none!important;transition:transform .15s,box-shadow .15s}
 .sheet .btn.ghost:not(#_):not(#__){border-color:var(--line-strong)!important;color:var(--muted)!important}
-.sheet .btn:not(#_):not(#__):hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(20,36,74,.10)!important}
+.sheet .btn:not(#_):not(#__):hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(46,74,58,.10)!important}
 .sheet .btn.ghost:not(#_):not(#__):hover{border-color:var(--gold-line)!important;color:var(--accent)!important}
 /* The Reset button under the sliders on the Learn pages, in the gold-line look */
 body.learnpage .tool .btn.ghost:not(#_):not(#__){border-radius:10px!important;border:1px solid var(--line-strong)!important;background:var(--panel)!important;color:var(--muted)!important;font:500 16px/1.2 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;padding:7px 16px!important;box-shadow:none!important;transition:border-color .15s,color .15s,transform .15s}

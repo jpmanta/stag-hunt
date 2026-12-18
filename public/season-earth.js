@@ -60,8 +60,8 @@
        until the sun is about up, then cream, and the pictures flip with it so they always stand out. */
     var day = t >= 0.5;
     svg.style.setProperty("--face", day ? mix("#EFE3C6", "#FAF6EC", (t - 0.5) / 0.5) : mix("#1C2E24", "#35503F", t / 0.5));
-    svg.style.setProperty("--ic", day ? "#14244A" : "#D8BE86");
-    svg.style.setProperty("--ic-w", day ? "#14244A" : "#FAF9F6");
+    svg.style.setProperty("--ic", day ? "#2E4A3A" : "#D8BE86");
+    svg.style.setProperty("--ic-w", day ? "#2E4A3A" : "#FAF9F6");
     svg.style.setProperty("--hand", day ? "#9A7B3F" : "#D8BE86");
     svg.style.setProperty("--stars", (0.6 * (1 - Math.min(1, t / 0.5))).toFixed(2));
   };
