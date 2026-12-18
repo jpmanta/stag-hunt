@@ -2636,7 +2636,7 @@ function showStatement(canClose = false) {
         <h2 id="st-h">Who are you?</h2>
         <p class="stlead">Three quick screens and you're in. Members see your name next to the deals you bring and the calls you make.</p>
         <label for="st-name">Your name</label><input id="st-name" name="name" required maxlength="80" autocomplete="name" value="${esc(me.name && !me.email.startsWith(me.name + "@") ? me.name : "")}">
-        <label for="st-tier">Largest check you'd write <span class="faint">(optional)</span></label><input id="st-tier" name="tier" inputmode="decimal" maxlength="20" placeholder="Any amount, like 25,000" value="${me.tier ? esc(String(me.tier)) : ""}">
+        <label for="st-tier">Largest check you'd put into one company <span class="faint">(optional)</span></label><input id="st-tier" name="tier" inputmode="decimal" maxlength="20" placeholder="Any amount, like 25,000" value="${me.tier ? esc(String(me.tier)) : ""}">
         <div class="hint">You'll see deals that take a check this size or smaller. Leave it empty to see every check size.</div>
         <button class="btn block" type="submit">Continue</button>
         <button class="link small stclose st-out" type="button">Sign out</button>
@@ -2710,7 +2710,9 @@ function showStatement(canClose = false) {
           <button class="btn block" type="button" id="st-enter">Enter Stag Hunt</button>`;
         card.classList.add("wide");
         show(done);
-        done.querySelector("#st-enter").onclick = () => { o.remove(); resolve(true); };
+        const enter = done.querySelector("#st-enter");
+        wireWalkthrough(done, enter);
+        enter.onclick = () => { o.remove(); resolve(true); };
       });
     };
   });
@@ -2718,11 +2720,28 @@ function showStatement(canClose = false) {
 // One quiet empty state everywhere: a short serif line, one sentence, at most one next step.
 // The members' walkthrough, shown once on the "You're in" screen. Help links to it after that.
 const WT = "/learn/how-it-works/walkthrough-investors", WT_V = "dec17v";
-const walkthroughVideo = () => `<div class="wtvid"><video controls preload="metadata" playsinline poster="${WT}.jpg?v=${WT_V}" src="${WT}.mp4?v=${WT_V}"><track kind="captions" srclang="en" label="English" src="${WT}.vtt?v=${WT_V}"></video><p class="small muted">A short walkthrough of how to use Stag Hunt.</p></div>`;
+const walkthroughVideo = () => `<div class="wtvid"><div class="wtbox"><video controls preload="metadata" playsinline poster="${WT}.jpg?v=${WT_V}" src="${WT}.mp4?v=${WT_V}"><track kind="captions" srclang="en" label="English" src="${WT}.vtt?v=${WT_V}"></video><button class="wtplay" type="button" aria-label="Play the walkthrough, 1 minute 59 seconds"><span class="wtplay-dot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.2c0-.9 1-1.5 1.8-1l11.4 7.3c.7.5.7 1.5 0 2L8.8 19.8c-.8.5-1.8-.1-1.8-1z"/></svg></span><span class="wtplay-t" aria-hidden="true">Watch how it works · 1:59</span></button></div><p class="small muted">A short walkthrough of how to use Stag Hunt. <button class="link wtskip" type="button">Skip the video ↓</button></p></div>`;
+// Tries to start on its own; browsers that block sound until a tap get the big play button instead.
+function wireWalkthrough(root, next) {
+  const v = root.querySelector(".wtvid video"), play = root.querySelector(".wtplay"), skip = root.querySelector(".wtskip");
+  if (!v) return;
+  v.addEventListener("play", () => (play.hidden = true));
+  play.onclick = () => v.play().catch(() => {});
+  skip.onclick = () => { v.pause(); next.scrollIntoView({ behavior: "smooth", block: "center" }); next.focus({ preventScroll: true }); };
+  v.play().catch(() => {});
+}
 const emptyState = (title, line = "", action = "") => `<div class="empty"><div class="et">${title}</div>${line ? `<p>${line}</p>` : ""}${action}</div>`;
 const dealsOpenOn = () => state.me.deals_open_at ? new Date(state.me.deals_open_at * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric" }) : "";
-const noDealsYet = (observer) => dealsOpen() ? emptyState("No deals yet", "When a member meets a founder worth backing, it shows up here.", observer ? "" : '<a class="btn sm" href="#/deals/new">Share the first one</a>')
-  : emptyState("Deals will show here", state.me.accredited === "none" ? "Deals are for accredited investors. You can still bring deals and start hunts." : `They open for you on ${dealsOpenOn()}. Until then, bring a deal or start a hunt. <a href="/#deal" target="_blank" rel="noopener">While you wait, try a sample call</a> on a made-up deal.`);
+// A made-up deal, clearly labeled, so a new member sees what a deal looks like before any are shared.
+const sampleDeal = () => `<div class="sampledeal" aria-label="Example deal, not a real company">
+  <div class="sd-top"><span class="pill">Example</span><span class="small muted">What a deal looks like. Not a real company.</span></div>
+  <div class="sd-co">Northpaw</div>
+  <div class="sd-one">Vet visits by video for farms</div>
+  <dl class="sd-facts"><div><dt>Round</dt><dd>SAFE, $8M cap, raising $1.5M</dd></div><div><dt>How the member knows the founders</dt><dd>Worked with the CEO for six years before she started it</dd></div><div><dt>The member's own money</dt><dd>Investing $25,000</dd></div></dl>
+  <div class="sd-call"><span>Would you invest?</span><span class="sd-btn">Yes</span><span class="sd-btn">No</span></div>
+</div>`;
+const noDealsYet = (observer) => sampleDeal() + (dealsOpen() ? emptyState("No deals yet", "When a member meets a founder worth backing, it shows up here.", observer ? "" : '<a class="btn sm" href="#/deals/new">Share the first one</a>')
+  : emptyState("Deals will show here", state.me.accredited === "none" ? "Deals are for accredited investors. You can still bring deals and start hunts." : `They open for you on ${dealsOpenOn()}. Until then, bring a deal or start a hunt. <a href="/#deal" target="_blank" rel="noopener">While you wait, try a sample call</a> on a made-up deal.`));
 const dealsOpen = () => state.me.deals_open_at !== null && state.me.deals_open_at * 1000 <= Date.now();
 function dealGate() {
   if (dealsOpen()) return "";
