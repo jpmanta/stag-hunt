@@ -1839,18 +1839,15 @@ async function viewData(_, seq) {
   wireTour("data", seq);
 }
 
-// Page tours
-// Every page gets a guided tour with no moving
-// cursor, just a gold highlight. Each runs once on a page's first visit (localStorage sh_tour_<page>), can be skipped,
-// and "Take the tour" replays it. Steps whose part isn't on the page right now are left out.
-// "ph:Title" in a step means the panel whose heading reads Title.
+// Page tours, drawn by tour.js. Each runs once, silently, on a page's first visit (localStorage sh_tour_<page>),
+// since browsers block sound until a tap. "Take the tour" replays it with the voice on for steps that have a line (v).
 const TOURS = {
   deals: [
-    { at: "#view .pagehead h1", t: "Deals", d: "Every deal shared in your hunts lands here. Only the members of a deal's hunt ever see it." },
-    { at: ".startcard", t: "Getting started", d: "A few steps before deals open for you. Each one ticks off as you finish it." },
-    { at: "#dlist .filters", t: "Find what needs you", d: "Needs my call shows the deals waiting on your yes or no. The others sort deals by where they stand." },
-    { at: "#dlist .dealcards, #dlist .tablewrap", t: "Each deal", d: "Open one to read it and make your call: would you invest, yes or no, with one line on why. You see the others' calls only after you make yours." },
-    { at: "nav#nav a[href='#/deals/new'], .tabbar a[href='#/deals/new']", t: "Share a deal", d: "Bring a deal you've put your own money into. You pick which hunt sees it." },
+    { at: "#view .pagehead h1", t: "Deals", d: "Every deal shared in your hunts lands here. Only the members of a deal's hunt ever see it.", v: "deals-1" },
+    { at: ".startcard", t: "Getting started", d: "A few steps before deals open for you. Each one ticks off as you finish it.", v: "deals-2" },
+    { at: "#dlist .filters", t: "Find what needs you", d: "Needs my call shows the deals waiting on your yes or no. The others sort deals by where they stand.", v: "deals-3" },
+    { at: "#dlist .dealcards, #dlist .tablewrap", t: "Each deal", d: "Open one to read it and make your call: would you invest, yes or no, with one line on why. You see the others' calls only after you make yours.", v: "deals-4" },
+    { at: "nav#nav a[href='#/deals/new'], .tabbar a[href='#/deals/new']", t: "Share a deal", d: "Bring a deal you've put your own money into. You pick which hunt sees it.", v: "deals-5" },
   ],
   share: [
     { at: "#view .pagehead h1", t: "Share a deal", d: "Share only a deal you've invested in, or are investing in, with your own money. Your hunt sees what you backed and decides for itself." },
@@ -1922,12 +1919,12 @@ TOURS.data = [
   { at: ".datasample .hd-ctl", t: "Move through the seasons", d: "Press play or drag the bar to see how things change season by season." },
   { at: ".datasample .ph", t: "Simulated for now", d: "Every number in this preview is made up, to show what Data will look like. Real counts come once Data opens." },
 ];
-const TOUR_END = { at: "#view .tourbtn", t: "That's the tour", d: "Take it again any time with this button. Every page has one." };
+const TOUR_END = { at: "#view .tourbtn", t: "That's the tour", d: "Take it again any time with this button. Every page has one.", v: "end" };
 const tourBtn = (name) => `<button type="button" class="btn ghost sm tourbtn" data-tour="${name}">Take the tour</button>`;
 const tourKey = (name) => "sh_tour_" + name;
 // Wires the page's "Take the tour" button and starts the tour on the first visit, once nothing else is open on top.
 function wireTour(name, seq, auto = true) {
-  $$("[data-tour]").forEach((b) => (b.onclick = () => startTour(b.dataset.tour)));
+  $$("[data-tour]").forEach((b) => (b.onclick = () => startTour(b.dataset.tour, true)));
   let seen = true; try { seen = !!localStorage.getItem(tourKey(name)); } catch {}
   if (seen || !auto) return;
   let tries = 0;
@@ -1939,137 +1936,9 @@ function wireTour(name, seq, auto = true) {
   setTimeout(wait, 450);
 }
 
-function startTour(name) {
-  if (document.querySelector(".tour") || !TOURS[name]) return;
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.hasAttribute("data-a11y-calm");
-  const find = (q) => {
-    for (let s of q.split(",")) {
-      s = s.trim();
-      const all = s.startsWith("ph:") ? $$(".panel").filter((p) => p.querySelector(":scope > .ph h3")?.textContent.trim() === s.slice(3)) : [...document.querySelectorAll(s)];
-      const e = all.find((x) => x.offsetParent || getComputedStyle(x).position === "fixed");
-      if (e && e.getBoundingClientRect().height > 0) return e;
-    }
-    return null;
-  };
-  // The "Take it again with this button" step shows only on the first tour someone sees
-  let endSeen = false; try { endSeen = !!localStorage.getItem("sh_tour_end"); } catch {}
-  const shown = TOURS[name].filter((s) => find(s.at));
-  if (shown.length < 2) return;   // only the page title: nothing worth a tour on this page right now
-  if (!endSeen && find(TOUR_END.at)) shown.push(TOUR_END);
-  const o = document.createElement("div");
-  o.className = "tour"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-labelledby", "tour-t");
-  o.innerHTML = `<div class="tour-spot"></div>
-    <div class="tour-card out"><div class="tour-n small faint"></div><h3 id="tour-t"></h3><p></p>
-      <div class="row between"><button type="button" class="link small" data-k="skip">Skip tour</button>
-        <span class="row"><button type="button" class="btn ghost sm" data-k="back">Back</button><button type="button" class="btn sm" data-k="next">Next</button></span></div></div>`;
-  (document.getElementById("app") || document.body).appendChild(o);   // inside #app, so its buttons get the app's look
-  const spot = o.querySelector(".tour-spot"), card = o.querySelector(".tour-card");
-  const PAD = 8, GAP = 14, M = 12;
-  let i = 0, cur = null, anim = 0, frame = 0, done = false;
-
-  // The room the page shows between the phone's top bar and tab bar
-  const safe = () => {
-    const bar = (q) => { const e = document.querySelector(q); if (!e || !e.offsetParent && getComputedStyle(e).position !== "fixed") return null; const r = e.getBoundingClientRect(); return r.height ? r : null; };
-    const top = bar(".topbar"), tab = bar(".tabbar");
-    return { top: (top && top.bottom > 0 ? top.bottom : 0) + M, bottom: (tab && tab.top < innerHeight ? tab.top : innerHeight) - M };
-  };
-  const pinned = (e) => { for (; e && e !== document.body; e = e.parentElement) { const p = getComputedStyle(e).position; if (p === "fixed" || p === "sticky") return true; } return false; };
-  const boxEl = (s) => (s.box && find(s.box)) || find(s.at);
-  // Where the lit box and the card go, for the box where it is on screen now
-  const layout = (s) => {
-    const e = boxEl(s); if (!e) return null;
-    const b = e.getBoundingClientRect(), sf = safe(), vw = innerWidth, cw = card.offsetWidth, ch = card.offsetHeight;
-    let r = { x: b.left - PAD, y: b.top - PAD, w: b.width + PAD * 2, h: b.height + PAD * 2 };
-    // Small things in a side column (the menu): card beside them
-    if (b.width < 320 && b.right + GAP + cw + M <= vw && pinned(e) && b.left < vw / 3) {
-      return { r, c: { x: r.x + r.w + GAP, y: Math.max(sf.top, Math.min(sf.bottom - ch, r.y + r.h / 2 - ch / 2)) } };
-    }
-    // Card below the box, or above it. When neither fits, light only the part of the box that leaves room for the card.
-    let y;
-    if (r.y + r.h + GAP + ch <= sf.bottom) y = r.y + r.h + GAP;
-    else if (r.y - GAP - ch >= sf.top) y = r.y - GAP - ch;
-    else {
-      const top = Math.max(r.y, sf.top - PAD), bot = r.y + r.h, cut = sf.bottom - ch - GAP;
-      if (cut - top >= 56) { r = { ...r, y: top, h: cut - top }; y = cut + GAP; }
-      else { const nt = Math.max(top, sf.top + ch + GAP); r = { ...r, y: nt, h: Math.max(40, Math.min(bot, sf.bottom + PAD) - nt) }; y = sf.top; }
-    }
-    let x = Math.max(M, Math.min(vw - cw - M, r.x));
-    if (r.w > vw * 0.6 && vw > 720) x = Math.max(M, Math.min(vw - cw - M, r.x + r.w - cw)); // wide boxes: card at their right edge
-    // Scrolled far from the box? The card stays on screen, so Next and Skip are always in reach.
-    return { r, c: { x, y: Math.max(sf.top, Math.min(sf.bottom - ch, y)) } };
-  };
-  // How far to scroll so the box and its card both fit, or the box's top when they can't. 0 moves if they already fit.
-  const scrollFor = (s) => {
-    const e = boxEl(s); if (!e || pinned(e)) return scrollY;
-    const b = e.getBoundingClientRect(), sf = safe(), ch = card.offsetHeight, room = sf.bottom - sf.top;
-    const need = b.height + PAD * 2 + GAP + ch, max = document.documentElement.scrollHeight - innerHeight;
-    if (b.top - PAD >= sf.top && b.bottom + PAD <= sf.bottom && (b.bottom + PAD + GAP + ch <= sf.bottom || b.top - PAD - GAP - ch >= sf.top)) return scrollY;
-    const want = need <= room ? b.top - PAD - sf.top - (room - need) / 2 : b.top - PAD - sf.top;
-    return Math.round(Math.max(0, Math.min(max, scrollY + want)));
-  };
-  const put = (r) => { spot.style.transform = `translate(${r.x}px,${r.y}px)`; spot.style.width = r.w + "px"; spot.style.height = r.h + "px"; cur = r; };
-  const putCard = (c) => { card.style.transform = `translate(${Math.round(c.x)}px,${Math.round(c.y)}px)`; };
-  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const fill = (s) => {
-    card.querySelector(".tour-n").textContent = `${i + 1} of ${shown.length}`;
-    card.querySelector("h3").textContent = s.t; card.querySelector("p").textContent = s.d;
-    card.querySelector("[data-k=back]").hidden = i === 0;
-    card.querySelector("[data-k=next]").textContent = i === shown.length - 1 ? "Done" : "Next";
-  };
-  const land = () => { spot.classList.remove("land"); void spot.offsetWidth; spot.classList.add("land"); };
-
-  // One step to the next: the card fades out, the page and the lit box glide together, the card fades back in beside it.
-  const show = () => {
-    const s = shown[i], first = !cur, my = ++anim;
-    card.classList.add("out");
-    const swap = () => { fill(s); card.querySelector("[data-k=next]").focus({ preventScroll: true }); };
-    const t1 = performance.now();
-    const go = () => {
-      if (my !== anim || done) return;
-      // The new words go in only once the card is fully faded out, even on a slow phone
-      if (!first && !calm && +getComputedStyle(card).opacity > 0.02 && performance.now() - t1 < 400) { frame = requestAnimationFrame(go); return; }
-      const fromY = scrollY, from = cur;
-      swap();
-      // Work out where everything ends up: jump there and back in one go (no paint between), then glide
-      let toY = scrollFor(s), F;
-      if (toY !== fromY) { scrollTo({ top: toY, behavior: "instant" }); toY = scrollY; F = layout(s); scrollTo({ top: fromY, behavior: "instant" }); } else F = layout(s);
-      if (!F) return;
-      const dist = Math.abs(toY - fromY) + (from ? Math.hypot(F.r.x - from.x, F.r.y + toY - fromY - from.y) / 2 : 0);
-      const D = calm ? 0 : first ? (toY !== fromY ? 420 : 0) : Math.max(340, Math.min(640, 320 + dist * 0.3)), t0 = performance.now();
-      let set = fromY; const vw0 = innerWidth, vh0 = innerHeight;
-      const finish = () => { const L = layout(s) || F; put(L.r); putCard(L.c); card.classList.remove("out"); if (!first && !calm) land(); anim = 0; };
-      const tick = (now) => {
-        if (my !== anim || done) return;
-        // The person scrolled, or the screen turned, mid-glide: stop steering and settle where things are now
-        if (Math.abs(scrollY - set) > 2) return finish();
-        if (innerWidth !== vw0 || innerHeight !== vh0) { scrollTo({ top: scrollFor(s), behavior: "instant" }); return finish(); }
-        const t = D ? Math.min(1, (now - t0) / D) : 1, k = ease(t), sy = fromY + (toY - fromY) * k;
-        if (toY !== fromY) { scrollTo({ top: sy, behavior: "instant" }); set = scrollY; }
-        const to = { ...F.r, y: F.r.y + (toY - sy) };   // the end box, carried along with the page as it scrolls
-        if (t < 1) { put(from ? { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, w: from.w + (to.w - from.w) * k, h: from.h + (to.h - from.h) * k } : to); frame = requestAnimationFrame(tick); return; }
-        finish();
-      };
-      frame = requestAnimationFrame(tick);
-    };
-    // Let the old words fade before the new ones go in (none to fade on the first step)
-    if (first || calm) go(); else setTimeout(go, 120);
-  };
-  // Scrolling or turning the phone: everything stays glued to the page, no easing
-  const follow = () => { if (anim || done) return; const L = layout(shown[i]); if (L) { put(L.r); putCard(L.c); } };
-  // Turning the phone or resizing the window can push the part off screen: bring it back once the size settles
-  let rsT;
-  const resized = () => { follow(); clearTimeout(rsT); rsT = setTimeout(() => { if (anim || done) return; const y = scrollFor(shown[i]); if (Math.abs(y - scrollY) > 2) { scrollTo({ top: y, behavior: "instant" }); follow(); } }, 180); };
-  const end = () => {
-    if (done) return; done = true; cancelAnimationFrame(frame);
-    try { localStorage.setItem(tourKey(name), "1"); if (shown.includes(TOUR_END)) localStorage.setItem("sh_tour_end", "1"); } catch {}
-    removeEventListener("resize", resized); removeEventListener("scroll", follow, true); removeEventListener("keydown", keys); removeEventListener("hashchange", end);
-    o.classList.add("bye"); setTimeout(() => o.remove(), calm ? 0 : 200);
-  };
-  const step = (d) => { if (i + d >= shown.length) return end(); if (i + d < 0) return; i += d; show(); };
-  const keys = (e) => { if (e.key === "Escape") end(); else if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1); };
-  o.addEventListener("click", (e) => { const k = e.target.closest("[data-k]")?.dataset.k; if (k === "skip") end(); else if (k === "next") step(1); else if (k === "back") step(-1); });
-  addEventListener("resize", resized); addEventListener("scroll", follow, true); addEventListener("keydown", keys); addEventListener("hashchange", end);
-  show();
+function startTour(name, speak = false) {
+  if (!TOURS[name]) return;
+  runTour(TOURS[name], { key: tourKey(name), end: TOUR_END, endKey: "sh_tour_end", speak });
 }
 
 async function viewHunt(id, seq) {

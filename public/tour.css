@@ -1,0 +1,20 @@
+/* Page tours: dimmed page, a gold-edged lit box around the part being explained, one card.
+   No cursor. tour.js moves the box and scrolls the page in the same frames, so they glide together; the card fades
+   out, its words change while hidden, and it fades back in beside the box. A soft gold ring settles on each stop. */
+.tour{position:fixed;inset:0;z-index:80;animation:tourin .22s ease both}
+.tour.bye{animation:tourout .2s ease both;pointer-events:none}
+@keyframes tourin{from{opacity:0}}
+@keyframes tourout{to{opacity:0}}
+.tour-spot{position:fixed;left:0;top:0;width:0;height:0;border-radius:12px;box-shadow:0 0 0 9999px rgba(18,24,38,.58),0 0 0 4px rgba(184,154,94,.22);outline:2px solid var(--gold-line,var(--ochre));will-change:transform,width,height;pointer-events:none}
+.tour-spot::after{content:"";position:absolute;inset:-2px;border-radius:14px;border:2px solid var(--gold-line,var(--ochre));opacity:0;pointer-events:none}
+.tour-spot.land::after{animation:tourland .9s cubic-bezier(.2,.7,.3,1)}
+@keyframes tourland{0%{opacity:.85;inset:-2px}100%{opacity:0;inset:-14px;border-radius:22px}}
+.tour-card{position:fixed;left:0;top:0;width:min(360px,calc(100vw - 24px));background:var(--panel,var(--paper));color:var(--fg,var(--ink));border:1px solid var(--gold-line,var(--ochre));border-radius:14px;padding:18px 20px 14px;box-shadow:0 16px 50px rgba(0,0,0,.28);will-change:transform,opacity;transition:opacity .2s ease}
+.tour-card.out{opacity:0;transition:opacity .12s ease}
+.tour-card h3{margin:4px 0 6px;font:500 22px/1.25 var(--serif)}
+.tour-card p{margin:0 0 14px;line-height:1.55;font-size:14.5px;color:var(--muted,var(--ink-2))}
+.tour-card .row{gap:8px}
+@media (prefers-reduced-motion:reduce){.tour,.tour.bye,.tour-spot.land::after{animation:none}.tour-card,.tour-card.out{transition:none}}
+.tour-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.tour-voice{color:var(--brass-ink,var(--muted));text-decoration:underline;text-underline-offset:3px}
+.tour-ai{margin:-6px 0 12px;font-size:12px;letter-spacing:.02em}

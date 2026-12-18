@@ -93,6 +93,6 @@ Please report it privately through the [contact form](https://staghunts.com/cont
 
 MIT. Use it, copy it, change it. See [LICENSE](LICENSE).
 
-One exception: the videos in `public/learn/how-it-works/` and `public/video/` (`*.mp4`: the How it works videos, the investor walkthrough and the two explainers) are narrated in Jonathan Manta's voice. They are not under the MIT license. All rights reserved.
+One exception: the videos in `public/learn/how-it-works/` and `public/video/` (`*.mp4`: the How it works videos, the investor walkthrough and the two explainers) are narrated in Jonathan Manta's voice, and so are the tour recordings in `public/voice/`. They are not under the MIT license. All rights reserved.
 
 Stag Hunt is not a fund, a broker or investment advice.

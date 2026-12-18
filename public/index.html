@@ -626,10 +626,19 @@ html body .hero .join .cta .btn.big:not(.sm):not(.danger):not(.gbtn){width:auto;
 .links a.pill{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 28px;border:1.5px solid var(--brass);border-radius:999px;background:var(--paper);font:italic 500 20px/1 var(--serif);transition:background .2s ease,color .2s ease,border-color .2s ease}
 .links a.pill::after{display:none}
 .links a.pill:hover,.links a.pill:focus-visible{background:var(--forest);border-color:var(--forest);color:var(--paper)}
+.tourlink{margin:14px 0 0;font-size:14.5px;color:var(--ink-2)}
+.tourlink button{background:none;border:0;padding:0;font:inherit;color:var(--brass-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.tour-card .row{display:flex;align-items:center;gap:8px;background:none!important;padding:0!important}.tour-card .between{justify-content:space-between}
+.tour-card .small{font-size:13px}.tour-card .faint{color:var(--ink-2)}
+.tour-card .link{background:none;border:0;padding:0;font:inherit;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.tour-card .btn{min-height:36px;padding:0 16px;border:1px solid var(--forest);border-radius:999px;font:500 13.5px/1 var(--sans);cursor:pointer}
+.tour-card .btn:not(.ghost){background:var(--forest)!important;color:var(--paper)!important}
+.tour-card .btn.ghost{background:transparent;color:var(--ink)}
+.tour-card [hidden]{display:none}
 </style>
 <link rel="stylesheet" href="/quiet-help.css?v=2">
 <link rel="stylesheet" href="/cta.css?v=3"><script src="/cta.js?v=2" defer></script>
-<link rel="stylesheet" href="/header.css?v=7">
+<link rel="stylesheet" href="/header.css?v=7"><link rel="stylesheet" href="/tour.css?v=1">
 </head>
 <body data-no-band>
 
@@ -648,6 +657,7 @@ html body .hero .join .cta .btn.big:not(.sm):not(.danger):not(.gbtn){width:auto;
       <h1 id="h1"><span class="l1">Too many pitches.</span> <span>Not enough signal.</span></h1>
       <p class="lede">See what other investors put their own money into.</p>
       <p class="watch" id="watch"><button type="button" class="vid poster" data-film="film-how" aria-label="Watch how it works, 1 minute 14 seconds"><span class="shot"><img src="/video/how-it-works-poster.jpg?v=1" alt="" width="960" height="470"></span><span class="cap"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2c0-.9 1-1.5 1.8-1l11.4 7.3c.7.5.7 1.5 0 2L8.8 19.8c-.8.5-1.8-.1-1.8-1z"/></svg></span><span class="t">Watch how it works<small>For investors and founders</small></span><span class="dur">1:14</span></span></button></p>
+      <p class="tourlink"><button type="button" id="hometour">Or take a spoken tour of this page</button></p>
     </div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg>
     <div class="rcol">
@@ -895,6 +905,17 @@ d.addEventListener("close",function(){v.pause();});
 });
 document.querySelectorAll("[data-film]").forEach(function(b){b.addEventListener("click",function(){var d=document.getElementById(b.dataset.film||"film");if(!d||!d.show)return;
 films.forEach(function(o){if(o!==d)shut(o);});if(!d.open)d.show();full(d,true);var v=d.querySelector("video");v.focus({preventScroll:true});v.play().catch(function(){});});});})();</script>
+<script src="/tour.js?v=1"></script>
+<script>/* the spoken tour of this page */
+(function(){var steps=[
+{at:"#h1",t:"Stag Hunt",d:"Hi, I'm Jonathan. Stag Hunt lets you see what other investors put their own money into.",v:"home-1"},
+{at:"#deal",t:"A sample deal",d:"This deal is made up, to show how it works. You read a deal, then say yes or no before you see anyone else's call.",v:"home-2"},
+{at:"#wall-h",t:"The name",d:"The name comes from an old game about trust. Alone, we catch hares. Together, we catch the stag. Each member decides alone, so the group's view means something.",v:"home-3"},
+{at:".trail",t:"How it works",d:"Four steps. Join free. Share deals you invest in. Decide yes or no on your own. Then invest directly with the company.",v:"home-4"},
+{at:"#firms .wrap",t:"Founders and firms",d:"Founders pitch once, typed or out loud with our AI interviewer. Firms get their own apply link that feeds their CRM.",v:"home-5"},
+{at:".tally-sheet",t:"What it costs",d:"Joining is free. No fees on deals and no carry. Two extras cost money: Growth, where we run your deal flow, and Stag Hunt Data.",v:"home-6"},
+{at:".hero .join .btn",t:"Join free",d:"If that sounds useful, join free here.",v:"home-7"}];
+document.getElementById("hometour").addEventListener("click",function(){window.runTour(steps,{speak:true,root:document.body});});})();</script>
 <link rel="stylesheet" href="/player.css?v=1"><script src="/player.js?v=1" defer></script>
 </body>
 </html>
