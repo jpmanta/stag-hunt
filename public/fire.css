@@ -1,0 +1,27 @@
+/* fire.css: the homepage's fire. The cave is lit by a hearth; a deal you say yes to catches.
+   Fire colors are used nowhere else: ember for the fire itself, charcoal for the cave. */
+
+:root{--ember:#E0893B;--ember-rgb:224,137,59;--charcoal:#1A1814}
+.wall{background:radial-gradient(60% 55% at 50% 95%,rgba(var(--ember-rgb),.32),transparent 70%),var(--charcoal)!important;color:var(--paper)}
+.wall::after{background:radial-gradient(45% 40% at 50% 88%,rgba(var(--ember-rgb),.38),rgba(var(--ember-rgb),.06) 55%,transparent 75%)!important;mix-blend-mode:screen}
+.wall .cave{color:var(--paper)!important;filter:drop-shadow(0 0 6px rgba(var(--ember-rgb),.3))}
+.wall h2,.wall .cap p,.wall .why,.wall a{color:var(--paper)!important}
+.wall h2 em,.wall .cap b,.wall .ar{color:var(--brass)!important}
+.wall .cap p,.wall .why{opacity:.88}
+.wall .watch{color:var(--paper)}.wall .watch .wd{fill:var(--paper)}
+.wall .flecks{display:none}
+.wall>.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.wall>:not(.embers){position:relative;z-index:2}
+@media (prefers-reduced-motion:no-preference){
+ .wall::after{animation:hearth 3.2s ease-in-out infinite}
+ @keyframes hearth{0%,100%{opacity:.85}20%{opacity:1}35%{opacity:.7}55%{opacity:.95}70%{opacity:.78}85%{opacity:1}}
+}
+
+.hero .cta .btn{box-shadow:0 10px 30px -10px rgba(var(--ember-rgb),.55)}
+.hero .cta .btn:hover{box-shadow:0 12px 36px -8px rgba(var(--ember-rgb),.7)}
+
+.deal{transition:box-shadow .8s,border-color .8s}
+.deal .sparks{position:absolute;left:-60px;top:-80px;pointer-events:none;z-index:3}
+.deal .yn button::after{background:var(--ember)}
+.deal.lit{border-color:var(--ember);box-shadow:0 0 0 1px rgba(var(--ember-rgb),.35),0 0 60px -6px rgba(var(--ember-rgb),.45),0 24px 40px -28px rgba(var(--ember-rgb),.4)}
+.deal.lit .yn button[aria-pressed=true]{border-color:var(--ember);box-shadow:inset 0 -2px 0 var(--ember)}
