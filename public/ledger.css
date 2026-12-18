@@ -7,7 +7,7 @@
 html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]),html{--sans:"SH Text","Cormorant Garamond",Georgia,serif;--mono:"SH Text","Cormorant Garamond",Georgia,serif}
 body{font-family:var(--sans)}
 html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){
-  --paper:#FAF8F3;--paper-2:#F1EEE6;--ink:#263E2E;--ink-2:#395746;--ochre:#C59B57;--brass:#9C7C3C;--brass-ink:#7A5F2B;--moss:#2E4A3A;--pigment:#5B3A22;
+  --paper:#FDFCF8;--paper-2:#F1EEE6;--ink:#263E2E;--ink-2:#395746;--ochre:#C59B57;--brass:#9C7C3C;--brass-ink:#7A5F2B;--moss:#2E4A3A;--pigment:#5B3A22;
   --glow:rgba(197,155,87,0);
   --bg:var(--paper);--panel:#FFFDF8;--sunk:var(--paper-2);--fg:var(--ink);--muted:var(--ink-2);--faint:#62677A;--line:#DACFB8;--line-strong:#C4B48F;
   --accent:var(--moss);--accent-soft:#F1E9D8;--accent-fg:#FBF8F0;
@@ -16,10 +16,10 @@ html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){
   --hit:var(--moss);--hit-soft:#DCE5DA;--field:#FFFCF5;
   --h-warm:#FBF6EA;--h-cream:#F8F2E4;--h-chip:#F8F1E2;--h-track:#ECE3D0;--h-prog:#ECE1CA;--h-pip:#DFD2B5;--h-edge:#D4C29A;--h-hint:#968D7C;
   --lt:.9s}
-html[data-season=spring]:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){--paper:#F8F8F1;--paper-2:#EDEDE3;--ochre:#C9A45E;--pigment:#4E3A24;--moss:#33553F}
-html[data-season=summer]:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){--paper:#FAF8F0;--paper-2:#F0EDE1;--ochre:#D0A24E;--pigment:#5E3A1E}
-html[data-season=autumn]:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){--paper:#F9F7F1;--paper-2:#EFECE4;--ochre:#BF8845;--pigment:#64341C}
-html[data-season=winter]:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){--paper:#F7F7F4;--paper-2:#EAE9E4;--ochre:#B8A27C;--pigment:#3E3A3A;--moss:#2C4440}
+html[data-season=spring]:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){--paper:#FDFCF8;--paper-2:#EDEDE3;--ochre:#C9A45E;--pigment:#4E3A24;--moss:#33553F}
+html[data-season=summer]:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){--paper:#FDFCF8;--paper-2:#F0EDE1;--ochre:#D0A24E;--pigment:#5E3A1E}
+html[data-season=autumn]:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){--paper:#FDFCF8;--paper-2:#EFECE4;--ochre:#BF8845;--pigment:#64341C}
+html[data-season=winter]:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]){--paper:#FDFCF8;--paper-2:#EAE9E4;--ochre:#B8A27C;--pigment:#3E3A3A;--moss:#2C4440}
 html[data-tod=dawn]{--glow:rgba(222,168,140,.20)}
 html[data-tod=dusk]{--glow:rgba(200,130,60,.18)}
 html[data-tod=night]{--glow:rgba(38,62,46,.09)}

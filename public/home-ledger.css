@@ -3,14 +3,14 @@
 /* Palette: warm ivory paper, ink navy, muted ochre; forest green and antique brass as accents.
    Seasons shift the paper and pigment; the time of day shifts the light. */
 :root{color-scheme:light;
-  --paper:#FAF8F3;--paper-2:#F1EEE6;--ink:#263E2E;--ink-2:#395746;--ochre:#C59B57;--brass:#9C7C3C;--brass-ink:#7A5F2B;--forest:#2E4A3A;
+  --paper:#FDFCF8;--paper-2:#F1EEE6;--ink:#263E2E;--ink-2:#395746;--ochre:#C59B57;--brass:#9C7C3C;--brass-ink:#7A5F2B;--forest:#2E4A3A;
   --line:#D8CDB6;--pigment:#5B3A22;--glow:rgba(197,155,87,0);
   --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;--sans:Inter,-apple-system,"Segoe UI",system-ui,sans-serif;
   --t:.9s}
-:root[data-season=spring]{--paper:#F8F8F1;--paper-2:#EDEDE3;--ochre:#C9A45E;--pigment:#4E3A24;--forest:#33553F}
-:root[data-season=summer]{--paper:#FAF8F0;--paper-2:#F0EDE1;--ochre:#D0A24E;--pigment:#5E3A1E}
-:root[data-season=autumn]{--paper:#F9F7F1;--paper-2:#EFECE4;--ochre:#BF8845;--pigment:#64341C}
-:root[data-season=winter]{--paper:#F7F7F4;--paper-2:#EAE9E4;--ochre:#B8A27C;--pigment:#3E3A3A;--forest:#2C4440}
+:root[data-season=spring]{--paper:#FDFCF8;--paper-2:#EDEDE3;--ochre:#C9A45E;--pigment:#4E3A24;--forest:#33553F}
+:root[data-season=summer]{--paper:#FDFCF8;--paper-2:#F0EDE1;--ochre:#D0A24E;--pigment:#5E3A1E}
+:root[data-season=autumn]{--paper:#FDFCF8;--paper-2:#EFECE4;--ochre:#BF8845;--pigment:#64341C}
+:root[data-season=winter]{--paper:#FDFCF8;--paper-2:#EAE9E4;--ochre:#B8A27C;--pigment:#3E3A3A;--forest:#2C4440}
 :root[data-tod=dawn]{--glow:rgba(222,168,140,.22)}
 :root[data-tod=noon]{--glow:rgba(255,250,235,0)}
 :root[data-tod=dusk]{--glow:rgba(200,130,60,.20)}
