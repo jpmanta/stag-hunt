@@ -86,7 +86,7 @@ html:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) body:not(.home)
 .lg-band .watch .sun{opacity:0}.lg-band .watch .sun circle{fill:none;stroke:var(--brass);stroke-width:1.5;stroke-dasharray:2 3}
 html[data-tod=noon] .lg-band .watch .sun{opacity:1}html[data-tod=noon] .lg-band .watch .glow{opacity:0}
 /* at night the band turns to the night sky */
-html[data-tod=night]:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) .lg-band{background:radial-gradient(70% 70% at 50% 60%,#26324A,#141E33)}
+html[data-tod=night]:not([data-a11y-theme=dark]):not([data-a11y-theme=contrast]) .lg-band{background:radial-gradient(70% 70% at 50% 60%,#35503F,#1C2E24)}
 html[data-tod=night] .lg-band .lg-motto{color:#EFE6D2}html[data-tod=night] .lg-band .lg-motto em{color:#E2C27E}
 html[data-tod=night] .lg-band .cave,html[data-tod=night] .lg-band .watch{color:#E9DCC0}html[data-tod=night] .lg-band .cave{--brass:#C9A866}
 html[data-tod=night] .lg-band .lg-moon{color:#D6CCB7!important}html[data-tod=night] .lg-band .watch .wd{fill:#EFE6D2}html[data-tod=night] .lg-band .watch .moon-lit{fill:#F1DFAF}
