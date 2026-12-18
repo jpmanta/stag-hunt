@@ -214,5 +214,6 @@ fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStora
 fetch("/api/paper/record").then(function(r){return r.ok?r.json():null}).then(function(d){var e=document.getElementById("realrec");if(!d||!e||typeof d.members!=="number")return;
 e.textContent="Real today: "+d.members.toLocaleString("en-US")+(d.members===1?" member, ":" members, ")+d.deals_shared.toLocaleString("en-US")+(d.deals_shared===1?" deal shared.":" deals shared.");}).catch(function(){});</script>
 <script src="/header.js?v=1" defer></script>
+<link rel="stylesheet" href="/player.css?v=1"><script src="/player.js?v=1" defer></script>
 </body>
 </html>

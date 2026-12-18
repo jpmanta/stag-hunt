@@ -305,14 +305,14 @@ dialog.film.full{z-index:90;inset:0;width:100vw;height:100vh;height:100dvh;backg
 .hero .watch .shot{display:block;aspect-ratio:96/47;overflow:hidden;border-bottom:1px solid var(--line)}
 .hero .watch .shot img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
 .hero .watch .poster:hover .shot img{transform:scale(1.03)}
-.hero .watch .cap{display:flex;align-items:center;gap:16px;padding:14px 20px 14px 14px}
+.hero .watch .cap{display:flex;align-items:center;gap:16px;padding:14px 20px 14px 16px}
 .hero .watch .cap .t{display:flex;flex-direction:column;align-items:flex-start;text-align:left;flex:1;font:italic 500 23px/1.15 var(--serif);color:var(--ink)}
 .hero .watch .cap small{font:500 13px/1.4 var(--sans);font-style:normal;color:var(--ink-2);margin-top:3px}
-.hero .watch .pl{width:54px;height:54px;flex:none;background:var(--forest);position:relative}
-.hero .watch .pl svg{fill:var(--paper);width:20px;height:20px}
-.hero .watch .pl::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--brass);animation:vidPulse 2.4s ease-out infinite}
-@keyframes vidPulse{0%{opacity:.9;transform:scale(.9)}70%,100%{opacity:0;transform:scale(1.35)}}
-@media (prefers-reduced-motion:reduce){dialog.film[open]{animation:none}.hero .watch .pl::after{animation:none;opacity:.6}}
+.hero .watch .pl{width:56px;height:56px;flex:none;background:var(--paper);border:1.5px solid var(--brass);box-shadow:0 6px 14px -8px rgba(22,35,63,.5)}
+.hero .watch .pl svg{fill:var(--forest);width:22px;height:22px;margin-left:3px}
+.hero .watch .poster:hover .pl,.hero .watch .poster:focus-visible .pl{background:var(--forest);border-color:var(--forest)}
+.hero .watch .poster:hover .pl svg,.hero .watch .poster:focus-visible .pl svg{fill:var(--paper)}
+@media (prefers-reduced-motion:reduce){dialog.film[open]{animation:none}}
 
 
 /* how it works: four marks on the wall, counted in tallies */
@@ -647,7 +647,7 @@ html body .hero .join .cta .btn.big:not(.sm):not(.danger):not(.gbtn){width:auto;
     <div>
       <h1 id="h1"><span class="l1">Too many pitches.</span> <span>Not enough signal.</span></h1>
       <p class="lede">See what other investors put their own money into.</p>
-      <p class="watch" id="watch"><button type="button" class="vid poster" data-film="film-how" aria-label="Watch how it works, 1 minute 14 seconds"><span class="shot"><img src="/video/how-it-works-poster.jpg?v=1" alt="" width="960" height="470"></span><span class="cap"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l8 5-8 5z"/></svg></span><span class="t">Watch how it works<small>For investors and founders</small></span><span class="dur">1:14</span></span></button></p>
+      <p class="watch" id="watch"><button type="button" class="vid poster" data-film="film-how" aria-label="Watch how it works, 1 minute 14 seconds"><span class="shot"><img src="/video/how-it-works-poster.jpg?v=1" alt="" width="960" height="470"></span><span class="cap"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2c0-.9 1-1.5 1.8-1l11.4 7.3c.7.5.7 1.5 0 2L8.8 19.8c-.8.5-1.8-.1-1.8-1z"/></svg></span><span class="t">Watch how it works<small>For investors and founders</small></span><span class="dur">1:14</span></span></button></p>
     </div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg>
     <div class="rcol">
@@ -895,5 +895,6 @@ d.addEventListener("close",function(){v.pause();});
 });
 document.querySelectorAll("[data-film]").forEach(function(b){b.addEventListener("click",function(){var d=document.getElementById(b.dataset.film||"film");if(!d||!d.show)return;
 films.forEach(function(o){if(o!==d)shut(o);});if(!d.open)d.show();full(d,true);var v=d.querySelector("video");v.focus({preventScroll:true});v.play().catch(function(){});});});})();</script>
+<link rel="stylesheet" href="/player.css?v=1"><script src="/player.js?v=1" defer></script>
 </body>
 </html>
