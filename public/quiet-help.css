@@ -1,6 +1,6 @@
 /* quiet-help.css: Reading help, Get help and the language picker as small, quiet buttons stacked in the bottom-right corner. They brighten when pointed at or focused. Loaded after a11y.css. */
 #a11y-toggle,#rp-toggle,#i18n-globe{left:auto!important;right:14px!important;width:38px;height:38px!important;padding:0!important;justify-content:center;gap:0!important;
-  font-size:0!important;border-radius:50%!important;opacity:.62;box-shadow:0 0 0 3px var(--panel),0 6px 16px -10px rgba(22,35,63,.35)!important;transition:opacity .25s,transform .25s!important}
+  font-size:0!important;border-radius:50%!important;opacity:.62;box-shadow:0 0 0 3px var(--panel),0 6px 16px -10px rgba(38,62,46,.35)!important;transition:opacity .25s,transform .25s!important}
 #a11y-toggle svg,#rp-toggle svg,#i18n-globe svg{width:18px!important;height:18px!important;flex:none}
 #i18n-globe .chev{display:none}
 #a11y-toggle{bottom:14px!important}#rp-toggle{bottom:60px!important}#i18n-globe{bottom:106px!important}

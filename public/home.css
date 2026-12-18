@@ -563,7 +563,7 @@ body.learnpage main.applypage #talk #tintro,body.learnpage main.applypage #talk 
 .applypage .talknow[data-mode] .twave i{animation:none;transition:background .35s,transform .06s linear}
 .applypage .talknow[data-mode="speaking"] .twave i{background:var(--accent)}
 .applypage #talkgo{transition:transform .15s,box-shadow .2s,background .2s}
-.applypage #talkgo:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(20,36,74,.10)}
+.applypage #talkgo:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(46,74,58,.10)}
 .applypage #talkgo:active:not(:disabled){transform:translateY(0) scale(.98)}
 .applypage .ahint.err{color:var(--err)}
 @keyframes twave{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(.7)}}

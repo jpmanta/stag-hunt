@@ -83,9 +83,9 @@ label .pubcs,.sc-field .pubcs{margin-top:6px}
 .pubcs .cs-btn.ph{color:var(--faint)}
 .pubcs .cs-btn.bad:not(#_){border-color:#9a3324!important}
 .pubcs .cs-btn:disabled{opacity:.55;cursor:not-allowed}
-.pubcs .cs-menu:not(#_){max-width:100%;width:auto;right:0!important;background:#FFFDF8;border:1px solid #B08D3E;padding:6px;box-shadow:0 18px 40px -14px rgba(20,36,74,.28),0 2px 6px rgba(20,36,74,.06)}
+.pubcs .cs-menu:not(#_){max-width:100%;width:auto;right:0!important;background:#FFFDF8;border:1px solid #B08D3E;padding:6px;box-shadow:0 18px 40px -14px rgba(46,74,58,.28),0 2px 6px rgba(46,74,58,.06)}
 .pubcs .cs-opt{font:400 15.5px/1.35 var(--sans);color:var(--fg);white-space:normal;padding:10px 14px 10px 36px}
 .pubcs .cs-opt.kb{background:#F3EBDA}
-.pubcs .cs-opt.on{color:#14244A;font-weight:600}
+.pubcs .cs-opt.on{color:#2E4A3A;font-weight:600}
 .pubcs .cs-opt.on::before{border-color:#B08D3E}
 .pubcs .cs-opt.off{opacity:.45;cursor:default}

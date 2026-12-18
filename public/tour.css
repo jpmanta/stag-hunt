@@ -5,7 +5,7 @@
 .tour.bye{animation:tourout .2s ease both;pointer-events:none}
 @keyframes tourin{from{opacity:0}}
 @keyframes tourout{to{opacity:0}}
-.tour-spot{position:fixed;left:0;top:0;width:0;height:0;border-radius:12px;box-shadow:0 0 0 9999px rgba(18,24,38,.58),0 0 0 4px rgba(184,154,94,.22);outline:2px solid var(--gold-line,var(--ochre));will-change:transform,width,height;pointer-events:none}
+.tour-spot{position:fixed;left:0;top:0;width:0;height:0;border-radius:12px;box-shadow:0 0 0 9999px rgba(13,27,19,.58),0 0 0 4px rgba(184,154,94,.22);outline:2px solid var(--gold-line,var(--ochre));will-change:transform,width,height;pointer-events:none}
 .tour-spot::after{content:"";position:absolute;inset:-2px;border-radius:14px;border:2px solid var(--gold-line,var(--ochre));opacity:0;pointer-events:none}
 .tour-spot.land::after{animation:tourland .9s cubic-bezier(.2,.7,.3,1)}
 @keyframes tourland{0%{opacity:.85;inset:-2px}100%{opacity:0;inset:-14px;border-radius:22px}}

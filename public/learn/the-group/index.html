@@ -13,20 +13,20 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="Why each member decides alone"><meta property="og:description" content="Why each member says yes or no before seeing anyone else&rsquo;s answer, and the rules every member follows."><meta property="og:url" content="https://staghunts.com/learn/the-group/"><meta property="og:image" content="https://staghunts.com/og.png?v=6"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Why each member says yes or no before seeing anyone else&rsquo;s answer, and the rules every member follows.">
 <link rel="stylesheet" href="/fonts/web.css?v=4">
-<link rel="stylesheet" href="/style.css?v=1798500012"><link rel="stylesheet" href="/a11y.css?v=1798500008"><script src="/a11y.js?v=1798500003"></script>
-<link rel="stylesheet" href="/home.css?v=1798500003"><link rel="stylesheet" href="/polish.css?v=11"><script src="/polish.js?v=4" defer></script>
+<link rel="stylesheet" href="/style.css?v=1798500013"><link rel="stylesheet" href="/a11y.css?v=1798500009"><script src="/a11y.js?v=1798500003"></script>
+<link rel="stylesheet" href="/home.css?v=1798500004"><link rel="stylesheet" href="/polish.css?v=12"><script src="/polish.js?v=4" defer></script>
 <style>.founder-photo{display:block;width:96px;height:96px;margin:0 auto 14px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.5px #FAF9F6,0 0 0 3px var(--gold-line,#b89a5e)}@media(max-width:600px){.group-solo .clrow.fold>.founder-photo{display:block!important;width:80px;height:80px;margin:22px auto 0}}</style>
-<link rel="stylesheet" href="/ledger.css?v=7"><script src="/cave.js?v=3"></script><script src="/ledger.js?v=2"></script>
-<link rel="stylesheet" href="/quiet-help.css?v=2">
-<link rel="stylesheet" href="/cta.css?v=3"><script src="/cta.js?v=2" defer></script>
-<link rel="stylesheet" href="/header.css?v=7">
+<link rel="stylesheet" href="/ledger.css?v=8"><script src="/cave.js?v=3"></script><script src="/ledger.js?v=2"></script>
+<link rel="stylesheet" href="/quiet-help.css?v=3">
+<link rel="stylesheet" href="/cta.css?v=4"><script src="/cta.js?v=2" defer></script>
+<link rel="stylesheet" href="/header.css?v=8">
 <style>
 .group-solo .kicker{font:italic 500 20px/1.2 var(--serif);color:var(--brass-ink);text-align:center;margin:0 0 12px}
 .group-solo .learn-h1 em{font-style:italic;color:var(--moss)}
 .group-solo .cohortlook{margin:40px 0 0}
 .group-solo .clrows,.group-solo .clrow{border:0!important}
-.group-solo .clrows .clrow{background:var(--paper);border:1px solid var(--gold-line)!important;border-radius:16px;padding:30px clamp(20px,4vw,44px) 26px!important;box-shadow:0 18px 36px -28px rgba(22,35,63,.45)}
-.group-solo .mcard{background:var(--paper)!important;border:1px solid var(--gold-line)!important;border-radius:16px;box-shadow:0 18px 36px -28px rgba(22,35,63,.45)}
+.group-solo .clrows .clrow{background:var(--paper);border:1px solid var(--gold-line)!important;border-radius:16px;padding:30px clamp(20px,4vw,44px) 26px!important;box-shadow:0 18px 36px -28px rgba(38,62,46,.45)}
+.group-solo .mcard{background:var(--paper)!important;border:1px solid var(--gold-line)!important;border-radius:16px;box-shadow:0 18px 36px -28px rgba(38,62,46,.45)}
 .group-cta{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 22px;margin-top:36px}
 .group-cta a.btn:not(#_):not(#__){display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 32px!important;border:0!important;border-radius:999px!important;background:var(--moss)!important;background-image:none!important;color:#F7F2E7!important;text-shadow:none!important;font:italic 500 23px/1 var(--serif)!important;text-decoration:none;box-shadow:0 8px 18px -12px rgba(34,64,44,.7)!important}
 .group-cta a.btn:not(#_):not(#__)::after{display:none!important}
@@ -80,7 +80,7 @@ fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStora
 <script>/* Phones: each Group section folds open on tap; the rules start open. */
 (function(){if(!matchMedia("(max-width:600px)").matches)return;document.querySelectorAll(".group-solo .clrow").forEach(function(r,i){var h=r.querySelector(".cl-h");if(!h)return;var op=i===0||(r.id&&location.hash==="#"+r.id);var b=document.createElement("button");b.type="button";b.className="cl-tog";b.setAttribute("aria-expanded",op?"true":"false");b.innerHTML=h.innerHTML+'<span class="cl-ch" aria-hidden="true"></span>';h.innerHTML="";h.appendChild(b);r.classList.add("fold");if(op)r.classList.add("open");b.addEventListener("click",function(){var o=r.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false")})})})();</script>
 <script src="/quotes.js?v=1796110000" defer></script>
-<script src="/season-earth.js?v=8" defer></script>
+<script src="/season-earth.js?v=9" defer></script>
 <script src="/season-mini.js?v=7" defer></script>
 <script src="/header.js?v=1" defer></script>
 </body>
