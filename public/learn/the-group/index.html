@@ -16,10 +16,26 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <link rel="stylesheet" href="/style.css?v=1798500011"><link rel="stylesheet" href="/a11y.css?v=1798500008"><script src="/a11y.js?v=1798500003"></script>
 <link rel="stylesheet" href="/home.css?v=1798500003"><link rel="stylesheet" href="/polish.css?v=11"><script src="/polish.js?v=4" defer></script>
 <style>.founder-photo{display:block;width:96px;height:96px;margin:0 auto 14px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.5px #FAF9F6,0 0 0 3px var(--gold-line,#b89a5e)}@media(max-width:600px){.group-solo .clrow.fold>.founder-photo{display:block!important;width:80px;height:80px;margin:22px auto 0}}</style>
-<link rel="stylesheet" href="/ledger.css?v=6"><script src="/cave.js?v=3"></script><script src="/ledger.js?v=2"></script>
+<link rel="stylesheet" href="/ledger.css?v=7"><script src="/cave.js?v=3"></script><script src="/ledger.js?v=2"></script>
 <link rel="stylesheet" href="/quiet-help.css?v=2">
 <link rel="stylesheet" href="/cta.css?v=3"><script src="/cta.js?v=2" defer></script>
 <link rel="stylesheet" href="/header.css?v=7">
+<style>
+.group-solo .kicker{font:italic 500 20px/1.2 var(--serif);color:var(--brass-ink);text-align:center;margin:0 0 12px}
+.group-solo .learn-h1 em{font-style:italic;color:var(--moss)}
+.group-solo .cohortlook{margin:40px 0 0}
+.group-solo .clrows,.group-solo .clrow{border:0!important}
+.group-solo .clrows .clrow{background:var(--paper);border:1px solid var(--gold-line)!important;border-radius:16px;padding:30px clamp(20px,4vw,44px) 26px!important;box-shadow:0 18px 36px -28px rgba(22,35,63,.45)}
+.group-solo .mcard{background:var(--paper)!important;border:1px solid var(--gold-line)!important;border-radius:16px;box-shadow:0 18px 36px -28px rgba(22,35,63,.45)}
+.group-cta{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 22px;margin-top:36px}
+.group-cta a.btn:not(#_):not(#__){display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 32px!important;border:0!important;border-radius:999px!important;background:var(--moss)!important;background-image:none!important;color:#F7F2E7!important;text-shadow:none!important;font:italic 500 23px/1 var(--serif)!important;text-decoration:none;box-shadow:0 8px 18px -12px rgba(34,64,44,.7)!important}
+.group-cta a.btn:not(#_):not(#__)::after{display:none!important}
+.group-cta a.btn:not(#_):not(#__):hover{background:#263E2E!important}
+.group-cta a.btn:not(#_):not(#__) .ar{color:#D9B36E!important;font-style:normal}
+.group-cta .fine{font:400 17px/1.4 var(--serif);color:var(--ink-2)}
+.group-solo .raise{text-align:center;margin-top:16px}
+@media(max-width:600px){.group-solo .clrows .clrow.fold{padding:22px 20px!important}.group-solo dl.spec>div{display:block!important}.group-solo dl.spec dd{margin:4px 0 0!important}}
+</style>
 </head>
 <body class="home learnpage">
 <header><div class="in">
@@ -30,7 +46,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <main class="wrap narrow">
   <section class="sec solo group-solo">
     <div class="narrow">
-      <h1 class="learn-h1">Why each member decides alone</h1>
+      <p class="kicker">Why it works</p><h1 class="learn-h1">Why each member <em>decides alone.</em></h1>
       <p style="font:19.5px/1.62 var(--serif)">When investors talk a deal over, they copy each other, and the group learns nothing new. Here you say yes or no before you see anyone else&rsquo;s answer. Every deal comes from a member putting in their own money.</p>
     <section class="cohortlook">
       <div class="clrows">
@@ -52,8 +68,8 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
         <p class="htnote">Every number is worked out in the <a href="https://jonathanmanta.com/stag-hunt">Stag Hunt working paper</a>. This is a model, not a forecast. Hypothetical results don&rsquo;t guarantee future returns. Not investment advice.</p>
     </section>
     </div>
-    <div class="row" style="margin-top:28px"><a class="btn" href="/login">Join free</a><span class="small muted">Already a member? <a href="/login" data-signin>Sign in</a></span></div>
-    <p class="small muted" style="margin-top:14px">Raising money? <a href="/apply/">Apply free</a>.</p>
+    <div class="group-cta"><a class="btn" href="/login"><span class="bt">Join free</span><span class="ar" aria-hidden="true">&rarr;</span></a><span class="fine">No fees. No carry.</span></div>
+    <p class="small muted raise">Already a member? <a href="/login" data-signin>Sign in</a> · Raising money? <a href="/apply/">Apply free</a></p>
   </section>
 </main>
 <footer class="forestfoot"><div class="fbar"><div class="wrap">Stag Hunt is a new way to invest: investors share the good private deals they find, and each decides alone. It is not a fund, broker-dealer, funding portal or investment adviser, and it does not offer, sell or recommend securities. It never pools, holds or moves money. Neither Stag Hunt nor its organizer or members take fees or compensation from any company discussed. Members' calls and comments are opinions, not investment advice. Every investment is made directly between a member and a company, on that company's own terms and documents. Private investing is illiquid and high-risk; many private investments lose money, and most startups fail. Invest only what you can afford to&nbsp;lose&nbsp;entirely.<span class="flinks"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a></span><span class="builtby">Built by <a href="https://jonathanmanta.com" rel="author">Jonathan Manta</a></span></div></div></footer>
@@ -64,8 +80,8 @@ fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStora
 <script>/* Phones: each Group section folds open on tap; the rules start open. */
 (function(){if(!matchMedia("(max-width:600px)").matches)return;document.querySelectorAll(".group-solo .clrow").forEach(function(r,i){var h=r.querySelector(".cl-h");if(!h)return;var op=i===0||(r.id&&location.hash==="#"+r.id);var b=document.createElement("button");b.type="button";b.className="cl-tog";b.setAttribute("aria-expanded",op?"true":"false");b.innerHTML=h.innerHTML+'<span class="cl-ch" aria-hidden="true"></span>';h.innerHTML="";h.appendChild(b);r.classList.add("fold");if(op)r.classList.add("open");b.addEventListener("click",function(){var o=r.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false")})})})();</script>
 <script src="/quotes.js?v=1796110000" defer></script>
-<script src="/season-earth.js?v=7" defer></script>
-<script src="/season-mini.js?v=6" defer></script>
+<script src="/season-earth.js?v=8" defer></script>
+<script src="/season-mini.js?v=7" defer></script>
 <script src="/header.js?v=1" defer></script>
 </body>
 </html>
