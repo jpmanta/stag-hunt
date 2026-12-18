@@ -23,7 +23,7 @@
 :root{
   /* The palette, in one place. Regal: ivory paper, deep navy ink, gold accents.
      Reading help's dark and high-contrast themes swap these in a11y.css; the public pages add their warm tints at the top of home.css. */
-  --bg:#F9F7F2;--panel:#FFFFFF;--sunk:#F3EFE7;--fg:#1C2E24;--muted:#57596A;--faint:#6B6E79;--line:#DDD6C9;
+  --bg:#FDFCF8;--panel:#FFFFFF;--sunk:#F3EFE7;--fg:#1C2E24;--muted:#57596A;--faint:#6B6E79;--line:#DDD6C9;
   --accent:#2E4A3A;--accent-soft:#F3EDE1;--accent-fg:#FAF9F6;
   --forest:#2E4A3A;--oak:#B39556;--oak-dark:#7D6838;
   --sq:#D9D2C1;--gilt:#B39556;
