@@ -25,6 +25,8 @@
     var day = Math.floor(m.age);
     document.querySelectorAll(".watch").forEach(function (w) {
       var lit = w.querySelector(".moon-lit");
+      // The homepage film link also uses the .watch class but has no moon.
+      if (!lit) return;
       lit.setAttribute("d", mp.d);
       lit.setAttribute("transform", mp.flip ? "translate(128,0) scale(-1,1)" : "");
       w.querySelectorAll(".wd").forEach(function (c) { c.classList.toggle("on", +c.dataset.d <= day); c.classList.toggle("now", +c.dataset.d === day); });
