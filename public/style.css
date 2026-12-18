@@ -133,6 +133,16 @@ input.code{font:600 28px/1.2 var(--mono);letter-spacing:.3em;text-align:center}
 .empty{padding:40px 22px;text-align:center;color:var(--muted);font-size:14px}
 .empty .et{font:500 21px/1.3 var(--serif);color:var(--fg)}
 .empty p{max-width:600px;margin:6px auto 0;line-height:1.55;text-wrap:balance}
+.sampledeal{margin:18px 18px 0;padding:16px 18px;border:1px dashed var(--gold-line);border-radius:10px;background:var(--sunk);text-align:left}
+.sampledeal .sd-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.sampledeal .sd-co{font:500 22px/1.2 var(--serif);color:var(--fg)}
+.sampledeal .sd-one{color:var(--muted);margin-top:2px}
+.sampledeal .sd-facts{display:grid;gap:8px;margin:14px 0 0;font-size:14px}
+.sampledeal .sd-facts dt{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--faint)}
+.sampledeal .sd-facts dd{margin:2px 0 0;color:var(--fg)}
+.sampledeal .sd-call{display:flex;align-items:center;gap:8px;margin-top:14px;font:500 16px var(--serif);color:var(--fg)}
+.sampledeal .sd-call span:first-child{margin-right:auto}
+.sampledeal .sd-btn{padding:5px 16px;border:1px solid var(--gold-line);border-radius:99px;font:500 13px var(--sans);color:var(--muted)}
 .empty .btn{margin-top:16px}
 .list>.empty{display:block;border-top:0}
 .notice{background:var(--accent-soft);border-radius:var(--r);padding:14px 16px;font-size:14px;margin-bottom:18px}

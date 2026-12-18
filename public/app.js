@@ -2636,7 +2636,7 @@ function showStatement(canClose = false) {
         <h2 id="st-h">Who are you?</h2>
         <p class="stlead">Three quick screens and you're in. Members see your name next to the deals you bring and the calls you make.</p>
         <label for="st-name">Your name</label><input id="st-name" name="name" required maxlength="80" autocomplete="name" value="${esc(me.name && !me.email.startsWith(me.name + "@") ? me.name : "")}">
-        <label for="st-tier">Largest check you'd write <span class="faint">(optional)</span></label><input id="st-tier" name="tier" inputmode="decimal" maxlength="20" placeholder="Any amount, like 25,000" value="${me.tier ? esc(String(me.tier)) : ""}">
+        <label for="st-tier">Largest check you'd put into one company <span class="faint">(optional)</span></label><input id="st-tier" name="tier" inputmode="decimal" maxlength="20" placeholder="Any amount, like 25,000" value="${me.tier ? esc(String(me.tier)) : ""}">
         <div class="hint">You'll see deals that take a check this size or smaller. Leave it empty to see every check size.</div>
         <button class="btn block" type="submit">Continue</button>
         <button class="link small stclose st-out" type="button">Sign out</button>
@@ -2732,8 +2732,16 @@ function wireWalkthrough(root, next) {
 }
 const emptyState = (title, line = "", action = "") => `<div class="empty"><div class="et">${title}</div>${line ? `<p>${line}</p>` : ""}${action}</div>`;
 const dealsOpenOn = () => state.me.deals_open_at ? new Date(state.me.deals_open_at * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric" }) : "";
-const noDealsYet = (observer) => dealsOpen() ? emptyState("No deals yet", "When a member meets a founder worth backing, it shows up here.", observer ? "" : '<a class="btn sm" href="#/deals/new">Share the first one</a>')
-  : emptyState("Deals will show here", state.me.accredited === "none" ? "Deals are for accredited investors. You can still bring deals and start hunts." : `They open for you on ${dealsOpenOn()}. Until then, bring a deal or start a hunt. <a href="/#deal" target="_blank" rel="noopener">While you wait, try a sample call</a> on a made-up deal.`);
+// A made-up deal, clearly labeled, so a new member sees what a deal looks like before any are shared.
+const sampleDeal = () => `<div class="sampledeal" aria-label="Example deal, not a real company">
+  <div class="sd-top"><span class="pill">Example</span><span class="small muted">What a deal looks like. Not a real company.</span></div>
+  <div class="sd-co">Northpaw</div>
+  <div class="sd-one">Vet visits by video for farms</div>
+  <dl class="sd-facts"><div><dt>Round</dt><dd>SAFE, $8M cap, raising $1.5M</dd></div><div><dt>How the member knows the founders</dt><dd>Worked with the CEO for six years before she started it</dd></div><div><dt>The member's own money</dt><dd>Investing $25,000</dd></div></dl>
+  <div class="sd-call"><span>Would you invest?</span><span class="sd-btn">Yes</span><span class="sd-btn">No</span></div>
+</div>`;
+const noDealsYet = (observer) => sampleDeal() + (dealsOpen() ? emptyState("No deals yet", "When a member meets a founder worth backing, it shows up here.", observer ? "" : '<a class="btn sm" href="#/deals/new">Share the first one</a>')
+  : emptyState("Deals will show here", state.me.accredited === "none" ? "Deals are for accredited investors. You can still bring deals and start hunts." : `They open for you on ${dealsOpenOn()}. Until then, bring a deal or start a hunt. <a href="/#deal" target="_blank" rel="noopener">While you wait, try a sample call</a> on a made-up deal.`));
 const dealsOpen = () => state.me.deals_open_at !== null && state.me.deals_open_at * 1000 <= Date.now();
 function dealGate() {
   if (dealsOpen()) return "";

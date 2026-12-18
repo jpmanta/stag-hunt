@@ -754,7 +754,21 @@ async function updateMe(request, env, me) {
     .bind(name, clean(b.network, 500), f.headline, f.location, f.bio, f.focus, f.tier, f.thesis, f.involvement, f.investor_type, f.years_investing, f.linkedin, f.twitter, f.website, me.id).run();
   await notify(env, { type: "changed", what: "members" });
   const u = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(me.id).first();
+  if (me.accredited == null && !u.demo) await sendMail(env, u.email, ...welcomeMail(env, u));
   return json({ ok: true, user: publicUser(u) });
+}
+
+// Sent once, after the first investor statement: when deals open for them, and why there's a wait.
+function welcomeMail(env, u) {
+  const first = firstName(u), hi = first ? `${first}, ` : "", link = "https://staghunts.com/app", open = dealsOpenAt(u);
+  const deals = open === null ? "Deals from other members are for accredited investors. You can still bring deals, start a hunt and build your record."
+    : open <= now() ? "Deals from other members are open to you now."
+    : `Deals from other members open for you on ${longDate(open)}, 30 days after your investor statement. The wait keeps founders' rounds private and lawful. Until then, you can bring a deal, start a hunt and fill in your profile.`;
+  return [`Welcome to ${env.APP_NAME}`,
+    `${hi}you're in.\n\n${deals}\n\n${link}`,
+    mailLayout(env.APP_NAME,
+      mailKicker(`${escHtml(hi)}you're in`) + mailTitle(`Welcome to ${escHtml(env.APP_NAME)}`) +
+      mailPara(escHtml(deals), 6) + mailBtn(link, "Open Stag Hunt"))];
 }
 
 // Realtime
