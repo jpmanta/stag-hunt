@@ -2633,6 +2633,9 @@ async function loadDeal(env, id) {
 
 async function getDeal(env, me, id) {
   const deal = await loadDeal(env, id);
+  // A log of who saw what (How I Run Stag Hunt): one row per view, kept a year. A failed write never blocks the page.
+  try { await env.DB.prepare("INSERT INTO deal_views (deal_id, member_id, at) VALUES (?, ?, ?)").bind(id, me.id, now()).run(); }
+  catch (e) { console.log("deal_views", e && e.message); }
   const [scores, investments, updates, intros, seal, edits, after] = await Promise.all([
     env.DB.prepare(`SELECT s.*, COALESCE(u.name,u.email) AS name FROM scores s JOIN users u ON u.id = s.member_id WHERE s.deal_id = ? ORDER BY s.updated_at`).bind(id).all(),
     env.DB.prepare(`SELECT i.*, COALESCE(u.name,u.email) AS name FROM investments i JOIN users u ON u.id = i.member_id WHERE i.deal_id = ? ORDER BY i.updated_at`).bind(id).all(),
@@ -3116,6 +3119,7 @@ async function cleanup(env) {
     env.DB.prepare("DELETE FROM founder_codes WHERE created_at < ?").bind(t - 86400),
     env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(t),
     env.DB.prepare("DELETE FROM rate_limits WHERE expires_at < ?").bind(t),
+    env.DB.prepare("DELETE FROM deal_views WHERE at < ?").bind(t - 365 * 86400),
     env.DB.prepare("DELETE FROM page_views WHERE day < ?").bind(new Date((t - 400 * 86400) * 1000).toISOString().slice(0, 10)),
     // Recordings, their transcripts and pitch links last REC_KEEP_DAYS.
     env.DB.prepare("DELETE FROM rec_segments WHERE rec_id IN (SELECT id FROM recordings WHERE created_at < ?)").bind(t - REC_KEEP_DAYS * 86400),
