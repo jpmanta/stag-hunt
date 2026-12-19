@@ -352,7 +352,7 @@ function homeBits(o) {
   const steps = starting ? [
     step(me.accredited != null, "Investor statement", me.accredited == null ? "It takes a minute." : "Done. You can update it any time in your profile.", '<button class="btn sm ghost" type="button" data-statement>Start</button>'),
     step(!!me.tier, "Your check size", me.tier ? "Done. You'll see deals that fit it." : "So you only see deals you could invest in.", '<a class="btn sm ghost" href="#/profile">Set it</a>'),
-    step(dealsOpen(), "Deals open", dealsOpen() ? "You're in." : me.accredited === "none" ? "Deals are for accredited investors. You can still bring deals and start hunts." : `On ${dealsOpenOn()}. The 30-day wait keeps founders' rounds private.`),
+    step(dealsOpen(), "Deals open", dealsOpen() ? "You're in." : me.accredited === "none" ? "Deals are for accredited investors. You can still bring deals and start hunts." : `On ${dealsOpenOn()}. The 30-day wait keeps founders' rounds private.`, me.accredited === "none" ? "" : '<button class="btn sm ghost" type="button" data-clip="deal-wait">Why the wait · 0:15</button>'),
   ] : [];
   const startCard = starting ? `<div class="panel startcard"><div class="ph"><h3>Getting started</h3><span class="small muted"><a href="#/help" class="helplink">Need help?</a> · ${steps.filter((x) => x.startsWith('<li class="done"')).length} of ${steps.length} done</span></div><ol class="steps">${steps.join("")}</ol></div>` : "";
   const nudges = [
@@ -364,6 +364,12 @@ function homeBits(o) {
     top: observer ? '<div class="notice">You\'re an observer. You can read everything, members see you listed as an observer, and you can\'t post or make calls.</div>' : `${pkBanner}${nudges}${startCard ? `<div style="margin-bottom:18px">${startCard}</div>` : ""}`,
     bottom: "",
     async after(seq) {
+      $("[data-clip]")?.addEventListener("click", (e) => {
+        const b = e.currentTarget;
+        b.closest("ol").insertAdjacentHTML("afterend", clipVideo(b.dataset.clip, "Video: why deals open 30 days after your investor statement, 15 seconds"));
+        b.remove();
+        $(".startcard .clip video").play().catch(() => {});
+      });
       $("#pkset")?.addEventListener("click", async () => { try { await Passkey.setUp(); $("#pkbanner").remove(); toast(`Done. Next time, sign in with ${Passkey.name}.`); } catch (e) { toast(e.message); } });
       $("#pkhide")?.addEventListener("click", () => { Passkey.skip(); $("#pkbanner").remove(); showInstall(); });
       if ($("#pkbanner")) {
@@ -1413,6 +1419,7 @@ async function viewStags(_, seq) {
     <div class="slmast"><div class="slkick">Hunting Season ${g.season}</div><h1>The Stag List</h1>
       <div class="sldek">The members who found great companies first. Every deal is sealed with the date it was shared, so nobody can claim a call after the fact.</div>
       <div class="slmeta">${ranked.length} ranked · ${unranked.length} on the way · ranked by the share of their deals that went well</div><div style="margin-top:14px">${tourBtn("stags")}</div></div>
+    ${clipVideo("stag-list", "Video: how plaques on the Stag List are earned, 24 seconds")}
     <details class="slhow" id="slhow"><summary>How the game works: try a round</summary>
       <div id="tryit"></div></details>
     ${top ? `<div class="sltop"><div class="slno">No. 1</div>${avatar(top.name, top.id, "xl")}<div class="grow">
@@ -2590,6 +2597,8 @@ function showStatement(canClose = false) {
 // The members' walkthrough, shown once on the "You're in" screen. Help links to it after that.
 const WT = "/learn/how-it-works/walkthrough-investors", WT_V = "dec17v";
 const walkthroughVideo = () => `<div class="wtvid"><div class="wtbox"><video controls preload="metadata" playsinline poster="${WT}.jpg?v=${WT_V}" src="${WT}.mp4?v=${WT_V}"><track kind="captions" srclang="en" label="English" src="${WT}.vtt?v=${WT_V}"></video><button class="wtplay" type="button" aria-label="Play the walkthrough, 1 minute 59 seconds"><span class="wtplay-dot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.2c0-.9 1-1.5 1.8-1l11.4 7.3c.7.5.7 1.5 0 2L8.8 19.8c-.8.5-1.8-.1-1.8-1z"/></svg></span><span class="wtplay-t" aria-hidden="true">Watch how it works · 1:59</span></button></div><p class="small muted">A short walkthrough of how to use Stag Hunt. <button class="link wtskip" type="button">Skip the video ↓</button></p></div>`;
+// A short explainer that plays in place, captions on.
+const clipVideo = (name, label) => `<div class="wtvid clip"><video controls preload="none" playsinline poster="/video/${name}.jpg?v=1" src="/video/${name}.mp4?v=1" aria-label="${label}"><track kind="captions" srclang="en" label="English" src="/video/${name}.vtt?v=1" default></video></div>`;
 // Tries to start on its own; browsers that block sound until a tap get the big play button instead.
 function wireWalkthrough(root, next) {
   const v = root.querySelector(".wtvid video"), play = root.querySelector(".wtplay"), skip = root.querySelector(".wtskip");

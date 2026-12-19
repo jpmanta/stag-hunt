@@ -1,0 +1,45 @@
+WEBVTT
+
+00:00:00.700 --> 00:00:01.700
+Why alone?
+
+00:00:02.950 --> 00:00:05.000
+Independent calls add information.
+
+00:00:05.050 --> 00:00:07.200
+Copied calls do not.
+
+00:00:07.830 --> 00:00:11.580
+Average the calls of n members,
+and the error left is rho,
+
+00:00:11.620 --> 00:00:15.070
+plus one minus rho over n,
+times one person's error.
+
+00:00:15.110 --> 00:00:17.550
+Rho is how much they copy each other.
+
+00:00:17.590 --> 00:00:20.480
+With six members who
+don't copy, rho is zero,
+
+00:00:20.520 --> 00:00:24.080
+and the error falls to one sixth:
+about seventeen percent.
+
+00:00:24.120 --> 00:00:27.200
+If they copy each other
+halfway, rho is one half,
+
+00:00:27.240 --> 00:00:29.710
+and it only falls
+to fifty-eight percent.
+
+00:00:29.750 --> 00:00:32.430
+Copying throws away
+about half the benefit.
+
+00:00:32.470 --> 00:00:35.970
+That's why no member sees
+a call before making their own.

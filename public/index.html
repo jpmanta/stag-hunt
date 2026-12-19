@@ -293,6 +293,10 @@ dialog.film[open]{animation:filmIn .45s cubic-bezier(.2,.9,.3,1)}
 .film .fbar{padding:4px 2px 8px 8px}.film .fbar button{width:38px;height:38px}.film .fbar .x{width:46px;height:46px;border-width:2px}.film .fbar .x svg{width:22px;height:22px;stroke-width:2.4}
 .film .pp .py{display:none}.film.paused .pp .py{display:block}.film.paused .pp .pa{display:none}.film .pp .py{fill:currentColor;stroke:none}
 .film .fbar .cc{width:auto;padding:0 10px;border-radius:99px;font:600 12px/1 var(--sans);letter-spacing:.06em}.film .fbar .cc[aria-pressed="false"]{background:transparent;color:var(--paper);border-style:dashed;text-decoration:line-through}
+.film .fnote{margin:8px 4px 0;font:400 13px/1.45 var(--sans);opacity:.82}
+.film .ftx{margin:6px 4px 0;font:400 14px/1.5 var(--sans)}.film .ftx summary{cursor:pointer;width:max-content;text-decoration:underline;text-underline-offset:3px}.film .ftx p{margin:6px 0 2px;max-height:28vh;overflow:auto}
+.film.full .fnote,.film.full .ftx{flex:none;max-width:900px}
+.why .vid,.why .vid .dur{color:inherit}.cost-watch{margin:18px 0 34px}
 .film .sz .sm{display:none}.film.full .sz .sm{display:block}.film.full .sz .lg{display:none}
 @media (max-width:640px){dialog.film{inset:12px 12px auto 12px;width:auto}.film .ft{font-size:15px}}
 /* opened, the film fills the whole window; scroll and it steps aside to the corner */
@@ -692,9 +696,9 @@ html body .hero .join .cta .btn.big:not(.sm):not(.danger):not(.gbtn){width:auto;
       <div class="cap" data-hl="stag" tabindex="0"><b>Together</b><p>Feeds everyone, if each hunter holds their place.</p></div>
       <div class="cap" data-hl="alone" tabindex="0"><b>Alone</b><p>You only ever see your own hares.</p></div>
     </div>
-    <div class="why">
+    <div class="why" id="why-alone">
       <div><p>Named for an old game about trust. Each member decides alone, so the group&rsquo;s view means something.</p>
-      <p class="links"><a class="pill" href="/learn/the-group/">Why each member decides alone <span class="ar" aria-hidden="true">&rarr;</span></a></p></div>
+      <p class="links"><button type="button" class="vid" data-film="film-group"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2c0-.9 1-1.5 1.8-1l11.4 7.3c.7.5.7 1.5 0 2L8.8 19.8c-.8.5-1.8-.1-1.8-1z"/></svg></span>Why each member decides alone<span class="dur">0:38</span></button></p></div>
       <div><div class="wslot"></div><small><span data-moon></span></small></div>
     </div>
   </div>
@@ -740,6 +744,7 @@ html body .hero .join .cta .btn.big:not(.sm):not(.danger):not(.gbtn){width:auto;
 <section class="band" aria-labelledby="cost-h"><div class="wrap">
   <p class="kicker">What it costs</p>
   <h2 id="cost-h">Joining is free. Two extras cost money.</h2>
+  <p class="cost-watch"><button type="button" class="vid" data-film="film-cost"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2c0-.9 1-1.5 1.8-1l11.4 7.3c.7.5.7 1.5 0 2L8.8 19.8c-.8.5-1.8-.1-1.8-1z"/></svg></span>Watch what it costs<span class="dur">0:25</span></button></p>
   <div class="tally-sheet">
     <div class="free">
       <p class="tag">Free</p>
@@ -775,11 +780,13 @@ html body .hero .join .cta .btn.big:not(.sm):not(.danger):not(.gbtn){width:auto;
 </div></section>
 </main>
 <dialog class="film" id="film-how" aria-label="How Stag Hunt works, for investors and founders, a 74-second film"><div class="fbox"><div class="fbar"><span class="ft">How it works</span><button type="button" class="pp" data-pp aria-label="Pause" title="Play or pause"><svg class="pa" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><svg class="py" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button><button type="button" class="cc" data-cc aria-pressed="true" aria-label="Captions" title="Captions on or off">CC</button><button type="button" class="sz" data-size aria-label="Shrink the video to the corner" title="Full screen or corner"><svg class="sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 10l6-6M14 10h5M14 10V5M10 14l-6 6M10 14H5M10 14v5"/></svg><svg class="lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4l-6 6M20 4h-5M20 4v5M4 20l6-6M4 20h5M4 20v-5"/></svg></button><button type="button" class="x" data-close aria-label="Close the video" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><video controls playsinline preload="none" poster="/video/how-it-works.jpg?v=dec17"><source src="/video/how-it-works.mp4?v=dec17" type="video/mp4"><track kind="captions" src="/video/how-it-works.vtt?v=dec17" srclang="en" label="English" default></video></div></dialog>
+<dialog class="film" id="film-group" data-hash="why-alone" aria-label="Why each member decides alone, a 38-second film"><div class="fbox"><div class="fbar"><span class="ft">Why each member decides alone</span><button type="button" class="pp" data-pp aria-label="Pause" title="Play or pause"><svg class="pa" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><svg class="py" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button><button type="button" class="cc" data-cc aria-pressed="true" aria-label="Captions" title="Captions on or off">CC</button><button type="button" class="sz" data-size aria-label="Shrink the video to the corner" title="Full screen or corner"><svg class="sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 10l6-6M14 10h5M14 10V5M10 14l-6 6M10 14H5M10 14v5"/></svg><svg class="lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4l-6 6M20 4h-5M20 4v5M4 20l6-6M4 20h5M4 20v-5"/></svg></button><button type="button" class="x" data-close aria-label="Close the video" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><video controls playsinline preload="none" poster="/video/group-math.jpg?v=1"><source src="/video/group-math.mp4?v=1" type="video/mp4"><track kind="captions" src="/video/group-math.vtt?v=1" srclang="en" label="English" default></video><p class="fnote">A model, not a forecast. Hypothetical results don&rsquo;t guarantee future returns. Not investment advice.</p><details class="ftx"><summary>Read the transcript</summary><p>Why alone? Independent calls add information. Copied calls do not. Average the calls of n members, and the error left is &rho; + (1 &minus; &rho;) / n, times one person&rsquo;s error. &rho; (rho) is how much they copy each other. With six members who don&rsquo;t copy, &rho; is 0, and the error falls to one sixth: about 17%. If they copy each other halfway, &rho; is one half, and it only falls to 58%. Copying throws away about half the benefit. That&rsquo;s why no member sees a call before making their own.</p></details></div></dialog>
+<dialog class="film" id="film-cost" aria-label="What Stag Hunt costs, a 25-second film"><div class="fbox"><div class="fbar"><span class="ft">What it costs</span><button type="button" class="pp" data-pp aria-label="Pause" title="Play or pause"><svg class="pa" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><svg class="py" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button><button type="button" class="cc" data-cc aria-pressed="true" aria-label="Captions" title="Captions on or off">CC</button><button type="button" class="sz" data-size aria-label="Shrink the video to the corner" title="Full screen or corner"><svg class="sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 10l6-6M14 10h5M14 10V5M10 14l-6 6M10 14H5M10 14v5"/></svg><svg class="lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4l-6 6M20 4h-5M20 4v5M4 20l6-6M4 20h5M4 20v-5"/></svg></button><button type="button" class="x" data-close aria-label="Close the video" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><video controls playsinline preload="none" poster="/video/home-cost.jpg?v=1"><source src="/video/home-cost.mp4?v=1" type="video/mp4"><track kind="captions" src="/video/home-cost.vtt?v=1" srclang="en" label="English" default></video><details class="ftx"><summary>Read the transcript</summary><p>Joining Stag Hunt is free. So is applying as a founder. Firms get 25 applications a month free. Two things cost money. Growth, where we run your deal flow, is $2,500 a month, billed annually. And Stag Hunt Data starts at $250 a month. No fees on deals. No carry. You invest directly with the company.</p></details></div></dialog>
 
 <footer><div class="wrap">
   <div class="ftop">
     <div class="fcols">
-      <div><h4>Stag Hunt</h4><a href="/learn/the-group/">Why each member decides alone</a><a href="/pricing/">Pricing</a></div>
+      <div><h4>Stag Hunt</h4><a href="#why-alone" data-film="film-group">Why each member decides alone</a><a href="/learn/the-group/rules/">The rules</a><a href="/pricing/">Pricing</a></div>
       <div><h4>Join</h4><a href="/login">Investors</a><a href="/apply/">Raising capital</a><a href="/pricing/#setup">Investment firms</a></div>
       <div><h4>The fine print</h4><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a></div>
     </div>
@@ -904,8 +911,10 @@ pp.addEventListener("click",function(){if(v.paused)v.play().catch(function(){});
 d.addEventListener("keydown",function(e){if(e.key==="Escape")shut(d);if((e.key===" "||e.key==="k")&&e.target===v){e.preventDefault();pp.click();}});
 d.addEventListener("close",function(){v.pause();});
 });
-document.querySelectorAll("[data-film]").forEach(function(b){b.addEventListener("click",function(){var d=document.getElementById(b.dataset.film||"film");if(!d||!d.show)return;
-films.forEach(function(o){if(o!==d)shut(o);});if(!d.open)d.show();full(d,true);var v=d.querySelector("video");v.focus({preventScroll:true});v.play().catch(function(){});});});})();</script>
+function play(d){films.forEach(function(o){if(o!==d)shut(o);});if(!d.open)d.show();full(d,true);var v=d.querySelector("video");v.focus({preventScroll:true});v.play().catch(function(){});}
+document.querySelectorAll("[data-film]").forEach(function(b){b.addEventListener("click",function(e){var d=document.getElementById(b.dataset.film||"film");if(!d||!d.show)return;e.preventDefault();play(d);});});
+function fromHash(){var h=location.hash.slice(1);if(!h)return;films.forEach(function(d){if(d.show&&d.dataset.hash===h)play(d);});}
+fromHash();addEventListener("hashchange",fromHash);})();</script>
 <script src="/tour.js?v=1"></script>
 <script>/* the spoken tour of this page */
 (function(){var steps=[
