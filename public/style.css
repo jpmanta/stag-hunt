@@ -341,7 +341,7 @@ input[type=range]{border:0!important;box-shadow:none!important;background:none}
   /* app shell */
   #menu{display:none}
   .topbar{padding-top:calc(12px + env(safe-area-inset-top));justify-content:center}
-  .mainwrap{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  .mainwrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   .side{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(80px + env(safe-area-inset-bottom))}
   .app.menu .mainwrap::before{content:"";position:fixed;inset:0;z-index:28;background:rgba(46,74,58,.32)}
   .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:35;
@@ -541,6 +541,7 @@ body.observer [href="#/deals/new"],body.observer #score,body.observer #hunt .hun
 .rec-terms p{color:var(--fg);font-size:14px}
 .rec-terms p+p{margin-top:10px}
 .rec-terms b{font-weight:600}
+.rec-terms[open]>summary{margin-bottom:14px}
 .rec-draft p{color:var(--fg);margin:0}
 .rec-draft p+p,.rec-draft details,.rec-draft #discard-rec{margin-top:10px}
 .rec-draft #discard-rec{display:block}
@@ -832,7 +833,7 @@ ol:not([class])>li{padding-left:.35em}
 /* The investor walkthrough video on Home, for new members */
 .wtvid{padding:4px 18px 14px}.wtvid video{display:block;width:100%;max-width:560px;aspect-ratio:16/9;background:var(--bg);border:1px solid var(--line);border-radius:var(--r)}.wtvid p{margin:8px 0 0}
 .wtvid.clip{padding:0;margin:0 0 18px}.startcard .wtvid.clip{padding:0 18px 16px;margin:0}
-.wtvid.demovid{margin:0 0 22px}.wtvid.demovid video{max-width:none}
+.wtvid.demovid{margin:0 0 22px}.wtvid.demovid video{max-width:none}.wtvid.demovid.tall video{aspect-ratio:4/5}
 
 /* Help page and Show me pointer */
 .helpwrap{max-width:720px}
@@ -1101,11 +1102,11 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:1;wid
 :where(.pk-days,.cs-menu,.hd-wrap,.tablewrap,#view .panel){scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--gold-line) 55%,transparent) transparent}
 
 /* Open-and-close rows in the app: a small gold chevron that turns when open, in place of the black ▶ */
-#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,.more,:not([class]))>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:9px;color:var(--accent)}
-#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,.more,:not([class]))>summary::-webkit-details-marker{display:none}
-#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,.more,:not([class]))>summary::before{content:"";flex:none;width:6px;height:6px;border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:rotate(-45deg);transition:transform .2s ease;margin-right:1px}
-#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,.more,:not([class]))[open]>summary::before{transform:rotate(45deg) translate(-1px,-1px)}
-#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,.more,:not([class]))>summary:hover{color:var(--gold-ink)}
+#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,.rec-terms,.more,:not([class]))>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:9px;color:var(--accent)}
+#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,.rec-terms,.more,:not([class]))>summary::-webkit-details-marker{display:none}
+#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,.rec-terms,.more,:not([class]))>summary::before{content:"";flex:none;width:6px;height:6px;border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:rotate(-45deg);transition:transform .2s ease;margin-right:1px}
+#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,.rec-terms,.more,:not([class]))[open]>summary::before{transform:rotate(45deg) translate(-1px,-1px)}
+#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,.rec-terms,.more,:not([class]))>summary:hover{color:var(--gold-ink)}
 #view details.slhow>summary{display:flex}
 
 /* Panels: rounder, with a faint lift, like the deal sheet */

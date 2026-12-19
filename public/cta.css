@@ -1,14 +1,8 @@
 /* cta.css: how the call-to-action buttons move, on every page.
-   A brush stroke of ink paints along the brass underline when you point at a button, the arrow springs forward,
-   and a press spreads ochre pigment from where your finger lands. Each button's underline paints itself in once
-   the first time it scrolls into view. Nothing moves for visitors who ask for reduced motion. */
+   The arrow springs forward when you point at a button, and a press spreads ochre pigment from where your
+   finger lands. Nothing moves for visitors who ask for reduced motion. */
 :is(.btn,.line-btn,.next,.signin,.doors a,[data-signin]):not(.sm):not(.danger):not(.gbtn){position:relative;isolation:isolate}
 :is(.btn,.line-btn,.next,.signin,[data-signin]):not(.sm):not(.danger):not(.gbtn){background-image:none!important}
-/* the brush stroke */
-:is(.btn,.line-btn,.next,.signin,[data-signin]):not(.sm):not(.danger):not(.gbtn):not(.block)::after{content:"";position:absolute;left:-2px;right:-4px;bottom:-4px;height:7px;pointer-events:none;
-  background:no-repeat center/100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 7' preserveAspectRatio='none'%3E%3Cpath d='M2 4.4C30 2.6 58 5.2 92 3.9S150 2.4 198 3.6' fill='none' stroke='%2316233F' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M8 5.3C50 4.1 120 5.8 186 4.6' fill='none' stroke='%2316233F' stroke-width='1' stroke-linecap='round' stroke-opacity='.5'/%3E%3C/svg%3E");
-  clip-path:inset(0 100% 0 0);transition:clip-path .5s cubic-bezier(.65,.05,.25,1)}
-:is(.btn,.line-btn,.next,.signin,[data-signin]):not(.sm):not(.danger):not(.gbtn):is(:hover,:focus-visible)::after{clip-path:inset(0 0 0 0)}
 /* the pigment a press leaves */
 :is(.btn,.line-btn,.next,.signin,[data-signin]):not(.sm):not(.danger):not(.gbtn)::before{content:"";position:absolute;z-index:-1;left:var(--px,50%);top:var(--py,50%);width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
   background:radial-gradient(circle,var(--ochre,#C59B57) 0 55%,transparent 72%);opacity:0;transform:scale(0);pointer-events:none}
@@ -20,12 +14,7 @@
 :is(.btn,.line-btn,.next,.signin,[data-signin]):active{transform:translateY(1px) scale(.985)}
 /* the small links under the hero: their words lift as the arrow moves */
 .doors a{transition:color .25s}.doors a:hover{color:var(--ink,#263E2E)}
-/* first time in view: the underline paints in from the left */
-.cta-wait:not(.block){border-bottom-color:transparent!important}
-.cta-wait:not(.block)::after{clip-path:inset(0 0 0 0)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 7' preserveAspectRatio='none'%3E%3Cpath d='M2 4.4C30 2.6 58 5.2 92 3.9S150 2.4 198 3.6' fill='none' stroke='%239C7C3C' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")!important;bottom:-2px!important;animation:cta-paint .9s cubic-bezier(.65,.05,.25,1) var(--cta-d,0s) both}
-@keyframes cta-paint{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @media (prefers-reduced-motion:reduce){
- :is(.btn,.line-btn,.next,.signin,[data-signin])::after{transition:none!important}
  :is(.btn,.line-btn,.next,.signin,.doors a,[data-signin]) :is(.ar,.harr){transition:none!important}
  :is(.btn,.line-btn,.next,.signin,[data-signin]).press::before{animation:none}
  :is(.btn,.line-btn,.next,.signin,[data-signin]):active{transform:none}}
