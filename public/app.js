@@ -601,7 +601,9 @@ async function viewDealForm(id) {
         <label class="check"><input type="checkbox" name="meets_standard" required>This company doesn't make money from gambling, adult content, or cheating or deceiving people.</label>
         <label class="check"><input type="checkbox" name="investing" required>I am investing my own money in this round, or I have already.</label>
         ${readMore("Members look for deals they'd be proud to back. No gambling, adult content, or cheating or deceiving people.<br><br>Members share only deals they invest in themselves. When you share, the company, website, round, terms and smallest check are sealed with today's date, along with this statement.")}
-        <div style="margin-top:16px">${f("verify_email", "Founder's work email, to verify it (optional)", { ph: "anna@acme.com", max: 254, hint: "We email them one question: did you invest? One click for them. The email must be on the company's website domain. Verified deals get a gold mark, and only verified deals count toward plaques and the Swan List. You can also upload proof from the deal page." })}</div>
+        <div style="margin-top:16px">${f("verify_email", "Founder's work email, to verify it (optional)", { ph: "anna@acme.com", max: 254, hint: "A founder on the company's own domain confirms your money arrived. Then you upload proof of the transfer from the deal page. Verified deals get a gold mark, and only verified deals count toward plaques and the Swan List." })}</div>
+        <div class="grid2" style="margin-top:12px">${pick("verify_as", "Whose name is on the investment?", INVEST_AS, "self", { req: false, empty: "Choose", id: "f-verify_as" })}
+          <div><label for="f-verify_investor">Name on the company's records</label><input id="f-verify_investor" name="verify_investor" maxlength="120" placeholder="As on the SAFE"></div></div>
       </div></div>`}
       ${id ? `<p class="small muted" style="margin:0">The company, website, round, terms and smallest check were sealed when the deal was shared. You can fix a mistake, and every change shows on the deal with its date.</p>` : ""}
       <div class="row"><button class="btn" type="submit">${id ? "Save changes" : "Share with the hunt"}</button><a class="btn ghost" href="${id ? "#/deals/" + id : "#/deals"}">Cancel</a></div>
@@ -913,8 +915,11 @@ function wireCallBox(a, id) {
 // Verified: the sharer's own money is in the deal, confirmed by the company or by proof an admin checked.
 // The mark says that and nothing about the company.
 const verifiedPill = (d) => (d.verified_at ? '<span class="pill verified" title="The member\'s own money is in it. Stag Hunt doesn\'t check or vouch for the company.">Verified</span>' : "");
+// How a member can have invested so it counts as their own money. A fund or SPV doesn't.
+const INVEST_AS = { self: "My own name", own_entity: "My own company, trust or retirement account", fund: "A fund or SPV" };
+const INVESTED_AS_LINE = { self: "in their own name", own_entity: "through their own company, trust or retirement account" };
 function verifiedLine(t, first) {
-  if (t.verified_at) return `<b class="verified-ink">Verified ${date(t.verified_at)}</b>: ${t.verified_how === "company" ? "the company confirmed" : "Stag Hunt checked proof"} that ${first}'s own money is in this round. Stag Hunt doesn't check or vouch for the company.`;
+  if (t.verified_at) return `<b class="verified-ink">Verified ${date(t.verified_at)}</b>: the company confirmed ${first}'s money arrived, and Stag Hunt checked proof of the transfer. ${first} invested ${INVESTED_AS_LINE[t.verified_as] || INVESTED_AS_LINE.self}. Stag Hunt doesn't check or vouch for the company.`;
   const left = !t.counts ? "" : t.verify_by ? ` Shared before verification began, so it counts toward plaques and the Swan List until ${date(t.verify_by)}.` : "";
   return `Not verified yet.${left}`;
 }
@@ -931,27 +936,39 @@ function trustLine(t, first) {
 // For the member who shared it: ask the company to confirm, or upload proof for an admin to check.
 function verifyPanel(t, d) {
   if (!t.can_verify) return "";
-  const q = t.request;
-  const STATUS_LINE = {
-    "company:waiting": () => `We asked ${esc(q.founder_email)} on ${date(q.created_at)}. Waiting for their answer.`,
-    "company:not_yet": () => `${esc(q.founder_email)} says your investment isn't in yet. They can answer again from the same link.`,
-    "company:declined": () => "The founder you asked said No. Ask another founder, or upload proof.",
-    "company:expired": () => "The founder didn't answer within 30 days. Ask again, or upload proof.",
-    "proof:waiting": () => `We have ${esc(q.file_name)}, uploaded ${date(q.created_at)}. An admin will look at it soon.`,
-    "proof:rejected": () => `Your last file wasn't enough: ${esc(q.reason)}. It has been deleted.`,
-    "proof:expired": () => "Your last file wasn't checked in time and has been deleted. Upload it again.",
+  const co = t.company_request, pr = t.proof_request;
+  const CO_LINE = {
+    waiting: () => `We asked ${esc(co.founder_email)} on ${date(co.created_at)}. Waiting for their answer.`,
+    not_yet: () => `${esc(co.founder_email)} says your money hasn't arrived yet. They can answer again from the same link.`,
+    declined: () => "The founder you asked said No. Ask another founder.",
+    expired: () => "The founder didn't answer within 30 days. Ask again.",
   };
-  const line = q && STATUS_LINE[`${q.method}:${q.status}`];
-  return `<div class="panel" id="verify"><div class="ph"><h3>Verify your investment</h3></div><div class="pb">
-    <p class="small muted" style="margin-top:0">Verified deals get a gold mark, and only verified deals count toward plaques and the Swan List. It shows that your own money is in it, nothing about the company.</p>
-    ${line ? `<p class="small" style="margin:0 0 12px">${line()}</p>` : ""}
-    <form id="verifyask" class="stack"><label for="v-email">Ask the company</label>
+  const PR_LINE = {
+    waiting: () => `We have ${esc(pr.file_name)}, uploaded ${date(pr.created_at)}. An admin will look at it soon.`,
+    rejected: () => `Your last file wasn't enough: ${esc(pr.reason)}. It has been deleted.`,
+    expired: () => "Your last file wasn't checked in time and has been deleted. Upload it again.",
+  };
+  const done = (at, what) => `<p class="small" style="margin:0"><b class="verified-ink">Done ${date(at)}</b>: ${what}</p>`;
+  const coLine = co && CO_LINE[co.status], prLine = pr && PR_LINE[pr.status];
+  const asPick = (pre) => `<div class="grid2">${pick("invested_as", "Whose name is on the investment?", INVEST_AS, "self", { req: true, empty: "Choose", id: `${pre}-as` })}
+      <div><label for="${pre}-investor">Name on the company's records</label><input id="${pre}-investor" name="investor_name" maxlength="120" placeholder="As on the SAFE"></div></div>`;
+  const step1 = t.company_ok_at ? done(t.company_ok_at, "the company confirmed your money arrived.") : `
+    ${coLine ? `<p class="small" style="margin:0 0 12px">${coLine()}</p>` : ""}
+    <form id="verifyask" class="stack"><label for="v-email">Founder's work email</label>
       <input id="v-email" name="email" type="email" inputmode="email" maxlength="254" required placeholder="anna@${esc(bareUrl(d.website).split("/")[0] || "acme.com")}">
-      <div class="small muted">A founder on the company's own domain gets one email and answers in one click. No amount is shown.</div>
-      <div class="row"><button class="btn sm" type="submit">Send</button><span class="msg err"></span></div></form>
-    ${t.uploads ? `<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><label for="v-file">Or upload proof</label>
-      <div class="small muted" style="margin-bottom:8px">A payment receipt, a SAFE or subscription agreement signed by both sides, or the company's confirmation email. PDF or picture, up to 10 MB. Cover account numbers first. An admin looks at it once, then it's deleted.</div>
-      <div class="row"><label class="btn ghost sm" id="v-upload" style="margin:0;cursor:pointer">Choose a file to upload<input id="v-file" type="file" accept="application/pdf,image/png,image/jpeg,image/webp,image/heic" hidden></label><span class="msg err" id="v-uperr"></span></div></div>` : ""}
+      <div class="small muted">A founder on the company's own domain gets one email. They confirm the money arrived and sign with their name and title. No amount is asked or shown.</div>
+      ${asPick("v")}
+      <div class="row"><button class="btn sm" type="submit">Send</button><span class="msg err"></span></div></form>`;
+  const step2 = t.proof_ok_at ? done(t.proof_ok_at, "we checked proof of your transfer.") : !t.uploads
+    ? '<p class="small muted" style="margin:0">Uploading proof isn\'t switched on yet. It will be soon.</p>' : `
+    ${prLine ? `<p class="small" style="margin:0 0 12px">${prLine()}</p>` : ""}
+    <div class="small muted" style="margin-bottom:8px">A wire or bank receipt, or a SAFE or subscription agreement signed by both sides, showing the name on the investment. PDF or picture, up to 10 MB. Cover account numbers first. An admin looks at it once, then it's deleted.</div>
+    <div id="v-proofas">${asPick("p")}</div>
+    <div class="row" style="margin-top:8px"><label class="btn ghost sm" id="v-upload" style="margin:0;cursor:pointer">Choose a file to upload<input id="v-file" type="file" accept="application/pdf,image/png,image/jpeg,image/webp,image/heic" hidden></label><span class="msg err" id="v-uperr"></span></div>`;
+  return `<div class="panel" id="verify"><div class="ph"><h3>Verify your investment</h3></div><div class="pb">
+    <p class="small muted" style="margin-top:0">Two steps: the company confirms your money arrived, and you show proof of the transfer. Verified deals get a gold mark, and only verified deals count toward plaques and the Swan List. Only money in your own name, or your own company, trust or retirement account, counts. It says nothing about the company.</p>
+    <h4 class="small" style="margin:14px 0 8px">1. The company confirms</h4>${step1}
+    <h4 class="small" style="margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--line)">2. Proof of the transfer</h4>${step2}
   </div></div>`;
 }
 function wireVerify(d) {
@@ -967,9 +984,12 @@ function wireVerify(d) {
     msg.textContent = "";
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) { msg.textContent = "That file is over 10 MB. Try a smaller one."; input.value = ""; return; }
+    const as = $("#p-as").value, investor = $("#p-investor").value.trim();
+    if (!as) { msg.textContent = "Say whose name is on the investment first."; input.value = ""; return; }
     up.classList.add("busy"); up.firstChild.textContent = `Uploading ${file.name}…`;
     try {
-      const res = await fetch(`/api/deals/${d.id}/verify/proof?name=${encodeURIComponent(file.name)}`, { method: "POST", headers: { "Content-Type": file.type || "application/octet-stream" }, body: file, credentials: "same-origin" });
+      const q = new URLSearchParams({ name: file.name, as, investor });
+      const res = await fetch(`/api/deals/${d.id}/verify/proof?${q}`, { method: "POST", headers: { "Content-Type": file.type || "application/octet-stream" }, body: file, credentials: "same-origin" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.message || "Something went wrong. Try again in a moment.");
       toast("Uploaded. You'll get an email once an admin has looked.");
@@ -2142,22 +2162,23 @@ function verifyQueue(list) {
   const proofs = list.filter((v) => v.method === "proof"), noes = list.filter((v) => v.status === "declined");
   const kb = (n) => (n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB");
   return `<div class="panel"><div class="ph"><h3>Verify deals <span class="faint small">${proofs.length}</span></h3></div><div class="pb stack">
-    ${proofs.length ? proofs.map((v) => `<div class="setrow"><span><b><a href="#/deals/${esc(v.deal_id)}">${esc(v.company)}</a></b> <span class="small faint">${esc(v.member)} · ${date(v.created_at)} · ${esc(v.file_name)} (${kb(v.file_size)})</span></span>
+    ${proofs.length ? proofs.map((v) => `<div class="setrow"><span><b><a href="#/deals/${esc(v.deal_id)}">${esc(v.company)}</a></b> <span class="small faint">${esc(v.member)} · ${date(v.created_at)} · ${esc(v.file_name)} (${kb(v.file_size)})</span>
+        <span class="small" style="display:block">Name on the investment should be: <b>${esc(v.investor_name || v.member)}</b>${v.invested_as === "own_entity" ? " (their own company, trust or retirement account)" : ""}</span></span>
       <a class="link small" href="/api/admin/verifications/${esc(v.id)}/file" target="_blank" rel="noopener noreferrer">Open file</a>
-      <button class="link small" type="button" data-proof="${esc(v.id)}" data-ok="1" data-co="${esc(v.company)}">Verified</button>
+      <button class="link small" type="button" data-proof="${esc(v.id)}" data-ok="1" data-co="${esc(v.company)}">Pass</button>
       <button class="link small danger-link" type="button" data-proof="${esc(v.id)}" data-ok="0">Not enough</button></div>`).join("")
       : '<div class="small muted">No proof waiting.</div>'}
     ${noes.length ? `<div class="small" style="margin-top:6px"><b>Founders who said No</b></div>${noes.map((v) => `<div class="small"><a href="#/deals/${esc(v.deal_id)}">${esc(v.company)}</a> <span class="faint">· shared by ${esc(v.member)} · ${date(v.decided_at)}</span></div>`).join("")}` : ""}
-    <div class="small faint">Verified means the member's own money is in the round: their name on a payment receipt, a SAFE or subscription agreement signed by both sides, or the company's own confirmation. Each file is deleted once you decide, or after 14 days.</div>
+    <div class="small faint">Pass it only if it shows money sent to the company from the name above: a wire or bank receipt, or a SAFE or subscription agreement signed by both sides. Money from a fund or SPV doesn't count. A deal is verified once the company has confirmed too. Each file is deleted once you decide, or after 14 days.</div>
   </div></div>`;
 }
 function wireVerifyQueue() {
   $$("[data-proof]").forEach((b) => (b.onclick = async () => {
     const ok = b.dataset.ok === "1";
     let reason = "";
-    if (ok) { if (!(await ask(`Mark ${b.dataset.co} as verified? The file is deleted right after.`, "Verified"))) return; }
+    if (ok) { if (!(await ask(`Pass the proof for ${b.dataset.co}? The file is deleted right after.`, "Pass"))) return; }
     else { reason = await askText("Why isn't it enough? The member sees this.", "", "Send"); if (reason === null) return; }
-    try { await api(`/api/admin/verifications/${b.dataset.proof}`, { ok, reason }); toast(ok ? "Verified. The file is deleted." : "Sent. The file is deleted."); router(); }
+    try { await api(`/api/admin/verifications/${b.dataset.proof}`, { ok, reason }); toast(ok ? "Passed. The file is deleted." : "Sent. The file is deleted."); router(); }
     catch (e) { toast(e.message); }
   }));
 }
