@@ -17,11 +17,14 @@
  @keyframes hearth{0%,100%{opacity:.85}20%{opacity:1}35%{opacity:.7}55%{opacity:.95}70%{opacity:.78}85%{opacity:1}}
 }
 
-.hero .cta .btn{box-shadow:0 10px 30px -10px rgba(var(--ember-rgb),.55)}
-.hero .cta .btn:hover{box-shadow:0 12px 36px -8px rgba(var(--ember-rgb),.7)}
 
 .deal{transition:box-shadow .8s,border-color .8s}
 .deal .sparks{position:absolute;left:-60px;top:-80px;pointer-events:none;z-index:3}
 .deal .yn button::after{background:var(--ember)}
 .deal.lit{border-color:var(--ember);box-shadow:0 0 0 1px rgba(var(--ember-rgb),.35),0 0 60px -6px rgba(var(--ember-rgb),.45),0 24px 40px -28px rgba(var(--ember-rgb),.4)}
 .deal.lit .yn button[aria-pressed=true]{border-color:var(--ember);box-shadow:inset 0 -2px 0 var(--ember)}
+
+.hero .cta .btn .bt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+.hero .cta .btn .bt small{font:500 13px/1.3 var(--sans);font-style:normal;letter-spacing:.02em;opacity:.8;margin-top:3px}
+html body .hero .cta .btn:not(.sm):not(.danger):not(.gbtn){box-shadow:0 10px 30px -10px rgba(var(--ember-rgb),.55)!important}
+html body .hero .cta .btn:not(.sm):not(.danger):not(.gbtn):hover{box-shadow:0 12px 36px -8px rgba(var(--ember-rgb),.7)!important}
