@@ -220,6 +220,7 @@ async function route(request, env, ctx, url) {
   if (m === "GET" && p === "/api/voices") return listVoices(env);
   if (m === "POST" && p === "/api/voice") return speak(request, env, url);
   if (m === "POST" && p === "/api/translate") return translatePage(request, env, url);
+  if (m === "GET" && (mt = p.match(/^\/api\/captions(\/(?:video|learn\/how-it-works)\/[a-z0-9-]{1,60}\.vtt)$/))) return translateCaptions(request, env, ctx, url, mt[1]);
   if ((mt = p.match(/^\/api\/pitch\/([A-Za-z0-9_-]{40,60})(?:\/(start|done|seg\/(\d{1,3})))?$/))) {
     if (m === "GET" && !mt[2]) return getPitch(env, mt[1]);
     if (m === "POST" && mt[2] === "start") return startPitch(request, env, mt[1]);
@@ -4328,6 +4329,35 @@ async function translatePage(request, env, url) {
   const map = {};
   ok.forEach((s, i) => { if (out[i]) map[s] = out[i]; });
   return json({ lang, map });
+}
+
+// A video's English captions in another language, cue by cue, from the same saved translations as the pages.
+// Only the site's own caption files can be asked for. Each language of each file is kept at the edge for a day.
+async function translateCaptions(request, env, ctx, url, file) {
+  const lang = url.searchParams.get("lang") || "";
+  if (!LANGS.has(lang) || lang === "en") return new Response("Unknown language", { status: 400 });
+  const cache = caches.default;
+  const key = new Request(`https://staghunts.com/api/captions${file}?lang=${lang}&v=${encodeURIComponent(url.searchParams.get("v") || "")}`);
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const src = await env.ASSETS.fetch(new URL(file, url.origin));
+  if (!src.ok) return new Response("Not found", { status: 404 });
+  const vtt = (await src.text()).replace(/\r\n?/g, "\n");
+  if (!vtt.startsWith("WEBVTT")) return new Response("Not found", { status: 404 });
+  if (!(await allow(env, `cap:${clientIp(request)}`, 120, 3600))) return new Response("Too many requests", { status: 429 });
+  const blocks = vtt.split(/\n{2,}/).map((b) => {
+    const lines = b.split("\n"), at = lines.findIndex((l) => l.includes("-->"));
+    return at < 0 ? { raw: b } : { head: lines.slice(0, at + 1), text: lines.slice(at + 1).join(" ").replace(/\s+/g, " ").trim() };
+  });
+  const cues = blocks.filter((b) => b.text && /\p{L}/u.test(b.text)).slice(0, 400);
+  const out = await translateStrings(env, lang, cues.map((b) => b.text));
+  let complete = true;
+  cues.forEach((b, i) => { if (out[i]) b.text = out[i]; else complete = false; });
+  const body = blocks.map((b) => (b.raw != null ? b.raw : [...b.head, b.text].join("\n"))).join("\n\n") + "\n";
+  // A file with lines still in English isn't kept, so the next viewer asks again for what's missing.
+  const res = new Response(body, { headers: { "content-type": "text/vtt; charset=utf-8", "cache-control": complete ? "public, max-age=86400" : "no-store" } });
+  if (complete) ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
 }
 
 // Visit counts (public pages only)

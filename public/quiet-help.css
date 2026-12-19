@@ -8,3 +8,6 @@
 @media (prefers-reduced-motion:no-preference){#a11y-toggle:hover,#rp-toggle:hover,#i18n-globe:hover{transform:translateY(-1px)}}
 /* In the members' app on phones the tab bar sits at the bottom, so the stack starts just above it (Dec 15: Reading help covered More). */
 @media (max-width:900px){body:has(.tabbar) #a11y-toggle{bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}body:has(.tabbar) #rp-toggle{bottom:calc(118px + env(safe-area-inset-bottom,0px))!important}body:has(.tabbar) #i18n-globe{bottom:calc(164px + env(safe-area-inset-bottom,0px))!important}}
+/* On a phone deal page the Yes / No bar sits above the tab bar, so the stack starts above that bar while it shows. */
+@media (max-width:860px){body:has(.callbar:not(.away)) #a11y-toggle{bottom:calc(142px + env(safe-area-inset-bottom,0px))!important}body:has(.callbar:not(.away)) #rp-toggle{bottom:calc(188px + env(safe-area-inset-bottom,0px))!important}body:has(.callbar:not(.away)) #i18n-globe{bottom:calc(234px + env(safe-area-inset-bottom,0px))!important}
+  #a11y-toggle,#rp-toggle,#i18n-globe{transition:opacity .25s,transform .25s,bottom .25s!important}}

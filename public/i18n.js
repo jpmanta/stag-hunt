@@ -179,9 +179,10 @@
   function bar() {
     document.getElementById("i18n-bar")?.remove();
     if (lang === "en") return;
+    // The Terms, the Privacy Policy and every box a person ticks to agree stay in English (translate="no" on them).
     const legal = /^\/(terms|privacy)\//.test(page);
-    const name = L.find((x) => x[0] === lang);
-    document.body.insertAdjacentHTML("afterbegin", `<div id="i18n-bar" class="i18n-bar" role="note"><span>Translated by machine from English.</span>${legal ? "<span>The English version is the one that counts.</span>" : ""} <span data-i18n-wait hidden>Translating…</span> <button type="button" data-i18n-en><span translate="no">English</span></button></div>`);
+    const note = legal ? "This page stays in English, the official version." : "Translated by machine from English. The Terms, Privacy Policy and consent boxes stay in English, the official version.";
+    document.body.insertAdjacentHTML("afterbegin", `<div id="i18n-bar" class="i18n-bar" role="note"><span>${note}</span> <span data-i18n-wait hidden>Translating…</span> <button type="button" data-i18n-en><span translate="no">English</span></button></div>`);
     document.querySelector("#i18n-bar [data-i18n-en]").onclick = () => set("en");
   }
 
