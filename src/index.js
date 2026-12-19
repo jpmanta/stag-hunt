@@ -53,8 +53,8 @@ const REVENUE_BANDS = { none: "No revenue yet", under_10k: "Under $10K a month",
 // Sent with every page and API answer: HTTPS only, no framing by other sites, no MIME guessing,
 // no full URLs leaked to other sites, and only this site may use the microphone.
 // Scripts may come only from this site (and its own inline scripts), the ElevenLabs voice client on jsDelivr
-// (apply page) and Cloudflare's sign-up check. blob: and wasm let the voice client run its audio worklets.
-const SCRIPT_SRC = "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://challenges.cloudflare.com https://static.cloudflareinsights.com";
+// (apply page), Cloudflare's sign-up check and PostHog analytics (public pages). blob: and wasm let the voice client run its audio worklets.
+const SCRIPT_SRC = "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://challenges.cloudflare.com https://static.cloudflareinsights.com https://us-assets.i.posthog.com";
 const SECURITY_HEADERS = [
   ["Strict-Transport-Security", "max-age=31536000; includeSubDomains"],
   ["X-Content-Type-Options", "nosniff"],
