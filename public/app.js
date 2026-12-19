@@ -1370,7 +1370,7 @@ async function viewStags(_, seq) {
     .slkick{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink)}
     .slmast h1{font-size:clamp(44px,7vw,68px);margin:10px 0 8px}
     .sldek{font:19px/1.45 var(--serif);color:var(--muted);max-width:560px;margin:0 auto}
-    .slmeta{font-size:12px;color:var(--faint);margin-top:12px}
+    .slmeta{font-size:12px;color:var(--faint);margin-top:12px}.slwatch{margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
     .sltop{display:flex;gap:22px;align-items:center;padding:22px;border:1px solid var(--gold-line);border-radius:var(--r);background:var(--panel);margin-bottom:18px;position:relative}
     .slno{position:absolute;top:-11px;left:22px;background:var(--bg);padding:0 8px;font:600 11px/22px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink)}
     .slname{font:500 23px/1.2 var(--serif);color:var(--fg);text-decoration:none}.slname.big{font-size:34px}.slname:hover{text-decoration:underline}
@@ -1420,8 +1420,7 @@ async function viewStags(_, seq) {
     @media(max-width:640px){.gtable th:not(:first-child),.gtable td:not(:first-child){display:table-cell}.gtable{font-size:14px}.gtable th,.gtable td{padding:8px 6px}.gtable .avatar{display:none}}</style>
     <div class="slmast"><div class="slkick">Hunting Season ${g.season}</div><h1>The Stag List</h1>
       <div class="sldek">The members who found great companies first. Every deal is sealed with the date it was shared, so nobody can claim a call after the fact.</div>
-      <div class="slmeta">${ranked.length} ranked · ${unranked.length} on the way · ranked by the share of their deals that went well</div><div style="margin-top:14px">${demoBtn("stags")}</div></div>
-    ${clipVideo("stag-list", "Video: how plaques on the Stag List are earned, 24 seconds")}
+      <div class="slmeta">${ranked.length} ranked · ${unranked.length} on the way · ranked by the share of their deals that went well</div><div class="slwatch">${demoBtn("stags")}${clipBtn("stag-list", "How plaques are earned", 24)}</div></div>
     <details class="slhow" id="slhow"><summary>How the game works: try a round</summary>
       <div id="tryit"></div></details>
     ${top ? `<div class="sltop"><div class="slno">No. 1</div>${avatar(top.name, top.id, "xl")}<div class="grow">
@@ -1849,21 +1848,28 @@ async function viewData(_, seq) {
 // Each page with a demo video gets a "Watch a demo" button that opens the video above the page.
 const DEMOS = { deals: ["Deals", 33], share: ["Share a deal", 28], inbound: ["Founder applications", 21], history: ["Your record", 18],
   hunts: ["Hunts", 19], hunt: ["hunt", 16], profile: ["Profile", 14], stags: ["Stag List", 20], record: ["Hear a founder's pitch", 20] };
-const demoBtn = (name) => `<button type="button" class="btn ghost sm demobtn" data-demo="${name}" aria-expanded="false">Watch a demo · 0:${String(DEMOS[name][1]).padStart(2, "0")}</button>`;
+const demoBtn = (name) => `<button type="button" class="btn ghost sm demobtn" data-demo="${name}" aria-expanded="false">Watch a demo · ${clock(DEMOS[name][1])}</button>`;
+const clipBtn = (name, title, secs) => `<button type="button" class="btn ghost sm demobtn" data-clip-name="${name}" data-title="${esc(title)}" data-secs="${secs}" aria-expanded="false">${esc(title)} · ${clock(secs)}</button>`;
+const clock = (secs) => `0:${String(secs).padStart(2, "0")}`;
 function wireDemo() {
-  $$("[data-demo]").forEach((b) => (b.onclick = () => toggleDemo(b)));
+  $$("[data-demo]").forEach((b) => (b.onclick = () => {
+    const name = b.dataset.demo, [page, secs] = DEMOS[name];
+    toggleVideo(b, `/video/demo-${name}`, 1, `Video: how the ${page} page works, ${secs} seconds`);
+  }));
+  $$("[data-clip-name]").forEach((b) => (b.onclick = () =>
+    toggleVideo(b, `/video/${b.dataset.clipName}`, 2, `Video: ${b.dataset.title}, ${b.dataset.secs} seconds`)));
 }
-function toggleDemo(b) {
+// One inline video at a time; pressing the same button again closes it.
+function toggleVideo(b, src, posterV, label) {
   const open = $("#view .demovid");
   if (open) {
     open.querySelector("video").pause();
     open.parentNode.removeChild(open);
-    b.setAttribute("aria-expanded", "false");
-    return;
+    $$('#view .demobtn[aria-expanded="true"]').forEach((x) => x.setAttribute("aria-expanded", "false"));
+    if (open.dataset.src === src) return;
   }
-  const name = b.dataset.demo, [page, secs] = DEMOS[name], src = `/video/demo-${name}`;
   (b.closest(".pagehead, .slmast") || $("#view .pagehead")).insertAdjacentHTML("afterend",
-    `<div class="wtvid clip demovid"><video controls preload="metadata" playsinline poster="${src}.jpg?v=1" src="${src}.mp4?v=1" aria-label="Video: how the ${esc(page)} page works, ${secs} seconds"><track kind="captions" srclang="en" label="English" src="${src}.vtt?v=1" default></video></div>`);
+    `<div class="wtvid clip demovid" data-src="${src}"><video controls preload="metadata" playsinline poster="${src}.jpg?v=${posterV}" src="${src}.mp4?v=1" aria-label="${esc(label)}"><track kind="captions" srclang="en" label="English" src="${src}.vtt?v=1" default></video></div>`);
   b.setAttribute("aria-expanded", "true");
   $("#view .demovid video").play().catch(() => {});
 }
