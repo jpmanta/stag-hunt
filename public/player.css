@@ -3,11 +3,6 @@
 .vspeed button:hover{background:var(--sunk,#F1EEE6)}
 .vspeed button[aria-pressed="true"]{background:var(--forest,#2E4A3A);color:var(--paper,#FDFCF8)}
 .vspeed button:focus-visible{outline:2px solid var(--gold-line,#b89a5e);outline-offset:1px}
-.vspeed-row{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:8px;font:500 13px/1 var(--sans,system-ui);color:var(--muted,#395746)}
-.film .fbar .vspeed{background:transparent;border-color:var(--brass,#9C7C3C);margin-right:4px}
-.film .fbar .vspeed button{width:auto;min-width:40px;height:32px;border:0;background:transparent;color:var(--paper,#FDFCF8)}
-.film .fbar .vspeed button:hover{background:rgba(250,248,243,.14)}
-.film .fbar .vspeed button[aria-pressed="true"]{background:var(--paper,#FDFCF8);color:var(--ink,#263E2E)}
 .wtbox{position:relative}
 .wtplay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;border:0;border-radius:var(--r,4px);background:rgba(38,62,46,.16);color:#FDFCF8;cursor:pointer;font:italic 500 20px/1.2 var(--serif,Georgia,serif)}
 .wtplay[hidden]{display:none}
@@ -18,3 +13,31 @@
 .wtplay:focus-visible{outline:2px solid var(--gold-line,#b89a5e);outline-offset:3px}
 .wtskip{font-size:inherit}
 @media (max-width:640px){.wtplay-dot{width:72px;height:72px}.wtplay-dot svg{width:30px;height:30px}.wtplay{font-size:17px}}
+.vbar{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--forest,#2E4A3A);font:500 14px/1 var(--sans,system-ui);font-variant-numeric:tabular-nums lining-nums}
+.vbar button{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
+.vbar button:hover{background:rgba(156,124,60,.14)}
+.vbar button:focus-visible,.vb-seek:focus-visible{outline:2px solid var(--gold-line,#b89a5e);outline-offset:2px}
+.vbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vbar .vb-play{width:40px;height:40px;background:var(--forest,#2E4A3A);color:var(--paper,#FDFCF8)}
+.vbar .vb-play:hover{background:var(--forest,#2E4A3A);transform:scale(1.05)}
+.vb-play svg{width:17px;height:17px;fill:currentColor;stroke:none}
+.vb-time{flex:none;min-width:78px;padding:0 4px;white-space:nowrap}
+.vb-seek{flex:1;min-width:48px;height:20px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+.vb-seek::-webkit-slider-runnable-track{height:4px;border-radius:99px;background:linear-gradient(to right,var(--brass,#9C7C3C) var(--p,0%),rgba(156,124,60,.25) var(--p,0%))}
+.vb-seek::-moz-range-track{height:4px;border-radius:99px;background:rgba(156,124,60,.25)}
+.vb-seek::-moz-range-progress{height:4px;border-radius:99px;background:var(--brass,#9C7C3C)}
+.vb-seek::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:var(--brass,#9C7C3C);border:2px solid var(--paper,#FDFCF8)}
+.vb-seek::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--brass,#9C7C3C);border:2px solid var(--paper,#FDFCF8)}
+.vbar .vb-cc{width:auto;min-width:36px;padding:0 7px;border-radius:8px;font:700 12px/1 var(--sans,system-ui);letter-spacing:.05em}
+.vbar .vb-cc[aria-pressed="false"]{opacity:.45}
+.vbar .vspeed{flex:none;margin-left:4px}
+.film .vbar{margin:10px 2px 0;color:var(--paper,#FDFCF8)}
+.film .vbar .vb-play{background:var(--paper,#FDFCF8);color:var(--ink,#263E2E)}
+.film .vbar button:hover{background:rgba(250,248,243,.14)}
+.film .vbar .vspeed{background:transparent;border-color:var(--brass,#9C7C3C)}
+.film .vbar .vspeed button{color:var(--paper,#FDFCF8)}
+.film .vbar .vspeed button[aria-pressed="true"]{background:var(--paper,#FDFCF8);color:var(--ink,#263E2E)}
+.film .fbar [data-pp],.film .fbar [data-cc]{display:none}
+@media (max-width:560px){.vbar{flex-wrap:wrap;row-gap:4px;gap:6px}.vb-seek{order:-2;flex:1 1 calc(100% - 96px)}.vb-time{order:-1;min-width:0;font-size:13px}.vbar button{width:34px;height:34px}.vbar .vspeed{margin-left:auto}}
+video[data-speed]{background:#FDFCF8}
+video[data-speed]::cue{background:rgba(38,62,46,.88);color:#FDFCF8;font-family:Inter,system-ui,sans-serif}

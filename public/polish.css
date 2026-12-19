@@ -61,15 +61,8 @@ html:not(.scrolled) body.home header{border-bottom-color:transparent!important}
 }
 
 /* Three-step row (For Founders) */
-.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:44px 0 18px;text-align:left}
-.steps3 .st{border-top:1px solid var(--oak);padding-top:16px}
-.steps3 .n{font:500 34px/1 var(--serif);color:var(--oak)}
-.steps3 h3{font:600 22px/1.2 var(--serif);color:var(--accent);margin:10px 0 6px}
-.steps3 p{font:18px/1.55 var(--serif);color:var(--fg);margin:0}
-.stnote{font:15px/1.5 var(--sans);color:var(--muted);text-align:center;margin:0 0 40px}
 .ready{font:18px/1.55 var(--serif);background:var(--sunk);border-radius:4px;padding:16px 20px;margin:0 0 36px}
 .ready b{color:var(--accent)}
-@media (max-width:600px){.steps3{grid-template-columns:1fr;gap:22px}}
 
 /*
    Every button on the public pages fills gold on hover, with white text. */
@@ -89,3 +82,9 @@ label .pubcs,.sc-field .pubcs{margin-top:6px}
 .pubcs .cs-opt.on{color:#2E4A3A;font-weight:600}
 .pubcs .cs-opt.on::before{border-color:#B08D3E}
 .pubcs .cs-opt.off{opacity:.45;cursor:default}
+
+.avid{margin:36px auto 40px;max-width:720px}
+.avid .vf{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#FDFCF8}
+.avid .vf{position:relative}
+.avid video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.avid .wtplay{background:transparent;border-radius:0}

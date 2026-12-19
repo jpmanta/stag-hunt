@@ -14,7 +14,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <meta name="description" content="Everything Stag Hunt costs, on one page.">
 <link rel="stylesheet" href="/fonts/web.css?v=4">
 <link rel="stylesheet" href="/style.css?v=1798500015"><link rel="stylesheet" href="/a11y.css?v=1798500009"><script src="/a11y.js?v=1798500004"></script>
-<link rel="stylesheet" href="/home.css?v=1798500004"><link rel="stylesheet" href="/polish.css?v=12"><script src="/polish.js?v=4" defer></script>
+<link rel="stylesheet" href="/home.css?v=1798500004"><link rel="stylesheet" href="/polish.css?v=13"><script src="/polish.js?v=4" defer></script>
 <link rel="stylesheet" href="/ledger.css?v=9"><script src="/cave.js?v=3"></script><script src="/ledger.js?v=2"></script>
 <link rel="stylesheet" href="/quiet-help.css?v=4">
 <link rel="stylesheet" href="/cta.css?v=4"><script src="/cta.js?v=2" defer></script>
@@ -176,7 +176,7 @@ fetch("/api/data-progress").then(function(r){return r.json();}).then(function(d)
   <noscript><p class="dnote2">Turn on JavaScript to play with the example.</p></noscript>
 </section>
 </section>
-<script>(function(){[].forEach.call(document.querySelectorAll(".xv"),function(f){var v=f.querySelector("video"),b=f.querySelector(".xv-play"),g=f.querySelector(".xv-badge"),vf=f.querySelector(".vf");if(!v||!b||!v.play)return;function started(){b.hidden=true;if(g)g.hidden=true;vf.classList.remove("ready");v.controls=true;}v.controls=false;b.hidden=false;if(g)g.hidden=false;vf.classList.add("ready");v.addEventListener("click",function(){if(!v.controls)b.click();});b.addEventListener("click",function(){started();var p=v.play();if(p&&p.catch)p.catch(function(){});});v.addEventListener("play",started);v.addEventListener("error",function(){started();});});})();</script>
+<script>(function(){[].forEach.call(document.querySelectorAll(".xv"),function(f){var v=f.querySelector("video"),b=f.querySelector(".xv-play"),g=f.querySelector(".xv-badge"),vf=f.querySelector(".vf");if(!v||!b||!v.play)return;function started(){b.hidden=true;if(g)g.hidden=true;vf.classList.remove("ready");}b.hidden=false;if(g)g.hidden=false;vf.classList.add("ready");v.addEventListener("click",function(e){if(!b.hidden){e.preventDefault();b.click();}});b.addEventListener("click",function(){started();var p=v.play();if(p&&p.catch)p.catch(function(){});});v.addEventListener("play",started);v.addEventListener("error",function(){started();});});})();</script>
 </main>
 <script src="/pricing/hunt.js?v=9" defer></script>
 <script>
@@ -215,6 +215,6 @@ fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStora
 fetch("/api/paper/record").then(function(r){return r.ok?r.json():null}).then(function(d){var e=document.getElementById("realrec");if(!d||!e||typeof d.members!=="number")return;
 e.textContent="Real today: "+d.members.toLocaleString("en-US")+(d.members===1?" member, ":" members, ")+d.deals_shared.toLocaleString("en-US")+(d.deals_shared===1?" deal shared.":" deals shared.");}).catch(function(){});</script>
 <script src="/header.js?v=1" defer></script>
-<link rel="stylesheet" href="/player.css?v=4"><script src="/player.js?v=2" defer></script>
+<link rel="stylesheet" href="/player.css?v=5"><script src="/player.js?v=3" defer></script>
 </body>
 </html>
