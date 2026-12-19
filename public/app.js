@@ -1854,13 +1854,15 @@ const clock = (secs) => `0:${String(secs).padStart(2, "0")}`;
 function wireDemo() {
   $$("[data-demo]").forEach((b) => (b.onclick = () => {
     const name = b.dataset.demo, [page, secs] = DEMOS[name];
-    toggleVideo(b, `/video/demo-${name}`, 1, `Video: how the ${page} page works, ${secs} seconds`);
+    toggleVideo(b, `/video/demo-${name}`, 1, `Video: how the ${page} page works, ${secs} seconds`, PHONE.matches ? "-phone" : "");
   }));
   $$("[data-clip-name]").forEach((b) => (b.onclick = () =>
     toggleVideo(b, `/video/${b.dataset.clipName}`, 2, `Video: ${b.dataset.title}, ${b.dataset.secs} seconds`)));
 }
 // One inline video at a time; pressing the same button again closes it.
-function toggleVideo(b, src, posterV, label) {
+// Phones get demos filmed at phone size, in portrait.
+const PHONE = matchMedia("(max-width: 700px)");
+function toggleVideo(b, src, posterV, label, cut = "") {
   const open = $("#view .demovid");
   if (open) {
     open.querySelector("video").pause();
@@ -1869,7 +1871,7 @@ function toggleVideo(b, src, posterV, label) {
     if (open.dataset.src === src) return;
   }
   (b.closest(".pagehead, .slmast") || $("#view .pagehead")).insertAdjacentHTML("afterend",
-    `<div class="wtvid clip demovid" data-src="${src}"><video controls preload="metadata" playsinline poster="${src}.jpg?v=${posterV}" src="${src}.mp4?v=1" aria-label="${esc(label)}"><track kind="captions" srclang="en" label="English" src="${src}.vtt?v=1" default></video></div>`);
+    `<div class="wtvid clip demovid${cut ? " tall" : ""}" data-src="${src}"><video controls preload="metadata" playsinline poster="${src}${cut}.jpg?v=${posterV}" src="${src}${cut}.mp4?v=1" aria-label="${esc(label)}"><track kind="captions" srclang="en" label="English" src="${src}.vtt?v=1" default></video></div>`);
   b.setAttribute("aria-expanded", "true");
   $("#view .demovid video").play().catch(() => {});
 }
