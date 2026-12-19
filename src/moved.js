@@ -20,6 +20,7 @@ const MOVED = {
   "/picks/sample": "/pricing/#data",
   "/picks/students": "/pricing/#data",
   "/learn/how-it-works": "/#watch",   // Replaced by the homepage video
+  "/learn/the-group": "/#why-alone",  // Replaced by the homepage video on why each member decides alone
   "/track": "/app#/history",            // The public track record page is retired; Your record is in the app (sign-in needed)
 };
 

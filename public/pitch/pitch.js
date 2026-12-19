@@ -121,7 +121,7 @@
     say(`<p class="asub">Sent. Thank you.</p>
       <div class="aprep"><p class="aprep-h">What happens next</p>
       <p>${esc(member)} will read what you said and be in touch. If it's a fit, they'll share your company with other investors in Stag Hunt, and each decides on their own.</p></div>
-      <p class="ahint"><a href="/learn/the-group/">What Stag Hunt is</a></p>`);
+      <p class="ahint"><a href="/#why-alone">What Stag Hunt is</a></p>`);
   }
 
   open();

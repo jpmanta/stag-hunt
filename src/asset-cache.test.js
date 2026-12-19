@@ -14,7 +14,7 @@ test("pictures, videos and captions are kept for a day", () => {
 });
 
 test("pages, scripts and styles are checked every time", () => {
-  for (const p of ["/", "/app", "/learn/the-group/", "/app.js", "/style.css", "/manifest.webmanifest"])
+  for (const p of ["/", "/app", "/learn/the-group/rules/", "/app.js", "/style.css", "/manifest.webmanifest"])
     assert.equal(cacheFor(p), null, p);
 });
 

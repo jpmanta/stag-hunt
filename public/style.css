@@ -831,6 +831,7 @@ ol:not([class])>li{padding-left:.35em}
 
 /* The investor walkthrough video on Home, for new members */
 .wtvid{padding:4px 18px 14px}.wtvid video{display:block;width:100%;max-width:560px;aspect-ratio:16/9;background:var(--bg);border:1px solid var(--line);border-radius:var(--r)}.wtvid p{margin:8px 0 0}
+.wtvid.clip{padding:0;margin:0 0 18px}.startcard .wtvid.clip{padding:0 18px 16px;margin:0}
 
 /* Help page and Show me pointer */
 .helpwrap{max-width:720px}

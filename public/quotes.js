@@ -20,7 +20,7 @@
     "/learn/the-game/": ["locke", "mill"],
     "/learn/the-proof/": ["hang", "washington"],
     "/learn/why-groups-settle/": ["smith", "madison"],
-    "/learn/the-group/": ["tocqueville", "jefferson"],
+    "/learn/the-group/rules/": ["tocqueville", "jefferson"],
     "/apply/": ["paine", "welldone"],
     "/pitch/": ["paine", "welldone"],
     "/contact/": ["tocqueville"],
