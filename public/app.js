@@ -427,14 +427,14 @@ async function viewDeals(_, seq) {
   }
   v.innerHTML = `
       <div class="pagehead"><div><h1>Deals</h1>${inHunt ? `<div class="small muted">${esc(huntTitle || "This hunt")} · <a href="#/deals">All hunts</a></div>` : ""}</div>
-        <div class="row">${tourBtn("deals")}${dealsOpen() ? '<a class="btn ghost hide-sm" href="/api/export.csv">Export to spreadsheet</a>' : ""}</div></div>
+        <div class="row">${demoBtn("deals")}${dealsOpen() ? '<a class="btn ghost hide-sm" href="/api/export.csv">Export to spreadsheet</a>' : ""}</div></div>
       ${bits.top}
       ${dealGate()}
       <div id="dlist"></div>
       ${bits.bottom}`;
   draw();
   bits.after(seq);
-  wireTour("deals", seq);
+  wireDemo();
   live(() => router(), (ev) => ev.type === "deal_posted" || ev.what === "deal");
 }
 
@@ -528,7 +528,7 @@ async function viewDealForm(id) {
     : `<input id="f-${name}" name="${name}" ${opts.req ? "required" : ""} maxlength="${opts.max || 120}" placeholder="${esc(opts.ph || "")}" value="${esc(d[name] || "")}">`}
     ${opts.hint ? `<div class="hint">${opts.hint}</div>` : ""}</div>`;
   v.innerHTML = `
-    <div class="pagehead"><div><h1>${id ? esc(d.company) : "Share a deal"}</h1>${id ? "" : '<div class="small muted">Share only a deal you\'ve invested in, or are investing in, with your own money. Your hunt sees what you already backed and decides whether to join you.</div>'}</div>${id ? "" : tourBtn("share")}</div>
+    <div class="pagehead"><div><h1>${id ? esc(d.company) : "Share a deal"}</h1>${id ? "" : '<div class="small muted">Share only a deal you\'ve invested in, or are investing in, with your own money. Your hunt sees what you already backed and decides whether to join you.</div>'}</div>${id ? "" : demoBtn("share")}</div>
     ${!id && !rd && !app ? `<a class="rec-cta" href="#/record"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="tx"><b>Or let the founder pitch it out loud</b><span>Send them a link, or record the call in person. AI drafts the deal for you to check.</span></span><span class="go">Start →</span></a>` : ""}
     <form id="dealform" class="stack-lg" style="max-width:760px">
       ${app ? `<div class="notice"><p style="margin:0"><b>From ${esc(app.founder_name)}'s application.</b> Their answers are filled in. Check them against what you heard on the call, say how the call went under How did you find it, then make your own call. The deal will show that the founder applied.</p></div>` : ""}
@@ -679,7 +679,7 @@ async function viewDealForm(id) {
       else { const r = await api("/api/deals", { ...o, score: scoreFromForm(o), rec_id: rd ? rd.rec_id : undefined, app_id: app ? app.id : undefined }); sessionStorage.removeItem("recDraft"); location.hash = "#/deals/" + r.id; if (r.held) toast("Shared. Since your account is new, members aren't emailed and the invest link is left off until your 30 days are up."); }
     });
   });
-  if (!id) wireTour("share", renderSeq);
+  if (!id) wireDemo();
 }
 
 // Inbound (founder applications)
@@ -765,11 +765,11 @@ async function viewInbound(_, seq) {
     return;
   }
   $("#view").innerHTML = `
-    <div class="pagehead"><div><h1>Founder applications</h1></div><div class="row">${apps.length ? tourBtn("inbound") : ""}<button class="btn ghost" type="button" id="copyapply">Copy the apply link</button></div></div>
+    <div class="pagehead"><div><h1>Founder applications</h1></div><div class="row">${apps.length ? demoBtn("inbound") : ""}<button class="btn ghost" type="button" id="copyapply">Copy the apply link</button></div></div>
     <p class="muted" style="max-width:640px;margin-top:-6px">Founders who applied. If one fits, take the call, then share it as your deal.</p>
     ${inboundBody(apps)}`;
   wireInbound();
-  wireTour("inbound", seq);
+  wireDemo();
   $("#copyapply").onclick = async () => { try { await navigator.clipboard.writeText("https://staghunts.com/apply/"); toast("Apply link copied"); } catch { toast("staghunts.com/apply"); } };
   live(() => router(), (ev) => ev.what === "inbound");
 }
@@ -1420,7 +1420,7 @@ async function viewStags(_, seq) {
     @media(max-width:640px){.gtable th:not(:first-child),.gtable td:not(:first-child){display:table-cell}.gtable{font-size:14px}.gtable th,.gtable td{padding:8px 6px}.gtable .avatar{display:none}}</style>
     <div class="slmast"><div class="slkick">Hunting Season ${g.season}</div><h1>The Stag List</h1>
       <div class="sldek">The members who found great companies first. Every deal is sealed with the date it was shared, so nobody can claim a call after the fact.</div>
-      <div class="slmeta">${ranked.length} ranked · ${unranked.length} on the way · ranked by the share of their deals that went well</div><div style="margin-top:14px">${tourBtn("stags")}</div></div>
+      <div class="slmeta">${ranked.length} ranked · ${unranked.length} on the way · ranked by the share of their deals that went well</div><div style="margin-top:14px">${demoBtn("stags")}</div></div>
     ${clipVideo("stag-list", "Video: how plaques on the Stag List are earned, 24 seconds")}
     <details class="slhow" id="slhow"><summary>How the game works: try a round</summary>
       <div id="tryit"></div></details>
@@ -1469,7 +1469,7 @@ async function viewStags(_, seq) {
       <div>Members appear here only to you and people in your hunts; hunt names show to every member. It never changes which deals anyone sees. No prizes and no money.</div>
     </div>`;
   tryRound($("#tryit")); holoTilt($("#view"));
-  wireTour("stags", seq);
+  wireDemo();
   live(() => router(), (ev) => ev.what === "members" || ev.what === "deal");
 }
 
@@ -1662,7 +1662,7 @@ async function viewHistory(_, seq) {
 
   $("#view").innerHTML = `
     <div class="pagehead"><div><h1>Your record</h1><div class="muted">${deals.length ? `Every deal you brought, called and backed since ${date(joined)}.` : "Everything you bring, call and back, in one place."} Only you see this.</div></div>
-      <div class="row">${tourBtn("history")}${deals.length ? '<a class="btn ghost sm" href="/api/me/history.csv" download>Download for Excel</a><a class="btn ghost sm" href="/api/me/history" target="_blank" rel="noopener" title="The same data as JSON, for your own tools">JSON</a>' : ""}</div></div>
+      <div class="row">${demoBtn("history")}${deals.length ? '<a class="btn ghost sm" href="/api/me/history.csv" download>Download for Excel</a><a class="btn ghost sm" href="/api/me/history" target="_blank" rel="noopener" title="The same data as JSON, for your own tools">JSON</a>' : ""}</div></div>
     ${deals.length ? `<div class="pstats hstats">
       ${stat("Deals brought", brought.length)}
       ${stat("Calls made", called.length, called.length ? `${pct(called.filter((d) => d.my_yes).length, called.length)} yes` : "")}
@@ -1685,7 +1685,7 @@ async function viewHistory(_, seq) {
   }));
   shareTrackPanel();
   apiKeyPanel();
-  wireTour("history", seq);
+  wireDemo();
   live(() => router(), (ev) => ev.what === "deal");
 }
 
@@ -1759,7 +1759,7 @@ async function viewHunts(_, seq) {
   const people = (n) => `${n} member${n === 1 ? "" : "s"}`;
   let n = 0; const step = (t, d) => `<li><span class="mk num">${++n}</span><span class="grow"><b>${t}</b><span>${d}</span></span></li>`;
   $("#view").innerHTML = `
-    <div class="pagehead"><div><h1>Hunts</h1><div class="small muted">A hunt is a small group you choose. A deal you share goes only to the hunt you pick.</div></div>${tourBtn("hunts")}</div>
+    <div class="pagehead"><div><h1>Hunts</h1><div class="small muted">A hunt is a small group you choose. A deal you share goes only to the hunt you pick.</div></div>${demoBtn("hunts")}</div>
     <div class="two">
       <div class="stack-lg">
         ${invites.length ? `<div class="panel"><div class="ph"><h3>Invites</h3></div><div class="list">${invites.map((i) => `
@@ -1798,8 +1798,7 @@ async function viewHunts(_, seq) {
   }));
   act("[data-join]", "join", "join", "You're in");
   act("[data-decline]", "decline", "decline", "Invite declined");
-  // The tour waits while an invite is open, so the invite is the first thing a new account sees
-  wireTour("hunts", seq, !invites.length);
+  wireDemo();
   live(router, (ev) => ev.what === "hunts");
 }
 
@@ -1833,7 +1832,7 @@ async function viewData(_, seq) {
       <p class="datawarn"><b>Every number below is simulated.</b> No real deal, member or company is in it. Not investment advice.</p>
       <div id="dash" class="hd"></div></div></div>`;
   $("#view").innerHTML = `
-    <div class="pagehead"><div><h1>Data</h1><div class="small muted">Where investors are putting their own money, across all of Stag Hunt. Counts only: no names, companies or dollar amounts.</div></div>${tourBtn("data")}</div>
+    <div class="pagehead"><div><h1>Data</h1><div class="small muted">Where investors are putting their own money, across all of Stag Hunt. Counts only: no names, companies or dollar amounts.</div></div></div>
     ${status}
     ${lock ? `<div class="row" style="margin:14px 0 18px"><button type="button" class="btn ghost sm" id="showsample">See the simulated preview</button></div><div id="samplebox" hidden>${sample}</div>` : sample}`;
   const mount = () => {
@@ -1845,109 +1844,28 @@ async function viewData(_, seq) {
   };
   if (lock) $("#showsample").onclick = (e) => { $("#samplebox").hidden = false; e.currentTarget.parentElement.remove(); mount(); };
   else mount();
-  wireTour("data", seq);
 }
 
-// Page tours, drawn by tour.js. Each runs once, silently, on a page's first visit (localStorage sh_tour_<page>),
-// since browsers block sound until a tap. "Take the tour" replays it with the voice on for steps that have a line (v).
-const TOURS = {
-  deals: [
-    { at: "#view .pagehead h1", t: "Deals", d: "Every deal shared in your hunts lands here. Only the members of a deal's hunt ever see it.", v: "deals-1" },
-    { at: ".startcard", t: "Getting started", d: "A few steps before deals open for you. Each one ticks off as you finish it.", v: "deals-2" },
-    { at: "#dlist .filters", t: "Find what needs you", d: "Needs my call shows the deals waiting on your yes or no. The others sort deals by where they stand.", v: "deals-3" },
-    { at: "#dlist .dealcards, #dlist .tablewrap", t: "Each deal", d: "Open one to read it and make your call: would you invest, yes or no, with one line on why. You see the others' calls only after you make yours.", v: "deals-4" },
-    { at: "nav#nav a[href='#/deals/new'], .tabbar a[href='#/deals/new']", t: "Share a deal", d: "Bring a deal you've put your own money into. You pick which hunt sees it.", v: "deals-5" },
-  ],
-  share: [
-    { at: "#view .pagehead h1", t: "Share a deal", d: "Share only a deal you've invested in, or are investing in, with your own money. Your hunt sees what you backed and decides for itself." },
-    { at: ".rec-cta", t: "Or let the founder pitch", d: "Rather not type? Send the founder a link and AI drafts the deal from their pitch. You check every answer." },
-    { at: "ph:What's the company?", t: "The basics", d: "Type of deal changes the questions. Startup rounds ask about the founders. Other private deals skip them." },
-    { at: "ph:Where is it today?", t: "The facts", d: "Who pays, the numbers so far, how they get customers. Get numbers where you can. \"None yet\" is a fine answer." },
-    { at: "ph:What's the deal?", t: "The terms", d: "How much they're raising, the cap, and the smallest check they take. Members see the deal only if it fits their check size." },
-    { at: ".huntpick, .whosees", t: "Who sees it", d: "Only the hunt you pick sees the deal. No hunt yet? Name one and add emails, and each person gets an invite." },
-    { at: "#score", t: "Your call", d: "Your own yes or no, before anyone else's. It locks when you share." },
-    { at: "ph:Our standard", t: "Our standard", d: "Two boxes to tick: the company doesn't make money from gambling, adult content or deceiving people, and you're investing your own money." },
-  ],
-  inbound: [
-    { at: "#view .pagehead h1", t: "Founder applications", d: "Founders apply at staghunts.com/apply. The ones that fit your check size wait here." },
-    { at: "#copyapply", t: "Copy the apply link", d: "Send it to any founder worth hearing from." },
-    { at: "ph:Sent to you", t: "Sent to you", d: "Founders who applied through your firm link and chose to send it to you. Only you see these." },
-    { at: ".ib-search", t: "Search", d: "Search by company, what they do, a space or a university." },
-    { at: ".ib-filters", t: "Narrow it down", d: "Pick a stage, location, revenue and more. The toggles, like Technical founder or Has a deck, stack up." },
-    { at: ".ib-folders", t: "Folders by space", d: "Applications are grouped by space. Open one to read it. If it fits, take the call, then share it as your deal with their answers filled in." },
-  ],
-  history: [
-    { at: "#view .pagehead h1", t: "Your record", d: "Every deal you bring, call you make and check you log. Only you see it." },
-    { at: ".hstats", t: "Your numbers", d: "Deals brought, calls made, how many calls were right once outcomes are known, and what you invested." },
-    { at: ".hstart", t: "It builds itself", d: "Bring a deal or make a call and it starts filling in." },
-    { at: ".hpanels", t: "What it shows", d: "Each part opens once there's something real behind it: month by month, you and the group, and where your judgment is best." },
-    { at: "#everydeal", t: "Every deal", d: "Every deal you touched, with your part, the members' calls and how it's doing now. Filter by brought, called or backed." },
-    { at: "#sharetrack", t: "Sealed", d: "Every call is sealed into a chained record that nobody can change without it showing. Download it and check it yourself." },
-    { at: "#apikey", t: "Your own tools", d: "A personal key to pull your record into a spreadsheet or your own tools." },
-  ],
-  hunts: [
-    { at: "#view .pagehead h1", t: "Welcome to Hunts", d: "A hunt is a small group of investors you choose. Deals move only inside hunts, never to everyone." },
-    { at: "#yourhunts", t: "Your hunts", d: "The groups you started or joined. Click one to open it. A new account starts with none: nobody is put in a group for you, and you only see people who share a hunt with you." },
-    { at: "#huntform input[name=name]", box: "#startpanel", t: "Start a hunt", d: "Type a name, like The Tuesday table, and press Start the hunt. You lead it, and you can rename it later." },
-    { at: "#guidepanel", t: "Invite your people", d: "Open your hunt and invite people by email. Joining is each person's choice, and anyone can leave any time. These steps stay here for later." },
-    { at: "nav#nav a[href='#/deals/new'], .tabbar a[href='#/deals/new']", t: "Share a deal", d: "Share only deals you've put your own money into. You pick which hunt sees it. No hunt yet? Name one and add emails right on the form." },
-  ],
-  hunt: [
-    { at: "#view .pagehead h1", t: "Your hunt", d: "Everyone in this hunt, and the deals it shares. Only its members see them." },
-    { at: "#view .tablewrap", t: "Members and their records", d: "Each member's deals brought, calls made and how their calls turned out. Open a name to see their page." },
-    { at: "#invform", box: "ph:Invite someone", t: "Invite someone", d: "Add their email. Joining is their choice. Someone not on Stag Hunt yet gets an email to join." },
-    { at: ".hunt-acts", t: "Leave or rename", d: "Anyone can leave any time, and their record stays theirs. The lead can rename the hunt." },
-  ],
-  profile: [
-    { at: "#view .pagehead h1", t: "Your profile", d: "What people in your hunts see about you, and your settings." },
-    { at: "ph:How you invest", t: "How you invest", d: "Your check size decides which deals and applications you see. What you back tells your hunt what to bring you." },
-    { at: "ph:About you", t: "About you", d: "A photo, a few lines and the networks you bring. Only people who share a hunt with you see it." },
-    { at: "ph:Sign-in and email", t: "Sign-in and email", d: "Face ID, which emails you get, and signing out." },
-    { at: "#firmpanel", t: "Firm link", d: "For a firm or family office: your own apply link, so founders' applications come straight to you." },
-  ],
-  stags: [
-    { at: ".slmast h1", t: "The Stag List", d: "The members who found great companies first. Every deal is sealed with the date it was shared, so nobody can claim a call after the fact." },
-    { at: "#slhow", t: "Try a round", d: "Open this to play a quick round on a made-up deal and see how the game works." },
-    { at: ".sltop, .sllist", t: "The list", d: "Ranked by the share of someone's deals that went well, not by how many they share. Only you and people in your hunts see who is on it." },
-    { at: "ph:You", t: "You", d: "Where you stand: your sharing streak, your call rating and the plaques you can earn." },
-    { at: "ph:Head to head", t: "Head to head", d: "When you and another member call a deal differently and the outcome is known, it shows here." },
-    { at: ".repkey", t: "How it's scored", d: "What ranked, went well, plaques, streaks and ratings mean. Honors only: no prizes and no money." },
-  ],
-  record: [
-    { at: "#view .pagehead h1", t: "Hear a founder's pitch", d: "The founder talks and AI drafts the deal. You check it, make your call and share it." },
-    { at: "#linkform", box: "ph:Send the founder a link", t: "Send a link", d: "Make a link with their name. They pitch from their phone whenever suits them, and you get an email when it's in." },
-    { at: "#recform, ph:Sitting with the founder?", box: "ph:Sitting with the founder?", t: "Record in person", d: "Put your phone on the table. Tell the founder first: recording without consent is illegal in many states." },
-    { at: ".rec-terms", t: "How it works", d: "The audio is never saved, only you see the transcript, and AI can mishear, so check every answer." },
-  ],
-};
-// The Data page (viewData).
-TOURS.data = [
-  { at: "#view .pagehead h1", t: "Data", d: "Where investors are putting their own money, across all of Stag Hunt. Counts only: never names, companies or dollar amounts." },
-  { at: ".datastatus", t: "Not open yet", d: "Data isn't open yet. This card shows what you've paid for, or how to keep today's price." },
-  { at: ".datasample .hd-types", t: "Pick a deal type", d: "Venture, private equity, real estate, private credit and more. Each has its own view." },
-  { at: ".datasample .hd-ctl", t: "Move through the seasons", d: "Press play or drag the bar to see how things change season by season." },
-  { at: ".datasample .ph", t: "Simulated for now", d: "Every number in this preview is made up, to show what Data will look like. Real counts come once Data opens." },
-];
-const TOUR_END = { at: "#view .tourbtn", t: "That's the tour", d: "Take it again any time with this button. Every page has one.", v: "end" };
-const tourBtn = (name) => `<button type="button" class="btn ghost sm tourbtn" data-tour="${name}">Take the tour</button>`;
-const tourKey = (name) => "sh_tour_" + name;
-// Wires the page's "Take the tour" button and starts the tour on the first visit, once nothing else is open on top.
-function wireTour(name, seq, auto = true) {
-  $$("[data-tour]").forEach((b) => (b.onclick = () => startTour(b.dataset.tour, true)));
-  let seen = true; try { seen = !!localStorage.getItem(tourKey(name)); } catch {}
-  if (seen || !auto) return;
-  let tries = 0;
-  const wait = () => {
-    if (seq !== renderSeq || ++tries > 40) return;
-    if (document.querySelector(".tour, .sheetwrap, .terms-overlay, .rec-live, .app.menu")) return setTimeout(wait, 500);
-    startTour(name);
-  };
-  setTimeout(wait, 450);
+// Each page with a demo video gets a "Watch a demo" button that opens the video above the page.
+const DEMOS = { deals: ["Deals", 33], share: ["Share a deal", 28], inbound: ["Founder applications", 21], history: ["Your record", 18],
+  hunts: ["Hunts", 19], hunt: ["hunt", 16], profile: ["Profile", 14], stags: ["Stag List", 20], record: ["Hear a founder's pitch", 20] };
+const demoBtn = (name) => `<button type="button" class="btn ghost sm demobtn" data-demo="${name}" aria-expanded="false">Watch a demo · 0:${String(DEMOS[name][1]).padStart(2, "0")}</button>`;
+function wireDemo() {
+  $$("[data-demo]").forEach((b) => (b.onclick = () => toggleDemo(b)));
 }
-
-function startTour(name, speak = false) {
-  if (!TOURS[name]) return;
-  runTour(TOURS[name], { key: tourKey(name), end: TOUR_END, endKey: "sh_tour_end", speak });
+function toggleDemo(b) {
+  const open = $("#view .demovid");
+  if (open) {
+    open.querySelector("video").pause();
+    open.parentNode.removeChild(open);
+    b.setAttribute("aria-expanded", "false");
+    return;
+  }
+  const name = b.dataset.demo, [page, secs] = DEMOS[name], src = `/video/demo-${name}`;
+  (b.closest(".pagehead, .slmast") || $("#view .pagehead")).insertAdjacentHTML("afterend",
+    `<div class="wtvid clip demovid"><video controls preload="metadata" playsinline poster="${src}.jpg?v=1" src="${src}.mp4?v=1" aria-label="Video: how the ${esc(page)} page works, ${secs} seconds"><track kind="captions" srclang="en" label="English" src="${src}.vtt?v=1" default></video></div>`);
+  b.setAttribute("aria-expanded", "true");
+  $("#view .demovid video").play().catch(() => {});
 }
 
 async function viewHunt(id, seq) {
@@ -1958,7 +1876,7 @@ async function viewHunt(id, seq) {
   const lead = hunt.role === "lead";
   $("#view").innerHTML = `
     <div class="pagehead"><div><h1>${esc(hunt.name)}</h1><div class="small muted"><a href="#/hunts">Hunts</a> · ${members.length} member${members.length === 1 ? "" : "s"} · <a href="#/deals?hunt=${hunt.id}">${hunt.deals} deal${hunt.deals === 1 ? "" : "s"}</a></div></div>
-      <div class="row">${tourBtn("hunt")}<span class="row hunt-acts">${lead ? '<button class="btn ghost sm" id="rename">Rename</button>' : ""}<button class="btn ghost sm" id="leave">Leave</button></span></div></div>
+      <div class="row">${demoBtn("hunt")}<span class="row hunt-acts">${lead ? '<button class="btn ghost sm" id="rename">Rename</button>' : ""}<button class="btn ghost sm" id="leave">Leave</button></span></div></div>
     ${recordTable(rows)}
     <div class="two" style="margin-top:22px">
       <div class="panel"><div class="ph"><h3>Invite someone</h3></div><div class="pb">
@@ -1983,7 +1901,7 @@ async function viewHunt(id, seq) {
     if (!(await ask(`Leave ${hunt.name}? Your record and the deals you brought stay yours.`))) return;
     await api(`/api/hunts/${id}/leave`, {}); toast("You left the hunt"); location.hash = "#/hunts"; };
   $$("tr.rowlink").forEach((tr) => tr.addEventListener("click", (e) => { if (!e.target.closest("a")) location.hash = tr.dataset.go; }));
-  wireTour("hunt", seq ?? renderSeq);
+  wireDemo();
   live(router, (ev) => ev.what === "hunts" || ev.what === "members" || ev.type === "deal_posted");
 }
 
@@ -2150,7 +2068,7 @@ async function viewProfile() {
   const welcome = query().get("welcome"), me = state.me;
   const field = (name, label, val, attrs = "", hint = "") => `<div><label for="pf-${name}">${label}</label><input id="pf-${name}" name="${name}" value="${esc(val || "")}" ${attrs}>${hint ? `<div class="hint">${hint}</div>` : ""}</div>`;
   $("#view").innerHTML = `
-    <div class="pagehead"><div><h1>${welcome ? "Tell the group who you are" : "Your profile"}</h1></div><div class="row">${welcome ? "" : `<a class="small" href="#/members/${esc(me.id)}">View my profile →</a>`}${tourBtn("profile")}</div></div>
+    <div class="pagehead"><div><h1>${welcome ? "Tell the group who you are" : "Your profile"}</h1></div><div class="row">${welcome ? "" : `<a class="small" href="#/members/${esc(me.id)}">View my profile →</a>`}${demoBtn("profile")}</div></div>
     <form id="pform" class="stack-lg" style="max-width:720px">
       <div class="panel"><div class="ph"><h3>How you invest</h3></div><div class="pb pgrid">
         <div class="span2"><label for="pf-tier">Check size ($)</label><input id="pf-tier" name="tier" inputmode="decimal" maxlength="20" placeholder="Any amount, like 25,000" value="${money(me.tier)}">
@@ -2244,7 +2162,8 @@ async function viewProfile() {
   $("#delacct").onclick = async () => {
     if (!(await ask("Delete your Stag Hunt account now? Your profile, calls, investments, notes and sign-ins are deleted right away, and this can't be undone. Deals you brought stay for your hunt, shown as from a former member."))) return;
     await api("/api/me/delete", {}); toast("Your account is deleted."); setTimeout(() => location.replace("/"), 900);
-  };  wireTour("profile", renderSeq);
+  };
+  wireDemo();
 
 }
 
@@ -2679,7 +2598,7 @@ function viewRecord() {
   const native = window.webkit?.messageHandlers?.recorder;   // the iPhone app's recorder, which keeps going with the screen locked
   const canRecord = !!(native || (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.AudioWorkletNode));
   v.innerHTML = `
-    <div class="pagehead"><div><h1>Hear a founder's pitch</h1></div>${tourBtn("record")}</div>
+    <div class="pagehead"><div><h1>Hear a founder's pitch</h1></div>${demoBtn("record")}</div>
     <div class="stack-lg" style="max-width:640px">
       <p>The founder talks, and AI drafts the deal from what they said. You check it, make your call, and share it.</p>
 
@@ -2731,7 +2650,7 @@ function viewRecord() {
     });
   });
   showLinks();
-  wireTour("record", renderSeq);
+  wireDemo();
 }
 
 async function showLinks(fresh) {
