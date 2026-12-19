@@ -42,7 +42,7 @@ html body .hero .cta .btn:not(.sm):not(.danger):not(.gbtn):hover,html body .hero
 /* film buttons on paper: the same brass seal, in daylight */
 .vid:not(.poster){gap:14px;min-height:60px;padding:8px 24px 8px 8px;border:1.5px solid var(--brass);border-radius:999px;background:var(--paper);color:var(--ink);font:italic 500 21px/1.2 var(--serif);transition:border-color .3s,box-shadow .4s,background .3s}
 .vid:not(.poster) .pl{width:44px;height:44px;border:0;background:var(--brass);transition:background .3s,box-shadow .4s,transform .45s cubic-bezier(.3,1.7,.45,1)}
-.vid:not(.poster) .pl svg{width:16px;height:16px;fill:var(--paper);margin-left:2px}
+.vid:not(.poster) .pl svg{width:16px;height:16px;fill:var(--paper)}
 .vid:not(.poster) .dur{border:0;padding:0;margin-left:4px;font:500 13px/1 var(--sans);font-style:normal;letter-spacing:.04em;color:var(--brass)}
 .vid:not(.poster):hover,.vid:not(.poster):focus-visible{border-color:var(--ember);box-shadow:0 0 30px -8px rgba(var(--ember-rgb),.55)}
 .vid:not(.poster):hover .pl,.vid:not(.poster):focus-visible .pl{background:var(--ember);transform:scale(1.06);box-shadow:0 0 16px 1px rgba(var(--ember-rgb),.45)}
