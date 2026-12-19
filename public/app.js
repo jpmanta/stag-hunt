@@ -2600,35 +2600,34 @@ function viewRecord() {
   v.innerHTML = `
     <div class="pagehead"><div><h1>Hear a founder's pitch</h1></div>${demoBtn("record")}</div>
     <div class="stack-lg" style="max-width:640px">
-      <p>The founder talks, and AI drafts the deal from what they said. You check it, make your call, and share it.</p>
+      <p>The founder pitches out loud. AI drafts the deal for you to check.</p>
 
-      <div class="panel"><div class="ph"><h3>Send the founder a link</h3></div><div class="pb">
-        <p class="small" style="margin:0 0 14px">They open it on their phone and pitch out loud, whenever suits them. You get an email when it's in.</p>
+      <div class="panel"><div class="ph"><h3>Send a link</h3></div><div class="pb">
+        <p class="small" style="margin:0 0 14px">They pitch from their phone. We email you when it's in.</p>
         <form id="linkform" class="stack">
-          <div class="field"><label for="f-founder">Who is it for?</label><input id="f-founder" name="founder" maxlength="80" placeholder="Founder's name"></div>
+          <div class="field"><label for="f-founder">Founder's name</label><input id="f-founder" name="founder" maxlength="80"></div>
           <div class="row"><button class="btn" type="submit">Make a link</button></div>
           <div class="msg err"></div>
         </form>
         <div id="links"></div>
       </div></div>
 
-      <div class="panel"><div class="ph"><h3>Sitting with the founder?</h3></div><div class="pb">
-        <p class="small" style="margin:0 0 14px">Put your phone on the table and talk.</p>
+      <div class="panel" id="rec-inperson"><div class="ph"><h3>Record in person</h3></div><div class="pb">
         ${canRecord ? `<form id="recform" class="stack">
           ${native ? "" : `<label class="check"><input type="checkbox" name="consent" required>The founder knows I'm recording and agreed.</label>`}
-          <div class="row"><button class="btn" type="submit">Start recording</button><a class="btn ghost" href="#/deals/new">Fill it in by hand</a></div>
+          <div class="row"><button class="btn" type="submit">Start recording</button><a class="btn ghost" href="#/deals/new">Fill in by hand</a></div>
           <div class="msg err"></div>
         </form>` : `<div class="notice">This browser can't record. Open staghunts.com in Safari or Chrome on your phone, or <a href="#/deals/new">fill the deal in by hand</a>.</div>`}
       </div></div>
 
-      <div class="panel"><div class="ph"><h3>How it works</h3></div><div class="pb rec-terms">
+      <details class="rec-terms"><summary>Consent, privacy and how it works</summary>
         <p><b>The founder agrees first.</b> A founder with a link agrees on their own screen before anything records. In person, ${native ? "hand them your phone: they agree on it before anything records" : "tell them you're recording, and why"}. Recording someone without consent is illegal in many states, including Massachusetts.</p>
         <p><b>The audio is never saved.</b> Each minute is turned into text as it goes, then the sound is thrown away.</p>
         <p><b>Only you can see the transcript.</b> It's deleted when you share the deal, or after 7 days. Links expire after 7 days too.</p>
         <p><b>AI drafts the answers, and it can be wrong.</b> It can mishear names and numbers, so check every answer before you share the deal. It never makes a call on the deal; your call stays yours.</p>
         ${native ? "<p><b>You can lock your phone.</b> It keeps recording. A phone call pauses it, and it starts again when the call ends.</p>"
           : "<p><b>Keep the page open and the phone unlocked.</b> Locking the phone or switching apps pauses the recording.</p>"}
-      </div></div>
+      </details>
     </div>`;
 
   const rec = $("#recform");
@@ -2747,7 +2746,7 @@ async function startRecorder() {
       if (location.hash === "#/deals/new") router();
     } catch (e) {
       $(".msg", ov).textContent = e.message;
-      ov.querySelector(".rec-work").insertAdjacentHTML("beforeend", `<div class="row" style="justify-content:center;margin-top:16px"><a class="btn" href="#/deals/new">Fill it in by hand</a></div>`);
+      ov.querySelector(".rec-work").insertAdjacentHTML("beforeend", `<div class="row" style="justify-content:center;margin-top:16px"><a class="btn" href="#/deals/new">Fill in by hand</a></div>`);
       ov.querySelector("a.btn").onclick = close;
     }
   };
