@@ -7,7 +7,8 @@ import { isoBase64URL } from "@simplewebauthn/server/helpers";
 import { videoPart } from "./video-part.js";
 import { withCache } from "./asset-cache.js";
 import { movedTo } from "./moved.js";
-import { INVESTING, sealBody, sealedChanges, answerProblem, FIELD_LABELS } from "./trust.js";
+import { INVESTING, sealBody, sealedChanges, answerProblem, FIELD_LABELS, companyEmailProblem, countsToward, countsSql, COMPANY_ANSWERS,
+  PROOF_TYPES, PROOF_MAX_BYTES, PROOF_KEEP, COMPANY_ASK_KEEP } from "./trust.js";
 import { rate, NEW_UNDER, GOOD, GOOD_SQL } from "./rating.js";
 import { play, headToHead, stagOrder, RANK_AT, isStag, AMOUNTS, streaks, goalFor, seasonStart } from "./game.js";
 import { league } from "./league.js";
@@ -191,6 +192,11 @@ async function route(request, env, ctx, url) {
     if (m === "GET" && !mt[2]) return getFounderCall(env, mt[1]);
     if (m === "POST" && mt[2]) return founderCallAction(request, env, mt[1], mt[2]);
   }
+  // A founder's link to confirm a member invested. The token is the only key.
+  if ((mt = p.match(/^\/api\/verify\/([A-Za-z0-9_-]{43})$/))) {
+    if (m === "GET") return getVerifyRequest(env, mt[1]);
+    if (m === "POST") return answerVerifyRequest(request, env, mt[1]);
+  }
   if (m === "POST" && p === "/api/passkey/login/options") return passkeyLoginOptions(env);
   if (m === "POST" && p === "/api/passkey/login/verify") return passkeyLoginVerify(request, env);
   if (m === "POST" && p === "/api/auth/logout") return logout(request, env);
@@ -343,6 +349,8 @@ async function route(request, env, ctx, url) {
   if (m === "POST" && (mt = p.match(/^\/api\/deals\/([0-9a-f-]{36})\/pledge$/))) return pledgeDeal(request, env, me, mt[1], ctx);
   if (m === "POST" && (mt = p.match(/^\/api\/deals\/([0-9a-f-]{36})\/pledge\/withdraw$/))) return withdrawPledge(env, me, mt[1]);
   if (m === "POST" && (mt = p.match(/^\/api\/deals\/([0-9a-f-]{36})\/outcome$/))) return setOutcome(request, env, me, mt[1]);
+  if (m === "POST" && (mt = p.match(/^\/api\/deals\/([0-9a-f-]{36})\/verify$/))) return verifyDeal(request, env, me, mt[1]);
+  if (m === "POST" && (mt = p.match(/^\/api\/deals\/([0-9a-f-]{36})\/verify\/proof$/))) return uploadProof(request, env, me, mt[1], url);
   if (m === "POST" && (mt = p.match(/^\/api\/deals\/([0-9a-f-]{36})\/updates$/))) return addUpdate(request, env, me, mt[1]);
   if (m === "POST" && (mt = p.match(/^\/api\/deals\/([0-9a-f-]{36})\/(share|unshare)$/))) return shareDeal(request, env, me, mt[1], mt[2]);
   if (m === "GET" && p === "/api/inbound") return listInbound(env, me);
@@ -366,6 +374,9 @@ async function route(request, env, ctx, url) {
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/members\/([0-9a-f-]{32,36})$/))) return editMember(request, env, me, mt[1]);
     if (m === "POST" && (mt = p.match(/^\/api\/admin\/deals\/([0-9a-f-]{36})\/delete$/))) return deleteDeal(env, mt[1]);
     if (m === "GET" && p === "/api/admin/growth") return growth(env);
+    if (m === "GET" && p === "/api/admin/verifications") return adminVerifications(env);
+    if (m === "GET" && (mt = p.match(/^\/api\/admin\/verifications\/([0-9a-f-]{36})\/file$/))) return proofFile(env, mt[1]);
+    if (m === "POST" && (mt = p.match(/^\/api\/admin\/verifications\/([0-9a-f-]{36})$/))) return decideProof(request, env, me, mt[1]);
     if (m === "GET" && p === "/api/admin/after-yes") return afterYesStats(env);
     if (m === "GET" && p === "/api/admin/calendar/connect") return calendarStart(env);
     if (m === "GET" && p === "/api/admin/price-test") return priceTestResults(env);
@@ -573,8 +584,11 @@ async function deleteAccount(env, me) {
     bad("You're the only admin, so this account can't be deleted.");
   const hunts = (await env.DB.prepare("SELECT hunt FROM memberships WHERE person = ?").bind(id).all()).results.map((r) => r.hunt);
   const q = (sql, ...a) => env.DB.prepare(sql).bind(...a);
+  await dropProofFiles(env, "member_id", id);
   await env.DB.batch([
     q("DELETE FROM sessions WHERE user_id = ?", id),
+    q(`UPDATE deal_verifications SET founder_email = NULL, token_hash = NULL, file_key = NULL,
+       status = CASE WHEN status IN ('waiting', 'not_yet') THEN 'canceled' ELSE status END WHERE member_id = ?`, id),
     q("DELETE FROM checkins WHERE member_id = ?", id),
     q("DELETE FROM api_keys WHERE user_id = ?", id),
     q("DELETE FROM passkeys WHERE user_id = ?", id),
@@ -847,7 +861,7 @@ async function overview(env, me) {
 // Data opens once members have shared this many real deals. Demo-account deals don't count.
 const DATA_OPENS_AT = 100;
 async function dataProgress(env) {
-  const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM deals d JOIN users u ON u.id = d.poster_id WHERE COALESCE(u.demo,0) = 0").first();
+  const r = await env.DB.prepare(`SELECT COUNT(*) AS n FROM deals d JOIN users u ON u.id = d.poster_id WHERE COALESCE(u.demo,0) = 0 AND ${countsSql("d")}`).first();
   return new Response(JSON.stringify({ deals: r?.n || 0, goal: DATA_OPENS_AT }), {
     headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300" },
   });
@@ -982,8 +996,8 @@ const MEMBERS_SQL = `SELECT u.id, u.email, COALESCE(u.name, u.email) AS name, u.
        (SELECT COUNT(*) FROM pledges p WHERE p.member_id = u.id AND p.locked_at IS NOT NULL) AS pledges_locked,
        (SELECT COUNT(*) FROM pledges p WHERE p.member_id = u.id AND p.locked_at IS NOT NULL
           AND EXISTS (SELECT 1 FROM investments i WHERE i.deal_id = p.deal_id AND i.member_id = u.id)) AS pledges_kept,
-       (SELECT COUNT(*) FROM scores s JOIN deals d ON d.id = s.deal_id WHERE s.member_id = u.id AND d.outcome IS NOT NULL) AS calls,
-       (SELECT COUNT(*) FROM scores s JOIN deals d ON d.id = s.deal_id WHERE s.member_id = u.id AND d.outcome IS NOT NULL
+       (SELECT COUNT(*) FROM scores s JOIN deals d ON d.id = s.deal_id WHERE s.member_id = u.id AND d.outcome IS NOT NULL AND ${countsSql("d")}) AS calls,
+       (SELECT COUNT(*) FROM scores s JOIN deals d ON d.id = s.deal_id WHERE s.member_id = u.id AND d.outcome IS NOT NULL AND ${countsSql("d")}
           AND s.yes = (d.outcome IN ${GOOD_SQL})) AS calls_right
      FROM users u WHERE u.status = 'active'`;
 
@@ -1019,7 +1033,7 @@ async function listMembers(env, me) {
 async function addRatings(env, me, members) {
   const [calls, mates] = await Promise.all([
     env.DB.prepare(`SELECT s.deal_id AS deal, s.member_id AS member, s.yes, d.outcome, d.outcome_at AS at
-      FROM scores s JOIN deals d ON d.id = s.deal_id WHERE d.outcome IS NOT NULL AND s.member_id != d.poster_id`).all(),
+      FROM scores s JOIN deals d ON d.id = s.deal_id WHERE d.outcome IS NOT NULL AND ${countsSql("d")} AND s.member_id != d.poster_id`).all(),
     env.DB.prepare(`SELECT DISTINCT m2.person FROM memberships m1 JOIN memberships m2 ON m2.hunt = m1.hunt WHERE m1.person = ?`).bind(me.id).all(),
   ]);
   const ratings = rate(calls.results);
@@ -1044,10 +1058,10 @@ async function gameBoard(env, me) {
   const [calls, deals, mates, people, hunts, shares] = await Promise.all([
     env.DB.prepare(`SELECT s.deal_id AS deal, s.member_id AS member, s.yes, d.outcome, d.outcome_at AS at
       FROM scores s JOIN deals d ON d.id = s.deal_id JOIN users u ON u.id = d.poster_id
-      WHERE d.outcome IS NOT NULL AND s.member_id != d.poster_id AND COALESCE(u.demo,0) = ?`).bind(demo).all(),
+      WHERE d.outcome IS NOT NULL AND ${countsSql("d")} AND s.member_id != d.poster_id AND COALESCE(u.demo,0) = ?`).bind(demo).all(),
     env.DB.prepare(`SELECT d.id, d.company, d.poster_id AS poster, d.home_hunt AS hunt, d.outcome, d.outcome_at AS at, d.stage, d.created_at AS shared_at,
         CASE WHEN ${fitsSql(me)} THEN 1 ELSE 0 END AS can_see
-      FROM deals d JOIN users u ON u.id = d.poster_id WHERE d.outcome IS NOT NULL AND COALESCE(u.demo,0) = ?`).bind(demo).all(),
+      FROM deals d JOIN users u ON u.id = d.poster_id WHERE d.outcome IS NOT NULL AND ${countsSql("d")} AND COALESCE(u.demo,0) = ?`).bind(demo).all(),
     env.DB.prepare(`SELECT DISTINCT m2.person FROM memberships m1 JOIN memberships m2 ON m2.hunt = m1.hunt WHERE m1.person = ?`).bind(me.id).all(),
     env.DB.prepare(`SELECT id, COALESCE(name, email) AS name FROM users WHERE status = 'active' AND role != 'observer' AND COALESCE(demo,0) = ?`).bind(demo).all(),
     env.DB.prepare(`SELECT h.id, h.name, EXISTS (SELECT 1 FROM memberships m WHERE m.hunt = h.id AND m.person = ?) AS mine FROM hunts h`).bind(me.id).all(),
@@ -2616,6 +2630,8 @@ async function createDeal(request, env, me, ctx) {
   if (!f.end_state || !f.flywheel || !f.next_goal || !f.blocker) bad("Answer the four questions under Where is it going?");
   if (b.meets_standard !== true) bad("Confirm the company meets our standard: no gambling, adult content, or cheating or deceiving people.");
   if (b.investing !== true) bad("Members share only deals they invest in themselves. Confirm you're investing your own money in this round.");
+  const verifyEmail = String(b.verify_email || "").trim();
+  if (verifyEmail) { const problem = companyEmailProblem(verifyEmail, f.website); if (problem) bad(problem); }
   const s = scoreFields({ ...(b.score || {}), met: true });   // whoever brings a deal knows the founders
   const recId = typeof b.rec_id === "string" && /^[0-9a-f-]{36}$/.test(b.rec_id) ? b.rec_id : null;
   const fromRec = recId && (await env.DB.prepare("SELECT 1 FROM recordings WHERE id = ? AND member_id = ?").bind(recId, me.id).first()) ? 1 : 0;
@@ -2640,6 +2656,8 @@ async function createDeal(request, env, me, ctx) {
   ]);
   await recordCall(env, id, me.id);
   if (fromRec) await deleteRecording(env, me, recId); // the transcript goes once the deal is posted
+  // The deal is shared either way; a request that can't go out now can be sent again from the deal page.
+  if (verifyEmail && !me.demo) { try { await askCompany(env, me, { id, company: f.company, website: f.website, poster_id: me.id }, verifyEmail); } catch (e) { console.log("verify ask", e && e.message); } }
   const name = me.name || me.email;
   // The live notice follows the same rule as the new-deal email (I16): the deal's hunt, cleared, at this check size,
   // and not anyone who blocked the bringer. The bringer is always on the list, so their own open apps hear it too.
@@ -2763,7 +2781,12 @@ async function getDeal(env, me, id) {
   const introInfo = { count: intros.results.length, mine: !!myIntro, my_status: myIntro?.status || null,
     who: canSeeIntros ? intros.results.map((x) => ({ member_id: x.member_id, name: x.name, at: x.created_at, note: x.note, status: x.status })) : [] };
   // What the sharer stated when they shared it, and every later change to a sealed fact.
+  const canVerify = deal.poster_id === me.id || me.role === "admin";
+  const ask = canVerify && !deal.verified_at ? await env.DB.prepare(`SELECT method, status, reason, founder_email, file_name, created_at, decided_at
+    FROM deal_verifications WHERE deal_id = ? AND status != 'canceled' ORDER BY created_at DESC LIMIT 1`).bind(id).first() : null;
   const trust = { sealed_at: seal?.at || null, seal: seal?.hash || null, investing_at: deal.investing_at || null,
+    verified_at: deal.verified_at || null, verified_how: deal.verified_how || null, verify_by: deal.verify_by || null,
+    counts: countsToward(deal, now()), can_verify: canVerify && !deal.verified_at, uploads: !!env.PROOFS, request: ask || null,
     sharer_logged: investments.results.some((i) => i.member_id === deal.poster_id),
     edits: edits.results.map((e) => ({ ...e, label: FIELD_LABELS[e.field] || e.field })) };
   const pledges = await pledgeSummary(env, me, id, deal.poster_id);
@@ -2825,7 +2848,9 @@ async function shareDeal(request, env, me, id, action) {
 }
 
 async function deleteDeal(env, id) {
+  await dropProofFiles(env, "deal_id", id);
   await env.DB.batch([
+    env.DB.prepare("DELETE FROM deal_verifications WHERE deal_id = ?").bind(id),
     env.DB.prepare("DELETE FROM scores WHERE deal_id = ?").bind(id),
     env.DB.prepare("DELETE FROM intros WHERE deal_id = ?").bind(id),
     env.DB.prepare("DELETE FROM investments WHERE deal_id = ?").bind(id),
@@ -2914,6 +2939,218 @@ async function answerIntro(request, env, me, id, memberId) {
   }
   await notify(env, { type: "changed", what: "deal", id });
   return json({ ok: true });
+}
+
+// Verified deals: whether the sharer's own money is really in the deal. The company confirms it from a
+// one-click link sent to a founder on the company's own domain, or the sharer uploads proof that an admin
+// checks once. The proof file is deleted as soon as it's decided (or after PROOF_KEEP); its hash stays in deal_verifications.
+// A verified mark says the money is there. It says nothing about the company.
+const confirmLink = (token) => `${RP_ORIGIN}/verify/#${token}`;
+const verifyTokenHash = (env, token) => sha256(`${env.AUTH_SECRET}:verify:${token}`);
+const memberNamed = (u) => String(u.name || "").trim() || "A Stag Hunt member";
+
+async function verifiableDeal(env, me, id) {
+  const deal = await env.DB.prepare("SELECT id, company, website, poster_id, verified_at FROM deals WHERE id = ?").bind(id).first();
+  if (!deal) throw new HttpError(404, "not_found", "Deal not found.");
+  if (deal.poster_id !== me.id && me.role !== "admin") throw new HttpError(403, "forbidden", "Only the member who shared it can verify this deal.");
+  if (me.demo) bad("The App Review account is a demo and can't verify deals.");
+  if (deal.verified_at) bad("This deal is already verified.");
+  return deal;
+}
+
+// Ask the company about the sharer's investment (an admin may send it for them). One open request per deal.
+async function askCompany(env, me, deal, email) {
+  const sharer = deal.poster_id === me.id ? me : await env.DB.prepare("SELECT id, name, email FROM users WHERE id = ?").bind(deal.poster_id).first();
+  const problem = companyEmailProblem(email, deal.website);
+  if (problem) bad(problem);
+  const to = normalizeEmail(email);
+  if (!to) bad("That doesn't look like an email address.");
+  if (to === normalizeEmail(sharer.email)) bad("Someone else at the company has to confirm it, not you.");
+  if (!(await allow(env, `verifyask:${me.id}`, 10, 86400))) bad("That's a lot of requests for one day. Try again tomorrow.", "rate_limited");
+  if (!(await allow(env, `verifyto:${to}`, 3, 7 * 86400))) bad("We've already asked that founder a few times this week. Try again later, or upload proof instead.", "rate_limited");
+  const t = now(), token = randomToken();
+  await env.DB.batch([
+    env.DB.prepare(`UPDATE deal_verifications SET status = 'canceled', founder_email = NULL, token_hash = NULL, decided_at = ?
+      WHERE deal_id = ? AND method = 'company' AND status IN ('waiting', 'not_yet')`).bind(t, deal.id),
+    env.DB.prepare(`INSERT INTO deal_verifications (id, deal_id, member_id, method, founder_email, token_hash, status, created_at)
+      VALUES (?, ?, ?, 'company', ?, ?, 'waiting', ?)`).bind(crypto.randomUUID(), deal.id, sharer.id, to, await verifyTokenHash(env, token), t),
+  ]);
+  const mail = companyAskMail(env, deal, sharer, token);
+  // Replies go to a real inbox, never the member's own address.
+  let sent = await sendMail(env, to, ...mail, { fromEmail: env.INVITE_FROM, replyTo: env.INVITE_REPLY_TO, resend: true });
+  if (!sent) sent = await sendMail(env, to, ...mail, { replyTo: env.INVITE_REPLY_TO });
+  await notify(env, { type: "changed", what: "deal", id: deal.id });
+  return sent;
+}
+
+function companyAskMail(env, deal, sharer, token) {
+  const member = memberNamed(sharer), link = confirmLink(token);
+  return [`Did ${member} invest in ${deal.company}?`,
+    `${member} said they invested in ${deal.company}'s current round and asked Stag Hunt to confirm it with you.\n\nDid they? Answer in one click: ${link}\n\nWe don't ask for or show any amount. If you don't know ${member} or didn't expect this, answer No.\n\nStag Hunt is where investors share the private deals they put their own money into.`,
+    mailLayout(env.APP_NAME,
+      mailKicker("A quick check") + mailTitle(escHtml(deal.company)) +
+      mailPara(`${escHtml(member)} said they invested in ${escHtml(deal.company)}'s current round and asked us to confirm it with you. Did they?`, 6) +
+      mailBtn(link, "Answer in one click") +
+      mailNote(`We don't ask for or show any amount. If you don't know ${escHtml(member)} or didn't expect this, answer No. Stag Hunt is where investors share the private deals they put their own money into.`),
+      "", false)];
+}
+
+async function verifyDeal(request, env, me, id) {
+  const deal = await verifiableDeal(env, me, id);
+  const b = await readJson(request);
+  const emailed = await askCompany(env, me, deal, b.email);
+  return json({ ok: true, emailed });
+}
+
+// What the founder's page shows: the company and the member's name. No emails, no amounts.
+async function verifyRequest(env, token) {
+  const v = await env.DB.prepare(`SELECT v.id, v.status, v.deal_id, d.company, COALESCE(u.name, '') AS name
+    FROM deal_verifications v JOIN deals d ON d.id = v.deal_id JOIN users u ON u.id = v.member_id
+    WHERE v.method = 'company' AND v.token_hash = ?`).bind(await verifyTokenHash(env, token)).first();
+  if (!v) throw new HttpError(404, "not_found", "This link isn't valid, or the request has ended. Copy the whole link from the email and open it again.");
+  return v;
+}
+async function getVerifyRequest(env, token) {
+  const v = await verifyRequest(env, token);
+  return json({ status: v.status, company: v.company, member: memberNamed(v) });
+}
+
+async function answerVerifyRequest(request, env, token) {
+  if (!(await allow(env, `verifyans:${token.slice(0, 16)}`, 20, 3600))) bad("Too many tries. Wait a little and try again.", "rate_limited");
+  const v = await verifyRequest(env, token);
+  const status = COMPANY_ANSWERS[(await readJson(request)).answer];
+  if (!status) bad("Answer yes, no or not yet.");
+  if (!["waiting", "not_yet"].includes(v.status)) bad("This request has already been answered.");
+  const t = now(), done = status !== "not_yet";
+  const r = await env.DB.prepare(`UPDATE deal_verifications SET status = ?, decided_at = ?${done ? ", founder_email = NULL, token_hash = NULL" : ""}
+    WHERE id = ? AND status IN ('waiting', 'not_yet')`).bind(status, t, v.id).run();
+  if (!r.meta.changes) bad("This request has already been answered.");
+  const deal = await env.DB.prepare("SELECT id, company, poster_id FROM deals WHERE id = ?").bind(v.deal_id).first();
+  const sharer = await env.DB.prepare("SELECT email, name FROM users WHERE id = ? AND status = 'active'").bind(deal.poster_id).first();
+  const link = dealLink(deal.id);
+  if (status === "verified") {
+    await env.DB.prepare("UPDATE deals SET verified_at = ?, verified_how = 'company' WHERE id = ? AND verified_at IS NULL").bind(t, deal.id).run();
+    if (sharer) await sendMail(env, sharer.email, `${deal.company} confirmed your investment`,
+      `${deal.company} confirmed you invested in their round. The deal now shows as verified.\n\n${link}`,
+      mailLayout(env.APP_NAME, mailKicker("Verified") + mailTitle(escHtml(deal.company)) +
+        mailPara("The company confirmed you invested in their round. The deal now shows as verified.", 6) + mailBtn(link, "Open the deal")));
+  } else if (status === "declined") {
+    if (sharer) await sendMail(env, sharer.email, `${deal.company} didn't confirm your investment`,
+      `The founder you asked said No: they couldn't confirm you invested in ${deal.company}'s round. If that's a mistake, ask another founder or upload proof from the deal page.\n\n${link}`,
+      mailLayout(env.APP_NAME, mailKicker("Not verified") + mailTitle(escHtml(deal.company)) +
+        mailPara("The founder you asked said No: they couldn't confirm you invested in this round. If that's a mistake, ask another founder or upload proof from the deal page.", 6) + mailBtn(link, "Open the deal")));
+    await mailAdmins(env, `A founder said No: ${deal.company}`,
+      `A founder of ${deal.company} said they couldn't confirm that ${memberNamed(v)} invested. Worth a look.\n\n${link}`);
+  } else if (sharer) {
+    await sendMail(env, sharer.email, `${deal.company} says the round is still closing`,
+      `The founder you asked says your investment in ${deal.company} isn't in yet. They can answer again from the same link once it is.\n\n${link}`,
+      mailLayout(env.APP_NAME, mailKicker("Not yet") + mailTitle(escHtml(deal.company)) +
+        mailPara("The founder you asked says your investment isn't in yet. They can answer again from the same link once it is.", 6) + mailBtn(link, "Open the deal")));
+  }
+  await notify(env, { type: "changed", what: "deal", id: deal.id });
+  return json({ ok: true, status });
+}
+
+async function mailAdmins(env, subject, text) {
+  const { results } = await env.DB.prepare("SELECT email FROM users WHERE status = 'active' AND role = 'admin'").all();
+  const body = mailLayout(env.APP_NAME, mailKicker("For admins") + mailPara(escHtml(text).replace(/\n/g, "<br>")), "", false);
+  for (const a of results) await sendMail(env, a.email, subject, text, body);
+}
+
+// Upload proof. The file goes straight to the private PROOFS bucket, never to the database.
+async function uploadProof(request, env, me, id, url) {
+  const deal = await verifiableDeal(env, me, id);
+  if (!env.PROOFS) bad("Uploading proof isn't switched on yet. Ask the company to confirm instead.");
+  const type = (request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+  if (!PROOF_TYPES[type]) bad("Upload a PDF or a picture (PNG, JPG, WebP or HEIC).");
+  if (Number(request.headers.get("content-length") || 0) > PROOF_MAX_BYTES) bad("That file is over 10 MB. Try a smaller one.");
+  if (!(await allow(env, `verifyproof:${me.id}`, 10, 86400))) bad("That's a lot of uploads for one day. Try again tomorrow.", "rate_limited");
+  const bytes = new Uint8Array(await request.arrayBuffer());
+  if (!bytes.length) bad("That file is empty.");
+  if (bytes.length > PROOF_MAX_BYTES) bad("That file is over 10 MB. Try a smaller one.");
+  const fileHash = hex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)));
+  const name = clean(url.searchParams.get("name"), 120) || `proof.${PROOF_TYPES[type]}`;
+  const vid = crypto.randomUUID(), key = `proofs/${vid}`, t = now();
+  await env.PROOFS.put(key, bytes, { httpMetadata: { contentType: type } });
+  // A new upload replaces one still waiting.
+  const old = (await env.DB.prepare("SELECT id, file_key FROM deal_verifications WHERE deal_id = ? AND method = 'proof' AND status = 'waiting'").bind(deal.id).all()).results;
+  for (const o of old) if (o.file_key) await env.PROOFS.delete(o.file_key);
+  await env.DB.batch([
+    env.DB.prepare("UPDATE deal_verifications SET status = 'canceled', file_key = NULL, decided_at = ? WHERE deal_id = ? AND method = 'proof' AND status = 'waiting'").bind(t, deal.id),
+    env.DB.prepare(`INSERT INTO deal_verifications (id, deal_id, member_id, method, file_key, file_name, file_type, file_size, file_hash, status, created_at)
+      VALUES (?, ?, ?, 'proof', ?, ?, ?, ?, ?, 'waiting', ?)`).bind(vid, deal.id, deal.poster_id, key, name, type, bytes.length, fileHash, t),
+  ]);
+  await mailAdmins(env, `Proof to check: ${deal.company}`,
+    `${memberNamed(me)} uploaded proof that they invested in ${deal.company}. Check it in Admin, under Verify deals. The file is deleted once you decide, or in 14 days.\n\n${RP_ORIGIN}/app#/admin`);
+  await notify(env, { type: "changed", what: "deal", id: deal.id });
+  return json({ ok: true });
+}
+
+// Admin: proofs waiting for a look, and recent No answers from founders.
+async function adminVerifications(env) {
+  const { results } = await env.DB.prepare(`SELECT v.id, v.deal_id, v.method, v.status, v.file_name, v.file_type, v.file_size, v.created_at, v.decided_at,
+      d.company, d.website, COALESCE(u.name, u.email) AS member
+    FROM deal_verifications v JOIN deals d ON d.id = v.deal_id JOIN users u ON u.id = v.member_id
+    WHERE (v.method = 'proof' AND v.status = 'waiting') OR (v.status = 'declined' AND v.decided_at > ?)
+    ORDER BY v.created_at`).bind(now() - 30 * 86400).all();
+  return json({ verifications: results });
+}
+
+async function proofFile(env, vid) {
+  const v = await env.DB.prepare("SELECT file_key, file_name, file_type FROM deal_verifications WHERE id = ? AND method = 'proof'").bind(vid).first();
+  const obj = v?.file_key && env.PROOFS ? await env.PROOFS.get(v.file_key) : null;
+  if (!obj) throw new HttpError(404, "not_found", "That file has been deleted.");
+  return new Response(obj.body, { headers: {
+    "content-type": v.file_type, "content-disposition": `inline; filename="${String(v.file_name).replace(/[^\w.\- ]/g, "_")}"`,
+    "cache-control": "no-store", "x-content-type-options": "nosniff", "content-security-policy": "sandbox", "referrer-policy": "no-referrer" } });
+}
+
+async function decideProof(request, env, me, vid) {
+  const v = await env.DB.prepare("SELECT * FROM deal_verifications WHERE id = ? AND method = 'proof' AND status = 'waiting'").bind(vid).first();
+  if (!v) bad("This proof has already been decided, or it was replaced.");
+  const b = await readJson(request);
+  if (b.ok !== true && b.ok !== false) bad("Say whether the proof is enough.");
+  const reason = clean(b.reason, 300);
+  if (b.ok === false && !reason) bad("Add a short reason. The member sees it.");
+  const t = now();
+  if (v.file_key && env.PROOFS) await env.PROOFS.delete(v.file_key);
+  await env.DB.prepare("UPDATE deal_verifications SET status = ?, reason = ?, decided_by = ?, decided_at = ?, file_key = NULL WHERE id = ?")
+    .bind(b.ok ? "verified" : "rejected", b.ok ? null : reason, me.id, t, vid).run();
+  const deal = await env.DB.prepare("SELECT id, company, poster_id FROM deals WHERE id = ?").bind(v.deal_id).first();
+  const sharer = await env.DB.prepare("SELECT email FROM users WHERE id = ? AND status = 'active'").bind(v.member_id).first();
+  const link = dealLink(deal.id);
+  if (b.ok) {
+    await env.DB.prepare("UPDATE deals SET verified_at = ?, verified_how = 'proof' WHERE id = ? AND verified_at IS NULL").bind(t, deal.id).run();
+  }
+  if (sharer) await sendMail(env, sharer.email, b.ok ? `${deal.company} is verified` : `Your proof for ${deal.company} wasn't enough`,
+    b.ok ? `We checked your proof. ${deal.company} now shows as verified, and the file has been deleted.\n\n${link}`
+      : `We couldn't verify ${deal.company} from that file: ${reason}\n\nThe file has been deleted. You can upload another, or ask the company to confirm.\n\n${link}`,
+    mailLayout(env.APP_NAME, mailKicker(b.ok ? "Verified" : "Not verified yet") + mailTitle(escHtml(deal.company)) +
+      mailPara(b.ok ? "We checked your proof. The deal now shows as verified, and the file has been deleted."
+        : `We couldn't verify it from that file: ${escHtml(reason)}. The file has been deleted. You can upload another, or ask the company to confirm.`, 6) + mailBtn(link, "Open the deal")));
+  await notify(env, { type: "changed", what: "deal", id: deal.id });
+  return json({ ok: true });
+}
+
+// Unreviewed proofs are deleted after PROOF_KEEP; unanswered company requests end after COMPANY_ASK_KEEP.
+async function expireVerifications(env, t) {
+  if (env.PROOFS) {
+    const old = (await env.DB.prepare("SELECT id, file_key FROM deal_verifications WHERE method = 'proof' AND status = 'waiting' AND created_at < ? LIMIT 50")
+      .bind(t - PROOF_KEEP).all()).results;
+    for (const o of old) {
+      if (o.file_key) await env.PROOFS.delete(o.file_key);
+      await env.DB.prepare("UPDATE deal_verifications SET status = 'expired', file_key = NULL, decided_at = ? WHERE id = ?").bind(t, o.id).run();
+    }
+  }
+  await env.DB.prepare(`UPDATE deal_verifications SET status = 'expired', founder_email = NULL, token_hash = NULL, decided_at = ?
+    WHERE method = 'company' AND status IN ('waiting', 'not_yet') AND created_at < ?`).bind(t, t - COMPANY_ASK_KEEP).run();
+}
+
+// Files still waiting for a deal or a member that is going away.
+async function dropProofFiles(env, where, arg) {
+  if (!env.PROOFS) return;
+  const { results } = await env.DB.prepare(`SELECT file_key FROM deal_verifications WHERE ${where} = ? AND file_key IS NOT NULL`).bind(arg).all();
+  for (const r of results) await env.PROOFS.delete(r.file_key);
 }
 
 function cents(v, { required = false, allowZero = false } = {}) {
@@ -3226,6 +3463,7 @@ const csvCell = (v) => { const s = v === null || v === undefined ? "" : String(v
 async function cleanup(env) {
   const t = now();
   try { await purgeFounderData(env, t); } catch (e) { console.log("purgeFounderData", e && e.message); }
+  try { await expireVerifications(env, t); } catch (e) { console.log("expireVerifications", e && e.message); }
   await env.DB.batch([
     env.DB.prepare("DELETE FROM login_codes WHERE expires_at < ?").bind(t),
     env.DB.prepare("DELETE FROM founder_codes WHERE created_at < ?").bind(t - 86400),
@@ -3962,8 +4200,21 @@ async function sendLoginMail(env, { to, subject, text, html }) {
   await env.EMAIL.send({ to, from: { email: env.MAIL_FROM, name: env.APP_NAME }, subject, text, html });
 }
 
+// Mail to people outside Stag Hunt (founders) also goes through Resend first, for the same reason as sign-in mail.
 async function sendMail(env, to, subject, text, html, extra = {}) {
-  const { fromEmail, fromName, ...rest } = extra;
+  const { fromEmail, fromName, resend, ...rest } = extra;
+  if (resend && env.RESEND_API_KEY) {
+    try {
+      const r = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: `${fromName || env.APP_NAME} <${fromEmail || env.MAIL_FROM}>`, to: [to], subject, text, html,
+          ...(rest.replyTo ? { reply_to: rest.replyTo } : {}) }),
+      });
+      if (r.ok) return true;
+      console.error("resend failed", r.status, await r.text());
+    } catch (e) { console.error("resend failed", e && e.message); }
+  }
   try { await env.EMAIL.send({ to, from: { email: fromEmail || env.MAIL_FROM, name: fromName || env.APP_NAME }, subject, text, html, ...rest }); return true; }
   catch (e) { console.error("mail failed", to, e && e.message); return false; }
 }

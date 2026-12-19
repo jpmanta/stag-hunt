@@ -1119,6 +1119,10 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:1;wid
 .pill.prom:not(#_),.pill.st-founder_call:not(#_){background:var(--prom-soft);color:var(--prom);border-color:color-mix(in srgb,var(--prom) 28%,transparent)}
 .pill.pass:not(#_),.pill:is(.st-passed,.st-dead):not(#_){background:var(--pass-soft);color:var(--pass);border-color:color-mix(in srgb,var(--pass) 24%,transparent)}
 .pill.st-reviewing:not(#_){background:color-mix(in srgb,var(--accent) 5%,var(--panel));color:var(--accent);border-color:color-mix(in srgb,var(--accent) 22%,transparent)}
+/* Verified: the sharer's own money is in the deal. Solid gold edge and a small gold square, like the mark. */
+.pill.verified:not(#_){border-color:var(--gold-line);background:color-mix(in srgb,var(--gold-line) 14%,var(--panel));color:var(--gold-ink)}
+.pill.verified:not(#_)::before{content:"";width:7px;height:7px;background:var(--gold);flex:none}
+.verified-ink{color:var(--gold-ink);font-weight:600}
 
 /* Yes / No and other pick-one buttons: white, rounded, a thin line, serif; picked, they turn gold (rule above) */
 .yesno span:not(#_){border:1px solid var(--line-strong);border-radius:10px;background:var(--panel);color:var(--accent);font:500 17.5px/1.25 var(--serif);padding:13px 10px;transition:border-color .15s,background .15s,box-shadow .15s}

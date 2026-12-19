@@ -407,7 +407,7 @@ async function viewDeals(_, seq) {
         .map(([k, l, n]) => `<button data-f="${k}" class="${filter === k ? "on" : ""}">${l} · ${n}</button>`).join("")}</div>
       ${rows.length ? `<div class="dealcards">${rows.map((d) => `
         <a class="dealcard" href="#/deals/${d.id}">
-          <div class="row between" style="flex-wrap:nowrap"><b class="dc-co">${esc(d.company)}</b>${statusPill(d.status)}</div>
+          <div class="row between" style="flex-wrap:nowrap"><b class="dc-co">${esc(d.company)}</b><span class="pills">${verifiedPill(d)}${statusPill(d.status)}</span></div>
           <div class="dc-one">${esc(d.one_liner)}</div>
           <div class="row between dc-foot"><span><span class="score">${tally(d)}</span> ${band(d)}</span>${needsMyCall(d) ? '<span class="pill">Your call</span>' : ""}</div>
           <div class="dc-meta">${esc(d.poster_name)} · ${date(d.created_at)} · ${esc(d.round_type)}${d.investor_count ? ` · ${d.investor_count} invested` : ""}</div>
@@ -415,7 +415,7 @@ async function viewDeals(_, seq) {
         ${th("company", "Company")}${th("created_at", "Shared")}${th("round_type", "Round")}${th("yes_count", "Yes", "num")}<th>Signal</th>${th("investor_count", "Investors", "num")}${th("invested_cents", "Invested", "num")}${th("status", "Status")}
         </tr></thead><tbody>${rows.map((d) => `
         <tr class="click" data-id="${d.id}">
-          <td><div class="co">${esc(d.company)} ${needsMyCall(d) ? '<span class="pill" title="You haven\'t made your call yet">Your call</span>' : ""}</div><div class="sub">${esc(d.one_liner)}</div></td>
+          <td><div class="co">${esc(d.company)} ${verifiedPill(d)}${needsMyCall(d) ? '<span class="pill" title="You haven\'t made your call yet">Your call</span>' : ""}</div><div class="sub">${esc(d.one_liner)}</div></td>
           <td><div>${esc(d.poster_name)}</div><div class="sub">${date(d.created_at)}</div></td>
           <td><div>${esc(d.round_type)}</div><div class="sub">${esc([d.valuation_cap && (STARTUP_ROUNDS.includes(d.round_type) ? "Cap " : "Terms: ") + d.valuation_cap, d.raise_amount && "Raising " + d.raise_amount].filter(Boolean).join(" · "))}</div></td>
           <td class="num"><span class="score">${tally(d)}</span><div class="sub">${d.score_count} call${d.score_count === 1 ? "" : "s"}</div></td>
@@ -601,6 +601,7 @@ async function viewDealForm(id) {
         <label class="check"><input type="checkbox" name="meets_standard" required>This company doesn't make money from gambling, adult content, or cheating or deceiving people.</label>
         <label class="check"><input type="checkbox" name="investing" required>I am investing my own money in this round, or I have already.</label>
         ${readMore("Members look for deals they'd be proud to back. No gambling, adult content, or cheating or deceiving people.<br><br>Members share only deals they invest in themselves. When you share, the company, website, round, terms and smallest check are sealed with today's date, along with this statement.")}
+        <div style="margin-top:16px">${f("verify_email", "Founder's work email, to verify it (optional)", { ph: "anna@acme.com", max: 254, hint: "We email them one question: did you invest? One click for them. The email must be on the company's website domain. Verified deals get a gold mark, and only verified deals count toward plaques and the Swan List. You can also upload proof from the deal page." })}</div>
       </div></div>`}
       ${id ? `<p class="small muted" style="margin:0">The company, website, round, terms and smallest check were sealed when the deal was shared. You can fix a mistake, and every change shows on the deal with its date.</p>` : ""}
       <div class="row"><button class="btn" type="submit">${id ? "Save changes" : "Share with the hunt"}</button><a class="btn ghost" href="${id ? "#/deals/" + id : "#/deals"}">Cancel</a></div>
@@ -909,13 +910,72 @@ function wireCallBox(a, id) {
   };
 }
 
+// Verified: the sharer's own money is in the deal, confirmed by the company or by proof an admin checked.
+// The mark says that and nothing about the company.
+const verifiedPill = (d) => (d.verified_at ? '<span class="pill verified" title="The member\'s own money is in it. Stag Hunt doesn\'t check or vouch for the company.">Verified</span>' : "");
+function verifiedLine(t, first) {
+  if (t.verified_at) return `<b class="verified-ink">Verified ${date(t.verified_at)}</b>: ${t.verified_how === "company" ? "the company confirmed" : "Stag Hunt checked proof"} that ${first}'s own money is in this round. Stag Hunt doesn't check or vouch for the company.`;
+  const left = !t.counts ? "" : t.verify_by ? ` Shared before verification began, so it counts toward plaques and the Swan List until ${date(t.verify_by)}.` : "";
+  return `Not verified yet.${left}`;
+}
+
 // Deal page
 // What the sharer stated when they shared the deal, and every later change to a sealed fact.
 function trustLine(t, first) {
-  const said = t.sealed_at ? `Sealed ${date(t.sealed_at)}. ${first} said they invest their own money in this round${t.sharer_logged ? ", and has logged an investment" : ""}.` : "";
+  const said = (t.sealed_at ? `Sealed ${date(t.sealed_at)}. ${first} said they invest their own money in this round${t.sharer_logged ? ", and has logged an investment" : ""}. ` : "") + verifiedLine(t, first);
   const edits = (t.edits || []).map((e) => `<li>${esc(e.label)}: ${esc(e.before ?? "empty")} to ${esc(e.after ?? "empty")}, by ${esc(e.name)}, ${date(e.at)}</li>`).join("");
   if (!said && !edits) return "";
-  return `<div class="small muted" style="margin-top:6px">${said}${edits ? ` <details class="sealed-edits"><summary>Changed after sharing (${t.edits.length})</summary><ul>${edits}</ul></details>` : ""}</div>`;
+  return `<div class="small muted" style="margin-top:6px;max-width:680px">${said}${edits ? ` <details class="sealed-edits"><summary>Changed after sharing (${t.edits.length})</summary><ul>${edits}</ul></details>` : ""}</div>`;
+}
+
+// For the member who shared it: ask the company to confirm, or upload proof for an admin to check.
+function verifyPanel(t, d) {
+  if (!t.can_verify) return "";
+  const q = t.request;
+  const STATUS_LINE = {
+    "company:waiting": () => `We asked ${esc(q.founder_email)} on ${date(q.created_at)}. Waiting for their answer.`,
+    "company:not_yet": () => `${esc(q.founder_email)} says your investment isn't in yet. They can answer again from the same link.`,
+    "company:declined": () => "The founder you asked said No. Ask another founder, or upload proof.",
+    "company:expired": () => "The founder didn't answer within 30 days. Ask again, or upload proof.",
+    "proof:waiting": () => `We have ${esc(q.file_name)}, uploaded ${date(q.created_at)}. An admin will look at it soon.`,
+    "proof:rejected": () => `Your last file wasn't enough: ${esc(q.reason)}. It has been deleted.`,
+    "proof:expired": () => "Your last file wasn't checked in time and has been deleted. Upload it again.",
+  };
+  const line = q && STATUS_LINE[`${q.method}:${q.status}`];
+  return `<div class="panel" id="verify"><div class="ph"><h3>Verify your investment</h3></div><div class="pb">
+    <p class="small muted" style="margin-top:0">Verified deals get a gold mark, and only verified deals count toward plaques and the Swan List. It shows that your own money is in it, nothing about the company.</p>
+    ${line ? `<p class="small" style="margin:0 0 12px">${line()}</p>` : ""}
+    <form id="verifyask" class="stack"><label for="v-email">Ask the company</label>
+      <input id="v-email" name="email" type="email" inputmode="email" maxlength="254" required placeholder="anna@${esc(bareUrl(d.website).split("/")[0] || "acme.com")}">
+      <div class="small muted">A founder on the company's own domain gets one email and answers in one click. No amount is shown.</div>
+      <div class="row"><button class="btn sm" type="submit">Send</button><span class="msg err"></span></div></form>
+    ${t.uploads ? `<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><label for="v-file">Or upload proof</label>
+      <div class="small muted" style="margin-bottom:8px">A payment receipt, a SAFE or subscription agreement signed by both sides, or the company's confirmation email. PDF or picture, up to 10 MB. Cover account numbers first. An admin looks at it once, then it's deleted.</div>
+      <div class="row"><label class="btn ghost sm" id="v-upload" style="margin:0;cursor:pointer">Choose a file to upload<input id="v-file" type="file" accept="application/pdf,image/png,image/jpeg,image/webp,image/heic" hidden></label><span class="msg err" id="v-uperr"></span></div></div>` : ""}
+  </div></div>`;
+}
+function wireVerify(d) {
+  const f = $("#verifyask");
+  if (f) f.addEventListener("submit", (e) => { e.preventDefault(); submitting(f, async () => {
+    const r = await api(`/api/deals/${d.id}/verify`, formData(f));
+    toast(r.emailed === false ? "Saved, but the email didn't go out. Try again." : "Sent. You'll get an email when they answer.");
+    await viewDeal(d.id);
+  }); });
+  const up = $("#v-upload"), input = $("#v-file");
+  if (input) input.onchange = async () => {
+    const file = input.files[0], msg = $("#v-uperr");
+    msg.textContent = "";
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) { msg.textContent = "That file is over 10 MB. Try a smaller one."; input.value = ""; return; }
+    up.classList.add("busy"); up.firstChild.textContent = `Uploading ${file.name}…`;
+    try {
+      const res = await fetch(`/api/deals/${d.id}/verify/proof?name=${encodeURIComponent(file.name)}`, { method: "POST", headers: { "Content-Type": file.type || "application/octet-stream" }, body: file, credentials: "same-origin" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || "Something went wrong. Try again in a moment.");
+      toast("Uploaded. You'll get an email once an admin has looked.");
+      await viewDeal(d.id);
+    } catch (err) { msg.textContent = err.message; up.classList.remove("busy"); up.firstChild.textContent = "Choose a file to upload"; input.value = ""; }
+  };
 }
 
 // Contact the sharer, double opt-in: no email address is shared unless the sharer accepts.
@@ -972,7 +1032,7 @@ async function viewDeal(id, seq) {
 
   v.innerHTML = `
     <div class="dealhead">
-      <div><div class="row"><a href="#/deals" class="small">← Deals</a>${statusPill(d.status)}${d.accredited_only ? '<span class="pill">Accredited only</span>' : ""}${d.application_id ? '<span class="pill" title="The founder applied through staghunts.com">Founder applied</span>' : ""}${d.sector ? `<span class="pill">${esc(d.sector)}</span>` : ""}${STAGES[d.stage] ? `<span class="pill">${STAGES[d.stage]}</span>` : ""}${REGIONS[d.region] ? `<span class="pill">${REGIONS[d.region]}</span>` : ""}${[REVENUE[d.revenue], d.technical ? "Technical founder" : "", d.repeat_founder ? "Started a company before" : "", d.years_in_field != null ? d.years_in_field + " years in the field" : "", d.school].filter(Boolean).map((t) => `<span class="pill">${esc(t)}</span>`).join("")}</div>
+      <div><div class="row"><a href="#/deals" class="small">← Deals</a>${statusPill(d.status)}${verifiedPill(d)}${d.accredited_only ? '<span class="pill">Accredited only</span>' : ""}${d.application_id ? '<span class="pill" title="The founder applied through staghunts.com">Founder applied</span>' : ""}${d.sector ? `<span class="pill">${esc(d.sector)}</span>` : ""}${STAGES[d.stage] ? `<span class="pill">${STAGES[d.stage]}</span>` : ""}${REGIONS[d.region] ? `<span class="pill">${REGIONS[d.region]}</span>` : ""}${[REVENUE[d.revenue], d.technical ? "Technical founder" : "", d.repeat_founder ? "Started a company before" : "", d.years_in_field != null ? d.years_in_field + " years in the field" : "", d.school].filter(Boolean).map((t) => `<span class="pill">${esc(t)}</span>`).join("")}</div>
         <h1>${esc(d.company)}</h1><div class="one">${esc(d.one_liner)}</div>
         <div class="small faint" style="margin-top:8px">Shared by <span class="by">${avatar(d.poster_name, d.poster_id, "sm")}<b>${esc(d.poster_name)}</b></span> · ${date(d.created_at)}${d.website ? ` · <a href="${esc(d.website)}" target="_blank" rel="noopener noreferrer">${esc(bareUrl(d.website))}</a>` : ""} · <button class="link small" type="button" id="sharedeal">Share link</button>${brought ? "" : ` · ${reportBtn("deal", d.id, "", d.poster_id, d.poster_name)}`}</div>
         ${trustLine(trust, first)}
@@ -1017,6 +1077,7 @@ async function viewDeal(id, seq) {
 
         ${!d.scores_hidden && scores.some(isTen) ? `<div class="panel"><div class="ph"><h3>The ten questions</h3><span class="small muted">Bar: average · outline: lowest to highest</span></div><div class="pb bars">${groupBars(scores)}</div></div>` : ""}
 
+        ${verifyPanel(trust, d)}
         ${state.me.role === "observer" ? "" : meetPanel(intros, brought, first)}
         ${huntPanel(d, pl, myInv)}
         <div class="panel"><div class="ph"><h3>Who invested</h3></div><div class="pb">
@@ -1062,6 +1123,7 @@ async function viewDeal(id, seq) {
     try { await api(`/api/deals/${d.id}/intro/${b.dataset.intro}/answer`, { accept }); toast(accept ? "Accepted. You both have each other's email now." : "Done. Nobody's email was shared."); await viewDeal(d.id); }
     catch (err) { b.disabled = false; toast(err.message); }
   }));
+  wireVerify(d);
   $("#sharedeal").onclick = async () => {
     const url = `https://staghunts.com/app#/deals/${d.id}`;
     if (navigator.share) { try { await navigator.share({ title: d.company, text: `${d.company}: ${d.one_liner}`, url }); } catch {} return; }
@@ -2015,7 +2077,7 @@ function wirePayments() {
 
 async function viewAdmin(_, seq) {
   if (state.me.role !== "admin") throw new Error("Admins only.");
-  const [{ members }, pt, pay, fl, dl] = await Promise.all([api("/api/members"), api("/api/admin/price-test").catch(() => ({ prices: [] })), api("/api/admin/payments").catch(() => null), api("/api/admin/firms").catch(() => ({ firms: [] })), api("/api/admin/data-locks").catch(() => ({ locks: [] }))]);
+  const [{ members }, pt, pay, fl, dl, vf] = await Promise.all([api("/api/members"), api("/api/admin/price-test").catch(() => ({ prices: [] })), api("/api/admin/payments").catch(() => null), api("/api/admin/firms").catch(() => ({ firms: [] })), api("/api/admin/data-locks").catch(() => ({ locks: [] })), api("/api/admin/verifications").catch(() => ({ verifications: [] }))]);
   if (seq !== renderSeq) return;
   // Stag Hunt Data price test. Each /data visitor sees one price at random; reservations are free and take no money.
   // One price for everyone, $250 on Pricing, since Dec 10. The 50 and 100 rows are from the earlier test.
@@ -2033,6 +2095,7 @@ async function viewAdmin(_, seq) {
     </div></div>`;
   $("#view").innerHTML = `
     <div class="pagehead"><div><h1>Manage members</h1></div></div>
+    ${verifyQueue(vf.verifications)}
     ${paymentsPanel(pay)}
     ${pricing}
     <div class="panel"><div class="ph"><h3>Firm links</h3></div><div class="pb stack">
@@ -2061,6 +2124,7 @@ async function viewAdmin(_, seq) {
       <div class="empty" id="mnone" hidden>No one matches that search.</div>
     </div>`;
   wirePayments();
+  wireVerifyQueue();
   $$("[data-firmlimit]").forEach((b) => (b.onclick = async () => {
     const v = await askText("Applications a month for this firm. Empty = free plan (25), 0 = no limit.", b.dataset.cur || "");
     if (v === null) return;
@@ -2071,6 +2135,31 @@ async function viewAdmin(_, seq) {
     $$(".mrow").forEach((r) => { const hit = !q || r.dataset.q.includes(q); r.hidden = !hit; n += hit; }); $("#mnone").hidden = n > 0; };
   $$("[data-remove]").forEach((b) => (b.onclick = async () => { if (await ask(`Remove ${b.dataset.name} from Stag Hunt? They'll be signed out immediately.`)) await api("/api/admin/members/" + b.dataset.remove, { status: "removed" }); }));
   live(async () => { await loadPhotos(); router(); }, (ev) => ev.what === "members");
+}
+
+// Verify deals: proofs waiting for a look, and founders who said No in the last 30 days.
+function verifyQueue(list) {
+  const proofs = list.filter((v) => v.method === "proof"), noes = list.filter((v) => v.status === "declined");
+  const kb = (n) => (n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB");
+  return `<div class="panel"><div class="ph"><h3>Verify deals <span class="faint small">${proofs.length}</span></h3></div><div class="pb stack">
+    ${proofs.length ? proofs.map((v) => `<div class="setrow"><span><b><a href="#/deals/${esc(v.deal_id)}">${esc(v.company)}</a></b> <span class="small faint">${esc(v.member)} · ${date(v.created_at)} · ${esc(v.file_name)} (${kb(v.file_size)})</span></span>
+      <a class="link small" href="/api/admin/verifications/${esc(v.id)}/file" target="_blank" rel="noopener noreferrer">Open file</a>
+      <button class="link small" type="button" data-proof="${esc(v.id)}" data-ok="1" data-co="${esc(v.company)}">Verified</button>
+      <button class="link small danger-link" type="button" data-proof="${esc(v.id)}" data-ok="0">Not enough</button></div>`).join("")
+      : '<div class="small muted">No proof waiting.</div>'}
+    ${noes.length ? `<div class="small" style="margin-top:6px"><b>Founders who said No</b></div>${noes.map((v) => `<div class="small"><a href="#/deals/${esc(v.deal_id)}">${esc(v.company)}</a> <span class="faint">· shared by ${esc(v.member)} · ${date(v.decided_at)}</span></div>`).join("")}` : ""}
+    <div class="small faint">Verified means the member's own money is in the round: their name on a payment receipt, a SAFE or subscription agreement signed by both sides, or the company's own confirmation. Each file is deleted once you decide, or after 14 days.</div>
+  </div></div>`;
+}
+function wireVerifyQueue() {
+  $$("[data-proof]").forEach((b) => (b.onclick = async () => {
+    const ok = b.dataset.ok === "1";
+    let reason = "";
+    if (ok) { if (!(await ask(`Mark ${b.dataset.co} as verified? The file is deleted right after.`, "Verified"))) return; }
+    else { reason = await askText("Why isn't it enough? The member sees this.", "", "Send"); if (reason === null) return; }
+    try { await api(`/api/admin/verifications/${b.dataset.proof}`, { ok, reason }); toast(ok ? "Verified. The file is deleted." : "Sent. The file is deleted."); router(); }
+    catch (e) { toast(e.message); }
+  }));
 }
 
 // Profile

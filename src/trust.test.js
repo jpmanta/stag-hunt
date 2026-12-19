@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sealBody, sealedChanges, answerProblem, SEALED_FIELDS, INVESTING } from "./trust.js";
+import { sealBody, sealedChanges, answerProblem, SEALED_FIELDS, INVESTING, companyEmailProblem, countsToward, countsSql } from "./trust.js";
 
 // Made-up deal and members only.
 const DEAL = {
@@ -50,4 +50,25 @@ test("only the sharer answers an intro request, once, with yes or no", () => {
   assert.match(answerProblem({ status: "emailed" }, deal, sam, true), /already answered/);
   assert.match(answerProblem(null, deal, sam, true), /no request/);
   assert.match(answerProblem({ status: "waiting" }, deal, sam, "yes"), /Accept or decline/);
+});
+
+test("a founder's email confirms only on the company's own domain", () => {
+  assert.equal(companyEmailProblem("anna@acme.example", "https://acme.example"), null);
+  assert.equal(companyEmailProblem("Anna@Acme.Example", "https://www.acme.example/about"), null);
+  assert.equal(companyEmailProblem("anna@acme.example", "app.acme.example"), null);
+  assert.equal(companyEmailProblem("anna@mail.acme.example", "https://acme.example"), null);
+  assert.match(companyEmailProblem("anna@gmail.com", "https://acme.example"), /work email/);
+  assert.match(companyEmailProblem("anna@gmail.com", "https://gmail.com"), /work email/);
+  assert.match(companyEmailProblem("anna@notacme.example", "https://acme.example"), /acme\.example/);
+  assert.match(companyEmailProblem("anna@acme.example", ""), /website/);
+  assert.match(companyEmailProblem("not an email", "https://acme.example"), /email address/);
+});
+
+test("only verified deals count, except older deals inside their window", () => {
+  const t = 1800000000;
+  assert.equal(countsToward({ verified_at: t - 10 }, t), true);
+  assert.equal(countsToward({ verified_at: null, verify_by: null }, t), false);
+  assert.equal(countsToward({ verified_at: null, verify_by: t + 60 }, t), true);
+  assert.equal(countsToward({ verified_at: null, verify_by: t - 60 }, t), false);
+  assert.match(countsSql("x"), /^\(x\.verified_at IS NOT NULL OR x\.verify_by > /);
 });
