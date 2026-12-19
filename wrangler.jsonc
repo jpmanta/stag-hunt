@@ -18,9 +18,6 @@
       "migrations_dir": "migrations"
     }
   ],
-  // Proof that a member invested, waiting for an admin to look. Private: only the Worker reads it, and each file
-  // is deleted once it's decided or after 14 days (src/trust.js PROOF_KEEP). Create it once: npx wrangler r2 bucket create staghunt-proofs
-  "r2_buckets": [{ "binding": "PROOFS", "bucket_name": "staghunt-proofs" }],
   // Real-time chat and live updates
   "durable_objects": {
     "bindings": [{ "name": "HUB", "class_name": "Hub" }]
