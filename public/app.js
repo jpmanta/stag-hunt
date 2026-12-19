@@ -1504,7 +1504,7 @@ async function viewStags(_, seq) {
     @media(max-width:640px){.gtable th:not(:first-child),.gtable td:not(:first-child){display:table-cell}.gtable{font-size:14px}.gtable th,.gtable td{padding:8px 6px}.gtable .avatar{display:none}}</style>
     <div class="slmast"><div class="slkick">Hunting Season ${g.season}</div><h1>The Stag List</h1>
       <div class="sldek">The members who found great companies first. Every deal is sealed with the date it was shared.</div>
-      <div class="slmeta">${ranked.length} ranked · ${unranked.length} on the way · ranked by the share of their deals that went well</div><div class="slwatch">${demoBtn("stags")}${clipBtn("stag-list", "How plaques are earned", 24)}</div></div>
+      <div class="slmeta">${ranked.length} ranked · ${unranked.length} on the way · ranked by the share of their deals that went well</div><div class="slwatch">${demoBtn("stags")}${clipBtn("stag-list", "How plaques are earned", 30)}</div></div>
     <details class="slhow" id="slhow"><summary>How the game works: try a round</summary>
       <div id="tryit"></div></details>
     ${top ? `<div class="sltop"><div class="slno">No. 1</div>${avatar(top.name, top.id, "xl")}<div class="grow">
@@ -1930,8 +1930,8 @@ async function viewData(_, seq) {
 }
 
 // Each page with a demo video gets a "Watch a demo" button that opens the video above the page.
-const DEMOS = { deals: ["Deals", 33], share: ["Share a deal", 28], inbound: ["Founder applications", 21], history: ["Your record", 18],
-  hunts: ["Hunts", 19], hunt: ["hunt", 16], profile: ["Profile", 14], stags: ["Stag List", 20], record: ["Hear a founder's pitch", 20] };
+const DEMOS = { deals: ["Deals", 33], share: ["Share a deal", 35], inbound: ["Founder applications", 21], history: ["Your record", 18],
+  hunts: ["Hunts", 19], hunt: ["hunt", 16], profile: ["Profile", 14], stags: ["Stag List", 22], record: ["Hear a founder's pitch", 20] };
 const demoBtn = (name) => `<button type="button" class="btn ghost sm demobtn" data-demo="${name}" aria-expanded="false">Watch a demo · ${clock(DEMOS[name][1])}</button>`;
 const clipBtn = (name, title, secs) => `<button type="button" class="btn ghost sm demobtn" data-clip-name="${name}" data-title="${esc(title)}" data-secs="${secs}" aria-expanded="false">${esc(title)} · ${clock(secs)}</button>`;
 const clock = (secs) => `0:${String(secs).padStart(2, "0")}`;
@@ -1955,7 +1955,7 @@ function toggleVideo(b, src, posterV, label, cut = "") {
     if (open.dataset.src === src) return;
   }
   (b.closest(".pagehead, .slmast") || $("#view .pagehead")).insertAdjacentHTML("afterend",
-    `<div class="wtvid clip demovid${cut ? " tall" : ""}" data-src="${src}"><video controls preload="metadata" playsinline poster="${src}${cut}.jpg?v=${posterV}" src="${src}${cut}.mp4?v=1" aria-label="${esc(label)}"><track kind="captions" srclang="en" label="English" src="${src}.vtt?v=1" default></video></div>`);
+    `<div class="wtvid clip demovid${cut ? " tall" : ""}" data-src="${src}"><video controls preload="metadata" playsinline poster="${src}${cut}.jpg?v=${posterV}" src="${src}${cut}.mp4?v=2" aria-label="${esc(label)}"><track kind="captions" srclang="en" label="English" src="${src}.vtt?v=2" default></video></div>`);
   b.setAttribute("aria-expanded", "true");
   $("#view .demovid video").play().catch(() => {});
 }
@@ -2502,7 +2502,7 @@ async function viewHelp() {
     ${groups.map(([t, ids]) => `<section class="helpgroup"><div class="helplabel">${t}</div><div class="panel helplist">${ids.map(row).join("")}</div></section>`).join("")}
     <p class="small muted helpnone" hidden>Nothing matches. Try another word, or <a href="/contact/">contact support</a>.</p>
     <div class="helpmore">
-      <a class="panel" href="/learn/how-it-works/walkthrough-investors.mp4?v=dec19m" target="_blank" rel="noopener"><b>Prefer to watch?</b><span>A short walkthrough of the whole app.</span></a>
+      <a class="panel" href="/learn/how-it-works/walkthrough-investors.mp4?v=2" target="_blank" rel="noopener"><b>Prefer to watch?</b><span>A short walkthrough of the whole app.</span></a>
       <a class="panel" href="/contact/" data-gethelp><b>Still stuck?</b><span>Send us a note. It reaches us right away.</span></a>
     </div></div>`;
   // On phones the floating Get help button is hidden in the app (it covered rows); this card opens it.
@@ -2638,10 +2638,10 @@ function showStatement(canClose = false) {
 }
 // One quiet empty state everywhere: a short serif line, one sentence, at most one next step.
 // The members' walkthrough, shown once on the "You're in" screen. Help links to it after that.
-const WT = "/learn/how-it-works/walkthrough-investors", WT_V = "dec19m";
-const walkthroughVideo = () => `<div class="wtvid"><div class="wtbox"><video controls preload="metadata" playsinline poster="${WT}.jpg?v=3" src="${WT}.mp4?v=${WT_V}"><track kind="captions" srclang="en" label="English" src="${WT}.vtt?v=${WT_V}"></video><button class="wtplay" type="button" aria-label="Play the walkthrough, 1 minute 59 seconds"><span class="wtplay-dot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.8 4.2c0-.9 1-1.5 1.8-1l11.4 7.3c.7.5.7 1.5 0 2L7.6 19.8c-.8.5-1.8-.1-1.8-1z"/></svg></span><span class="wtplay-t" aria-hidden="true">Watch how it works · 1:59</span></button></div><p class="small muted">A short walkthrough of how to use Stag Hunt. <button class="link wtskip" type="button">Skip the video ↓</button></p></div>`;
+const WT = "/learn/how-it-works/walkthrough-investors", WT_V = "2";
+const walkthroughVideo = () => `<div class="wtvid"><div class="wtbox"><video controls preload="metadata" playsinline poster="${WT}.jpg?v=3" src="${WT}.mp4?v=${WT_V}"><track kind="captions" srclang="en" label="English" src="${WT}.vtt?v=${WT_V}"></video><button class="wtplay" type="button" aria-label="Play the walkthrough, 2 minutes 9 seconds"><span class="wtplay-dot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.8 4.2c0-.9 1-1.5 1.8-1l11.4 7.3c.7.5.7 1.5 0 2L7.6 19.8c-.8.5-1.8-.1-1.8-1z"/></svg></span><span class="wtplay-t" aria-hidden="true">Watch how it works · 2:09</span></button></div><p class="small muted">A short walkthrough of how to use Stag Hunt. <button class="link wtskip" type="button">Skip the video ↓</button></p></div>`;
 // A short explainer that plays in place, captions on.
-const clipVideo = (name, label) => `<div class="wtvid clip"><video controls preload="none" playsinline poster="/video/${name}.jpg?v=3" src="/video/${name}.mp4?v=1" aria-label="${label}"><track kind="captions" srclang="en" label="English" src="/video/${name}.vtt?v=1" default></video></div>`;
+const clipVideo = (name, label) => `<div class="wtvid clip"><video controls preload="none" playsinline poster="/video/${name}.jpg?v=3" src="/video/${name}.mp4?v=2" aria-label="${label}"><track kind="captions" srclang="en" label="English" src="/video/${name}.vtt?v=2" default></video></div>`;
 // Tries to start on its own; browsers that block sound until a tap get the big play button instead.
 function wireWalkthrough(root, next) {
   const v = root.querySelector(".wtvid video"), play = root.querySelector(".wtplay"), skip = root.querySelector(".wtskip");
