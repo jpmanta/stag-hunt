@@ -912,6 +912,6 @@ function play(d){films.forEach(function(o){if(o!==d)shut(o);});if(!d.open)d.show
 document.querySelectorAll("[data-film]").forEach(function(b){b.addEventListener("click",function(e){var d=document.getElementById(b.dataset.film||"film");if(!d||!d.show)return;e.preventDefault();play(d);});});
 function fromHash(){var h=location.hash.slice(1);if(!h)return;films.forEach(function(d){if(d.show&&d.dataset.hash===h)play(d);});}
 fromHash();addEventListener("hashchange",fromHash);})();</script>
-<link rel="stylesheet" href="/player.css?v=5"><script src="/player.js?v=3" defer></script>
+<link rel="stylesheet" href="/player.css?v=6"><script src="/player.js?v=4" defer></script>
 </body>
 </html>
