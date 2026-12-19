@@ -26,3 +26,5 @@
 
 html body .hero .cta .btn:not(.sm):not(.danger):not(.gbtn),html body .hero .join .cta .btn.big:not(.sm):not(.danger):not(.gbtn){box-shadow:0 10px 30px -10px rgba(var(--ember-rgb),.55)!important}
 html body .hero .cta .btn:not(.sm):not(.danger):not(.gbtn):hover,html body .hero .join .cta .btn.big:not(.sm):not(.danger):not(.gbtn):hover{box-shadow:0 12px 36px -8px rgba(var(--ember-rgb),.7)!important}
+.wall .why p{text-wrap:balance}
+.wall .vid .dur{color:var(--brass)!important;border-color:rgba(253,252,248,.25)!important}
