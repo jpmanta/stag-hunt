@@ -222,9 +222,11 @@ function renderNav() {
     const [href, ic, label, tag = ""] = it;
     const on = href === "#/" ? cur === "#/" || cur === "" : href === "#/deals" ? onDeals(cur) : cur.startsWith(href);
     return `<a href="${href}" class="${on ? "on" : ""}">${icon(ic)}${label}${tag}</a>`;
-  }).join("") + `<div class="sep"></div><a href="#/help" class="nav-help ${cur.startsWith("#/help") ? "on" : ""}">${icon("help")}Help</a><a href="/" class="nav-site" title="The public site: how it works, pricing, the paper">${icon("book")}Stag Hunt site</a><a href="#/profile" class="nav-profile ${cur.startsWith("#/profile") ? "on" : ""}">${icon("user")}Profile</a>`;
+  }).join("") + `<div class="sep"></div><a href="#/help" class="nav-help ${cur.startsWith("#/help") ? "on" : ""}">${icon("help")}Help</a>${inIosApp ? "" : `<a href="/" class="nav-site" title="The public site: how it works, pricing, the paper">${icon("book")}Stag Hunt site</a>`}<a href="#/profile" class="nav-profile ${cur.startsWith("#/profile") ? "on" : ""}">${icon("user")}Profile</a>`;
   renderTabbar();
 }
+// The iPhone app stays on /app; the public site would sign the member out of the app's view.
+const inIosApp = !!window.webkit?.messageHandlers?.recorder;
 function renderTabbar() {
   const bar = document.getElementById("tabbar"); if (!bar) return;
   const cur = currentPath();
@@ -2665,7 +2667,10 @@ document.addEventListener("click", async (e) => { if (e.target.closest("[data-st
 // Two ways in: send the founder a link and they pitch on their own phone, or put
 // your phone on the table while you talk. Either way the audio is never saved
 // (public/recorder.js) and the deal drafts itself from what was said.
-const REC_QUESTIONS = ["Who pays, and how much", "Their numbers so far", "How they get customers", "Who else solves this", "What they'd own if they win", "What makes them stronger as they grow", "Their next goal", "What's blocking it"];
+const REC_QUESTIONS = ["Who's on the team", "Who pays, and how much", "Their numbers so far", "How they get customers", "Who else solves this",
+  "Why now", "What they'd own if they win", "What makes them stronger as they grow", "Their next goal", "What's blocking it",
+  "How much they're raising", "SAFE, note or priced round", "Valuation or cap", "Any discount", "The smallest check", "When the round closes",
+  "Who has invested so far"];
 const pitchMessage = (url) => `Could you pitch me out loud? Open this on your phone and talk for ten minutes or so, whenever suits you: ${url}`;
 
 function viewRecord() {
