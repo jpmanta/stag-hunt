@@ -13,7 +13,7 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="Raising Capital · Stag Hunt"><meta property="og:description" content="Raising private capital? Apply, and Stag Hunt members whose check size fits may read it and take the call."><meta property="og:url" content="https://staghunts.com/apply/"><meta property="og:image" content="https://staghunts.com/og.png?v=6"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Stag Hunt: Alone, we catch hares. Together, we catch the stag."><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Raising private capital? Apply, and Stag Hunt members whose check size fits may read it and take the call.">
 <link rel="stylesheet" href="/fonts/web.css?v=4">
-<link rel="stylesheet" href="/style.css?v=1798500015"><link rel="stylesheet" href="/a11y.css?v=1798500009"><script src="/a11y.js?v=1798500003"></script>
+<link rel="stylesheet" href="/style.css?v=1798500015"><link rel="stylesheet" href="/a11y.css?v=1798500009"><script src="/a11y.js?v=1798500004"></script>
 <link rel="stylesheet" href="/home.css?v=1798500004"><link rel="stylesheet" href="/polish.css?v=12"><script src="/polish.js?v=4" defer></script>
 <link rel="stylesheet" href="/apply/alive.css?v=2"><script src="/apply/alive.js?v=1" defer></script>
 <script>/* Shown inside a firm's own site (?embed=1): no Stag Hunt header, intro or footer, and the frame
@@ -118,9 +118,9 @@ document.addEventListener("sh-pass", async () => {
 <section class="aprep consent" id="consent">
 <p class="aprep-h">Before you start</p>
 <p class="ahint cnda">Investors don't sign NDAs, so don't share anything truly confidential.</p>
-<label class="check"><input type="checkbox" id="c-share" required><span id="c-share-t">I understand how my pitch is shared: only members who say they're accredited and whose check size fits my round see it, only the member who takes my call and Stag Hunt's admins see my email, and if a member shares my company with the group, my answers become part of that deal's record.</span></label>
-<label class="check"><input type="checkbox" id="c-std" required><span>My company builds rather than extracts, and operates honestly.</span></label>
-<p class="ahint cdata">Every application is counted, anonymously and group-wide, in Stag Hunt Data, which sells those counts to subscribers. Your company is never named.</p>
+<label class="check" translate="no"><input type="checkbox" id="c-share" required><span id="c-share-t">I understand how my pitch is shared: only members who say they're accredited and whose check size fits my round see it, only the member who takes my call and Stag Hunt's admins see my email, and if a member shares my company with the group, my answers become part of that deal's record.</span></label>
+<label class="check" translate="no"><input type="checkbox" id="c-std" required><span>My company builds rather than extracts, and operates honestly.</span></label>
+<p class="ahint cdata" translate="no">Every application is counted, anonymously and group-wide, in Stag Hunt Data, which sells those counts to subscribers. Your company is never named.</p>
 <p class="cmsg" id="c-msg" role="status"></p>
 </section>
 <script>
@@ -165,8 +165,8 @@ document.addEventListener("change", (e) => { if (e.target.closest && e.target.cl
 <label class="check"><input type="checkbox" name="accredited_only">Only open to accredited investors (people who meet the SEC's income or wealth test)</label>
 <h2><span class="an">7</span>Our standard</h2>
 <p class="ahint" style="margin-top:0"><span id="a-std">Members look for companies they'd be proud to back.</span></p>
-<label class="check"><input type="checkbox" name="meets_standard" id="a-meets" required><span id="a-meets-t">My company doesn't make money from gambling, adult content, or cheating or deceiving people.</span></label>
-<label class="check" id="firmconsent" hidden><input type="checkbox" name="firm_consent" id="a-firm" required><span>Send my application, including my name, email and links, to <span data-firm></span>.</span></label>
+<label class="check" translate="no"><input type="checkbox" name="meets_standard" id="a-meets" required><span id="a-meets-t">My company doesn't make money from gambling, adult content, or cheating or deceiving people.</span></label>
+<label class="check" id="firmconsent" translate="no" hidden><input type="checkbox" name="firm_consent" id="a-firm" required><span>Send my application, including my name, email and links, to <span data-firm></span>.</span></label>
 <input name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
 <button class="btn" type="submit">Send application</button>
 <p class="ahint"><b>Stag Hunt doesn't arrange, broker or recommend investments.</b></p>
