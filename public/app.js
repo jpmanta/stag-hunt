@@ -1840,7 +1840,7 @@ async function viewData(_, seq) {
     if (!document.querySelector('link[href^="/pricing/dash.css"]')) {
       const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/pricing/dash.css?v=3"; document.head.appendChild(l);
     }
-    const sc = document.createElement("script"); sc.src = "/pricing/hunt.js?v=8"; sc.onload = () => sc.remove(); document.body.appendChild(sc);
+    const sc = document.createElement("script"); sc.src = "/pricing/hunt.js?v=10"; sc.onload = () => sc.remove(); document.body.appendChild(sc);
   };
   if (lock) $("#showsample").onclick = (e) => { $("#samplebox").hidden = false; e.currentTarget.parentElement.remove(); mount(); };
   else mount();

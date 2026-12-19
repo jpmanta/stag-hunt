@@ -217,4 +217,35 @@ for (const ev of ["pageswap", "pagereveal"]) addEventListener(ev, (e) => {
   Reader.play = ((p) => (el) => (el && el.nodeType ? Reader.from(el) : p()))(Reader.play);
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
+
+  // On a phone the corner buttons would sit over the page, so Language, Get help and Reading help
+  // move into the menu (public pages) or the More sheet (members' app) instead.
+  const phone = matchMedia("(max-width: 700px)");
+  const ROWS = [["i18n-globe", "Language"], ["rp-toggle", "Get help"], ["a11y-toggle", "Reading help"]];
+  function menuRows() {
+    if (!phone.matches) return;
+    const box = document.getElementById("mnav") || document.querySelector("#side .nav");
+    if (!box) return;
+    for (const [id, label] of ROWS) {
+      if (inApp && id === "rp-toggle") continue;
+      const t = document.getElementById(id);
+      if (!t || box.querySelector(`[data-opens="${id}"]`)) continue;
+      const a = document.createElement("a");
+      a.href = "#"; a.className = "phrow"; a.dataset.opens = id; a.setAttribute("role", "button");
+      const svg = t.querySelector("svg");
+      if (svg && inApp) a.appendChild(svg.cloneNode(true));
+      const cur = id === "i18n-globe" && t.querySelector("span")?.textContent;
+      a.appendChild(document.createTextNode(cur ? `${label}: ${cur}` : label));
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        const menu = document.querySelector("body > header .menu[aria-expanded=true]");
+        if (menu) menu.click();
+        document.getElementById("app")?.classList.remove("menu");
+        setTimeout(() => document.getElementById(id)?.click(), 0);
+      });
+      const at = inApp ? box.querySelector(".nav-profile") : null;
+      box.insertBefore(a, at);
+    }
+  }
+  document.addEventListener("click", (e) => { if (e.target.closest("body > header .menu, #more")) menuRows(); }, true);
 })();
