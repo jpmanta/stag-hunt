@@ -14,8 +14,8 @@ r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addE
 <meta name="description" content="Raising private capital? Apply, and Stag Hunt members whose check size fits may read it and take the call.">
 <link rel="stylesheet" href="/fonts/web.css?v=4">
 <link rel="stylesheet" href="/style.css?v=1798500015"><link rel="stylesheet" href="/a11y.css?v=1798500009"><script src="/a11y.js?v=1798500003"></script>
-<link rel="stylesheet" href="/home.css?v=1798500004"><link rel="stylesheet" href="/polish.css?v=12"><script src="/polish.js?v=4" defer></script>
-<link rel="stylesheet" href="/apply/alive.css?v=2"><script src="/apply/alive.js?v=1" defer></script>
+<link rel="stylesheet" href="/home.css?v=1798500004"><link rel="stylesheet" href="/polish.css?v=13"><script src="/polish.js?v=4" defer></script>
+<link rel="stylesheet" href="/apply/alive.css?v=2"><link rel="stylesheet" href="/player.css?v=4"><script src="/player.js?v=1" defer></script><script src="/apply/alive.js?v=1" defer></script>
 <script>/* Shown inside a firm's own site (?embed=1): no Stag Hunt header, intro or footer, and the frame
    tells the firm's page how tall it is, so it never scrolls inside itself. */
 if (new URLSearchParams(location.search).get("embed") === "1" && window.parent !== window) document.documentElement.classList.add("embed", "hideform");</script>
@@ -66,12 +66,8 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
 <main class="wrap narrow legal contactpage applypage">
 <h1 class="learn-h1">Raising Capital</h1>
 <p class="asub">Pitch once to investors who fit, for a startup round or any other private raise.</p>
-<div class="steps3">
-<div class="st"><div class="n">1</div><h3 aria-level="2">Apply</h3><p>About 10 minutes, typed or out loud.</p></div>
-<div class="st"><div class="n">2</div><h3 aria-level="2">A call</h3><p>A member whose check size fits reads it and may call you.</p></div>
-<div class="st"><div class="n">3</div><h3 aria-level="2">The hunt</h3><p>If they share it with their hunt, its members say yes or no, each alone.</p></div>
-</div>
-<p class="stnote">Free to apply. No fees on deals.</p>
+<figure class="avid"><div class="vf"><video playsinline preload="metadata" poster="/video/apply.jpg?v=1" width="1920" height="1080" aria-label="Video: how applying works, 19 seconds"><source src="/video/apply.mp4?v=1" type="video/mp4"><track kind="captions" srclang="en" label="English" src="/video/apply.vtt?v=1"></video><button class="wtplay" type="button" aria-label="Play how applying works, 19 seconds"><span class="wtplay-dot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.8 4.2c0-.9 1-1.5 1.8-1l11.4 7.3c.7.5.7 1.5 0 2L7.6 19.8c-.8.5-1.8-.1-1.8-1z"/></svg></span></button></div></figure>
+<script>(function(){var f=document.querySelector(".avid"),v=f.querySelector("video"),b=f.querySelector(".wtplay");b.addEventListener("click",function(){v.play().catch(function(){});});v.addEventListener("play",function(){b.hidden=true;v.controls=true;});})();</script>
 <section class="aprep gate" id="gate">
 <p class="aprep-h">First, your email</p>
 <p id="g-intro">We'll send you a 6-digit code. A member who calls you will use this email.</p>
