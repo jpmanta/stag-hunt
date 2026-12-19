@@ -638,7 +638,7 @@ html body .hero .join .cta .btn.big:not(.sm):not(.danger):not(.gbtn){width:auto;
 .links a.pill:hover,.links a.pill:focus-visible{background:var(--forest);border-color:var(--forest);color:var(--paper)}
 </style>
 <link rel="stylesheet" href="/quiet-help.css?v=4">
-<link rel="stylesheet" href="/cta.css?v=4"><script src="/cta.js?v=2" defer></script>
+<link rel="stylesheet" href="/cta.css?v=5"><script src="/cta.js?v=3" defer></script>
 <link rel="stylesheet" href="/header.css?v=8">
 <script src="/analytics.js?v=3" defer></script>
 </head>
@@ -912,6 +912,6 @@ function play(d){films.forEach(function(o){if(o!==d)shut(o);});if(!d.open)d.show
 document.querySelectorAll("[data-film]").forEach(function(b){b.addEventListener("click",function(e){var d=document.getElementById(b.dataset.film||"film");if(!d||!d.show)return;e.preventDefault();play(d);});});
 function fromHash(){var h=location.hash.slice(1);if(!h)return;films.forEach(function(d){if(d.show&&d.dataset.hash===h)play(d);});}
 fromHash();addEventListener("hashchange",fromHash);})();</script>
-<link rel="stylesheet" href="/player.css?v=5"><script src="/player.js?v=3" defer></script>
+<link rel="stylesheet" href="/player.css?v=6"><script src="/player.js?v=4" defer></script>
 </body>
 </html>
