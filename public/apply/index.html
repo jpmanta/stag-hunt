@@ -55,7 +55,7 @@ html.embed .embedfoot { display: block; text-align: center; font-size: .85em; op
 <link rel="stylesheet" href="/quiet-help.css?v=3">
 <link rel="stylesheet" href="/cta.css?v=4"><script src="/cta.js?v=2" defer></script>
 <link rel="stylesheet" href="/header.css?v=8">
-<script src="/analytics.js?v=1" defer></script>
+<script src="/analytics.js?v=2" defer></script>
 </head>
 <body class="home learnpage">
 <header><div class="in">
@@ -236,6 +236,7 @@ document.addEventListener("change", (e) => { if (e.target.closest && e.target.cl
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.message || "The interviewer isn't available. The form below works the same.");
       ivId = d.id;
+      if (window.shTrack) window.shTrack("interview_started", { firm: !!fs });
       const { Conversation } = await import("https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.42.1/+esm");
       let cid = null, closed = false;
       // WebRTC first (stronger echo cancellation and noise removal, so the interviewer stops less when it
@@ -326,6 +327,7 @@ document.getElementById("aform").addEventListener("submit", async (e) => {
     if (r.status === 401) { window.shNeedEmail(); throw new Error("Confirm your email first, then press Send again."); }
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.message || "That didn't send. Please try again.");
+    if (window.shTrack) window.shTrack("application_sent", { firm: !!d.firm, interview: !!body.interview_id });
     f.outerHTML = d.firm ? '<div class="adone"><h2>Sent.</h2><p></p></div>' : '<div class="adone"><h2>Sent.</h2><p>Check your inbox for a confirmation. If a member wants to talk, they may email you to set up a call.</p><p><a class="btn" href="/apply/mine/">See your application</a></p></div>';
     if (d.firm) document.querySelector(".adone p").textContent = "Check your inbox for a confirmation. If " + d.firm + " wants to talk, they may email you to set up a call.";
     window.scrollTo(0, 0);
