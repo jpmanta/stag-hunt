@@ -26,3 +26,25 @@
 
 html body .hero .cta .btn:not(.sm):not(.danger):not(.gbtn),html body .hero .join .cta .btn.big:not(.sm):not(.danger):not(.gbtn){box-shadow:0 10px 30px -10px rgba(var(--ember-rgb),.55)!important}
 html body .hero .cta .btn:not(.sm):not(.danger):not(.gbtn):hover,html body .hero .join .cta .btn.big:not(.sm):not(.danger):not(.gbtn):hover{box-shadow:0 12px 36px -8px rgba(var(--ember-rgb),.7)!important}
+.wall .why p{text-wrap:balance}
+.wall .vid .dur{color:var(--brass)!important;border-color:rgba(253,252,248,.25)!important}
+
+/* the cave's film button: a brass seal by the fire */
+.wall .why .links .vid{gap:14px;min-height:60px;padding:8px 24px 8px 8px;border:1.5px solid var(--brass)!important;border-radius:999px;background:rgba(253,252,248,.06);color:var(--paper)!important;font-size:21px!important;transition:border-color .3s,box-shadow .4s,background .3s}
+.wall .why .links .vid .pl{width:44px;height:44px;border:0;background:var(--brass);box-shadow:0 0 0 0 rgba(var(--ember-rgb),0);transition:background .3s,box-shadow .4s,transform .45s cubic-bezier(.3,1.7,.45,1)}
+.wall .why .links .vid .pl svg{width:16px;height:16px;fill:var(--charcoal)}
+.wall .why .links .vid .dur{font:500 13px/1 var(--sans)!important;font-style:normal;letter-spacing:.04em;color:var(--brass)!important;margin-left:4px}
+.wall .why .links .vid:hover,.wall .why .links .vid:focus-visible{border-color:var(--ember)!important;background:rgba(var(--ember-rgb),.1);box-shadow:0 0 34px -6px rgba(var(--ember-rgb),.55)}
+.wall .why .links .vid:hover .pl,.wall .why .links .vid:focus-visible .pl{background:var(--ember);transform:scale(1.06);box-shadow:0 0 18px 2px rgba(var(--ember-rgb),.55)}
+.wall .why .links .vid:hover .pl svg,.wall .why .links .vid:focus-visible .pl svg{fill:var(--charcoal)}
+@media (max-width:720px){.wall .why .links .vid{width:100%;font-size:19px!important;padding-right:18px}}
+
+/* film buttons on paper: the same brass seal, in daylight */
+.vid:not(.poster){gap:14px;min-height:60px;padding:8px 24px 8px 8px;border:1.5px solid var(--brass);border-radius:999px;background:var(--paper);color:var(--ink);font:italic 500 21px/1.2 var(--serif);transition:border-color .3s,box-shadow .4s,background .3s}
+.vid:not(.poster) .pl{width:44px;height:44px;border:0;background:var(--brass);transition:background .3s,box-shadow .4s,transform .45s cubic-bezier(.3,1.7,.45,1)}
+.vid:not(.poster) .pl svg{width:16px;height:16px;fill:var(--paper)}
+.vid:not(.poster) .dur{border:0;padding:0;margin-left:4px;font:500 13px/1 var(--sans);font-style:normal;letter-spacing:.04em;color:var(--brass)}
+.vid:not(.poster):hover,.vid:not(.poster):focus-visible{border-color:var(--ember);box-shadow:0 0 30px -8px rgba(var(--ember-rgb),.55)}
+.vid:not(.poster):hover .pl,.vid:not(.poster):focus-visible .pl{background:var(--ember);transform:scale(1.06);box-shadow:0 0 16px 1px rgba(var(--ember-rgb),.45)}
+.vid:not(.poster):hover .pl svg,.vid:not(.poster):focus-visible .pl svg{fill:var(--paper)}
+@media (max-width:720px){.vid:not(.poster){width:100%;font-size:19px;padding-right:18px}}
