@@ -44,8 +44,7 @@
     "INTERVIEW_AGENT_ID": "agent_5501m99805c3e6cbre4tg7zj2epa",
     "INTERVIEW_BUDGET_USD": "100",
     // Spoken Get help for signed-in members (scripts/help-agent.mjs), with its own monthly cap in dollars.
-    // Empty agent id: Get help offers typing only.
-    "HELP_AGENT_ID": "",
+    "HELP_AGENT_ID": "agent_9801ma6136ynewfavdfd2kdzwcqj",
     "HELP_BUDGET_USD": "20",
     // The iPhone app ("Stag Hunt iPhone App" folder). Team ID from developer.apple.com > Membership.
     "APPLE_TEAM_ID": "8S7Q2XFHJ2",
