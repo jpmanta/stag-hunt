@@ -50,3 +50,41 @@ export function answerProblem(intro, deal, me, accept) {
   if (intro.status !== "waiting") return "You've already answered this request.";
   return null;
 }
+
+// Verification: whether the member's own money is really in a deal they shared. The company says so,
+// or the member shows proof that an admin checks. It says nothing about the company itself.
+export const VERIFY_GRACE = 30 * 86400;            // deals shared before verification existed count this long
+export const PROOF_KEEP = 14 * 86400;              // an unreviewed proof file is deleted after this
+export const COMPANY_ASK_KEEP = 30 * 86400;        // an unanswered company request ends after this
+export const PROOF_MAX_BYTES = 10 * 1024 * 1024;
+export const PROOF_TYPES = { "application/pdf": "pdf", "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/heic": "heic" };
+
+// Personal mailboxes can't speak for a company, even when the website is hosted on the same provider.
+const PERSONAL_MAIL = new Set(["gmail.com", "googlemail.com", "yahoo.com", "outlook.com", "hotmail.com", "live.com", "icloud.com",
+  "me.com", "mac.com", "aol.com", "proton.me", "protonmail.com", "gmx.com", "mail.com", "yandex.com", "zoho.com", "fastmail.com"]);
+
+const hostOf = (website) => {
+  try { return new URL(/^https?:\/\//i.test(website) ? website : "https://" + website).hostname.toLowerCase().replace(/^www\./, ""); }
+  catch { return null; }
+};
+
+// A founder's email can confirm a deal only if it is on the company's own website domain:
+// anna@acme.com for acme.com, and also for app.acme.com or the other way round.
+export function companyEmailProblem(email, website) {
+  const e = String(email || "").trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return "That doesn't look like an email address.";
+  const site = hostOf(website);
+  if (!site) return "Add the company's website to the deal first. The founder's email must be on it.";
+  const mail = e.split("@")[1];
+  if (PERSONAL_MAIL.has(mail)) return "Use the founder's work email, on the company's own domain, not a personal address.";
+  const same = mail === site || mail.endsWith("." + site) || site.endsWith("." + mail);
+  return same ? null : `The founder's email must be on the company's domain (${site}).`;
+}
+
+// Whether a deal counts toward plaques, the Swan List, the league and Data: verified, or shared before
+// verification existed and still inside its grace window.
+export const countsToward = (deal, t) => !!deal.verified_at || (deal.verify_by != null && deal.verify_by > t);
+export const countsSql = (a = "d") => `(${a}.verified_at IS NOT NULL OR ${a}.verify_by > CAST(strftime('%s','now') AS INTEGER))`;
+
+// The answers a founder can give on their link.
+export const COMPANY_ANSWERS = { yes: "verified", no: "declined", not_yet: "not_yet" };

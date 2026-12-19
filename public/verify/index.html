@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>/* Scale the whole page to the screen, like a phone does: bigger monitors get a proportionally bigger layout. */
+(function(){var r=document.documentElement,land=location.pathname==="/";function fit(){var w=innerWidth,h=innerHeight,z=1;
+if(w>920){z=w/1440;if(land)z=Math.min(z,h/900);z=Math.max(.8,Math.min(2,z));}
+r.style.zoom=z===1?"":z;r.style.setProperty("--z",z);window.__zoom=z;}fit();addEventListener("resize",fit);})();</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect x=%222%22 y=%222%22 width=%2220%22 height=%2220%22 fill=%22%23F7F2E7%22 stroke=%22%239C7C3C%22 stroke-width=%221.6%22/%3E%3Crect x=%222%22 y=%222%22 width=%2210%22 height=%2210%22 fill=%22%239C7C3C%22/%3E%3Crect x=%2212%22 y=%2212%22 width=%2210%22 height=%2210%22 fill=%22%239C7C3C%22/%3E%3C/svg%3E">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#FDFCF8"><meta name="apple-mobile-web-app-title" content="Stag Hunt"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Confirm an investment · Stag Hunt</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Confirm whether a Stag Hunt member invested in your round.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Stag Hunt"><meta property="og:title" content="Confirm an investment · Stag Hunt"><meta property="og:description" content="Confirm whether a Stag Hunt member invested in your round."><meta property="og:image" content="https://staghunts.com/og.png?v=6"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/fonts/web.css?v=4">
+<link rel="stylesheet" href="/style.css?v=1798500019"><link rel="stylesheet" href="/a11y.css?v=1798500011"><script src="/a11y.js?v=1798500006"></script>
+<link rel="stylesheet" href="/home.css?v=1798500004"><link rel="stylesheet" href="/polish.css?v=13"><script src="/polish.js?v=4" defer></script>
+<style>
+/* The founder's confirm page, in the look of the pick-a-time page: white, rounded, thin gold line, serif, plain-case buttons. */
+.callpage .ccard{max-width:560px;margin:8px auto 0;border-radius:12px;border:1px solid #B08D3E;background:var(--panel);box-shadow:0 1px 2px rgba(46,74,58,.06),0 14px 34px rgba(46,74,58,.07);padding:34px 32px 30px;text-align:center}
+.callpage .ctag{font:500 11px/1 var(--sans,Inter,system-ui,sans-serif);letter-spacing:.24em;text-transform:uppercase;color:#8B6F31;margin:0 0 18px}
+.callpage .slots{display:flex;flex-direction:column;gap:12px}
+.callpage .cbtn{display:block;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #B08D3E;background:var(--panel);color:var(--accent);padding:14px 20px;font:500 19px/1.25 var(--serif);letter-spacing:0;text-transform:none;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+.callpage .cbtn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 20px rgba(46,74,58,.10)}
+.callpage .cbtn:disabled{cursor:default;opacity:.55}
+.callpage .cbtn.busy{opacity:1;background:color-mix(in srgb,#B08D3E 12%,var(--panel))}
+.callpage .cbtn .d{display:block;font:400 15px/1.3 var(--serif);color:var(--muted)}
+.callpage .cbtn .t{display:block;font:500 22px/1.25 var(--serif)}
+.callpage .cnote{font:400 17px/1.5 var(--serif);color:var(--muted);margin:18px 0 0}
+.callpage .cbig{font:400 clamp(26px,3vw,32px)/1.15 var(--serif);color:var(--accent);margin:0}
+.callpage .ctime{font:500 22px/1.3 var(--serif);color:var(--accent);margin:6px 0 0}
+.callpage .ccard .cbtn.go{margin-top:22px}
+.callpage .clink{display:inline-block;margin-top:20px;background:none;border:0;padding:2px 0;font:400 17px/1.3 var(--serif);color:var(--muted);border-bottom:1px solid #B08D3E;cursor:pointer}
+.callpage .clink:hover{color:var(--accent)}
+.callpage .oform{margin-top:18px;text-align:left}
+.callpage .oform label{display:block;font:400 17px/1.4 var(--serif);color:var(--muted);margin-bottom:8px;text-transform:none;letter-spacing:0}
+.callpage .oform textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line-strong);background:var(--panel);color:var(--fg);padding:12px 14px;font:400 17px/1.45 var(--serif);margin-bottom:12px}
+.callpage .cerr{color:var(--err);font:400 16px/1.4 var(--serif);margin:14px 0 0}
+.callpage .ccard div.ctag{font:500 11px/1 var(--sans,Inter,system-ui,sans-serif)!important;letter-spacing:.24em!important;text-transform:uppercase;color:#8B6F31!important;margin:0 0 18px!important;text-align:center!important}
+.callpage .ccard div.cnote{text-align:center!important;max-width:none!important}
+.callpage .ccard div.cbig{font:400 clamp(28px,3vw,34px)/1.15 var(--serif)!important;color:var(--accent)!important;text-align:center!important;margin:0!important}
+.callpage .ccard div.ctime{font:500 24px/1.3 var(--serif)!important;color:var(--accent)!important;text-align:center!important;margin:6px 0 0!important}
+@media(max-width:520px){.callpage .ccard{padding:28px 20px 24px}}
+</style>
+<link rel="stylesheet" href="/ledger.css?v=9"><script src="/cave.js?v=3"></script><script src="/ledger.js?v=2"></script>
+<link rel="stylesheet" href="/quiet-help.css?v=4">
+<link rel="stylesheet" href="/cta.css?v=4"><script src="/cta.js?v=2" defer></script>
+<link rel="stylesheet" href="/header.css?v=8">
+</head>
+<body class="home learnpage">
+<header><div class="in">
+  <a class="brand" href="/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width=".9"/><rect x="4" y="4" width="7.6" height="7.6" fill="currentColor"/><rect x="12.4" y="12.4" width="7.6" height="7.6" fill="currentColor"/></svg><span class="wm">Stag Hunt</span></a>
+  <nav class="toc"><a href="/apply/" class="on" aria-current="page">Raising capital</a><a href="/pricing/">Pricing</a></nav>
+  <div class="hbtns"><a class="btn ghost sm" data-signin href="/login">Join the HUNT <span class="ar" aria-hidden="true">&rarr;</span></a></div>
+</div></header>
+<main class="wrap narrow legal contactpage applypage callpage">
+<p class="crest"><span>Raising Capital</span></p><h1 class="learn-h1">Confirm an investment</h1>
+<div id="call"><p class="asub">Opening your link…</p></div>
+</main>
+<footer class="forestfoot"><div class="fbar"><div class="wrap">Stag Hunt is a new way to invest: investors share the good private deals they find, and each decides alone. It is not a fund, broker-dealer, funding portal or investment adviser, and it does not offer, sell or recommend securities. It never pools, holds or moves money. Neither Stag Hunt nor its organizer or members take fees or compensation from any company discussed. Members' calls and comments are opinions, not investment advice. Every investment is made directly between a member and a company, on that company's own terms and documents. Private investing is illiquid and high-risk; many private investments lose money, and most startups fail. Invest only what you can afford to&nbsp;lose&nbsp;entirely.<span class="flinks"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a></span><span class="builtby">Built by <a href="https://jonathanmanta.com" rel="author">Jonathan Manta</a></span></div></div></footer>
+<script src="/verify/verify.js?v=1"></script>
+<script src="/quotes.js?v=1796110000" defer></script>
+<script src="/header.js?v=1" defer></script>
+</body>
+</html>
