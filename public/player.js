@@ -105,10 +105,49 @@
     [].forEach.call(document.querySelectorAll("video[data-speed]"), function (v) { captions(v, e.detail || "en"); });
   });
 
+  // One play mark on every video: the hare in a gold-ringed disc, the same as on Pricing.
+  var HARE = '<svg class="hare" viewBox="-22.65 -22.65 45.3 45.3" aria-hidden="true" focusable="false"><circle r="22" fill="#fff" stroke="#2E5941" stroke-width="1.3"/><circle r="22" fill="url(#sh-hare-gloss)"/><circle r="18.7" fill="none" stroke="#b89a5e" stroke-width=".6"/><g transform="scale(0.3564) translate(-51.5 -50)"><path d="M33.2 41.2 C36 31.4 42 22.4 50.2 16 C52.2 14.8 53.8 16.6 52.6 18.8 C46.8 25 41.8 33 38.8 43.2 Z" fill="#2E5941"/><path d="M15.5 47.5 C16.4 43 20.6 39.6 26 38.8 C28.4 38.5 30.6 38.6 32.4 39.2 C37.2 40.6 40.4 43.6 42.6 47.6 C46.6 52.2 52.6 54.4 60.4 54.4 C72.6 54.4 82.4 61.4 85.4 71.2 C87.4 78.2 84.2 84.4 77.4 86.4 C76 86.8 74.6 87 73 87 L40.6 87 C36.6 87 34.4 85 35.2 82 C36 77.4 35.2 72.4 32.4 67.6 C29.8 63 27.4 59.2 25 57 C21 55.6 17.4 53 16 50.2 Z" fill="#2E4A3A"/><path d="M28.6 40.2 C28.4 30 31.6 20.2 37.8 12 C39.6 10.2 41.8 11.2 41 13.8 C37.2 21.8 35.2 30.8 35.4 41.2 Z" fill="#2E4A3A"/><circle cx="85.6" cy="68" r="4.6" fill="#2E4A3A"/><path d="M61 86.4 C58.4 77.6 64.4 68.2 75.8 68.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/><circle cx="23.4" cy="45.2" r="1.7" fill="#fff"/></g></svg>';
+  function gloss() {
+    if (document.getElementById("sh-hare-gloss")) return;
+    var d = document.createElement("div");
+    d.innerHTML = '<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><radialGradient id="sh-hare-gloss" cx=".32" cy=".28" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".06"/></radialGradient></defs></svg>';
+    document.body.appendChild(d.firstChild);
+  }
+  function hareMarks(root) {
+    if (!root.querySelectorAll) return;
+    [].forEach.call(root.querySelectorAll(".wtplay-dot:not(.hare-on), .vid .pl:not(.hare-on)"), function (el) {
+      el.innerHTML = HARE;
+      el.classList.add("hare-on");
+      gloss();
+    });
+  }
+  // A video with no big play button of its own gets the hare over it until it plays.
+  function hareButton(v) {
+    var host = v.parentNode;
+    if (!host || !host.classList || !host.classList.contains("wtvid") || host.querySelector(".wtplay, .xv-play")) return;
+    var wrap = document.createElement("div");
+    wrap.className = "vhold";
+    wrap.style.maxWidth = getComputedStyle(v).maxWidth;
+    host.insertBefore(wrap, v);
+    wrap.appendChild(v);
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "vb-hare";
+    b.setAttribute("aria-label", "Play");
+    b.innerHTML = HARE;
+    gloss();
+    b.hidden = !v.paused;
+    wrap.appendChild(b);
+    b.addEventListener("click", function () { v.play().catch(function () {}); });
+    v.addEventListener("play", function () { b.hidden = true; });
+    v.addEventListener("ended", function () { b.hidden = false; });
+  }
+
   function attach(v) {
     if (v.dataset.speed) return;
     v.dataset.speed = "1";
     v.controls = false;
+    hareButton(v);
     // Some page scripts turn the browser bar back on after the first play.
     new MutationObserver(function () { if (v.hasAttribute("controls") && !fullscreen()) v.controls = false; })
       .observe(v, { attributes: true, attributeFilter: ["controls"] });
@@ -192,7 +231,7 @@
     // In full screen the bar is out of reach, so the browser's own controls stand in.
     document.addEventListener("fullscreenchange", function () { v.controls = document.fullscreenElement === v; });
 
-    var box = v.closest(".vf, .wtbox") || v;
+    var box = v.closest(".vf, .wtbox, .vhold") || v;
     box.insertAdjacentElement("afterend", bar);
     sync(); tick(); paintCC(); paint();
   }
@@ -201,6 +240,7 @@
   function scan(root) {
     if (root.tagName === "VIDEO") attach(root);
     else if (root.querySelectorAll) [].forEach.call(root.querySelectorAll("video"), attach);
+    hareMarks(root);
   }
   scan(document);
   new MutationObserver(function (list) {
