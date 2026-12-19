@@ -123,6 +123,7 @@ function corr(a,b){const ma=mean(a),mb=mean(b);let n=0,x=0,y=0;for(let k=0;k<a.l
 /* Page */
 const st={q:11,sel:2,thr:40,play:false,spin:11*90,sort:"z",dir:-1};
 const TAG='<span class="hd-tag">Simulated</span>';
+const TAP=matchMedia("(hover: none)").matches?"Tap":"Click";
 const card=(id,title,note,body,cls)=>`<div class="hd-card ${cls||""}" id="${id}"><div class="hd-h"><span>${title}</span>${TAG}</div>${note?`<div class="hd-note">${note}</div>`:""}${body}</div>`;
 root.className="hd hd-in";
 root.innerHTML=`
@@ -136,20 +137,20 @@ root.innerHTML=`
 <div class="hd-sec" id="hd-market"><div class="hd-st">The market</div><div class="hd-ss">How much is being shared, and by how many members.</div></div>
 <div class="hd-kpis" id="hdKpis"></div>
 <div class="hd-g hd-57">
-  ${card("hdWheelC","The hunting seasons","Each ring is a year, each quarter a season. Darker means more deals. Click a season to go there.",'<svg viewBox="-44 -14 488 428" id="hdWheel" role="img" aria-label="Season wheel: deals shared in each season"></svg>',"hd-wheel")}
+  ${card("hdWheelC","The hunting seasons","Each ring is a year, each quarter a season. Darker means more deals. "+TAP+" a season to go there.",'<svg viewBox="-44 -14 488 428" id="hdWheel" role="img" aria-label="Season wheel: deals shared in each season"></svg>',"hd-wheel")}
   ${card("hdFlowC","Deal flow","Deals shared each week, with the 13-week average and its normal range. Rings mark weeks outside it.",'<div class="hd-fig" data-c="flow"></div><div class="hd-leg"><span><i class="hd-ln nv"></i>Weekly deals</span><span><i class="hd-ln gold"></i>13-week average</span><span><i class="hd-ln band"></i>Normal range (two standard deviations)</span><span id="hdOut"></span></div>')}
 </div>
-<div class="hd-sec" id="hd-spaces"><div class="hd-st">Spaces</div><div class="hd-ss">Where deals are going. Click any space and every chart below follows it.</div></div>
+<div class="hd-sec" id="hd-spaces"><div class="hd-st">Spaces</div><div class="hd-ss">Where deals are going. ${TAP} any space and every chart below follows it.</div></div>
 <div class="hd-g hd-75">
   ${card("hdBarsC","Deals shared, by space","This season, sorted. The number after each count is the change from last season.",'<div class="hd-groups">'+GROUPS.map((g,k)=>`<span><i style="background:var(--c${k})"></i>${g}</span>`).join("")+'</div><div class="hd-rows" id="hdRows"></div>')}
   ${card("hdRotC","Space rotation","Where each space sits now, with its last four seasons as a trail. Spaces tend to move clockwise: improving, leading, weakening, lagging.",'<div class="hd-fig sq" data-c="rot"></div>')}
 </div>
-${card("hdHeatC","Which spaces are gaining ground","Each square is a space in a season. Gold means its share of deals grew faster than usual for it, blue slower. Numbers mark the biggest moves. Click a square to go there.",'<div class="hd-fig" data-c="heat"></div><div class="hd-leg"><span>Slower than usual</span><span class="hd-grad"></span><span>Faster than usual</span><span>Outlined: the space and season you\'re on</span></div>')}
+${card("hdHeatC","Which spaces are gaining ground","Each square is a space in a season. Gold means its share of deals grew faster than usual for it, blue slower. Numbers mark the biggest moves. "+TAP+" a square to go there.",'<div class="hd-fig" data-c="heat"></div><div class="hd-leg"><span>Slower than usual</span><span class="hd-grad"></span><span>Faster than usual</span><span>Outlined: the space and season you\'re on</span></div>')}
 <div class="hd-g hd-55">
   ${card("hdProfC",'<span id="hdPname"></span> at a glance',"",'<div id="hdProf"></div>')}
   ${card("hdCorrC","How spaces move together","How alike each pair's season-to-season changes are. Gold moves together, blue moves opposite.",'<div class="hd-fig" data-c="corr"></div>')}
 </div>
-${card("hdScrC","Space screener","Every space this season. Click a column to sort, a row to follow that space.",'<div class="hd-scroll"><table class="hd-tab" id="hdScr"></table></div><div class="hd-foot">Momentum: how unusual this season\'s change is for that space. Steadiness: average change divided by how much it swings. Breadth: share of hunts that shared a deal in that space.</div>')}
+${card("hdScrC","Space screener","Every space this season. "+TAP+" a column to sort, a row to follow that space.",'<div class="hd-scroll"><table class="hd-tab" id="hdScr"></table></div><div class="hd-foot">Momentum: how unusual this season\'s change is for that space. Steadiness: average change divided by how much it swings. Breadth: share of hunts that shared a deal in that space.</div>')}
 <div class="hd-sec" id="hd-calls"><div class="hd-st">Member calls</div><div class="hd-ss">Every member rates each deal on their own, before seeing anyone else's call. Then we watch what happens.</div></div>
 <div class="hd-g hd-55">
   ${card("hdRateC",'How members rated <span id="hdRsp"></span>',"",'<div class="hd-rate"><div class="hd-waf" id="hdWaf" aria-hidden="true"></div><div><b class="hd-big" id="hdYes">0</b><div class="hd-say">of every 100 votes were yes this season, against <b id="hdAll">0</b> across all spaces.</div><svg class="hd-spark" id="hdSpark" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg><div class="hd-leg"><span><i class="hd-ln" id="hdSkl"></i><span id="hdSkn"></span></span><span><i class="hd-ln"></i>All spaces</span><span>Year 1 to now</span></div></div></div>')}
