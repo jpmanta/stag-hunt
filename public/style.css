@@ -1101,11 +1101,11 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:1;wid
 :where(.pk-days,.cs-menu,.hd-wrap,.tablewrap,#view .panel){scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--gold-line) 55%,transparent) transparent}
 
 /* Open-and-close rows in the app: a small gold chevron that turns when open, in place of the black ▶ */
-#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,:not([class]))>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:9px;color:var(--accent)}
-#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,:not([class]))>summary::-webkit-details-marker{display:none}
-#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,:not([class]))>summary::before{content:"";flex:none;width:6px;height:6px;border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:rotate(-45deg);transition:transform .2s ease;margin-right:1px}
-#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,:not([class]))[open]>summary::before{transform:rotate(45deg) translate(-1px,-1px)}
-#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,:not([class]))>summary:hover{color:var(--gold-ink)}
+#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,.more,:not([class]))>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:9px;color:var(--accent)}
+#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,.more,:not([class]))>summary::-webkit-details-marker{display:none}
+#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,.more,:not([class]))>summary::before{content:"";flex:none;width:6px;height:6px;border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:rotate(-45deg);transition:transform .2s ease;margin-right:1px}
+#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,.more,:not([class]))[open]>summary::before{transform:rotate(45deg) translate(-1px,-1px)}
+#view details:is(.tenq,.hunt-form,.slhow,.sealed-edits,.more,:not([class]))>summary:hover{color:var(--gold-ink)}
 #view details.slhow>summary{display:flex}
 
 /* Panels: rounder, with a faint lift, like the deal sheet */
@@ -1186,3 +1186,9 @@ svg .i-neck,svg .i-beak{transform-box:fill-box;transform-origin:70% 100%}
 .dprog p b{color:var(--fg);font-weight:600}
 /* The members' app holds still like an app: no bounce or pull past the ends. */
 html:has(.tabbar),html:has(.tabbar) body{overscroll-behavior:none}
+
+/* "Read the details": the longer text, one press away */
+#view details.more{margin-top:8px}
+#view details.more>summary{font-size:13px}
+#view details.more[open]>summary{margin-bottom:8px}
+#view details.more>div{line-height:1.5}

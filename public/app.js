@@ -73,7 +73,10 @@ const PASS_REASONS = { team: "Team", market: "Market", price: "Price", timing: "
 const INVESTOR_TYPES = { angel: "Angel", scout: "Scout", vc: "VC", operator: "Operator who invests", family_office: "Family office", other: "Other" };
 const pick = (name, label, list, val, { req = true, empty = "Choose one", id = "f-" + name } = {}) =>
   `<div><label for="${id}">${label}</label><select id="${id}" name="${name}" ${req ? "required" : ""}><option value="">${empty}</option>${Object.entries(list).map(([k, l]) => `<option value="${k}" ${val === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>`;
-const hiddenPanel = (t) => `<div class="panel"><div class="ph"><h3>${t}</h3></div><div class="pb"><p class="small muted" style="margin:0">Hidden until you make your call, so everyone judges on their own.</p></div></div>`;
+// Longer explanations stay one press away; anything you agree to stays outside it.
+const readMore = (html, label = "Read the details") => `<details class="more"><summary class="small">${label}</summary><div class="small muted">${html}</div></details>`;
+const tapWord = () => (matchMedia("(hover: none) and (pointer: coarse)").matches ? "Tap" : "Click");
+const hiddenPanel = (t) => `<div class="panel"><div class="ph"><h3>${t}</h3></div><div class="pb"><p class="small muted" style="margin:0">Hidden until you make yours.</p></div></div>`;
 // The group's call: how many would invest
 const tally = (d) => (d.scores_hidden ? "–" : `${d.yes_count ?? 0}<small>/${d.score_count} yes</small>`);
 function band(d) {
@@ -352,8 +355,8 @@ function homeBits(o) {
   const me = state.me, starting = me.role === "member" && (!dealsOpen() || !me.tier);
   const step = (done, title, line, act = "") => `<li class="${done ? "done" : ""}"><span class="mk" aria-hidden="true"></span><div class="grow"><b>${title}</b><span>${line}</span></div>${done ? "" : act}</li>`;
   const steps = starting ? [
-    step(me.accredited != null, "Investor statement", me.accredited == null ? "It takes a minute." : "Done. You can update it any time in your profile.", '<button class="btn sm ghost" type="button" data-statement>Start</button>'),
-    step(!!me.tier, "Your check size", me.tier ? "Done. You'll see deals that fit it." : "So you only see deals you could invest in.", '<a class="btn sm ghost" href="#/profile">Set it</a>'),
+    step(me.accredited != null, "Investor statement", me.accredited == null ? "It takes a minute." : "Done.", '<button class="btn sm ghost" type="button" data-statement>Start</button>'),
+    step(!!me.tier, "Your check size", me.tier ? "Done. You'll see deals that fit it." : "So you see deals that fit you.", '<a class="btn sm ghost" href="#/profile">Set it</a>'),
     step(dealsOpen(), "Deals open", dealsOpen() ? "You're in." : me.accredited === "none" ? "Deals are for accredited investors. You can still bring deals and start hunts." : `On ${dealsOpenOn()}. The 30-day wait keeps founders' rounds private.`, me.accredited === "none" ? "" : '<button class="btn sm ghost" type="button" data-clip="deal-wait">Why the wait · 0:15</button>'),
   ] : [];
   const startCard = starting ? `<div class="panel startcard"><div class="ph"><h3>Getting started</h3><span class="small muted"><a href="#/help" class="helplink">Need help?</a> · ${steps.filter((x) => x.startsWith('<li class="done"')).length} of ${steps.length} done</span></div><ol class="steps">${steps.join("")}</ol></div>` : "";
@@ -363,7 +366,7 @@ function homeBits(o) {
     ...(n.to_confirm || []).map((d) => `<div class="notice nudge">Someone reported how <b>${esc(d.company)}</b> turned out. <a href="#/deals/${d.id}#lookback">Is it right?</a></div>`),
   ].join("");
   return {
-    top: observer ? '<div class="notice">You\'re an observer. You can read everything, members see you listed as an observer, and you can\'t post or make calls.</div>' : `${pkBanner}${nudges}${startCard ? `<div style="margin-bottom:18px">${startCard}</div>` : ""}`,
+    top: observer ? '<div class="notice">You\'re an observer. You can read, but not post or make calls.</div>' : `${pkBanner}${nudges}${startCard ? `<div style="margin-bottom:18px">${startCard}</div>` : ""}`,
     bottom: "",
     async after(seq) {
       $("[data-clip]")?.addEventListener("click", (e) => {
@@ -449,7 +452,7 @@ function scorecardHtml(poster = false) {
     ${poster ? "" : `<div class="passwhy" hidden><div class="q small">Main reason for the no? <span class="faint">(optional)</span></div>
     <div class="yesno three">${Object.entries(PASS_REASONS).map(([k, l]) => `<label><input type="radio" name="pass_reason" value="${k}"><span>${l}</span></label>`).join("")}</div></div>`}
     <textarea class="why" name="why" required maxlength="300" rows="1" placeholder="Why? One line is enough"></textarea>
-    <p class="small muted sc-rule">Your call locks when you submit, and you see everyone else's only after. Every yes and no teaches the group what you back.</p>
+    <p class="small muted sc-rule">Your call locks when you submit. You see everyone else's after.</p>
     <details class="tenq"><summary class="small">Add the ten questions behind every check (optional)</summary>
     <p class="small muted sc-rule">Score all ten or none. Score what you can see, not what you hope: no evidence yet means 3 or less.</p>
     ${CATS.map((c, i) => `
@@ -528,8 +531,8 @@ async function viewDealForm(id) {
     : `<input id="f-${name}" name="${name}" ${opts.req ? "required" : ""} maxlength="${opts.max || 120}" placeholder="${esc(opts.ph || "")}" value="${esc(d[name] || "")}">`}
     ${opts.hint ? `<div class="hint">${opts.hint}</div>` : ""}</div>`;
   v.innerHTML = `
-    <div class="pagehead"><div><h1>${id ? esc(d.company) : "Share a deal"}</h1>${id ? "" : '<div class="small muted">Share only a deal you\'ve invested in, or are investing in, with your own money. Your hunt sees what you already backed and decides whether to join you.</div>'}</div>${id ? "" : demoBtn("share")}</div>
-    ${!id && !rd && !app ? `<a class="rec-cta" href="#/record"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="tx"><b>Or let the founder pitch it out loud</b><span>Send them a link, or record the call in person. AI drafts the deal for you to check.</span></span><span class="go">Start →</span></a>` : ""}
+    <div class="pagehead"><div><h1>${id ? esc(d.company) : "Share a deal"}</h1>${id ? "" : '<div class="small muted">Share only deals you\'re backing with your own money.</div>'}</div>${id ? "" : demoBtn("share")}</div>
+    ${!id && !rd && !app ? `<a class="rec-cta" href="#/record"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="tx"><b>Or let the founder pitch it out loud</b><span>Send a link, or record in person. AI drafts the deal; you check it.</span></span><span class="go">Start →</span></a>` : ""}
     <form id="dealform" class="stack-lg" style="max-width:760px">
       ${app ? `<div class="notice"><p style="margin:0"><b>From ${esc(app.founder_name)}'s application.</b> Their answers are filled in. Check them against what you heard on the call, say how the call went under How did you find it, then make your own call. The deal will show that the founder applied.</p></div>` : ""}
       ${rd ? (() => {
@@ -543,7 +546,7 @@ async function viewDealForm(id) {
       : ""}
       <div class="panel"><div class="ph"><h3>What's the company?</h3></div><div class="pb">
         <div class="grid2"><div><label for="f-round_type">Type of deal</label><select id="f-round_type" name="round_type" required>
-          ${[...ROUNDS, ...(d.round_type && !ROUNDS.includes(d.round_type) ? [d.round_type] : [])].map((r) => `<option ${d.round_type === r ? "selected" : ""}>${esc(r)}</option>`).join("")}</select></div><div class="hint" style="align-self:end">Startup rounds ask about the founders. Other private deals skip those questions.</div></div>
+          ${[...ROUNDS, ...(d.round_type && !ROUNDS.includes(d.round_type) ? [d.round_type] : [])].map((r) => `<option ${d.round_type === r ? "selected" : ""}>${esc(r)}</option>`).join("")}</select></div><div class="hint" style="align-self:end">Startup rounds ask about the founders.</div></div>
         <div class="grid2">${f("company", "Company name", { req: true, ph: "Acme Robotics" })}${f("website", "Website (optional)", { ph: "acme.com", max: 300 })}</div>
         ${f("one_liner", "What do they do?", { req: true, max: 400, ph: "Explain it like you would to a friend" })}
         <div class="grid3">${pick("sector_key", "What space are they in?", SECTORS, d.sector_key)}${pick("stage", "What stage?", STAGES, d.stage)}${pick("region", "Where are they based?", REGIONS, d.region)}</div>
@@ -554,7 +557,7 @@ async function viewDealForm(id) {
         <div class="grid2">${f("years_in_field", "Years working in this field", { req: true, max: 2, ph: "6" })}${f("school", "University (optional)", { ph: "Where they studied, if anywhere" })}</div>
       </div></div>
       <div class="panel su"><div class="ph"><h3>Where is it today?</h3></div><div class="pb">
-        <p class="small" style="margin-top:-2px">The facts behind the ten questions. Get numbers where you can. "None yet" is a fine answer.</p>
+        <p class="small" style="margin-top:-2px">Numbers where you can. "None yet" is fine.</p>
         <div class="grid2">${pick("revenue", "Revenue today", REVENUE, d.revenue)}<div></div></div>
         ${f("customers", "Who pays, and how much?", { area: true, req: !id, max: 400, ph: "Clinics pay $400 a month. Or: no one yet, we start charging in March" })}
         ${f("traction", "The numbers so far", { area: true, req: !id, max: 400, ph: "Paying customers, revenue, users, monthly growth, and how many come back" })}
@@ -562,43 +565,42 @@ async function viewDealForm(id) {
         ${f("competition", "Who else solves this, and why do they win?", { area: true, req: !id, max: 400, ph: "Include what customers do today instead" })}
       </div></div>
       <div class="panel su"><div class="ph"><h3>Where is it going?</h3></div><div class="pb">
-        <p class="small" style="margin-top:-2px">Ask the founder and use their words. Save your own opinion for your yes or no.</p>
+        <p class="small" style="margin-top:-2px">In the founder's words.</p>
         ${f("end_state", "If they win, what do they own?", { area: true, req: !id, max: 300, ph: "Be specific: every small-business payroll in Latin America" })}
         ${f("flywheel", "What makes growth easier as they grow?", { area: true, req: !id, max: 300, ph: "For example: more drivers mean shorter waits, which bring more riders. \"Not yet\" is a fine answer." })}
         ${f("next_goal", "What's their next goal?", { req: !id, max: 300, ph: "The milestone they're chasing now: 10 paying hospitals" })}
         ${f("blocker", "What's blocking it?", { req: !id, max: 300, ph: "The one thing standing between them and that goal" })}
       </div></div>
       <div class="panel"><div class="ph"><h3>What's the deal?</h3></div><div class="pb">
-        <div class="grid2">${f("raise_amount", "How much are they raising?", { ph: "$1.5M" })}${f("room_left", "Room left for the hunt (optional)", { ph: "$200K, or full", max: 80, hint: "How much of the round is still open to members. Update it as it fills." })}</div>
-        <div class="grid3">${f("valuation_cap", "Valuation cap", { ph: "$12M post" })}${f("discount", "Discount", { ph: "20%" })}<div><label for="f-min_tier">Smallest check they take ($)</label><input id="f-min_tier" name="min_tier" required inputmode="decimal" maxlength="20" placeholder="25,000" value="${money(d.min_tier)}"><div class="hint">Members of the deal's hunt see it if their check size is this or more.</div></div></div>
+        <div class="grid2">${f("raise_amount", "How much are they raising?", { ph: "$1.5M" })}${f("room_left", "Room left for the hunt (optional)", { ph: "$200K, or full", max: 80, hint: "Update it as the round fills." })}</div>
+        <div class="grid3">${f("valuation_cap", "Valuation cap", { ph: "$12M post" })}${f("discount", "Discount", { ph: "20%" })}<div><label for="f-min_tier">Smallest check they take ($)</label><input id="f-min_tier" name="min_tier" required inputmode="decimal" maxlength="20" placeholder="25,000" value="${money(d.min_tier)}"><div class="hint">Only members with a check size this big or bigger see it.</div></div></div>
         <div class="grid2">${f("deadline", "When does it close?", { ph: "Nov 30, or rolling", max: 40 })}${hunts.length
-          ? `<div><label>Which hunt sees it?</label><div class="huntpick">${hunts.map((h) => `<label><input type="radio" name="home_hunt" value="${h.id}" required ><span>${esc(h.name)}</span></label>`).join("")}</div><div class="hint">Members outside this hunt don't see the deal.</div></div>`
+          ? `<div><label>Which hunt sees it?</label><div class="huntpick">${hunts.map((h) => `<label><input type="radio" name="home_hunt" value="${h.id}" required ><span>${esc(h.name)}</span></label>`).join("")}</div><div class="hint">Only this hunt sees it.</div></div>`
           : "<div></div>"}</div>
         ${!id && !hunts.length ? `<div class="whosees"><label>Who sees it?</label>
           <div class="hint" style="margin:0 0 8px">Name a hunt and add the emails of the people you want to see it. It's saved as a new hunt you lead, and each person gets an invite. The deal shows to each person once they join. Nobody else sees it.</div>
           <div style="max-width:360px"><label for="f-newhunt">Name the hunt</label><input id="f-newhunt" name="new_hunt" required maxlength="60" placeholder="The Tuesday table"></div>
           <div style="margin-top:10px;max-width:520px"><label for="f-invites">Their emails (optional)</label><textarea id="f-invites" name="invite_emails" maxlength="2000" placeholder="ana@example.com, sam@example.com"></textarea><div class="hint">Separate with commas or new lines. You can also invite people later from the hunt's page.</div></div></div>` : ""}
-        ${f("invest_url", "Where members invest (optional)", { ph: "https://… the company's SAFE signing page, Wefunder page or wire instructions", max: 300, hint: "The founder's own link. Members invest straight with the company; Stag Hunt never holds or moves money. Share it only if the founder is happy for the hunt to have it." })}
+        ${f("invest_url", "Where members invest (optional)", { ph: "https://… the company's SAFE signing page, Wefunder page or wire instructions", max: 300, hint: "The founder's link, if they're happy to share it. Members invest straight with the company. Stag Hunt never holds or moves money." })}
         <label class="check"><input type="checkbox" name="accredited_only" ${d.accredited_only ? "checked" : ""}>Only open to accredited investors</label>
         <label class="check"><input type="checkbox" name="round_public" ${d.round_public ? "checked" : ""}>This round is already public (fine to mention outside the hunt)</label>
       </div></div>
       <div class="panel"><div class="ph"><h3>Deck and materials</h3><span class="small muted">Optional · links only</span></div><div class="pb">
-        <p class="small" style="margin-top:-2px">Paste links the founder shared: a DocSend, Google Drive or Pitch deck, a demo video, a data room. Only share what the founder is OK with the hunt seeing. Your own notes and research are yours to share or keep.</p>
+        <p class="small" style="margin-top:-2px">Links the founder is OK with the hunt seeing: deck, demo video, data room.</p>
         <div id="mats"></div>
         <button class="link small" type="button" id="addmat" style="margin-top:12px">+ Add a link</button>
       </div></div>
       <div class="panel"><div class="ph"><h3>Why should we care?</h3></div><div class="pb">
-        ${f("how_found", "How do you know the people behind it?", { area: true, req: true, ph: "e.g. she was my lab partner for two years, and I've watched her ship…", hint: "Early investors back the team. Your name stands behind them, and members who want to meet them will ask you for the intro." })}
+        ${f("how_found", "How do you know the people behind it?", { area: true, req: true, ph: "e.g. she was my lab partner for two years, and I've watched her ship…", hint: "Members who want to meet them will ask you for the intro." })}
         ${f("why_now", "Why now?", { req: true, max: 600, ph: "One line on why the timing is right" })}
         ${f("disclosure", "Any connection to the company?", { area: true, max: 600, ph: "None, or e.g. I'm friends with the founder / I advise them", hint: "If you work there, advise them, or already invested, just say so." })}
       </div></div>
       ${id ? `<div class="panel"><div class="ph"><h3>Status</h3></div><div class="pb"><select name="status">${Object.entries(STATUS).map(([k, l]) => `<option value="${k}" ${d.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>`
            : `<div class="panel" id="score"><div class="ph"><h3>Your call</h3><span class="small muted">Your own, before anyone else's</span></div><div class="pb">${scorecardHtml(true)}</div></div>`}
       ${id ? "" : `<div class="panel"><div class="ph"><h3>Our standard</h3></div><div class="pb">
-        <p class="small" style="margin-top:-2px">Members look for deals they'd be proud to back. No gambling, adult content, or cheating or deceiving people.</p>
         <label class="check"><input type="checkbox" name="meets_standard" required>This company doesn't make money from gambling, adult content, or cheating or deceiving people.</label>
         <label class="check"><input type="checkbox" name="investing" required>I am investing my own money in this round, or I have already.</label>
-        <p class="small muted" style="margin:8px 0 0">Members share only deals they invest in themselves. When you share, the company, website, round, terms and smallest check are sealed with today's date, along with this statement.</p>
+        ${readMore("Members look for deals they'd be proud to back. No gambling, adult content, or cheating or deceiving people.<br><br>Members share only deals they invest in themselves. When you share, the company, website, round, terms and smallest check are sealed with today's date, along with this statement.")}
       </div></div>`}
       ${id ? `<p class="small muted" style="margin:0">The company, website, round, terms and smallest check were sealed when the deal was shared. You can fix a mistake, and every change shows on the deal with its date.</p>` : ""}
       <div class="row"><button class="btn" type="submit">${id ? "Save changes" : "Share with the hunt"}</button><a class="btn ghost" href="${id ? "#/deals/" + id : "#/deals"}">Cancel</a></div>
@@ -753,7 +755,7 @@ function wireInbound() {
 }
 async function viewInbound(_, seq) {
   if (!dealsOpen() && state.me.role !== "admin") {
-    $("#view").innerHTML = `<div class="pagehead"><div><h1>Founder applications</h1></div></div><div class="panel">${emptyState("Applications will show here", state.me.accredited === "none" ? "Founders' applications are for accredited investors." : `They open for you on ${dealsOpenOn()}, with deals.`)}</div>`;
+    $("#view").innerHTML = `<div class="pagehead"><div><h1>Applications</h1></div></div><div class="panel">${emptyState("Applications will show here", state.me.accredited === "none" ? "Founders' applications are for accredited investors." : `They open for you on ${dealsOpenOn()}, with deals.`)}</div>`;
     return;
   }
   const cal = query().get("calendar");
@@ -761,11 +763,11 @@ async function viewInbound(_, seq) {
   const { applications: apps, needs_share } = await api("/api/inbound");
   if (seq !== renderSeq) return;
   if (needs_share) {
-    $("#view").innerHTML = `<div class="pagehead"><div><h1>Founder applications</h1></div></div><div class="panel">${emptyState("Applications will show here", "They open for you once you share your first deal.", '<a class="btn sm ghost" href="#/deals/new">Share a deal</a>')}</div>`;
+    $("#view").innerHTML = `<div class="pagehead"><div><h1>Applications</h1></div></div><div class="panel">${emptyState("Applications open once you share your first deal", "", '<a class="btn sm ghost" href="#/deals/new">Share a deal</a>')}</div>`;
     return;
   }
   $("#view").innerHTML = `
-    <div class="pagehead"><div><h1>Founder applications</h1></div><div class="row">${apps.length ? demoBtn("inbound") : ""}<button class="btn ghost" type="button" id="copyapply">Copy the apply link</button></div></div>
+    <div class="pagehead"><div><h1>Applications</h1></div><div class="row">${apps.length ? demoBtn("inbound") : ""}<button class="btn ghost" type="button" id="copyapply">Copy the apply link</button></div></div>
     <p class="muted" style="max-width:640px;margin-top:-6px">Founders who applied. If one fits, take the call, then share it as your deal.</p>
     ${inboundBody(apps)}`;
   wireInbound();
@@ -927,7 +929,7 @@ function meetPanel(intros, brought, first) {
         ${w.note ? `<div class="small" style="margin-top:4px">${esc(w.note)}</div>` : ""}
         ${w.status === "waiting" ? `<div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-intro="${esc(w.member_id)}" data-answer="yes" data-name="${esc(firstName(w.name))}">Accept</button><button class="btn ghost sm" type="button" data-intro="${esc(w.member_id)}" data-answer="no">Not now</button></div>`
           : `<div class="small muted" style="margin-top:4px">${STATE[w.status] || ""}</div>`}</div>`).join("")}</div>
-        <p class="small muted" style="margin:10px 0 0">If you accept, you each get the other's email address. If you choose Not now, they hear "not now" and nobody's address is shared.</p>`
+        <p class="small muted" style="margin:10px 0 0">Accept and you each get the other's email. Not now shares nothing.</p>`
       : '<p class="small muted" style="margin:0">When members ask to meet the founders, you get an email and the request shows here. You choose whether to connect them.</p>';
   } else if (intros.mine) {
     body = `<p class="small" style="margin:0">${{
@@ -937,7 +939,7 @@ function meetPanel(intros, brought, first) {
       emailed: `You asked ${first} for an introduction. ${first} has your email address and may connect you.`,
     }[intros.my_status] || ""}</p>`;
   } else {
-    body = `<p class="small muted" style="margin-top:0">${first} knows the founders and stays the point of contact. ${first} sees your name and note, not your email address. Only if ${first} accepts do you each get the other's.</p>
+    body = `<p class="small muted" style="margin-top:0">${first} knows the founders. If ${first} accepts your ask, you each get the other's email.</p>
       <textarea id="intronote" maxlength="300" rows="2" placeholder="A line on why you'd like to meet them (optional)"></textarea>
       <button class="btn ghost block" type="button" id="askintro" style="margin-top:8px">Ask ${first} for an intro</button>`;
   }
@@ -1135,7 +1137,7 @@ function plaque(f, small) {
   const [name, amount, kind] = PLAQUE[f.outcome] || PLAQUE.unicorn;
   if (small) return `<span class="plq-s ${kind}" title="${name}: a company they shared first reached a ${amount} valuation">${name}</span>`;
   if (f.goal) return `<div class="plq ${kind} goal"><div class="plq-face"><div class="plq-kick">Stag Hunt</div><div class="plq-amt">${amount}</div><div class="plq-unit">valuation</div><div class="plq-name">${name}</div>
-    <div class="plq-date">Share a company first.<br>When it's valued at ${amount}, this is yours.</div></div><div class="plq-holo" aria-hidden="true"></div></div>`;
+    <div class="plq-date">Share a company first.<br>Yours at ${amount}.</div></div><div class="plq-holo" aria-hidden="true"></div></div>`;
   const co = f.company ? (f.id ? `<a href="#/deals/${esc(f.id)}">${esc(f.company)}</a>` : esc(f.company)) : "A company in another hunt";
   return `<div class="plq ${kind}"><div class="plq-face"><div class="plq-kick">Stag Hunt</div><div class="plq-amt">${amount}</div><div class="plq-unit">valuation</div><div class="plq-name">${name}</div>
     <div class="plq-co">${co}</div><div class="plq-date">Shared ${date(f.at)}${f.earned ? `<br>Earned ${date(f.earned)}` : ""}</div></div><div class="plq-holo" aria-hidden="true"></div></div>`;
@@ -1183,7 +1185,7 @@ function huntPanel(d, pl, myInv) {
         <div class="row" style="margin-top:12px"><button class="btn sm" type="submit">${mine ? "Save" : brought ? "Set my check" : "Pledge"}</button>${mine && !lockedMe ? '<button class="btn ghost sm" type="button" id="unpledge">Withdraw</button>' : ""}</div>
         <div class="msg err"></div></form></details>`;
   return `<div class="panel" id="hunt"><div class="ph"><h3>Pledges</h3></div><div class="pb stack">
-    ${!pl.locked.length && !pl.waiting && !closed ? `<p class="small muted" style="margin:0">${brought ? "You brought this deal, so you set your check first and the group fills the rest. Then the others say what they'd put in <i>if enough others join</i>." : "Say what you'd put in <i>if enough others join</i>. Nobody sees names or amounts until a group locks in. Once it locks, everyone in it has pledged to the others."} By default, three in is a go.</p>` : ""}
+    ${!pl.locked.length && !pl.waiting && !closed ? `<p class="small muted" style="margin:0">${brought ? "You brought this deal, so you set your check first and the group fills the rest. Then the others say what they'd put in <i>if enough others join</i>." : "Say what you'd put in <i>if enough others join</i>. Names and amounts stay hidden until the group locks in (three, by default)."}</p>${brought ? "" : readMore("Once it locks, everyone in it has pledged to the others.")}` : ""}
     ${status}${first}${waiting}${mineLine}${form}
     ${closed && !pl.locked.length && !pl.waiting ? '<div class="small muted">This deal is closed.</div>' : ""}
   </div></div>`;
@@ -1210,7 +1212,7 @@ function lookBackPanel(d, scores, o = {}) {
       <div class="row" style="margin-top:8px;gap:8px">${o.mine_pending ? '<button class="btn ghost sm" type="button" id="outcomewithdraw">Withdraw</button>' : canReport ? '<button class="btn sm" type="button" id="outcomeconfirm">Confirm</button>' : ""}</div></div>` : "";
   const pill = d.outcome ? `<span class="pill ${goodOutcome(d.outcome) ? "hit" : "pass"}">${OUTCOME[d.outcome]}</span>` : pending ? '<span class="pill prom">Needs a second member</span>' : due ? '<span class="pill prom">Due</span>' : "";
   const intro = d.outcome ? `${d.outcome_note ? `<div class="prose" style="font-size:15px;margin-bottom:10px">${esc(d.outcome_note)}</div>` : ""}${provenance}<div class="small muted" style="margin-bottom:8px">A yes counts as a good call if the company became a unicorn, broke out, or is on track, and a no counts if it struggled or shut down.</div>${calls}`
-    : pending ? "" : `<p class="small muted" style="margin:0">${due ? "It's been six months. If you know how it went, report it, and everyone's yes or no gets checked against what actually happened." : "Once anyone knows how it went, they report it here, and a second member confirms. Then every yes and no gets checked against the result."}</p>`;
+    : pending ? "" : `<p class="small muted" style="margin:0">${due ? "It's been six months. If you know how it went, report it, and everyone's yes or no gets checked against what actually happened." : "When the outcome is known, report it here. A second member confirms it, and every call is checked against it."}</p>`;
   const reportLabel = d.outcome || pending ? "Report something different" : "Report how it turned out";
   const reportBlock = form && !o.mine_pending ? `<details${!d.outcome && !pending && due ? " open" : ""}><summary class="small" style="cursor:pointer;color:var(--accent);margin-top:10px">${reportLabel}</summary>${form}</details>` : "";
   return `<div class="panel" id="lookback"><div class="ph"><h3>Look back</h3>${pill}</div><div class="pb">${intro}${pendingBox}${reportBlock}</div></div>`;
@@ -1240,13 +1242,13 @@ function recordTable(members) {
         ${rated ? `<td class="num">${ratingCell(m)}</td>` : ""}
         <td class="num">${m.invested_cents ? usd(m.invested_cents) : "–"}</td></tr>`;
     }).join("")}</tbody></table></div>
-    <div class="repkey small">
+    <details class="more"><summary class="small">Read the details</summary><div class="repkey small">
       <div><b>Deals</b> brought to the group (<span class="faint">+n</span> this month)</div>
       <div><b>Calls made</b>: share of other members' deals at their check size they've said yes or no to since joining</div>
       <div><b>Pledges kept</b>: pledges they followed through on</div>
       <div><b>Good calls</b>: a yes on a company that did well, or a no on one that didn't</div>
-      ${rated ? `<div><b>Rating</b>: a chess-style rating of calls on deals with a known outcome. Everyone starts at 1200. When two members called a deal differently, the one who was right takes points from the one who wasn't, more for beating a higher rating. Marked new under 10 calls. Only people in your hunts see it, and it never changes which deals anyone sees.</div>` : ""}
-      </div>`;
+      ${rated ? `<div><b>Rating</b>: a chess-style rating of calls on deals with a known outcome. Everyone starts at 1200. Only people in your hunts see it.</div>` : ""}
+      </div></details>`;
 }
 
 // Try a round: a practice round with made-up deals.
@@ -1302,7 +1304,7 @@ function tryRound(root) {
 function sampleStags() {
   const rows = [["Member A", 3, 4, ["unicorn", "fox"]], ["Member B", 2, 3, ["boar"]], ["Member C", 1, 2, ["hare"]]];
   return `<div class="panel slsample"><div class="ph"><h3>What the Stag List will look like</h3><span class="pill">Sample</span></div><div class="pb">
-    <p class="small muted" style="margin:0 0 10px">Made up, to show how it works. These members and results aren't real.</p>
+    <p class="small muted" style="margin:0 0 10px">Made up, to show how it works.</p>
     <div class="sllist">${rows.map(([name, good, n, ps], i) => `<div class="slrow"><div class="slrank">${i + 1}</div>${avatar(name, "sample-" + i)}<div class="grow">
       <span class="slname">${name}</span><div style="margin-top:6px">${ps.map((o) => plaque({ outcome: o }, true)).join(" ")}</div></div>
       <div class="slright"><div class="slpct">${Math.round((good / n) * 100)}%</div><div class="small faint">${good} of ${n} went well</div></div></div>`).join("")}</div>
@@ -1346,10 +1348,10 @@ async function viewStags(_, seq) {
         a.award === "Hunt of the Season" ? huntLabel(a.hunt)
         : a.award === "Caller of the Season" ? `${a.member && a.member.name ? `<a href="#/members/${esc(a.member.id)}">${esc(a.member.name)}</a>` : '<span class="muted">A member outside your hunts</span>'} <span class="faint small">+${a.gain} rating</span>`
         : `${a.member && a.member.name ? `<a href="#/members/${esc(a.member.id)}">${esc(a.member.name)}</a>` : '<span class="muted">A member</span>'}${a.hunt ? ` of ${huntLabel(a.hunt)}` : ""}, first to call ${a.deal && a.deal.company ? `<a href="#/deals/${esc(a.deal.id)}">${esc(a.deal.company)}</a>` : "a stag"}`}</div></div></div>`).join("")}</div>`; }).join("")
-    : '<div class="faint">Awards are given each season once outcomes are known: Hunt of the Season, Caller of the Season, and Stag of the Season for every member who shared a future unicorn first.</div>'}</div>`;
+    : '<div class="faint">Each season: Hunt of the Season, Caller of the Season, and Stag of the Season for sharing a future unicorn first.</div>'}</div>`;
   let hr = 0;
   const leagueHtml = `<div class="slsub" style="margin-top:22px">Hunt league</div>
-    <div class="small faint" style="margin-bottom:6px">Hunts play like chess teams. Each season, every deal one hunt shared is set against every deal the other shared, and the better outcome wins the board. Tap a hunt to see its matches.</div>
+    <div class="small faint" style="margin-bottom:6px">Hunts play like chess teams: each deal faces the other hunt's deals, and the better outcome wins. ${tapWord()} a hunt to see its matches.</div>
     <div class="sllist">${LG.hunts.length ? LG.hunts.map((h) => {
       const ms = LG.matches.filter((m) => m.a.id === h.id || m.b.id === h.id);
       return `<details class="lgrow"><summary class="slrow"><div class="slrank">${h.ranked ? ++hr : "–"}</div><div class="grow"><span class="slname">${huntLabel(h)}</span>
@@ -1419,7 +1421,7 @@ async function viewStags(_, seq) {
     @media(max-width:640px){.sltop{flex-direction:column;text-align:center}.sltop .slstats{justify-content:center}.slrank{width:30px;font-size:26px}.slrow .avatar{display:none}.slright{min-width:0;max-width:38%}.slname.big{font-size:28px}}
     @media(max-width:640px){.gtable th:not(:first-child),.gtable td:not(:first-child){display:table-cell}.gtable{font-size:14px}.gtable th,.gtable td{padding:8px 6px}.gtable .avatar{display:none}}</style>
     <div class="slmast"><div class="slkick">Hunting Season ${g.season}</div><h1>The Stag List</h1>
-      <div class="sldek">The members who found great companies first. Every deal is sealed with the date it was shared, so nobody can claim a call after the fact.</div>
+      <div class="sldek">The members who found great companies first. Every deal is sealed with the date it was shared.</div>
       <div class="slmeta">${ranked.length} ranked · ${unranked.length} on the way · ranked by the share of their deals that went well</div><div class="slwatch">${demoBtn("stags")}${clipBtn("stag-list", "How plaques are earned", 24)}</div></div>
     <details class="slhow" id="slhow"><summary>How the game works: try a round</summary>
       <div id="tryit"></div></details>
@@ -1428,7 +1430,7 @@ async function viewStags(_, seq) {
       <div class="slline">${best(top) ? `First to call ${best(top)}` : ""}</div>
       <div class="slstats"><span><b>${pct(top.shared_good, top.shared)}</b> went well</span><span><b>${top.shared}</b> shared</span><span><b>${top.stags || 0}</b> ${top.stags === 1 ? "plaque" : "plaques"}</span>${top.rating != null ? `<span>rating <b>${top.rating}</b></span>` : ""}</div>
       ${feats(top) ? `<div style="margin-top:10px">${feats(top)}</div>` : ""}</div></div>` : ""}
-    ${anyOutcome ? "" : `<div class="notice" style="margin-bottom:16px">No outcomes are known yet. The list fills in as companies raise again, sell or shut down, which can take years.</div>${sampleStags()}`}
+    ${anyOutcome ? "" : `<div class="notice" style="margin-bottom:16px">No outcomes yet. It fills in as companies raise again, sell or shut down.</div>${sampleStags()}`}
     <div class="sllist">${ranked.slice(top ? 1 : 0).map((x, i) => entry(x, i + (top ? 2 : 1))).join("")}</div>
     ${unranked.length ? `<div class="slsub">Not enough results yet</div><div class="sllist quiet">${unranked.map((x) => entry(x, null)).join("")}</div>` : ""}
     ${awardsHtml}
@@ -1437,7 +1439,7 @@ async function viewStags(_, seq) {
       return `<div class="panel" style="margin-bottom:16px"><div class="ph"><h3>Hunting Season ${g.season}: together</h3></div><div class="pb">
       <div style="font-size:1.15em"><b>${T.shared}</b> ${T.shared === 1 ? "deal" : "deals"} shared together this season${done ? ". Goal reached; every deal past it is a bonus." : `, of a goal of <b>${T.goal}</b>.`}</div>
       <div style="height:10px;border-radius:5px;background:var(--line,#e5e0d5);margin-top:8px;overflow:hidden"><div style="height:100%;width:${Math.min(100, Math.round((T.shared / T.goal) * 100))}%;background:var(--gold,#c9a877)"></div></div>
-      <div class="small faint" style="margin-top:6px">The goal is one deal a month each, for the ${T.members} ${T.members === 1 ? "member" : "members"} of your hunts. Every deal anyone shares moves it.</div></div></div>`; })()}
+      <div class="small faint" style="margin-top:6px">One deal a month each, for the ${T.members} ${T.members === 1 ? "member" : "members"} of your hunts.</div></div></div>`; })()}
     <div class="panel" style="margin-bottom:16px"><div class="ph"><h3>You</h3></div><div class="pb">
       <div>${me.ranked ? `Ranked: <b>${pct(me.shared_good, me.shared)}</b> of the ${me.shared} deals you shared went well.` : `You've shared ${me.shared} deal${me.shared === 1 ? "" : "s"} with a known outcome.`}
         ${me.rating != null ? ` Call rating <b>${me.rating}</b>${me.title ? `, <b>${esc(me.title)}</b>` : ""}.` : ""}</div>
@@ -1452,12 +1454,12 @@ async function viewStags(_, seq) {
       ${g.seasonList.length ? `<div class="tablewrap"><table class="mtable gtable"><thead><tr><th class="num">#</th><th>Member</th><th class="num" title="Change in call rating from outcomes known this season">Points</th><th class="num" title="Calls with an outcome known this season">Calls</th></tr></thead><tbody>
         ${g.seasonList.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${who(x)}</td><td class="num">${x.season > 0 ? "+" : ""}${x.season}</td><td class="num">${x.season_n}</td></tr>`).join("")}</tbody></table></div>`
         : '<div class="faint">No outcomes known this season yet.</div>'}
-      <div class="small faint" style="margin-top:6px">Each year is one season. It starts fresh on January 1; the all-time list above keeps everything.</div></div></div>
+      <div class="small faint" style="margin-top:6px">Each season starts fresh on January 1.</div></div></div>
     <div class="panel" style="margin-bottom:16px"><div class="ph"><h3>Head to head</h3></div><div class="pb">
       ${g.h2h.length ? `<div class="tablewrap"><table class="mtable gtable"><thead><tr><th>Against</th><th class="num">You won</th><th class="num">They won</th></tr></thead><tbody>
         ${g.h2h.map((r) => `<tr><td>${who({ id: r.member, name: r.name })}</td><td class="num">${r.won}</td><td class="num">${r.lost}</td></tr>`).join("")}</tbody></table></div>`
         : '<div class="faint">When you and another member call a deal differently, and the outcome is known, it shows here.</div>'}</div></div>
-    <div class="repkey small">
+    <details class="more"><summary class="small">Read the details</summary><div class="repkey small">
       <div><b>Ranked</b> once ${N} of the deals someone shared have a known outcome. Until then it shows their count, not a rank, so luck isn't mistaken for skill.</div>
       <div><b>Went well</b>: reached $1 billion or more, broke out, or is on track. Ranking is by this share, not by how many deals someone shares.</div>
       <div><b>Plaques</b>: when a company you shared first reaches a valuation at a priced round or a sale after you shared it, you earn a plaque. It goes by valuation, not revenue: $10 million, a Hare; $50 million, a Fox; $100 million, a Boar; $1 billion, a Unicorn; $10 billion, a Black Swan; $100 billion, a White Stag. Each is reported with a public source by a member who didn't share it, and is given once and kept for good.</div>
@@ -1466,7 +1468,7 @@ async function viewStags(_, seq) {
       <div><b>Hunt rating</b>: a chess-style rating for each hunt, moved once a season by its matches against other hunts. Everyone starts at 1200.</div>
       <div><b>Awards</b>: given when a season ends on December 31. Until then they show who leads. Honors only.</div>
       <div>Members appear here only to you and people in your hunts; hunt names show to every member. It never changes which deals anyone sees. No prizes and no money.</div>
-    </div>`;
+    </div></details>`;
   tryRound($("#tryit")); holoTilt($("#view"));
   wireDemo();
   live(() => router(), (ev) => ev.what === "members" || ev.what === "deal");
@@ -1646,21 +1648,21 @@ async function viewHistory(_, seq) {
     ["Where your judgment is best", sectors.length, sectorPanel, "Opens after your first call."],
   ];
   const ready = panels.filter(([, n]) => n), waiting = panels.filter(([, n]) => !n);
-  const waitingPanel = waiting.length ? `<div class="panel"><div class="ph"><h3>${ready.length ? "Still to come" : "What your record will show"}</h3></div><div class="pb"><ol class="hsoon">${waiting.map(([t, , , why]) =>
-    `<li><b>${t}</b><span class="small muted">${why}</span></li>`).join("")}</ol></div></div>` : "";
+  const waitingPanel = waiting.length ? `<div class="panel"><div class="ph"><h3>${ready.length ? "Still to come" : "What your record will show"}</h3></div><div class="pb"><p class="small muted" style="margin-top:0">Each opens as your calls and outcomes come in.</p><ol class="hsoon">${waiting.map(([t]) =>
+    `<li><b>${t}</b></li>`).join("")}</ol></div></div>` : "";
   const welcome = `<div class="panel hstart"><div class="pb">
       <h2>Your record builds itself</h2>
-      <p>Every deal you bring, call you make and check you write lands here.</p>
+      <p>It fills in as you share deals and make calls.</p>
       <ol class="hsteps">
         <li><b>Bring a deal</b><span>A deal you can vouch for.</span></li>
-        <li><b>Make your call</b><span>Yes or no on other members' deals, with one line on why.</span></li>
+        <li><b>Make your call</b><span>Yes or no, with one line on why.</span></li>
         <li><b>Look back</b><span>When an outcome is known, your record shows if you were right.</span></li>
       </ol>
       <div class="row"><a class="btn" href="#/deals/new">Share a deal</a><a class="btn ghost" href="#/deals">See deals</a></div>
     </div></div>`;
 
   $("#view").innerHTML = `
-    <div class="pagehead"><div><h1>Your record</h1><div class="muted">${deals.length ? `Every deal you brought, called and backed since ${date(joined)}.` : "Everything you bring, call and back, in one place."} Only you see this.</div></div>
+    <div class="pagehead"><div><h1>Your record</h1><div class="muted">${deals.length ? `Every deal you brought, called and backed since ${date(joined)}.` : "Your deals, calls and checks."} Only you see this.</div></div>
       <div class="row">${demoBtn("history")}${deals.length ? '<a class="btn ghost sm" href="/api/me/history.csv" download>Download for Excel</a><a class="btn ghost sm" href="/api/me/history" target="_blank" rel="noopener" title="The same data as JSON, for your own tools">JSON</a>' : ""}</div></div>
     ${deals.length ? `<div class="pstats hstats">
       ${stat("Deals brought", brought.length)}
@@ -1727,10 +1729,10 @@ async function apiKeyPanel(fresh) {
   const { key } = fresh ? { key: null } : await api("/api/me/api-key");
   const base = location.origin + "/api/me/history";
   const k = fresh || "YOUR_KEY";
-  box.innerHTML = `<div class="ph"><h3>Connect your own tools</h3><span class="small muted">Read-only. It can read this page and the deals you can see, nothing else.</span></div><div class="pb stack">
+  box.innerHTML = `<div class="ph"><h3>Connect your own tools</h3><span class="small muted">Read-only.</span></div><div class="pb stack">
     ${fresh ? `<div class="notice"><b>Your new key.</b> Copy it now. It won't be shown again.${codeBox("<b>Personal key</b>", fresh)}</div>`
       : key ? `<div class="small muted">Key ending in <b>${esc(key.last4)}</b>, made ${date(key.created_at)}. ${key.last_used_at ? `Last used ${ago(key.last_used_at)}.` : "Not used yet."}</div>`
-      : '<div class="small muted">Make a key to pull your record into a spreadsheet that updates itself.</div>'}
+      : '<div class="small muted">Pull your record into a spreadsheet that updates itself.</div>'}
     ${fresh || key ? `${fresh ? "" : '<div class="small muted">Swap <span class="ck slot">YOUR_KEY</span> below for your key.</div>'}
       ${codeBox("<b>Google Sheets</b> · paste into a cell", `=IMPORTDATA("${base}.csv?key=${k}")`)}
       ${codeBox("<b>Excel</b> · Data, then From Web, and paste", `${base}.csv?key=${k}`, '<div class="small faint">Google Sheets refreshes about once an hour. In Excel, press Refresh to pull the latest.</div>')}
@@ -1758,7 +1760,7 @@ async function viewHunts(_, seq) {
   const people = (n) => `${n} member${n === 1 ? "" : "s"}`;
   let n = 0; const step = (t, d) => `<li><span class="mk num">${++n}</span><span class="grow"><b>${t}</b><span>${d}</span></span></li>`;
   $("#view").innerHTML = `
-    <div class="pagehead"><div><h1>Hunts</h1><div class="small muted">A hunt is a small group you choose. A deal you share goes only to the hunt you pick.</div></div>${demoBtn("hunts")}</div>
+    <div class="pagehead"><div><h1>Hunts</h1><div class="small muted">A small group you choose. Your deals go only to the hunt you pick.</div></div>${demoBtn("hunts")}</div>
     <div class="two">
       <div class="stack-lg">
         ${invites.length ? `<div class="panel"><div class="ph"><h3>Invites</h3></div><div class="list">${invites.map((i) => `
@@ -1774,16 +1776,16 @@ async function viewHunts(_, seq) {
         <div class="panel" id="startpanel"><div class="ph"><h3>Start a hunt</h3></div><div class="pb">
           <form id="huntform"><label>Name</label><input name="name" required maxlength="60" placeholder="The Tuesday table">
             <button class="btn block" type="submit">Start the hunt</button><div class="msg err"></div></form>
-          <p class="small muted" style="margin-top:12px">You lead it. You can be in as many hunts as you like.</p></div></div>
-        <div class="panel" id="guidepanel"><div class="ph"><h3>How to start your own hunt</h3></div>
+          <p class="small muted" style="margin-top:12px">You lead it.</p></div></div>
+        <div class="panel" id="guidepanel"><div class="pb"><details class="more"><summary>How to start a hunt</summary>
           <ol class="steps">
-            ${step("Pick your people", "The investors you already trade deals with and trust. A hunt works best small.")}
-            ${step("Name it", "Type a name above and start it. As the lead, you can rename it any time.")}
-            ${step("Invite them by email", "Open the hunt and add their emails. Joining is their choice. Someone not on Stag Hunt yet finds the invite waiting when they sign up. Anyone in the hunt can invite.")}
-            ${step("Share a deal", "On Share a deal, pick this hunt under Which hunt sees it? Only its members see the deal and get the email about it.")}
-            ${step("Make your calls", "Each member says yes or no on their own. You see the others' calls only after you make yours.")}
+            ${step("Pick your people", "Investors you already trust. Small works best.")}
+            ${step("Name it", "Type it above. You can rename it any time.")}
+            ${step("Invite them by email", "Open the hunt and add their emails. Anyone in the hunt can invite.")}
+            ${step("Share a deal", "Pick this hunt when you share. Only its members see it.")}
+            ${step("Make your calls", "Each member says yes or no alone, then sees the others.")}
           </ol>
-          <p class="small faint" style="margin:0;padding:4px 18px 16px">Anyone can leave a hunt at any time. Their record and the deals they brought stay theirs.</p></div>
+          </details><p class="small faint" style="margin:10px 0 0">Anyone can leave at any time and keeps their record.</p></div></div>
       </div>
     </div>`;
   const hf = $("#huntform");
@@ -1824,14 +1826,14 @@ async function viewData(_, seq) {
       </div></div>`
     : `<div class="panel datastatus"><div class="ph"><h3>Not open yet</h3><span class="pill prom">Preview</span></div><div class="pb">
         ${progress}
-        <p>Pay your first month today to keep today's price: $250 a month for an individual investor. Monthly billing starts when Data opens. Until then you can get a full refund any time.</p>
+        <p>Keep today's price, $250 a month, by paying your first month now. Full refund any time until Data opens.</p>${readMore("Monthly billing starts when Data opens.")}
         <div class="row" style="margin-top:14px"><a class="btn" href="/pricing/#data">See the plans and keep today's price</a><a class="btn ghost" href="/terms/#data" target="_blank">Billing terms</a></div>
       </div></div>`;
   const sample = `<div class="panel datasample"><div class="ph"><h3>What Data will look like</h3><span class="pill">Simulated</span></div><div class="pb">
-      <p class="datawarn"><b>Every number below is simulated.</b> No real deal, member or company is in it. Not investment advice.</p>
+      <p class="datawarn"><b>Every number below is simulated.</b> Not investment advice.</p>${readMore("No real deal, member or company is in it.")}
       <div id="dash" class="hd"></div></div></div>`;
   $("#view").innerHTML = `
-    <div class="pagehead"><div><h1>Data</h1><div class="small muted">Where investors are putting their own money, across all of Stag Hunt. Counts only: no names, companies or dollar amounts.</div></div></div>
+    <div class="pagehead"><div><h1>Data</h1><div class="small muted">Where investors put their own money, across Stag Hunt. Counts only: no names, companies or amounts.</div></div></div>
     ${status}
     ${lock ? `<div class="row" style="margin:14px 0 18px"><button type="button" class="btn ghost sm" id="showsample">See the simulated preview</button></div><div id="samplebox" hidden>${sample}</div>` : sample}`;
   const mount = () => {
@@ -1888,7 +1890,7 @@ async function viewHunt(id, seq) {
       <div class="panel"><div class="ph"><h3>Invite someone</h3></div><div class="pb">
         <form id="invform"><label>Their email</label><input name="email" type="email" required placeholder="name@example.com">
           <button class="btn block" type="submit">Invite</button><div class="msg err"></div></form>
-        <p class="small" style="margin-top:12px">Joining is their choice. Anyone in the hunt can invite.</p>
+        <p class="small" style="margin-top:12px">Anyone in the hunt can invite.</p>
         ${invites.length ? `<div class="who" style="margin-top:12px">${invites.map((i) => `<div class="w row between"><span>${esc(i.name || i.email)}${i.name ? "" : ' <i class="faint">not on Stag Hunt yet</i>'}</span>
           <span class="row">${i.name ? "" : `<button class="link small" data-resend="${esc(i.email)}">Send again</button>`}<button class="link small" data-uninvite="${esc(i.email)}">Remove</button></span></div>`).join("")}</div>` : ""}</div></div>
     </div>`;
@@ -2181,7 +2183,7 @@ async function firmPanel() {
   const { firm, sample } = await api("/api/me/firm");
   if (!box.isConnected) return;   // the page changed while it loaded
   box.innerHTML = `<div class="ph"><h3>Firm link</h3><span class="small muted">For investment firms · <a href="/pricing/">Plans</a></span></div><div class="pb stack">
-    <div class="small muted">Founders apply through your own link. Those who tick the box to send it to you go straight into your CRM through a webhook, and to your inbox. Nothing else is sent: no member deals, and nothing the founder didn't type.</div>
+    <div class="small muted">Founders apply through your own link. Those who tick the box go to your inbox and your CRM. Nothing else is sent.</div>${readMore("No member deals, and nothing the founder didn't type.")}
     ${firm ? codeBox(`<b>Your firm link</b> · <span class="cstat ${firm.approved ? "on" : ""}">${firm.approved ? "Live" : "Waiting for approval"}</span>`, firm.link,
       `<div class="small muted">${firm.approved ? "" : "We check you work at the firm, so nobody can pose as one. Usually within a day."}${firm.last_sent_at ? ` Last sent ${ago(firm.last_sent_at)}.` : ""}</div>
       ${firm.limit > 0 ? `<div class="small${firm.used >= firm.limit ? "" : " muted"}"><b>${firm.used} of ${firm.limit}</b> applications this month${firm.limit === 25 ? " on the free plan" : ""}. ${firm.used >= firm.limit ? `Full until ${esc(firm.reopens)}: founders are asked to apply to all members instead. <a href="/pricing/#setup">Move to Growth</a> for more.` : "The count starts over on the 1st."}</div>` : ""}`) : ""}
@@ -2189,9 +2191,9 @@ async function firmPanel() {
     <form id="firmform" class="pgrid">
       <div><label for="fl-name">Firm name</label><input id="fl-name" name="name" maxlength="80" required value="${esc(firm ? firm.name : "")}" placeholder="Acme Ventures"></div>
       <div><label for="fl-slug">Link</label><input id="fl-slug" name="slug" maxlength="40" value="${esc(firm ? firm.slug : "")}" placeholder="acme-ventures"><div class="hint">staghunts.com/f/<span id="fl-show">${esc(firm ? firm.slug : "your-firm")}</span></div></div>
-      <div class="span2"><label>What you invest in</label><div class="row" style="flex-wrap:wrap;gap:6px 16px">${[["startup", "Startups"], ["Private equity", "Private equity"], ["Real estate", "Real estate"], ["Private credit", "Private credit"], ["Other", "Funds and other"]].map(([v, l]) => `<label class="check"><input type="checkbox" name="fl-kind" value="${v}" ${firm && firm.deal_types && firm.deal_types.includes(v) ? "checked" : ""}>${l}</label>`).join("")}</div><div class="hint">The AI interviewer on your link asks only about these. Tick one and it skips "what are you raising for?". None ticked means any private raise.</div></div>
+      <div class="span2"><label>What you invest in</label><div class="row" style="flex-wrap:wrap;gap:6px 16px">${[["startup", "Startups"], ["Private equity", "Private equity"], ["Real estate", "Real estate"], ["Private credit", "Private credit"], ["Other", "Funds and other"]].map(([v, l]) => `<label class="check"><input type="checkbox" name="fl-kind" value="${v}" ${firm && firm.deal_types && firm.deal_types.includes(v) ? "checked" : ""}>${l}</label>`).join("")}</div><div class="hint">The AI interviewer asks only about these. None ticked means any private raise.</div></div>
       <div class="span2"><label for="fl-hook">Webhook address <span class="faint">(optional)</span></label><input id="fl-hook" name="webhook_url" maxlength="500" inputmode="url" placeholder="${firm && firm.webhook_host ? "Paste a new address to replace the saved one" : "https://hooks.zapier.com/hooks/catch/…"}">
-        <div class="hint">In Zapier or Make, start with "Catch hook" (Webhooks), paste its address here, then add a step that creates a contact or deal in your CRM: Affinity, HubSpot, Salesforce, Attio, or a Google Sheet. Save, then press Send a test: we send the example below, marked <code>"test": true</code>.</div>
+        <div class="hint">Sends each application to your CRM.</div>${readMore('In Zapier or Make, start with "Catch hook" (Webhooks), paste its address here, then add a step that creates a contact or deal in your CRM: Affinity, HubSpot, Salesforce, Attio, or a Google Sheet. Save, then press Send a test: we send the example below, marked <code>"test": true</code>.')}
         ${sample ? `<details class="hookdemo" style="margin-top:10px"><summary class="small">See what we send</summary><div class="small muted" style="margin:8px 0 6px">One POST per founder, as JSON. Empty answers come as <code>null</code>. This is a made-up founder.</div><pre style="max-height:320px;overflow:auto;font-size:12px;line-height:1.45;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);white-space:pre-wrap;word-break:break-word">${esc(JSON.stringify(sample, null, 2))}</pre><button class="link small" type="button" id="fl-copy">Copy example</button></details>` : ""}</div>
       <div class="row span2"><button class="btn sm" type="submit">${firm ? "Save" : "Make my link"}</button>${firm && firm.webhook_host ? '<button class="link small" type="button" id="fl-test">Send a test</button><button class="link small faint" type="button" id="fl-unhook">Remove webhook</button>' : ""}${firm ? '<button class="link small faint" type="button" id="fl-del">Turn off link</button>' : ""}</div>
     </form>
@@ -2383,13 +2385,13 @@ async function viewHelp() {
   const groups = [["Getting in", [0, 1, 2]], ["Deals", [3, 4, 5, 6, 7]], ["Your record", [8, 9, 10]], ["Your account", [11, 12, 13]]];
   const row = (i) => { const h = HELP[i]; return `<details class="helpq" data-i="${i}"><summary><span>${esc(h.q)}</span><i aria-hidden="true"></i></summary><div class="helpa">${clipVideo(h.v, `Video answer: ${h.q}`)}<p>${esc(h.a)}</p>${h.go ? `<button class="btn sm ghost" type="button" data-showme="${i}">${esc(h.btn)} →</button>` : ""}</div></details>`; };
   $("#view").innerHTML = `<div class="helpwrap">
-    <div class="helphead"><h1>Need help?</h1><p class="muted">Each answer is a short video, written out below it. Show me takes you to the spot.</p>
+    <div class="helphead"><h1>Need help?</h1><p class="muted">Each answer is a short video, written out below it.</p>
       <div class="helpsearch"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="helpq" placeholder="Search help, like invest" aria-label="Search help" autocomplete="off"></div></div>
     ${groups.map(([t, ids]) => `<section class="helpgroup"><div class="helplabel">${t}</div><div class="panel helplist">${ids.map(row).join("")}</div></section>`).join("")}
     <p class="small muted helpnone" hidden>Nothing matches. Try another word, or <a href="/contact/">contact support</a>.</p>
     <div class="helpmore">
       <a class="panel" href="/learn/how-it-works/walkthrough-investors.mp4?v=dec19" target="_blank" rel="noopener"><b>Prefer to watch?</b><span>A short walkthrough of the whole app.</span></a>
-      <a class="panel" href="/contact/" data-gethelp><b>Still stuck?</b><span>Tap Get help to send us a note. It reaches us right away.</span></a>
+      <a class="panel" href="/contact/" data-gethelp><b>Still stuck?</b><span>Send us a note. It reaches us right away.</span></a>
     </div></div>`;
   // On phones the floating Get help button is hidden in the app (it covered rows); this card opens it.
   $("[data-gethelp]")?.addEventListener("click", (e) => { const t = document.getElementById("rp-toggle"); if (t) { e.preventDefault(); e.stopPropagation(); t.click(); } });
@@ -2541,13 +2543,13 @@ const emptyState = (title, line = "", action = "") => `<div class="empty"><div c
 const dealsOpenOn = () => state.me.deals_open_at ? new Date(state.me.deals_open_at * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric" }) : "";
 // A made-up deal, clearly labeled, so a new member sees what a deal looks like before any are shared.
 const sampleDeal = () => `<div class="sampledeal" aria-label="Example deal, not a real company">
-  <div class="sd-top"><span class="pill">Example</span><span class="small muted">What a deal looks like. Not a real company.</span></div>
+  <div class="sd-top"><span class="pill">Example</span><span class="small muted">Not a real company.</span></div>
   <div class="sd-co">Northpaw</div>
   <div class="sd-one">Vet visits by video for farms</div>
   <dl class="sd-facts"><div><dt>Round</dt><dd>SAFE, $8M cap, raising $1.5M</dd></div><div><dt>How the member knows the founders</dt><dd>Worked with the CEO for six years before she started it</dd></div><div><dt>The member's own money</dt><dd>Investing $25,000</dd></div></dl>
   <div class="sd-call"><span>Would you invest?</span><span class="sd-btn">Yes</span><span class="sd-btn">No</span></div>
 </div>`;
-const noDealsYet = (observer) => sampleDeal() + (dealsOpen() ? emptyState("No deals yet", "When a member meets a founder worth backing, it shows up here.", observer ? "" : '<a class="btn sm" href="#/deals/new">Share the first one</a>')
+const noDealsYet = (observer) => sampleDeal() + (dealsOpen() ? emptyState("No deals yet", "Deals your hunts share show up here.", observer ? "" : '<a class="btn sm" href="#/deals/new">Share the first one</a>')
   : emptyState("Deals will show here", state.me.accredited === "none" ? "Deals are for accredited investors. You can still bring deals and start hunts." : `They open for you on ${dealsOpenOn()}. Until then, bring a deal or start a hunt. <a href="/#deal" target="_blank" rel="noopener">While you wait, try a sample call</a> on a made-up deal.`));
 const dealsOpen = () => state.me.deals_open_at !== null && state.me.deals_open_at * 1000 <= Date.now();
 function dealGate() {
@@ -2555,7 +2557,7 @@ function dealGate() {
   const me = state.me, again = '<button class="link" type="button" data-statement>Update your statement</button>';
   const when = me.deals_open_at && new Date(me.deals_open_at * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric" });
   const msg = me.accredited == null ? `<b>Fill in your investor statement to see deals.</b> It takes a minute. <button class="link" type="button" data-statement>Start</button>`
-    : me.accredited === "none" ? `<b>Deals are only for accredited investors.</b> You can still bring deals, start hunts and build your profile. If that changes, ${again}.`
+    : me.accredited === "none" ? `<b>Deals are only for accredited investors.</b> You can still bring deals and start hunts. ${again} if that changes.`
     : `<b>Deals open for you on ${when}.</b> You can bring deals and start hunts now, or <a href="/#deal" target="_blank" rel="noopener">try a sample call</a>.`;
   return `<div class="notice nudge">${msg}</div>`;
 }
