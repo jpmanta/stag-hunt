@@ -195,6 +195,9 @@ async function route(request, env, ctx, url) {
   if (m === "POST" && p === "/api/auth/logout") return logout(request, env);
   if (m === "POST" && p === "/api/contact") return contactUs(request, env);
   if (m === "POST" && p === "/api/report") return reportProblem(request, env);
+  if (m === "GET" && p === "/api/help-call") return json({ available: await helpCallAvailable(env, await currentUser(request, env)) });
+  if (m === "POST" && p === "/api/help-call") return startHelpCall(request, env, ctx);
+  if (m === "POST" && (mt = p.match(/^\/api\/help-call\/([0-9a-f-]{36})\/finish$/))) return finishHelpCall(request, env, mt[1]);
   if (m === "GET" && p === "/api/data-progress") return dataProgress(env);
   if (m === "POST" && p === "/api/data-interest") return dataInterest(request, env);
   if (m === "POST" && p === "/api/data-checkout") return dataCheckout(request, env, url);
@@ -1325,15 +1328,20 @@ async function reportProblem(request, env) {
   if (!(await allow(env, `report:${ip}`, 10, 3600))) return json({ error: "rate_limited", message: "Too many reports. Please try again later." }, 429);
   const msg = clean(b.message, 3000);
   if (!msg || msg.length < 5) bad("Write a little more so we can help.");
-  const kind = { broken: "Something's broken", change: "Change request", help: "Needs help" }[b.kind] || "Something's broken";
+  let kind = { broken: "Something's broken", change: "Change request", help: "Needs help" }[b.kind] || "Something's broken";
   const me = await currentUser(request, env);
   const email = me ? me.email : normalizeEmail(b.email);
   const who = me ? (me.name || me.email) : (email || "Someone not signed in");
   const page = clean(b.page, 500) || "unknown", screen = clean(b.screen, 20) || "", ua = clean(request.headers.get("user-agent"), 300) || "";
   const errors = Array.isArray(b.errors) ? b.errors.slice(0, 5).map((e) => clean(e, 200)).filter(Boolean) : [];
-  const facts = [`Page: ${page}`, `From: ${who}${email && me ? ` <${email}>` : ""}${me ? " (signed in)" : ""}`, `Browser: ${ua}`, screen && `Screen: ${screen}`,
+  let facts = [`Page: ${page}`, `From: ${who}${email && me ? ` <${email}>` : ""}${me ? " (signed in)" : ""}`, `Browser: ${ua}`, screen && `Screen: ${screen}`,
     errors.length && `Page errors:\n  ${errors.join("\n  ")}`].filter(Boolean).join("\n");
   const path = page.replace(/^https?:\/\/[^/]+/, "") || "/";
+  const spoken = me && /^[0-9a-f-]{36}$/.test(String(b.help_call || "")) ? await helpCallTranscript(env, me, b.help_call) : null;
+  if (spoken) {
+    kind = "Spoken help";
+    facts += `\nCall: ${Math.round(spoken.secs / 6) / 10} min, $${spoken.cost.toFixed(2)}${spoken.credits != null ? `, ${spoken.credits} credits` : ""}\n\nTranscript:\n${spoken.transcript}`;
+  }
   // Phone ping (free): set the secret REPORT_NTFY_TOPIC and subscribe to that topic in the ntfy app. Off when unset.
   if (env.REPORT_NTFY_TOPIC) {
     try {
@@ -1342,13 +1350,115 @@ async function reportProblem(request, env) {
         body: `${who} on ${path}\n\n${msg.slice(0, 1000)}` });
     } catch {}
   }
-  await emailAdmins(env, `Stag Hunt ${kind.toLowerCase()}: ${path}`,
+  const count = spoken ? (msg.match(/^\d+\. /gm) || []).length : 0;
+  await emailAdmins(env, `Stag Hunt ${kind.toLowerCase()}: ${path}${count ? ` (${count} request${count === 1 ? "" : "s"})` : ""}`,
     `${msg}\n\n${facts}${email ? `\n\nReply to them at ${email}.` : "\n\nNo reply address given."}`,
     mailKicker(escHtml(kind)) + mailTitle(escHtml(who)) + mailNote(escHtml(page)) +
     `<tr><td align="center" style="padding:0 0 16px;font:16px/1.65 Georgia,serif;color:#33382F;white-space:pre-wrap">${escHtml(msg)}</td></tr>` +
     `<tr><td style="padding:0 0 16px;font:13px/1.5 Menlo,monospace;color:#6B6F7B;white-space:pre-wrap">${escHtml(facts)}</td></tr>` +
     (email ? mailBtn(`mailto:${encodeURIComponent(email)}`, "Reply") : ""));
   return json({ ok: true });
+}
+
+// Get help by voice: a signed-in member talks to the help agent (scripts/help-agent.mjs) instead of typing,
+// then checks a list of requests drafted from the call and sends it like any report. The agent saves no audio,
+// ElevenLabs deletes the transcript after 7 days, and the site keeps only each call's length, cost and hashed IP.
+// Spending is capped by HELP_BUDGET_USD a month, apart from the interview budget; past it, only typing is offered.
+const HELP_USD_PER_MIN = 0.21;     // measured on the /apply interviews (Dec 2026); used only if ElevenLabs doesn't report the cost
+const HELP_HOLD_USD = 1.25;        // the most one call can cost: 5 minutes and 15 seconds at that rate, rounded up
+const HELP_KINDS = { change: "Change", broken: "Broken", help: "Help" };
+async function helpCallAvailable(env, me) {
+  if (!me || !env.ELEVENLABS_API_KEY || !env.HELP_AGENT_ID) return false;
+  const d = new Date(), monthStart = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) / 1000;
+  const spent = (await env.DB.prepare(`SELECT COALESCE(SUM(CASE WHEN duration_secs IS NULL AND created_at < ?2 THEN 0.25 ELSE cost_usd END), 0) AS s
+    FROM help_calls WHERE created_at >= ?1`).bind(monthStart, now() - 900).first()).s;
+  return spent + HELP_HOLD_USD <= Number(env.HELP_BUDGET_USD || 0);
+}
+async function startHelpCall(request, env, ctx) {
+  const me = await currentUser(request, env);
+  if (!me) return json({ error: "signed_out", message: "Sign in to talk it through, or type it below." }, 401);
+  const b = await readJson(request);
+  if (!(await helpCallAvailable(env, me))) {
+    if (env.ELEVENLABS_API_KEY && env.HELP_AGENT_ID) ctx.waitUntil(helpCallAlert(env));
+    return json({ error: "unavailable", message: "Talking isn't available right now. Typing works the same." }, 503);
+  }
+  const ip = clientIp(request);
+  if (!(await allow(env, `helpcall:${me.id}`, 3, 86400)) || !(await allow(env, `helpcall-ip:${ip}`, 2, 3600)))
+    return json({ error: "rate_limited", message: "That's a lot of calls for now. Type it below, or try again later." }, 429);
+  const agent = encodeURIComponent(env.HELP_AGENT_ID);
+  const [r, t] = await Promise.all([elFetch(env, `/conversation/get-signed-url?agent_id=${agent}`), elFetch(env, `/conversation/token?agent_id=${agent}`)]);
+  const { signed_url } = r.ok ? await r.json() : {};
+  const { token } = t.ok ? await t.json().catch(() => ({})) : {};
+  if (!signed_url) return json({ error: "unavailable", message: "Talking isn't available right now. Typing works the same." }, 503);
+  const id = crypto.randomUUID();
+  await env.DB.prepare("INSERT INTO help_calls (id, user_id, ip_hash, cost_usd, created_at) VALUES (?, ?, ?, ?, ?)")
+    .bind(id, me.id, await sha256("hc:" + ip), HELP_HOLD_USD, now()).run();
+  const page = (clean(b.page, 300) || "").replace(/^https?:\/\/[^/]+/, "") || "unknown";
+  return json({ id, signed_url, token: token || null, vars: { page } });
+}
+// The first time in a month the cap is reached, the admins get one email.
+async function helpCallAlert(env) {
+  const d = new Date();
+  if (!(await allow(env, `hc-alert:${d.getUTCFullYear()}-${d.getUTCMonth() + 1}`, 1, 40 * 86400))) return;
+  const reason = `This month's spoken help calls reached the $${Number(env.HELP_BUDGET_USD || 0)} budget set on the site, so Get help offers typing only until next month. To allow more, raise HELP_BUDGET_USD in wrangler.jsonc.`;
+  await emailAdmins(env, "Stag Hunt: spoken help is paused for the month", reason, mailTitle("Spoken help is paused for the month") + mailPara(escHtml(reason)));
+}
+async function helpConversation(env, me, id, cid) {
+  const row = await env.DB.prepare("SELECT * FROM help_calls WHERE id = ? AND user_id = ?").bind(id, me.id).first();
+  if (!row || (cid && row.conversation_id && row.conversation_id !== cid)) throw new HttpError(404, "not_found", "That call isn't here.");
+  if (cid && !row.conversation_id) {
+    const r = await env.DB.prepare("UPDATE help_calls SET conversation_id = ? WHERE id = ? AND conversation_id IS NULL").bind(cid, id).run().catch(() => ({ meta: {} }));
+    if (!r.meta.changes) throw new HttpError(404, "not_found", "That call isn't here.");
+    row.conversation_id = cid;
+  }
+  if (!row.conversation_id) return null;
+  const r = await elFetch(env, `/conversations/${row.conversation_id}`);
+  const c = r.ok ? await r.json() : null;
+  if (!c || c.agent_id !== env.HELP_AGENT_ID) return null;
+  const secs = Number(c.metadata?.call_duration_secs) || 0;
+  const cost = Number.isFinite(c.metadata?.cost_fiat) ? c.metadata.cost_fiat : (secs / 60) * HELP_USD_PER_MIN;
+  const credits = Number.isFinite(c.metadata?.cost) ? Math.round(c.metadata.cost) : null;
+  const lines = (c.transcript || []).filter((x) => x.message);
+  return { c, secs, cost, credits,
+    transcript: lines.map((x) => `${x.role === "agent" ? "Fireside" : "Member"}: ${x.message.trim()}`).join("\n"),
+    said: lines.filter((x) => x.role === "user").map((x) => x.message).join(" ") };
+}
+const HELP_SYSTEM = `You read the transcript of a short call where a member of Stag Hunt, a website, told an AI helper what they want changed, what's broken, or where they're stuck.
+Write each separate thing they raised as one request for the person who runs the site. Use only what the member said, close to their own words. Never add ideas, fixes or details they didn't give. Skip small talk and anything the helper said that the member didn't confirm.
+For each request:
+- kind: change (they want something different), broken (something doesn't work), or help (they're stuck or have a question).
+- title: one short line saying what they want, starting with a verb where it fits.
+- where: the page or part of the site, if they said; otherwise an empty string.
+- what: what they want or what happened, in one or two plain sentences.
+- why: why it matters to them, in their words, if they said; otherwise an empty string.
+If they raised nothing the site could act on, return an empty list.`;
+const HELP_SCHEMA = { type: "object", required: ["requests"], properties: { requests: { type: "array", items: {
+  type: "object", additionalProperties: false, required: ["kind", "title", "where", "what", "why"],
+  properties: { kind: { type: "string", enum: Object.keys(HELP_KINDS) }, title: { type: "string" }, where: { type: "string" }, what: { type: "string" }, why: { type: "string" } } } } } };
+async function finishHelpCall(request, env, id) {
+  const me = await currentUser(request, env);
+  if (!me) throw new HttpError(401, "signed_out", "Sign in again to finish.");
+  const cid = String((await readJson(request)).conversation_id || "");
+  if (!/^[A-Za-z0-9_-]{8,80}$/.test(cid)) bad("That call didn't connect.");
+  const h = await helpConversation(env, me, id, cid);
+  if (!h) throw new HttpError(404, "not_found", "That call isn't here.");
+  if (!["done", "failed"].includes(h.c.status)) return json({ pending: true }, 202);
+  await env.DB.prepare("UPDATE help_calls SET duration_secs = ?, cost_usd = ?, cost_credits = ? WHERE id = ?").bind(h.secs, h.cost, h.credits, id).run();
+  if (h.said.length < 30) bad("We didn't hear enough to write anything down. Try again, or type it below.");
+  if (!(await allow(env, `hc-draft:${id}`, 3, 86400))) bad("We couldn't write up the call. Please type it below.");
+  let out;
+  try { out = await claudeJson(env, { model: CLAUDE_DRAFT, system: HELP_SYSTEM, user: "Transcript:\n" + h.transcript.slice(0, REC_LIMIT), schema: HELP_SCHEMA, maxTokens: 4000 }); }
+  catch (e) { if (e instanceof HttpError) throw e; throw new HttpError(502, "ai_failed", "The list didn't come through. Try again, or type it below."); }
+  const reqs = (Array.isArray(out.requests) ? out.requests : []).filter((q) => HELP_KINDS[q?.kind] && clean(q.title, 200)).slice(0, 10);
+  const text = reqs.map((q, i) => [`${i + 1}. ${HELP_KINDS[q.kind]}: ${clean(q.title, 200)}`,
+    clean(q.where, 200) && `Where: ${clean(q.where, 200)}`, clean(q.what, 600) && `What: ${clean(q.what, 600)}`, clean(q.why, 400) && `Why: ${clean(q.why, 400)}`]
+    .filter(Boolean).join("\n")).join("\n\n").slice(0, 3000);
+  if (!text) bad("We didn't catch a request in that call. Try again, or type it below.");
+  return json({ text });
+}
+// The call's transcript and cost, for the email, only for the member who made it
+async function helpCallTranscript(env, me, id) {
+  try { const h = await helpConversation(env, me, id, null); return h && h.transcript ? h : null; } catch { return null; }
 }
 
 // Stag Hunt Data price test
@@ -3121,6 +3231,8 @@ async function cleanup(env) {
     env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(t),
     env.DB.prepare("DELETE FROM rate_limits WHERE expires_at < ?").bind(t),
     env.DB.prepare("DELETE FROM deal_views WHERE at < ?").bind(t - 365 * 86400),
+    env.DB.prepare("UPDATE help_calls SET ip_hash = NULL WHERE created_at < ? AND ip_hash IS NOT NULL").bind(t - 7 * 86400),
+    env.DB.prepare("DELETE FROM help_calls WHERE created_at < ?").bind(t - 400 * 86400),
     env.DB.prepare("DELETE FROM page_views WHERE day < ?").bind(new Date((t - 400 * 86400) * 1000).toISOString().slice(0, 10)),
     // Recordings, their transcripts and pitch links last REC_KEEP_DAYS.
     env.DB.prepare("DELETE FROM rec_segments WHERE rec_id IN (SELECT id FROM recordings WHERE created_at < ?)").bind(t - REC_KEEP_DAYS * 86400),

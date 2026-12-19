@@ -221,6 +221,14 @@ html[data-a11y-calm] #i18n-pick{transition:none}
 #rp-panel .rp-done{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 #rp-panel .rp-done p{font-size:16px;line-height:1.45}
 #rp-panel :focus-visible{outline:2px solid var(--gold-line,#b89a5e);outline-offset:2px}
+#rp-panel .rp-talkrow{display:flex;flex-direction:column-reverse;gap:8px}
+#rp-panel .rp-talkrow #rp-talkgo{margin-top:0}
+#rp-panel .rp-now{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:15px}
+#rp-panel .rp-now[data-mode="speaking"]{color:var(--accent,var(--fg))}
+#rp-panel .rp-wave{display:inline-flex;align-items:center;gap:3px;height:18px}
+#rp-panel .rp-wave i{display:block;width:3px;height:18px;border-radius:2px;background:var(--gold,#9a7b3f);transform-origin:center;transform:scaleY(calc(.18 + var(--v,0) * .82))}
+#rp-panel .hint.err{color:#9b3b2e;font-style:normal}
+#rp-panel .hint a{color:inherit}
 @media print{#rp-toggle,#rp-panel{display:none}}
 
 /* language picker: tighter rows, a softer open */

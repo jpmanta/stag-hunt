@@ -34,7 +34,7 @@ for (const ev of ["pageswap", "pagereveal"]) addEventListener(ev, (e) => {
   // Public pages can be shown in other languages (i18n.js). The members' app stays out of it.
   if (!inApp) { const s = document.createElement("script"); s.src = "/i18n.js?v=8"; document.head.appendChild(s); }
   // "Report a problem", on every page (report.js).
-  { const s = document.createElement("script"); s.src = "/report.js?v=1"; s.defer = true; document.head.appendChild(s); }
+  { const s = document.createElement("script"); s.src = "/report.js?v=2"; s.defer = true; document.head.appendChild(s); }
   const curLang = () => window.SHi18n?.lang() || "en";
   const changed = () => Object.keys(prefs).some((k) => k !== "voice" && k !== "rate" && k !== "lang" && prefs[k] !== undefined && prefs[k] !== DEFAULTS[k] && prefs[k] !== false);
 
