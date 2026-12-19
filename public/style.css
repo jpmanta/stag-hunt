@@ -213,7 +213,6 @@ td .co{font-weight:600} td .sub{color:var(--muted);font-size:13px;max-width:340p
 /* wordmark */
 .brand{font:500 23px/1 var(--serif)!important;letter-spacing:0!important;text-transform:none!important;color:var(--fg)!important;gap:11px!important}
 .brand svg{width:24px!important;height:24px!important;color:var(--gold)}
-.brand .wm em{font-style:normal}
 
 /* sign-in page: centered card, passkey-first */
 .center main{width:100%;max-width:none!important}
