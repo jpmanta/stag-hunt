@@ -1,5 +1,5 @@
 /* The apply form answers back.
-   Every answer gets a small gold check, a section's number fills in once its required answers are in,
+   Every answer gets a small gold check, the section you are in gets a gold ring and its number turns to a check once its required answers are in,
    a thin gold line at the top and a quiet pill at the bottom show how much is left, and parts of the form
    rise in as they reach the screen. It only reads the form; what is sent is unchanged. Loaded by /apply only. */
 (function () {
@@ -42,9 +42,16 @@
     if (t !== last) { pill.textContent = t; last = t; }
     sections.forEach(({ h, box }) => {
       const req = inputsOf(box).filter((el) => el.required && shown(el));
-      h.classList.toggle("adone", req.length > 0 && req.every(filled));
+      // A section with no required questions (some raise types) counts once anything in it is answered.
+      const done = req.length ? req.every(filled) : inputsOf(box).some((el) => shown(el) && el.type !== "checkbox" && filled(el));
+      h.classList.toggle("adone", done);
     });
   }
+  // The section you are in gets a gold ring.
+  f.addEventListener("focusin", (e) => {
+    const s = sections.find(({ h, box }) => h.contains(e.target) || box.some((el) => el.contains(e.target)));
+    sections.forEach(({ h }) => h.classList.toggle("acur", !!s && s.h === h));
+  });
   f.addEventListener("input", update); f.addEventListener("change", update);
   // The interviewer and the raise-type switch fill or hide fields from script, which fires no input event.
   new MutationObserver(update).observe(f, { subtree: true, attributes: true, attributeFilter: ["hidden"] });

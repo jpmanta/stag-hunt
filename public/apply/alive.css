@@ -9,10 +9,12 @@
 body.learnpage main .cform div:focus-within > label:not(.check):not(#_){color:var(--gold-ink)!important;transition:color .2s}
 body.learnpage main .cform .aok > :is(input,select,textarea):not(:focus):not(#_){border-color:color-mix(in srgb,#B08D3E 55%,var(--line-strong))!important}
 
-/* Section numbers sit in a thin gold ring that fills once the section's required answers are in. */
+/* Section numbers: a plain ring, a gold ring for the section you are in, a gold check once its required answers are in. */
 .applypage .cform h2 .an{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;box-sizing:border-box;margin-right:14px;vertical-align:4px;
-  border:1px solid #B08D3E;border-radius:50%;font:600 17px/1 var(--sans);font-style:normal;font-variant-numeric:lining-nums tabular-nums;color:var(--gold-ink);transition:background .35s,color .35s,box-shadow .35s}
-.applypage .cform h2.adone .an{background:#B08D3E;color:#FAF9F6;box-shadow:0 0 0 4px color-mix(in srgb,#B08D3E 16%,transparent)}
+  border:1px solid var(--line-strong);border-radius:50%;font:600 17px/1 var(--sans);font-style:normal;font-variant-numeric:lining-nums tabular-nums;color:var(--muted);transition:background .35s,color .35s,border-color .35s,box-shadow .35s}
+.applypage .cform h2.acur .an{border:2px solid #B08D3E;color:var(--gold-ink);box-shadow:0 0 0 4px color-mix(in srgb,#B08D3E 14%,transparent)}
+.applypage .cform h2.adone .an{border-color:#B08D3E;color:transparent;
+  background:#B08D3E url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5.2 9.3l2.5 2.5 5.1-5.3' fill='none' stroke='%23FAF9F6' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat}
 
 /* A thin gold line across the top shows how much is answered. */
 .aprog{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;pointer-events:none;opacity:0;transition:opacity .3s}
