@@ -192,7 +192,6 @@ blockquote cite{text-transform:none!important;letter-spacing:0!important;font:it
 .learnpage .article.chapter > .sec:first-child{background-image:none!important}
 .learnpage .chapter .sec:first-of-type{padding-top:8px!important}
 /* italics match the weight and ink of the words around them */
-.brand .wm em{font-weight:inherit;font-style:normal}
 /* footer: a quiet note under a hairline with the checker mark, no cartoon trees */
 .forestfoot{margin-top:56px!important}
 .forestfoot .fbar{background:none!important;color:var(--muted)!important;font-size:12.5px!important;text-align:center;padding:34px 0 40px!important;
