@@ -53,7 +53,7 @@ const REVENUE_BANDS = { none: "No revenue yet", under_10k: "Under $10K a month",
 // Sent with every page and API answer: HTTPS only, no framing by other sites, no MIME guessing,
 // no full URLs leaked to other sites, and only this site may use the microphone.
 // Scripts may come only from this site (and its own inline scripts), the ElevenLabs voice client on jsDelivr
-// (apply page), Cloudflare's sign-up check and PostHog analytics (public pages). blob: and wasm let the voice client run its audio worklets.
+// (apply page), Cloudflare's sign-up check and PostHog analytics (public pages; served through /hearth, see statsProxy). blob: and wasm let the voice client run its audio worklets.
 const SCRIPT_SRC = "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://challenges.cloudflare.com https://static.cloudflareinsights.com https://us-assets.i.posthog.com";
 const SECURITY_HEADERS = [
   ["Strict-Transport-Security", "max-age=31536000; includeSubDomains"],
@@ -113,6 +113,7 @@ async function handle(request, env, ctx) {
     url.hostname = "staghunts.com";
     return Response.redirect(url.toString(), 301);
   }
+  if (url.pathname.startsWith(STATS_PATH + "/")) return statsProxy(request, url);
   if (url.pathname === "/.well-known/apple-app-site-association") return appleSiteFile(env);
   if (url.pathname === "/.well-known/assetlinks.json") return androidSiteFile(env);
   if (!url.pathname.startsWith("/api/")) {
@@ -4478,6 +4479,24 @@ async function translateCaptions(request, env, ctx, url, file) {
 // script, nothing that identifies a person. Bots, link previews and prefetches aren't counted. Admins see the totals
 // on /growth (GET /api/admin/visits). Rows older than 400 days go in the nightly cleanup.
 const NOT_PEOPLE = /bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit|embedly|curl|wget|python|httpclient|monitor|uptime|scan/i;
+// PostHog traffic goes through this site so ad blockers that block PostHog's own hosts still let it through.
+// The visitor's IP is passed on because cookieless mode needs it for the daily visitor hash; PostHog discards it after.
+const STATS_PATH = "/hearth";
+async function statsProxy(request, url) {
+  const path = url.pathname.slice(STATS_PATH.length);
+  const isAsset = path.startsWith("/static/") || path.startsWith("/array/");
+  const target = new URL(path + url.search, isAsset ? "https://us-assets.i.posthog.com" : "https://us.i.posthog.com");
+  const headers = new Headers(request.headers);
+  headers.delete("cookie");
+  if (!/^Bearer /i.test(headers.get("authorization") || "")) headers.delete("authorization");
+  const ip = request.headers.get("cf-connecting-ip");
+  if (ip) headers.set("x-forwarded-for", ip);
+  const init = { method: request.method, headers, redirect: "manual" };
+  if (request.method !== "GET" && request.method !== "HEAD") init.body = request.body;
+  if (isAsset) init.cf = { cacheEverything: true };
+  return fetch(new Request(target, init));
+}
+
 async function countVisit(request, env, url) {
   try {
     const ua = request.headers.get("user-agent") || "";

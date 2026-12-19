@@ -6,7 +6,7 @@
     if (window.posthog && window.posthog.capture) window.posthog.capture(name, props);
   };
   var KEY = "phc_CybKd3be2Q3goQA6gp4z3RmHXrSRNNvDe824oMhveMQP";
-  var HOST = "https://us.i.posthog.com";
+  var HOST = location.origin + "/hearth";
   try {
     var flag = new URLSearchParams(location.search).get("analytics");
     if (flag === "off") localStorage.setItem("sh-analytics-off", "1");
@@ -19,6 +19,7 @@
 
   window.posthog.init(KEY, {
     api_host: HOST,
+    ui_host: "https://us.posthog.com",
     defaults: "2026-08-30",
     cookieless_mode: "always",
     person_profiles: "never",
