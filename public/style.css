@@ -558,7 +558,8 @@ body.recording{overflow:hidden}
 .rec-time.small-t{font-size:30px}
 .rec-time.small-t::after{display:none}
 .rec-note{max-width:340px;font-size:14px;color:var(--gold-ink)}
-.rec-ask{display:flex;flex-direction:column;align-items:center;font:400 17px/1.5 var(--serif);color:var(--fg)}
+.rec-ask{display:flex;flex-direction:column;align-items:center;font:400 17px/1.5 var(--serif);color:var(--fg);max-height:48vh;overflow-y:auto;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(#000 85%,transparent);padding-bottom:20px}
+@media(max-height:760px){.rec-ask{font-size:15px;line-height:1.4}}
 .rec-ask-h{font:500 13px/1 var(--serif);letter-spacing:.02em;color:var(--gold-ink);margin-bottom:12px}
 .rec-q{display:flex;align-items:center;gap:8px;padding:4px 10px;background:none;border:0;border-radius:6px;font:inherit;color:inherit;cursor:pointer;transition:color .2s ease,opacity .2s ease}
 .rec-q::before,.rec-q::after{content:"✓";width:1em;font:500 13px/1 var(--sans);color:var(--gold);visibility:hidden}
@@ -1184,3 +1185,5 @@ svg .i-neck,svg .i-beak{transform-box:fill-box;transform-origin:70% 100%}
 .dprog-bar i{display:block;height:100%;min-width:2px;background:var(--gold,#9C7C3C)}
 .dprog p{margin:8px 0 0;font-size:16px;color:var(--muted)}
 .dprog p b{color:var(--fg);font-weight:600}
+/* The members' app holds still like an app: no bounce or pull past the ends. */
+html:has(.tabbar),html:has(.tabbar) body{overscroll-behavior:none}
