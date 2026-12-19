@@ -325,21 +325,24 @@ dialog.film.full{z-index:90;inset:0;width:100vw;height:100vh;height:100dvh;backg
 .trail li{background:var(--panel,#FFFDF8);border:1px solid var(--line);border-radius:22px 30px 18px 26px/26px 18px 30px 22px;padding:22px 22px 26px;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s,border-color .3s}
 .trail li:hover{transform:translateY(-4px) rotate(-.3deg);border-color:var(--brass);box-shadow:0 18px 40px -26px rgba(38,62,46,.45)}
 .trail li:nth-child(2){margin-top:28px}.trail li:nth-child(3){margin-top:12px}.trail li:nth-child(4){margin-top:36px}
-.trail .glyph{display:block;width:96px;height:77px;margin:8px 0 6px -6px;overflow:visible}
-.glyph .spray{fill:var(--ochre);opacity:.22}
-.glyph .fill{fill:var(--pigment,#5B3A22);opacity:.88}
-.glyph .ln{fill:none;stroke:var(--pigment,#5B3A22);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .trail .tally{float:right;display:flex;gap:4px;padding-top:4px}
 .tally i{display:block;width:2px;height:20px;background:var(--brass);border-radius:2px;transform:rotate(4deg)}
 .tally i:nth-child(even){transform:rotate(-3deg);height:18px}
 .trail b{margin-top:6px;font-size:30px}
 .trail span:not(.tally):not(.sr){font-size:15.5px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.trail .glyph{display:block;width:136px;height:109px;margin:0 0 6px -10px;overflow:visible}
+.glyph .ln{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.glyph .fill{fill:var(--ink)}
+.glyph .acc{fill:var(--brass)}
+.glyph .gd{fill:none;stroke:var(--brass);stroke-width:1.6;stroke-linecap:round}
+.glyph .ln.k{stroke-width:12}.glyph .ln.a{stroke-width:10}
+@media (max-width:720px){.trail .glyph{width:104px;height:83px;margin:0 0 4px -8px}}
 @media (prefers-reduced-motion:no-preference){
- .trail .glyph .ln{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.4s cubic-bezier(.65,.05,.25,1)}
- .trail .glyph .fill,.trail .glyph .spray{opacity:0;transform:scale(.6);transform-origin:40px 34px;transition:opacity .8s .5s,transform 1s .5s cubic-bezier(.2,.8,.2,1)}
- .trail li:nth-child(2) .glyph *{transition-delay:.25s}.trail li:nth-child(3) .glyph *{transition-delay:.5s}.trail li:nth-child(4) .glyph *{transition-delay:.75s}
- .trail.in .glyph .ln{stroke-dashoffset:0}.trail.in .glyph .fill{opacity:.88;transform:none}.trail.in .glyph .spray{opacity:.22;transform:none}}
+ .trail .glyph>g{opacity:0;transform:translateY(6px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
+ .trail li:nth-child(2) .glyph>g{transition-delay:.15s}.trail li:nth-child(3) .glyph>g{transition-delay:.3s}.trail li:nth-child(4) .glyph>g{transition-delay:.45s}
+ .trail.in .glyph>g{opacity:1;transform:none}}
 
 /* founders and firms: two doorways into the cave */
 .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,36px);align-items:stretch}
@@ -395,7 +398,7 @@ footer{padding:64px 0 32px}
 @media (max-width:980px){.trail li:nth-child(n){margin-top:0}.tally-sheet{grid-template-columns:1fr}}
 @media (max-width:720px){
  .two{grid-template-columns:1fr}.door{border-radius:160px 160px 16px 16px/90px 90px 16px 16px}
- .trail{grid-template-columns:1fr 1fr;gap:12px}.trail li{padding:16px 16px 20px}.trail .glyph{width:72px;height:58px}.trail b{font-size:24px}
+ .trail{grid-template-columns:1fr 1fr;gap:12px}.trail li{padding:16px 16px 20px}.trail b{font-size:24px}
  .extra{grid-template-columns:1fr}.extra .p{grid-row:auto;grid-column:auto;margin-top:6px}
  .disc{grid-template-columns:1fr}.fbot .fmark{width:100%}
  .why .links{gap:16px 24px}}
@@ -697,11 +700,12 @@ html body .hero .join .cta .btn.big:not(.sm):not(.danger):not(.gbtn){width:auto;
 <section class="band" aria-labelledby="how-h"><div class="wrap">
   <p class="kicker">How it works</p>
   <h2 id="how-h">Four steps, and you decide each one yourself.</h2>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="glyph-paint" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="14" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="5" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.7" result="worn"/><feComposite in="d" in2="worn" operator="in"/></filter></svg>
   <ol class="trail">
-    <li><span class="sr">Step 1. </span><span class="tally" aria-hidden="true"><i></i></span><svg class="glyph" viewBox="0 0 80 64" aria-hidden="true"><circle class="spray" cx="40" cy="34" r="27"/><path class="fill" d="M33 60c-2-7-5-12-10-18-3-4-4-8-1-9 3-1 6 2 9 6V15c0-4 6-4 6 0v15l1-20c0-4 6-4 6 0v20l2-17c0-4 6-4 6 0l-1 20 3-12c1-4 6-3 5 1l-2 20c-1 9-4 14-6 18z"/></svg><b>Join</b><span>Free. No invite.</span></li>
-    <li><span class="sr">Step 2. </span><span class="tally" aria-hidden="true"><i></i><i></i></span><svg class="glyph" viewBox="0 0 80 64" aria-hidden="true"><circle class="ln" cx="14" cy="14" r="5"/><path class="ln" d="M14 19v22M14 41l-7 17M14 41l6 17M14 26l14 8"/><circle class="ln" cx="66" cy="14" r="5"/><path class="ln" d="M66 19v22M66 41l-6 17M66 41l7 17M66 26l-14 8"/><path class="fill" d="M40 26l9 8-9 8-9-8z"/></svg><b>Share</b><span>Bring deals you invest in.</span></li>
-    <li><span class="sr">Step 3. </span><span class="tally" aria-hidden="true"><i></i><i></i><i></i></span><svg class="glyph" viewBox="0 0 80 64" aria-hidden="true"><circle class="ln" cx="36" cy="12" r="5"/><path class="ln" d="M36 17v24M36 41l-7 18M36 41l7 18M36 25l-11 9M36 25l14-8M52 4v56"/><path class="fill" d="M52 2l4 9h-8z"/></svg><b>Decide</b><span>Yes or no, on your own.</span></li>
-    <li><span class="sr">Step 4. </span><span class="tally" aria-hidden="true"><i></i><i></i><i></i><i></i></span><svg class="glyph" viewBox="0 0 80 64" aria-hidden="true"><path class="ln" d="M14 34c8-4 30-4 40-1 3 1 6-1 8-4M18 34c-3 6-2 14-4 24M26 37l-1 21M46 37l1 21M54 34c2 7 2 14 2 24M62 29c2-2 5-2 7 0l2 3M62 29c1-6 0-10-3-14M59 15l-6-6M59 15l1-9M62 22l7-7M69 15l2-8M69 15l6-3"/><path class="ln" d="M14 34c-3 0-5 2-6 5"/></svg><b>Invest</b><span>Directly with the company.</span></li>
+    <li><span class="sr">Step 1. </span><span class="tally" aria-hidden="true"><i></i></span><svg class="glyph" viewBox="0 0 120 96" aria-hidden="true"><g filter="url(#glyph-paint)"><path class="gd" d="M6 90h108"/><g transform="translate(44 66) scale(.82)"><circle class="fill" cx="0" cy="-58" r="7"/><path class="fill" d="M-9-49h18l-6 34h-6z"/><path class="ln" d="M0-17l-11 21-7 20M0-17l9 21 8 20M6-45l9-12 2-13M-6-45l-8 15"/></g><path class="fill acc" d="M88 84c-9-5-8-15-2-24 1 6 5 8 5 13 2-3 3-5 2-9 6 7 6 16-5 20z"/><path class="ln" d="M74 88l26-8M74 80l26 8"/></g></svg><b>Join</b><span>Free. No invite.</span></li>
+    <li><span class="sr">Step 2. </span><span class="tally" aria-hidden="true"><i></i><i></i></span><svg class="glyph" viewBox="0 0 120 96" aria-hidden="true"><g filter="url(#glyph-paint)"><path class="gd" d="M6 90h108"/><g transform="translate(28 66) scale(.8)"><circle class="fill" cx="0" cy="-58" r="7"/><path class="fill" d="M-9-49h18l-6 34h-6z"/><path class="ln" d="M0-17l-11 21-7 20M0-17l9 21 8 20M6-45l24 9M-6-45l-6 17"/></g><g transform="translate(92 66) scale(-.8 .8)"><circle class="fill" cx="0" cy="-58" r="7"/><path class="fill" d="M-9-49h18l-6 34h-6z"/><path class="ln" d="M0-17l-11 21-7 20M0-17l9 21 8 20M6-45l24 9M-6-45l-6 17"/></g><path class="fill acc" d="M60 30l7 7-7 7-7-7z"/></g></svg><b>Share</b><span>Bring deals you invest in.</span></li>
+    <li><span class="sr">Step 3. </span><span class="tally" aria-hidden="true"><i></i><i></i><i></i></span><svg class="glyph" viewBox="0 0 120 96" aria-hidden="true"><g filter="url(#glyph-paint)"><path class="gd" d="M6 90h108"/><path class="fill acc mound" d="M24 92c6-13 52-15 66 0z"/><g transform="translate(54 61) scale(.76)"><circle class="fill" cx="0" cy="-58" r="7"/><path class="fill" d="M-9-49h18l-6 34h-6z"/><path class="ln" d="M0-17l-11 21-7 20M0-17l9 21 8 20M6-45l12 5M-6-45l-8 15"/></g><path class="ln" d="M68 86V8"/><path class="fill" d="M68 0l-5 11h10z"/></g></svg><b>Decide</b><span>Yes or no, on your own.</span></li>
+    <li><span class="sr">Step 4. </span><span class="tally" aria-hidden="true"><i></i><i></i><i></i><i></i></span><svg class="glyph" viewBox="0 0 120 96" aria-hidden="true"><g filter="url(#glyph-paint)"><path class="gd" d="M6 90h108"/><g transform="translate(-160 -74) scale(.37)"><path class="fill acc" d="M520 360c20-30 120-35 160-15 20 10 25 40 10 53-30 17-120 17-150 7-18-7-25-27-20-45zM532 372c-12-32-26-58-38-76l-22-8-20 8 6 9 20 3c12 18 25 44 34 72z"/><path class="ln k" d="M520 360c20-30 120-35 160-15 20 10 25 40 10 53-30 17-120 17-150 7-18-7-25-27-20-45zM532 372c-12-32-26-58-38-76l-22-8-20 8 6 9 20 3c12 18 25 44 34 72z"/><path class="ln k" d="M538 396l-32 32-20 12M552 402l-26 44M682 390l36 30 20 8M668 398l30 44M690 352l16-12"/><path class="ln a" d="M486 292c-8-30-2-54 18-76M482 266l-18-14M486 246l-14-16M504 216l-6-16M504 216l18-8M494 292c12-26 28-42 50-52M512 260l6-20M530 248l10-18"/></g></g></svg><b>Invest</b><span>Directly with the company.</span></li>
   </ol>
   <div class="more data-more"><a class="data-card" href="/pricing/#data"><span class="t">Stag Hunt Data<small>See where investors are putting their own money.</small></span><span class="ar" aria-hidden="true">&rarr;</span></a></div>
 </div></section>
