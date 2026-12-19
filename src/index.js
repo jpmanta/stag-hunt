@@ -2977,7 +2977,7 @@ async function askCompany(env, me, deal, email) {
   ]);
   const mail = companyAskMail(env, deal, sharer, token);
   // Replies go to a real inbox, never the member's own address.
-  let sent = await sendMail(env, to, ...mail, { fromEmail: env.INVITE_FROM, replyTo: env.INVITE_REPLY_TO });
+  let sent = await sendMail(env, to, ...mail, { fromEmail: env.INVITE_FROM, replyTo: env.INVITE_REPLY_TO, resend: true });
   if (!sent) sent = await sendMail(env, to, ...mail, { replyTo: env.INVITE_REPLY_TO });
   await notify(env, { type: "changed", what: "deal", id: deal.id });
   return sent;
@@ -4200,8 +4200,21 @@ async function sendLoginMail(env, { to, subject, text, html }) {
   await env.EMAIL.send({ to, from: { email: env.MAIL_FROM, name: env.APP_NAME }, subject, text, html });
 }
 
+// Mail to people outside Stag Hunt (founders) also goes through Resend first, for the same reason as sign-in mail.
 async function sendMail(env, to, subject, text, html, extra = {}) {
-  const { fromEmail, fromName, ...rest } = extra;
+  const { fromEmail, fromName, resend, ...rest } = extra;
+  if (resend && env.RESEND_API_KEY) {
+    try {
+      const r = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: `${fromName || env.APP_NAME} <${fromEmail || env.MAIL_FROM}>`, to: [to], subject, text, html,
+          ...(rest.replyTo ? { reply_to: rest.replyTo } : {}) }),
+      });
+      if (r.ok) return true;
+      console.error("resend failed", r.status, await r.text());
+    } catch (e) { console.error("resend failed", e && e.message); }
+  }
   try { await env.EMAIL.send({ to, from: { email: fromEmail || env.MAIL_FROM, name: fromName || env.APP_NAME }, subject, text, html, ...rest }); return true; }
   catch (e) { console.error("mail failed", to, e && e.message); return false; }
 }
