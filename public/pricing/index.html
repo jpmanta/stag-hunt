@@ -176,7 +176,7 @@ fetch("/api/data-progress").then(function(r){return r.json();}).then(function(d)
   <noscript><p class="dnote2">Turn on JavaScript to play with the example.</p></noscript>
 </section>
 </section>
-<script>(function(){[].forEach.call(document.querySelectorAll(".xv"),function(f){var v=f.querySelector("video"),b=f.querySelector(".xv-play"),g=f.querySelector(".xv-badge"),vf=f.querySelector(".vf");if(!v||!b||!v.play)return;function started(){b.hidden=true;if(g)g.hidden=true;vf.classList.remove("ready");v.controls=true;}v.controls=false;b.hidden=false;if(g)g.hidden=false;vf.classList.add("ready");v.addEventListener("click",function(){if(!v.controls)b.click();});b.addEventListener("click",function(){started();var p=v.play();if(p&&p.catch)p.catch(function(){});});v.addEventListener("play",started);v.addEventListener("error",function(){started();});});})();</script>
+<script>(function(){[].forEach.call(document.querySelectorAll(".xv"),function(f){var v=f.querySelector("video"),b=f.querySelector(".xv-play"),g=f.querySelector(".xv-badge"),vf=f.querySelector(".vf");if(!v||!b||!v.play)return;function started(){b.hidden=true;if(g)g.hidden=true;vf.classList.remove("ready");}b.hidden=false;if(g)g.hidden=false;vf.classList.add("ready");v.addEventListener("click",function(e){if(!b.hidden){e.preventDefault();b.click();}});b.addEventListener("click",function(){started();var p=v.play();if(p&&p.catch)p.catch(function(){});});v.addEventListener("play",started);v.addEventListener("error",function(){started();});});})();</script>
 </main>
 <script src="/pricing/hunt.js?v=9" defer></script>
 <script>
@@ -215,6 +215,6 @@ fetch("/api/signed-in").then(r=>r.json()).then(d=>{set(d.in);try{d.in?localStora
 fetch("/api/paper/record").then(function(r){return r.ok?r.json():null}).then(function(d){var e=document.getElementById("realrec");if(!d||!e||typeof d.members!=="number")return;
 e.textContent="Real today: "+d.members.toLocaleString("en-US")+(d.members===1?" member, ":" members, ")+d.deals_shared.toLocaleString("en-US")+(d.deals_shared===1?" deal shared.":" deals shared.");}).catch(function(){});</script>
 <script src="/header.js?v=1" defer></script>
-<link rel="stylesheet" href="/player.css?v=4"><script src="/player.js?v=1" defer></script>
+<link rel="stylesheet" href="/player.css?v=5"><script src="/player.js?v=2" defer></script>
 </body>
 </html>

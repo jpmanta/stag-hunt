@@ -1,10 +1,44 @@
-// 1x / 2x / 3x on every video. The choice carries across videos and visits.
+// On-theme controls for every video: play, time, seek, captions, sound, full screen and 1x / 2x / 3x.
+// The speed choice carries across videos and visits.
 (function () {
   var RATES = [1, 2, 3], KEY = "sh-video-speed";
   var rate = 1;
   try { rate = Number(localStorage.getItem(KEY)) || 1; } catch (e) {}
   if (RATES.indexOf(rate) < 0) rate = 1;
   var groups = [];
+  var NS = "http://www.w3.org/2000/svg";
+  var ICONS = {
+    play: "M5.8 4.2c0-.9 1-1.5 1.8-1l11.4 7.3c.7.5.7 1.5 0 2L7.6 19.8c-.8.5-1.8-.1-1.8-1z",
+    pause: "M7 4.5h3.2v15H7zM13.8 4.5H17v15h-3.2z",
+    sound: "M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11",
+    muted: "M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9.5l5 5M20.5 9.5l-5 5",
+    full: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"
+  };
+
+  function icon(name) {
+    var s = document.createElementNS(NS, "svg");
+    s.setAttribute("viewBox", "0 0 24 24");
+    s.setAttribute("aria-hidden", "true");
+    s.setAttribute("focusable", "false");
+    var p = document.createElementNS(NS, "path");
+    p.setAttribute("d", ICONS[name]);
+    s.appendChild(p);
+    s.dataset.icon = name;
+    return s;
+  }
+  function swap(btn, name) { btn.replaceChild(icon(name), btn.firstChild); }
+  function button(cls, label, name) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = cls;
+    b.setAttribute("aria-label", label);
+    b.appendChild(name ? icon(name) : document.createTextNode(""));
+    return b;
+  }
+  function clock(t) {
+    t = Math.max(0, Math.floor(t || 0));
+    return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
+  }
 
   function paint() {
     groups.forEach(function (g) {
@@ -18,8 +52,7 @@
     [].forEach.call(document.querySelectorAll("video[data-speed]"), apply);
     paint();
   }
-
-  function group() {
+  function speeds() {
     var g = document.createElement("div");
     g.className = "vspeed";
     g.setAttribute("role", "group");
@@ -40,20 +73,93 @@
   function attach(v) {
     if (v.dataset.speed) return;
     v.dataset.speed = "1";
+    v.controls = false;
+    // Some page scripts turn the browser bar back on after the first play.
+    new MutationObserver(function () { if (v.hasAttribute("controls") && !fullscreen()) v.controls = false; })
+      .observe(v, { attributes: true, attributeFilter: ["controls"] });
     apply(v);
     // Browsers reset the rate when a new source loads.
     v.addEventListener("loadedmetadata", function () { apply(v); });
-    var g = group(), bar = v.closest("dialog.film") && v.closest("dialog.film").querySelector(".fbar");
-    if (bar) bar.insertBefore(g, bar.querySelector("[data-cc]") || bar.firstChild.nextSibling);
-    else {
-      var row = document.createElement("div");
-      row.className = "vspeed-row";
-      row.appendChild(g);
-      var box = v.closest(".vf, .wtbox") || v;
-      box.insertAdjacentElement("afterend", row);
+
+    var bar = document.createElement("div");
+    bar.className = "vbar";
+    var play = button("vb-play", "Play", "play");
+    var time = document.createElement("span");
+    time.className = "vb-time";
+    time.textContent = "0:00";
+    var seek = document.createElement("input");
+    seek.type = "range";
+    seek.className = "vb-seek";
+    seek.min = 0; seek.max = 1000; seek.step = 1; seek.value = 0;
+    seek.setAttribute("aria-label", "Seek");
+    var cc = button("vb-cc", "Captions");
+    cc.textContent = "CC";
+    var mute = button("vb-mute", "Mute", "sound");
+    var full = button("vb-full", "Full screen", "full");
+    bar.appendChild(play);
+    bar.appendChild(time);
+    bar.appendChild(seek);
+    var track = v.textTracks && v.textTracks[0];
+    if (v.querySelector("track")) bar.appendChild(cc); else cc = null;
+    bar.appendChild(mute);
+    bar.appendChild(full);
+    bar.appendChild(speeds());
+
+    function sync() {
+      var on = !v.paused && !v.ended;
+      swap(play, on ? "pause" : "play");
+      play.setAttribute("aria-label", on ? "Pause" : "Play");
+      bar.classList.toggle("on", on);
     }
-    paint();
+    function tick() {
+      var d = v.duration || 0;
+      time.textContent = clock(v.currentTime) + (d ? " / " + clock(d) : "");
+      if (!seek.matches(":active")) seek.value = d ? Math.round(v.currentTime / d * 1000) : 0;
+      seek.style.setProperty("--p", (seek.value / 10) + "%");
+    }
+    function capsOn() { return track && track.mode === "showing"; }
+    function paintCC() { if (cc) cc.setAttribute("aria-pressed", capsOn() ? "true" : "false"); }
+    function toggle() {
+      if (v.paused || v.ended) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      else v.pause();
+    }
+
+    play.addEventListener("click", toggle);
+    v.addEventListener("click", function (e) { if (!e.defaultPrevented) toggle(); });
+    v.addEventListener("play", sync);
+    v.addEventListener("pause", sync);
+    v.addEventListener("ended", sync);
+    v.addEventListener("timeupdate", tick);
+    v.addEventListener("durationchange", tick);
+    seek.addEventListener("input", function () {
+      if (v.duration) v.currentTime = seek.value / 1000 * v.duration;
+      seek.style.setProperty("--p", (seek.value / 10) + "%");
+    });
+    if (cc) {
+      cc.addEventListener("click", function () {
+        if (!track) track = v.textTracks[0];
+        if (track) track.mode = capsOn() ? "hidden" : "showing";
+        paintCC();
+      });
+      if (v.textTracks) v.textTracks.addEventListener("change", paintCC);
+    }
+    mute.addEventListener("click", function () { v.muted = !v.muted; });
+    v.addEventListener("volumechange", function () {
+      swap(mute, v.muted ? "muted" : "sound");
+      mute.setAttribute("aria-label", v.muted ? "Unmute" : "Mute");
+    });
+    full.addEventListener("click", function () {
+      if (v.requestFullscreen) v.requestFullscreen().catch(function () {});
+      else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+    });
+    // In full screen the bar is out of reach, so the browser's own controls stand in.
+    document.addEventListener("fullscreenchange", function () { v.controls = document.fullscreenElement === v; });
+
+    var box = v.closest(".vf, .wtbox") || v;
+    box.insertAdjacentElement("afterend", bar);
+    sync(); tick(); paintCC(); paint();
   }
+  function fullscreen() { return !!document.fullscreenElement; }
 
   function scan(root) {
     if (root.tagName === "VIDEO") attach(root);
