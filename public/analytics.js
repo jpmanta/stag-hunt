@@ -2,10 +2,8 @@
 // browser and PostHog counts unique visitors with a daily hash it can't reverse. Input values are never sent.
 // Open any page with ?analytics=off once to leave your own visits out (?analytics=on undoes it).
 (function () {
-  var KEY = "";
+  var KEY = "phc_CybKd3be2Q3goQA6gp4z3RmHXrSRNNvDe824oMhveMQP";
   var HOST = "https://us.i.posthog.com";
-  if (!KEY) return;
-
   try {
     var flag = new URLSearchParams(location.search).get("analytics");
     if (flag === "off") localStorage.setItem("sh-analytics-off", "1");
