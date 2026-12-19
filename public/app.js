@@ -2502,7 +2502,7 @@ async function viewHelp() {
     ${groups.map(([t, ids]) => `<section class="helpgroup"><div class="helplabel">${t}</div><div class="panel helplist">${ids.map(row).join("")}</div></section>`).join("")}
     <p class="small muted helpnone" hidden>Nothing matches. Try another word, or <a href="/contact/">contact support</a>.</p>
     <div class="helpmore">
-      <a class="panel" href="/learn/how-it-works/walkthrough-investors.mp4?v=2" target="_blank" rel="noopener"><b>Prefer to watch?</b><span>A short walkthrough of the whole app.</span></a>
+      <a class="panel" href="/learn/how-it-works/walkthrough-investors.mp4?v=3" target="_blank" rel="noopener"><b>Prefer to watch?</b><span>A short walkthrough of the whole app.</span></a>
       <a class="panel" href="/contact/" data-gethelp><b>Still stuck?</b><span>Send us a note. It reaches us right away.</span></a>
     </div></div>`;
   // On phones the floating Get help button is hidden in the app (it covered rows); this card opens it.
@@ -2638,7 +2638,7 @@ function showStatement(canClose = false) {
 }
 // One quiet empty state everywhere: a short serif line, one sentence, at most one next step.
 // The members' walkthrough, shown once on the "You're in" screen. Help links to it after that.
-const WT = "/learn/how-it-works/walkthrough-investors", WT_V = "2";
+const WT = "/learn/how-it-works/walkthrough-investors", WT_V = "3";
 const walkthroughVideo = () => `<div class="wtvid"><div class="wtbox"><video controls preload="metadata" playsinline poster="${WT}.jpg?v=3" src="${WT}.mp4?v=${WT_V}"><track kind="captions" srclang="en" label="English" src="${WT}.vtt?v=${WT_V}"></video><button class="wtplay" type="button" aria-label="Play the walkthrough, 2 minutes 9 seconds"><span class="wtplay-dot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.8 4.2c0-.9 1-1.5 1.8-1l11.4 7.3c.7.5.7 1.5 0 2L7.6 19.8c-.8.5-1.8-.1-1.8-1z"/></svg></span><span class="wtplay-t" aria-hidden="true">Watch how it works · 2:09</span></button></div><p class="small muted">A short walkthrough of how to use Stag Hunt. <button class="link wtskip" type="button">Skip the video ↓</button></p></div>`;
 // A short explainer that plays in place, captions on.
 const clipVideo = (name, label) => `<div class="wtvid clip"><video controls preload="none" playsinline poster="/video/${name}.jpg?v=3" src="/video/${name}.mp4?v=2" aria-label="${label}"><track kind="captions" srclang="en" label="English" src="/video/${name}.vtt?v=2" default></video></div>`;
