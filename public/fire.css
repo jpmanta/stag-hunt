@@ -26,5 +26,5 @@
 
 .hero .cta .btn .bt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
 .hero .cta .btn .bt small{font:500 13px/1.3 var(--sans);font-style:normal;letter-spacing:.02em;opacity:.8;margin-top:3px}
-html body .hero .cta .btn:not(.sm):not(.danger):not(.gbtn){box-shadow:0 10px 30px -10px rgba(var(--ember-rgb),.55)!important}
-html body .hero .cta .btn:not(.sm):not(.danger):not(.gbtn):hover{box-shadow:0 12px 36px -8px rgba(var(--ember-rgb),.7)!important}
+html body .hero .cta .btn:not(.sm):not(.danger):not(.gbtn),html body .hero .join .cta .btn.big:not(.sm):not(.danger):not(.gbtn){box-shadow:0 10px 30px -10px rgba(var(--ember-rgb),.55)!important}
+html body .hero .cta .btn:not(.sm):not(.danger):not(.gbtn):hover,html body .hero .join .cta .btn.big:not(.sm):not(.danger):not(.gbtn):hover{box-shadow:0 12px 36px -8px rgba(var(--ember-rgb),.7)!important}
