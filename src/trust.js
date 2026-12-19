@@ -88,3 +88,16 @@ export const countsSql = (a = "d") => `(${a}.verified_at IS NOT NULL OR ${a}.ver
 
 // The answers a founder can give on their link.
 export const COMPANY_ANSWERS = { yes: "verified", no: "declined", not_yet: "not_yet" };
+
+// Whose money it was. Only money a member put in themselves counts: in their own name, or through a company,
+// trust or retirement account they own. Money pooled in a fund or SPV is other people's too.
+export const INVESTED_AS = { self: "in their own name", own_entity: "through their own company, trust or retirement account" };
+export function investedAsProblem(as, investor) {
+  if (as === "fund") return "Money through a fund or SPV isn't only your own, so it can't be verified.";
+  if (!Object.hasOwn(INVESTED_AS, as)) return "Say how you invested.";
+  if (as === "own_entity" && !String(investor || "").trim()) return "Add the name of your company, trust or retirement account, as it appears on the company's records.";
+  return null;
+}
+
+// A deal is verified once both checks pass: a founder confirmed the money arrived, and an admin checked proof of the transfer.
+export const bothChecks = (deal) => !!deal.company_ok_at && !!deal.proof_ok_at;

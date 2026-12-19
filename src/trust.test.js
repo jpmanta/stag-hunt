@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sealBody, sealedChanges, answerProblem, SEALED_FIELDS, INVESTING, companyEmailProblem, countsToward, countsSql } from "./trust.js";
+import { sealBody, sealedChanges, answerProblem, SEALED_FIELDS, INVESTING, companyEmailProblem, countsToward, countsSql, investedAsProblem, bothChecks } from "./trust.js";
 
 // Made-up deal and members only.
 const DEAL = {
@@ -71,4 +71,18 @@ test("only verified deals count, except older deals inside their window", () => 
   assert.equal(countsToward({ verified_at: null, verify_by: t + 60 }, t), true);
   assert.equal(countsToward({ verified_at: null, verify_by: t - 60 }, t), false);
   assert.match(countsSql("x"), /^\(x\.verified_at IS NOT NULL OR x\.verify_by > /);
+});
+
+test("only the member's own money can be verified", () => {
+  assert.equal(investedAsProblem("self", ""), null);
+  assert.equal(investedAsProblem("own_entity", "Manta Family Trust"), null);
+  assert.match(investedAsProblem("own_entity", " "), /name of your company/);
+  assert.match(investedAsProblem("fund", "Acme Fund I"), /fund or SPV/);
+  assert.match(investedAsProblem(undefined), /how you invested/);
+});
+
+test("a deal is verified only once both checks pass", () => {
+  assert.equal(bothChecks({ company_ok_at: 1 }), false);
+  assert.equal(bothChecks({ proof_ok_at: 1 }), false);
+  assert.equal(bothChecks({ company_ok_at: 1, proof_ok_at: 2 }), true);
 });
